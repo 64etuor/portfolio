@@ -1,0 +1,19 @@
+docs/superpowers/specs/2026-06-15-portfolio-4-perspective-restructure-design.md
+  s_5b0163b29142e4::t_b7c9c349cf5c8c 1-130
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.5.7",
+  "base_commit_sha": "11f90ce2f5bd606dca9cab76fb99f5d77883fece",
+  "prompts": {},
+  "sessions": {
+    "s_5b0163b29142e4": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "3c96d661-d0ad-4851-893b-d76e49464e84",
+        "model": "claude-opus-4-8"
+      },
+      "human_author": "Yangha Park <davidpark@Yangha-Park-MacBook-Pro14.local>"
+    }
+  }
+}

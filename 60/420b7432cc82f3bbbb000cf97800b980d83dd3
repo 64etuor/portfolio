@@ -1,0 +1,28 @@
+public/lab/26-graphrag.html
+  s_5b0163b29142e4::t_10d9699542fddc 1105-1108,1110-1111,1138,1140,1142,1144,1146-1149
+  s_5b0163b29142e4::t_d620f316b54983 844,847
+  s_5b0163b29142e4::t_f4afc9de87a971 845-846,848-864,866,869-872
+  s_5b0163b29142e4::t_b4f693efc88012 299-318
+  s_5b0163b29142e4::t_372358f7e32cbd 762-764,772-776,784-785
+  s_5b0163b29142e4::t_2be0cbd172b215 1326-1328
+  s_5b0163b29142e4::t_5584ee797816ad 874
+  s_5b0163b29142e4::t_106a787afcc03a 392
+  s_5b0163b29142e4::t_ce7cf8e4caebb5 837-839
+  s_5b0163b29142e4::t_387f44b58e23e1 1220-1284
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.5.7",
+  "base_commit_sha": "60420b7432cc82f3bbbb000cf97800b980d83dd3",
+  "prompts": {},
+  "sessions": {
+    "s_5b0163b29142e4": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "3c96d661-d0ad-4851-893b-d76e49464e84",
+        "model": "unknown"
+      },
+      "human_author": "Yangha Park <davidpark@Yangha-Park-MacBook-Pro14.local>"
+    }
+  }
+}

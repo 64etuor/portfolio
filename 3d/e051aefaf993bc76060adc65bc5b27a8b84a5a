@@ -1,0 +1,125 @@
+public/lab/16-robot-pendant.html
+  s_8179e27fc24185::t_d55cb88254beb9 1-1482
+public/lab/01-mes-console.html
+  s_8179e27fc24185::t_d55cb88254beb9 1-832
+.omc/state/sessions/0e4f2148-0994-427b-b356-d8fa8bdc36c7/subagent-tracking-state.json
+  s_8179e27fc24185::t_6d36f796e2612c 26-28
+src/theme/themes.ts
+  s_8179e27fc24185::t_a5587ee5590671 1-59
+src/app/layout.tsx
+  s_8179e27fc24185::t_9a5e1b96413861 1-36
+public/lab/27-writer-philosophy.html
+  s_8179e27fc24185::t_d55cb88254beb9 1-779
+public/lab/23-agent-governance.html
+  s_8179e27fc24185::t_d55cb88254beb9 1-1316
+public/lab/20-instrument-rack.html
+  s_8179e27fc24185::t_d55cb88254beb9 1-997
+public/lab/24-delegation-cost.html
+  s_8179e27fc24185::t_d55cb88254beb9 1-597
+public/lab/21-windtunnel-cfd.html
+  s_8179e27fc24185::t_d55cb88254beb9 1-920
+content/types.ts
+  s_8179e27fc24185::t_3623a57440a0c1 1-101
+src/components/ThemeSwitcher.tsx
+  s_8179e27fc24185::t_0cd5efbbfe4ebe 1-29
+public/lab/04-ai-latent.html
+  s_8179e27fc24185::t_d55cb88254beb9 1-854
+.omc/state/sessions/0e4f2148-0994-427b-b356-d8fa8bdc36c7/mission-state.json
+  s_8179e27fc24185::t_6d36f796e2612c 36-110
+src/app/s/[scene]/page.tsx
+  s_8179e27fc24185::t_f437d9d7168961 1-31
+src/types/css.d.ts
+  s_8179e27fc24185::t_86c8d0126857d4 1-2
+public/lab/14-fluid-power.html
+  s_8179e27fc24185::t_d55cb88254beb9 1-822
+content/overrides.ts
+  s_8179e27fc24185::t_4afa2fbbd3db63 1-13
+public/lab/17-gantt-cpm.html
+  s_8179e27fc24185::t_d55cb88254beb9 1-1122
+tsconfig.json
+  s_8179e27fc24185::t_9f9a994352c2a2 2-23
+.omc/state/agent-replay-0e4f2148-0994-427b-b356-d8fa8bdc36c7.jsonl
+  s_8179e27fc24185::t_6d36f796e2612c 7-8
+public/lab/08-living-spreadsheet.html
+  s_8179e27fc24185::t_d55cb88254beb9 1-847
+public/lab/02-assembly-line.html
+  s_8179e27fc24185::t_d55cb88254beb9 1-1012
+public/resume.json
+  s_8179e27fc24185::t_201e0c94b27ac9 1-491
+src/components/SceneFrame.tsx
+  s_8179e27fc24185::t_a9ea09e943e605 1-42
+public/lab/25-decision-os.html
+  s_8179e27fc24185::t_d55cb88254beb9 1-1196
+src/app/c/[comp]/page.tsx
+  s_8179e27fc24185::t_0dc99927eaae67 1-18
+src/app/globals.css
+  s_8179e27fc24185::t_b19c862d3bd607 1,4
+  s_8179e27fc24185::t_e6af8653397a78 2-3,5-40
+public/lab/06-digital-twin.html
+  s_8179e27fc24185::t_d55cb88254beb9 1-1168
+public/lab/07-gcode-printer.html
+  s_8179e27fc24185::t_d55cb88254beb9 1-1215
+public/lab/13-radar-sonar.html
+  s_8179e27fc24185::t_d55cb88254beb9 1-1061
+src/components/ThemeProvider.tsx
+  s_8179e27fc24185::t_2cb7e598b67280 1-43
+content/profile.ts
+  s_8179e27fc24185::t_c2d1f9a2b884ee 85
+  s_8179e27fc24185::t_4d5b3bdc948114 1-84,86-659
+public/lab/03-pipeline-dag.html
+  s_8179e27fc24185::t_d55cb88254beb9 1-991
+public/lab/22-db-architecture.html
+  s_8179e27fc24185::t_d55cb88254beb9 1-1575
+public/lab/26-graphrag.html
+  s_8179e27fc24185::t_d55cb88254beb9 1-1185
+src/compositions/index.ts
+  s_8179e27fc24185::t_1e67f4a6192f3d 1-63
+.omc/state/sessions/0e4f2148-0994-427b-b356-d8fa8bdc36c7/pre-tool-advisory-throttle.json
+  s_8179e27fc24185::t_065f26a69b9f1c 12-14
+public/lab/11-weld-thermal.html
+  s_8179e27fc24185::t_d55cb88254beb9 1-756
+package.json
+  s_8179e27fc24185::t_42e5369b80c100 4-5,7-11,17,20,28-29
+public/lab/12-cmm-metrology.html
+  s_8179e27fc24185::t_d55cb88254beb9 1-1054
+src/components/CompositionViewer.tsx
+  s_8179e27fc24185::t_e86b034c1b07b2 1-60
+scripts/gen-resume.ts
+  s_8179e27fc24185::t_32d515b7462198 1-53
+public/lab/15-scada-hmi.html
+  s_8179e27fc24185::t_d55cb88254beb9 1-1153
+public/lab/10-pcb-board.html
+  s_8179e27fc24185::t_d55cb88254beb9 1-824
+public/lab/19-pid-scheme.html
+  s_8179e27fc24185::t_d55cb88254beb9 1-838
+src/scenes/registry.ts
+  s_8179e27fc24185::t_d0fd9c60860e45 1-46
+public/lab/09-oscilloscope.html
+  s_8179e27fc24185::t_d55cb88254beb9 1-957
+content/index.ts
+  s_8179e27fc24185::t_98120b855ca22a 1-52
+public/lab/05-bios-boot.html
+  s_8179e27fc24185::t_d55cb88254beb9 1-577
+next.config.ts
+  s_8179e27fc24185::t_8f56929995a870 1-8
+src/app/page.tsx
+  s_8179e27fc24185::t_58c50e3ae0a1b1 1-75
+public/lab/18-sonar-waterfall.html
+  s_8179e27fc24185::t_d55cb88254beb9 1-816
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.5.6",
+  "base_commit_sha": "3de051aefaf993bc76060adc65bc5b27a8b84a5a",
+  "prompts": {},
+  "sessions": {
+    "s_8179e27fc24185": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "0e4f2148-0994-427b-b356-d8fa8bdc36c7",
+        "model": "claude-opus-4-8"
+      },
+      "human_author": "Yangha Park <davidpark@Yangha-Park-MacBook-Pro14.local>"
+    }
+  }
+}

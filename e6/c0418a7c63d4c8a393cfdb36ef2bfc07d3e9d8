@@ -1,0 +1,21 @@
+src/components/intro/IntroSequence.tsx
+  s_8179e27fc24185::t_3c7cffddf4ae8a 5,10-12,14-25,29-30,32-42,44-46,48-49,51,54,58-60,62,64-65,67-72,75,82-83,96,99,109-113,118-123
+src/app/globals.css
+  s_8179e27fc24185::t_5503ff33c7bec4 101-122
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.5.7",
+  "base_commit_sha": "e6c0418a7c63d4c8a393cfdb36ef2bfc07d3e9d8",
+  "prompts": {},
+  "sessions": {
+    "s_8179e27fc24185": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "0e4f2148-0994-427b-b356-d8fa8bdc36c7",
+        "model": "claude-opus-4-8"
+      },
+      "human_author": "Yangha Park <davidpark@Yangha-Park-MacBook-Pro14.local>"
+    }
+  }
+}

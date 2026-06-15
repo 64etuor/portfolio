@@ -1,0 +1,27 @@
+src/components/intro/Reel.tsx
+  s_8179e27fc24185::t_ad02a64cedb51c 96
+.gitignore
+  s_8179e27fc24185::t_7e3c7f7572041c 30-32
+HANDOFF_NEXT.md
+  s_8179e27fc24185::t_feef0e69012c0a 1-56
+src/app/globals.css
+  s_8179e27fc24185::t_b90154c31fd034 67-100
+src/components/intro/IntroSequence.tsx
+  s_8179e27fc24185::t_4ea4bca92c0eda 6,9-11,13,18,21,23-30,32,41-42,48-69,73-75,81-84,88,90,93,96
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.5.6",
+  "base_commit_sha": "3cf5fe3b544f966a28e13b916e9e929a11eb5a5c",
+  "prompts": {},
+  "sessions": {
+    "s_8179e27fc24185": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "0e4f2148-0994-427b-b356-d8fa8bdc36c7",
+        "model": "claude-opus-4-8"
+      },
+      "human_author": "Yangha Park <davidpark@Yangha-Park-MacBook-Pro14.local>"
+    }
+  }
+}

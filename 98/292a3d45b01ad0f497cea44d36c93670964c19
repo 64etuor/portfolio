@@ -1,0 +1,20 @@
+public/lab/18-sonar-waterfall.html
+  s_5b0163b29142e4::t_bfed4e21fd4bed 800
+  s_5b0163b29142e4::t_09eca531bcc06b 804-805
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.5.7",
+  "base_commit_sha": "98292a3d45b01ad0f497cea44d36c93670964c19",
+  "prompts": {},
+  "sessions": {
+    "s_5b0163b29142e4": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "3c96d661-d0ad-4851-893b-d76e49464e84",
+        "model": "claude-opus-4-8"
+      },
+      "human_author": "Yangha Park <davidpark@Yangha-Park-MacBook-Pro14.local>"
+    }
+  }
+}

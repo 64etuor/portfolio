@@ -1,0 +1,20 @@
+src/app/page.tsx
+  s_5b0163b29142e4::t_22b501a026b00c 3
+  s_5b0163b29142e4::t_4fda1a2f725ff2 54,56-91,93,96-97
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.5.7",
+  "base_commit_sha": "eb3e09f45a7420f2b1c324f938aa0d8763fb11ba",
+  "prompts": {},
+  "sessions": {
+    "s_5b0163b29142e4": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "3c96d661-d0ad-4851-893b-d76e49464e84",
+        "model": "claude-opus-4-8"
+      },
+      "human_author": "Yangha Park <davidpark@Yangha-Park-MacBook-Pro14.local>"
+    }
+  }
+}

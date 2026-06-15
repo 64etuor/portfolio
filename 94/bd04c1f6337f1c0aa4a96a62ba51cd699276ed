@@ -1,0 +1,43 @@
+public/lab/23-agent-governance.html
+  s_5b0163b29142e4::t_75c03fed8866c5 1343
+  s_5b0163b29142e4::t_de1b12a6ae7ee1 907-908,911-914,916-919,921-923,929-934,937,951,953-956
+  s_5b0163b29142e4::t_87937d30a2a618 635
+  s_5b0163b29142e4::t_3e285035f646d0 889-897
+  s_5b0163b29142e4::t_f0fc91173d177e 1094,1097-1098,1100,1105-1125
+  s_5b0163b29142e4::t_a3bb8ae93ed441 665
+  s_5b0163b29142e4::t_17122d47e4f3e7 978
+  s_5b0163b29142e4::t_739e5ea38c718d 659-660,663-664
+  s_5b0163b29142e4::t_22a5d6ccd36543 729
+  s_5b0163b29142e4::t_553d71baf72693 1239-1259,1263-1342,1345,1348,1353,1356
+public/lab/25-decision-os.html
+  s_5b0163b29142e4::t_4a7ee318be0f7e 951-956
+  s_5b0163b29142e4::t_a24833f987ca36 1378-1382
+  s_5b0163b29142e4::t_92c28d8c34b1fb 1015,1019-1048,1056,1071-1075
+  s_5b0163b29142e4::t_c4b83a97fad6ab 1095,1097,1105-1229
+  s_5b0163b29142e4::t_ed90d1cb4cfe0d 975
+public/lab/04-ai-latent.html
+  s_5b0163b29142e4::t_9c72d2d95206bc 795-954,962-968
+  s_5b0163b29142e4::t_785a6cca0d2d53 600
+  s_5b0163b29142e4::t_b29db01eef6d95 521-526,535-536
+  s_5b0163b29142e4::t_eb79c165a3e6c4 770,773-774,776
+public/lab/12-cmm-metrology.html
+  s_5b0163b29142e4::t_02c49c6396a34e 963,968,976-990
+  s_5b0163b29142e4::t_79e4904b8b8fcb 1024,1026-1028,1034
+  s_5b0163b29142e4::t_f47a5aaef25d69 1048-1139,1148-1152
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.5.7",
+  "base_commit_sha": "94bd04c1f6337f1c0aa4a96a62ba51cd699276ed",
+  "prompts": {},
+  "sessions": {
+    "s_5b0163b29142e4": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "3c96d661-d0ad-4851-893b-d76e49464e84",
+        "model": "claude-opus-4-8"
+      },
+      "human_author": "Yangha Park <davidpark@Yangha-Park-MacBook-Pro14.local>"
+    }
+  }
+}

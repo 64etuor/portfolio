@@ -1,0 +1,19 @@
+src/scenes/registry.ts
+  s_5b0163b29142e4::t_7aa5c905aea597 2,5,12-17,26-28,36-37,39-41,43-50,52-56,58-62,64-75,79-84
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.5.7",
+  "base_commit_sha": "e7434dfed9b6b0b30e28732953b0faa0653a5d68",
+  "prompts": {},
+  "sessions": {
+    "s_5b0163b29142e4": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "3c96d661-d0ad-4851-893b-d76e49464e84",
+        "model": "claude-opus-4-8"
+      },
+      "human_author": "Yangha Park <davidpark@Yangha-Park-MacBook-Pro14.local>"
+    }
+  }
+}

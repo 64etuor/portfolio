@@ -1,0 +1,19 @@
+docs/superpowers/plans/2026-06-15-portfolio-4-perspective-restructure.md
+  s_5b0163b29142e4::t_934acb077edfcd 1-452
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.5.7",
+  "base_commit_sha": "3bbcad44f7eb16d0c914953ad33269753d31f6a0",
+  "prompts": {},
+  "sessions": {
+    "s_5b0163b29142e4": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "3c96d661-d0ad-4851-893b-d76e49464e84",
+        "model": "claude-opus-4-8"
+      },
+      "human_author": "Yangha Park <davidpark@Yangha-Park-MacBook-Pro14.local>"
+    }
+  }
+}

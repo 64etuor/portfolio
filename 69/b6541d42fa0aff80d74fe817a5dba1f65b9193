@@ -1,0 +1,36 @@
+content/reel.json
+  s_8179e27fc24185::t_d40b0f1b5fb6e6 5
+  s_8179e27fc24185::t_24542e7a5c165e 1-4,6-38
+src/app/page.tsx
+  s_8179e27fc24185::t_5a36ee17bb7f52 86
+  s_8179e27fc24185::t_1d53510e744682 5
+  s_8179e27fc24185::t_8618d53d484daa 10
+.omc/state/sessions/0e4f2148-0994-427b-b356-d8fa8bdc36c7/pre-tool-advisory-throttle.json
+  s_8179e27fc24185::t_f760787cd72e6f 5,9,13,29
+public/lab/.omc/state/sessions/0e4f2148-0994-427b-b356-d8fa8bdc36c7/pre-tool-advisory-throttle.json
+  s_8179e27fc24185::t_b467e6f7bc4179 1-14
+src/app/globals.css
+  s_8179e27fc24185::t_26983b3e9fd556 41-66
+src/components/intro/Reel.tsx
+  s_8179e27fc24185::t_bfac09f08f0f4e 1-138
+src/components/intro/IntroSequence.tsx
+  s_8179e27fc24185::t_d4278619c1cef6 1-113
+src/components/intro/IntroGate.tsx
+  s_8179e27fc24185::t_b24d3da7798c60 1-31
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.5.6",
+  "base_commit_sha": "69b6541d42fa0aff80d74fe817a5dba1f65b9193",
+  "prompts": {},
+  "sessions": {
+    "s_8179e27fc24185": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "0e4f2148-0994-427b-b356-d8fa8bdc36c7",
+        "model": "claude-opus-4-8"
+      },
+      "human_author": "Yangha Park <davidpark@Yangha-Park-MacBook-Pro14.local>"
+    }
+  }
+}

@@ -1,0 +1,23 @@
+src/components/intro/TvStatic.tsx
+  s_8179e27fc24185::t_a723d6f6e549c5 1-101
+src/components/intro/IntroSequence.tsx
+  s_8179e27fc24185::t_5841cb6f966215 5
+  s_8179e27fc24185::t_fa13e7826b1ba0 100
+  s_8179e27fc24185::t_489f148c2ba446 13
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.5.7",
+  "base_commit_sha": "3e17521b8038a84719cc1d5c712079a7ef142ebc",
+  "prompts": {},
+  "sessions": {
+    "s_8179e27fc24185": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "0e4f2148-0994-427b-b356-d8fa8bdc36c7",
+        "model": "claude-opus-4-8"
+      },
+      "human_author": "Yangha Park <davidpark@Yangha-Park-MacBook-Pro14.local>"
+    }
+  }
+}

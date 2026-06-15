@@ -1,0 +1,19 @@
+src/compositions/index.ts
+  s_5b0163b29142e4::t_5c22926cd467e7 2,15,17-18,21-25,28-32,35-39,42-46
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.5.7",
+  "base_commit_sha": "d1fd8e5ad7b80571df011f8939bc0974cabf1e52",
+  "prompts": {},
+  "sessions": {
+    "s_5b0163b29142e4": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "3c96d661-d0ad-4851-893b-d76e49464e84",
+        "model": "claude-opus-4-8"
+      },
+      "human_author": "Yangha Park <davidpark@Yangha-Park-MacBook-Pro14.local>"
+    }
+  }
+}

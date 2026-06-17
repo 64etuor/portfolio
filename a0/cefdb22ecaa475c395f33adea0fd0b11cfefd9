@@ -1,0 +1,39 @@
+public/lab/07-gcode-printer.html
+  s_2529ef181671e2::t_1e132d2ce2aebd 403,465-467
+public/lab/17-gantt-cpm.html
+  s_670113e4a057fb::t_f51be7ee4c67c5 171-174,796-804,1324-1332
+public/lab/12-cmm-metrology.html
+  s_fa33c7aa75a257::t_098ad7c6af4389 318,443
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.5.7",
+  "base_commit_sha": "a0cefdb22ecaa475c395f33adea0fd0b11cfefd9",
+  "prompts": {},
+  "sessions": {
+    "s_2529ef181671e2": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "019ed391-d19a-7d70-b462-51527d8dae23",
+        "model": "gpt-5.5"
+      },
+      "human_author": "Yangha Park <davidpark@Yangha-Park-MacBook-Pro14.local>"
+    },
+    "s_670113e4a057fb": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "019ed391-e0ea-7d03-a86d-f893bf631789",
+        "model": "gpt-5.5"
+      },
+      "human_author": "Yangha Park <davidpark@Yangha-Park-MacBook-Pro14.local>"
+    },
+    "s_fa33c7aa75a257": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "019ed391-d71c-7bb2-8bff-9fa3afbcba21",
+        "model": "gpt-5.5"
+      },
+      "human_author": "Yangha Park <davidpark@Yangha-Park-MacBook-Pro14.local>"
+    }
+  }
+}

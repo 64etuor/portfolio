@@ -1,0 +1,71 @@
+public/lab/17-gantt-cpm.html
+  s_72acf7e7e1b750::t_70c5fe669af129 222-230,235
+  s_72acf7e7e1b750::t_b941ec14e41e69 305,323,422-425
+  s_72acf7e7e1b750::t_06152d2fbc6af7 1127-1176,1215,1217-1226,1229,1231
+public/lab/13-radar-sonar.html
+  s_6d1ebe0f35001c::t_7f65ffd9b53711 889,1079-1081
+  s_6d1ebe0f35001c::t_a3efd1e32aa901 413-414,444-445,449
+  s_6d1ebe0f35001c::t_e4df03c3105f1d 707,709-710,716,735,743,745,748,781,788,796,799-801,803,805-806,811,813-814,818-821,845
+  s_6d1ebe0f35001c::t_75a414340badf1 914-915,923,933-934,939-941,1001,1005,1007-1008,1014-1015,1025,1029-1030,1069-1073
+  s_6d1ebe0f35001c::t_597ae0d0f5b7fb 278,282,285,324,326,328-330,339,341-342,344,351,354,385-386
+  s_6d1ebe0f35001c::t_28ec09597c554f 470,497,507
+  s_6d1ebe0f35001c::t_c76e81b1153015 1094-1095,1104-1108,1110-1113,1115-1116
+  s_6d1ebe0f35001c::t_0363ceab6f4b45 596,901-902
+  s_6d1ebe0f35001c::t_184308f89290ab 529,539,546,604,626,636,638-639,643
+  s_6d1ebe0f35001c::t_479c30f01479ef 541,589,686,688-690,837,846-847,850,852-854,862,874,878
+  s_6d1ebe0f35001c::t_81310b428570b2 6,11-23,28,37-38,42,51,58,69-71,76,91,97,115,117,125-126,132,140,151,154,156,158-159,203,209,224,230,232,241,243,251
+public/lab/05-bios-boot.html
+  s_f2e74856311ed3::t_8be830158b7062 11-18,62-63,67,69-70,77,88,94-96,114,118,127,134,136,139,151,153,164,171-173,183,187
+  s_f2e74856311ed3::t_be6da189bf2b29 92,180,271,355
+  s_f2e74856311ed3::t_204c15b867fe6f 231-233,238,240-241
+public/lab/26-graphrag.html
+  s_0449ac1f855218::t_17cbc07c280bf5 476-479,567,635,661,664,672
+  s_0449ac1f855218::t_45c101e75bbe67 974,976,978
+  s_0449ac1f855218::t_e5191512bcbe61 991,998-999
+  s_0449ac1f855218::t_04899eb6ca38fa 38,57,59,79-81,84,90-92,105,137-138,178,189,217,245,247,257
+  s_0449ac1f855218::t_075f365fba96fd 287,338,351,362
+  s_0449ac1f855218::t_67880e1396c18d 387,423
+  s_0449ac1f855218::t_100860d6cf94dc 388-389,393-394,425,428,433-434
+  s_0449ac1f855218::t_242624934b93e7 893,909
+  s_0449ac1f855218::t_b7c208afa071d6 932
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.5.7",
+  "base_commit_sha": "7ab54946ad2a31b8179389f70f410df21d87bae1",
+  "prompts": {},
+  "sessions": {
+    "s_0449ac1f855218": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "019ed370-c1b1-7e13-b84e-f9bb7cc28290",
+        "model": "gpt-5.5"
+      },
+      "human_author": "Yangha Park <davidpark@Yangha-Park-MacBook-Pro14.local>"
+    },
+    "s_6d1ebe0f35001c": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "019ed370-bc25-7b61-9177-b16e647d4b34",
+        "model": "gpt-5.5"
+      },
+      "human_author": "Yangha Park <davidpark@Yangha-Park-MacBook-Pro14.local>"
+    },
+    "s_72acf7e7e1b750": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "019ed370-b6c6-7fb2-9488-83b8b514ecab",
+        "model": "gpt-5.5"
+      },
+      "human_author": "Yangha Park <davidpark@Yangha-Park-MacBook-Pro14.local>"
+    },
+    "s_f2e74856311ed3": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "019ed370-c6e5-70d2-98d7-bda8b9051f1c",
+        "model": "gpt-5.5"
+      },
+      "human_author": "Yangha Park <davidpark@Yangha-Park-MacBook-Pro14.local>"
+    }
+  }
+}

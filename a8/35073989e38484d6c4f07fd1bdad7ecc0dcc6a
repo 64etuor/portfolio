@@ -1,0 +1,124 @@
+public/lab/20-instrument-rack.html
+  s_d752643938512d::t_eb8280dcf335a2 98-99,107,147,189,269,271,303,574,620,623-624
+public/lab/12-cmm-metrology.html
+  s_b216351745a143::t_1c8474dc91eb7e 318,332
+  s_b216351745a143::t_74f013d4e18e79 566-567,585,741,813,818-828
+  s_b216351745a143::t_e283278696a12b 903,927,1045,1048,1057,1060
+  s_b216351745a143::t_1eb58e75acd35f 402,404-407,414,418-419,443,497-500,502,523,526,528,907-908
+  s_b216351745a143::t_ffd3f7fe514cad 263,265,279-280,287,289,294-312,357,394-395
+  s_b216351745a143::t_3fa568bb8d3c39 980,985-995,997,1005,1012-1014,1020,1038
+  s_b216351745a143::t_707b3b931f82e5 6,26,105-124,249
+src/components/film/acts.ts
+  s_3cec803542c8cc::t_8c484c6b921c50 44
+public/lab/06-digital-twin.html
+  s_1f714a2c8443cf::t_cd3f857d60f761 72,161-168,243,285,298,306,314
+  s_1f714a2c8443cf::t_2c67c3821814bc 245,252,259,340,669
+  s_1f714a2c8443cf::t_bd0c935bc0d605 116
+  s_1f714a2c8443cf::t_b09a1a16684f3b 561,563,565-566,572,578,582,594,599-600,603,616,639,643-644,647,652,657,659-664,670-676,679,681,685,687-689,691-692,698,701,703-717,724,728,733,743,749,754
+  s_1f714a2c8443cf::t_81f954af0e8e1f 792,798-801,803-804,807,810
+  s_1f714a2c8443cf::t_c63377851ee434 962,995,1013,1155,1159-1161,1164,1166-1167,1170-1171,1173-1174,1178,1182-1184,1188-1190,1193-1194,1200,1210,1217,1231,1242
+  s_3cec803542c8cc::t_6de5dfdf8f9a18 1038-1045
+content/reel.json
+  s_3cec803542c8cc::t_d0d16d64694f64 25
+public/lab/09-oscilloscope.html
+  s_02f7ce17e4deb5::t_d34dcae5a57956 882
+  s_02f7ce17e4deb5::t_a2b19dfb8fbade 6,22-25,206-207,243-244,259,269,276,279-286,288,296,300,310,313,317,321,325,340,358,365,372
+  s_02f7ce17e4deb5::t_13bfa690fffe3f 752-755,762,764,777,796,808,826-827,829,832-836,841,844-849,852,854,856,858-859,894,972,978
+  s_02f7ce17e4deb5::t_a41b05c2a55ff7 386,397-400,406,440,442,589-590,593-594,656,658,676,679-683,700,716,718,739-740
+  s_02f7ce17e4deb5::t_ae97d593eed381 117-118
+public/lab/11-weld-thermal.html
+  s_a2866a787bfdbf::t_bde6d3dc9c5fa7 255
+  s_a2866a787bfdbf::t_6f2df24aaa0f25 380,383-384,386-387,389
+  s_a2866a787bfdbf::t_aea83aebb76db2 229,246,252-253,256
+  s_a2866a787bfdbf::t_95d70acd24f423 6,103,105,107,147,157-159
+  s_a2866a787bfdbf::t_c582dfd9db7a78 799
+  s_a2866a787bfdbf::t_8b34b5ddaedb63 398,571
+  s_a2866a787bfdbf::t_b3d95988a2e36e 635,641-642,647,655,663,667,679,683,711
+  s_a2866a787bfdbf::t_cdce478e3653cf 471,474-480,483,485-486,490-492
+public/lab/07-gcode-printer.html
+  s_3c26cba98ebfd2::t_fcc5043598a63c 314,384,387,589,591,872,880-881,886,1098-1099,1126,1137,1181,1183,1188-1191,1195,1232,1234,1236-1237,1245
+  s_3c26cba98ebfd2::t_f71fd941f0422a 430,433,445-446,454-461,468,473-475,494-515,517-546,553-563,566-567,569-575
+  s_3c26cba98ebfd2::t_c7f5bce1e837c8 372,402,928-929,951-978
+  s_3c26cba98ebfd2::t_25a2c25aa8ed29 6,317,327,332,392-393,412,414-415,419,424
+public/lab/18-sonar-waterfall.html
+  s_f1fdfabe0c734d::t_09847cdaf4958f 154-162,268
+  s_f1fdfabe0c734d::t_f858238fdb7cfa 512-515,523,526,529,539,554,557-558,564,572,575,580,588
+  s_f1fdfabe0c734d::t_bce7006392af7a 356,556,729,744,756
+  s_f1fdfabe0c734d::t_41ad2711595047 777,785-796,799,808,813-814
+  s_f1fdfabe0c734d::t_4f2e38f01ba60e 6,222-223,226,230,239-240,257-258,267,270-276,286-288,290
+  s_f1fdfabe0c734d::t_7d0ab255058105 354-355,797-798
+  s_f1fdfabe0c734d::t_601a9c22b9ba20 314-317,320-326,330-336,340-346,351-353,361
+  s_f1fdfabe0c734d::t_d09ca537e15e02 667,710-712,715-716,722-726
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.5.7",
+  "base_commit_sha": "a835073989e38484d6c4f07fd1bdad7ecc0dcc6a",
+  "prompts": {},
+  "sessions": {
+    "s_02f7ce17e4deb5": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "019ed367-4391-7f03-9101-168d5ebdfaf9",
+        "model": "gpt-5.5"
+      },
+      "human_author": "Yangha Park <davidpark@Yangha-Park-MacBook-Pro14.local>"
+    },
+    "s_1f714a2c8443cf": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "019ed367-5eaa-70f2-a4bc-d5721d484d26",
+        "model": "gpt-5.5"
+      },
+      "human_author": "Yangha Park <davidpark@Yangha-Park-MacBook-Pro14.local>"
+    },
+    "s_3c26cba98ebfd2": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "019ed367-3fcb-7801-a0b8-6d05f9727c25",
+        "model": "gpt-5.5"
+      },
+      "human_author": "Yangha Park <davidpark@Yangha-Park-MacBook-Pro14.local>"
+    },
+    "s_3cec803542c8cc": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "35c10f5f-48b0-4fa1-a7f3-45ab04f226a7",
+        "model": "claude-opus-4-8"
+      },
+      "human_author": "Yangha Park <davidpark@Yangha-Park-MacBook-Pro14.local>"
+    },
+    "s_a2866a787bfdbf": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "019ed367-492a-7000-86bc-8fd35636230b",
+        "model": "gpt-5.5"
+      },
+      "human_author": "Yangha Park <davidpark@Yangha-Park-MacBook-Pro14.local>"
+    },
+    "s_b216351745a143": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "019ed367-5955-7ad1-859b-4333fb35ea6a",
+        "model": "gpt-5.5"
+      },
+      "human_author": "Yangha Park <davidpark@Yangha-Park-MacBook-Pro14.local>"
+    },
+    "s_d752643938512d": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "019ed367-53d7-70d3-a635-4621918c525d",
+        "model": "gpt-5.5"
+      },
+      "human_author": "Yangha Park <davidpark@Yangha-Park-MacBook-Pro14.local>"
+    },
+    "s_f1fdfabe0c734d": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "019ed367-4f06-7082-a1cb-303e1773c86f",
+        "model": "gpt-5.5"
+      },
+      "human_author": "Yangha Park <davidpark@Yangha-Park-MacBook-Pro14.local>"
+    }
+  }
+}

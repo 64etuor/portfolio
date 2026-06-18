@@ -1,0 +1,22 @@
+public/lab/13-radar-sonar.html
+  s_3cec803542c8cc::t_931cfd8f64c9f5 578
+  s_3cec803542c8cc::t_d66987f57e2141 634
+  s_3cec803542c8cc::t_0ecbd47802afa5 714-719
+  s_3cec803542c8cc::t_8ae635b96fd99f 692-705
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.5.8",
+  "base_commit_sha": "6159610188ea6756d4da87050a891ad5bff72249",
+  "prompts": {},
+  "sessions": {
+    "s_3cec803542c8cc": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "35c10f5f-48b0-4fa1-a7f3-45ab04f226a7",
+        "model": "claude-opus-4-8"
+      },
+      "human_author": "Yangha Park <davidpark@Yangha-Park-MacBook-Pro14.local>"
+    }
+  }
+}

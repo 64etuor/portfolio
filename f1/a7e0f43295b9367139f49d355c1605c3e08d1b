@@ -1,0 +1,28 @@
+src/components/film/BootSlate.tsx
+  s_3cec803542c8cc::t_69ec409fbad531 3
+  s_3cec803542c8cc::t_78fbe33c6d9152 24-30,33,38
+src/components/film/Transition.tsx
+  s_3cec803542c8cc::t_e0b9f17e57c2d1 3
+  s_3cec803542c8cc::t_3634999457629a 29-34,36,38,43
+src/components/film/Film.tsx
+  s_3cec803542c8cc::t_0e2df90b44186b 161-177
+  s_3cec803542c8cc::t_1a5ed21abd0d34 222-224,226-248
+  s_3cec803542c8cc::t_f5d1c71ad0de67 41-51
+  s_3cec803542c8cc::t_2655fa8d041c8e 212-219
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.5.8",
+  "base_commit_sha": "f1a7e0f43295b9367139f49d355c1605c3e08d1b",
+  "prompts": {},
+  "sessions": {
+    "s_3cec803542c8cc": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "35c10f5f-48b0-4fa1-a7f3-45ab04f226a7",
+        "model": "claude-opus-4-8"
+      },
+      "human_author": "Yangha Park <davidpark@Yangha-Park-MacBook-Pro14.local>"
+    }
+  }
+}

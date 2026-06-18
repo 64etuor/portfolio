@@ -1,0 +1,641 @@
+src/components/landing/LandingAmbientWords.tsx
+  s_648ec0904c663a::t_d93898b2784ffc 57-58
+  s_648ec0904c663a::t_1b61340b1daa09 94-98
+  s_648ec0904c663a::t_d917283ff29862 104,110-118,125-129,136-138
+  s_648ec0904c663a::t_e5bd2cc14cc119 1-4,28-29,31-32,36-47,49-52,54-56,59-71,79-93,99,101-103,108,130,142-151
+  s_648ec0904c663a::t_4c5631f99738e5 72
+  s_648ec0904c663a::t_47d464bde8f305 5-27,30,33-35,48,53,73-78,100,105-107,109,119-124,131-135,139-141
+public/lab/39-ide-coding.html
+  s_40e21e723ab9e8::t_1eb46b8e7df967 660-663
+  s_40e21e723ab9e8::t_d87394d067bd09 6,8-21,23-44,46-47,49-51,53-67,69-233,238-251,254-265,268-292,295-303,305-318,321-330,334-341,343-350,354,358-400,402-452,455-502,505-536,538-546,548-581,583-585,588-590,592-627,630-635,637-642,645-659,664-673,675-701,704-706,708-746,748-750,752-753,755-759
+  s_40e21e723ab9e8::t_b158381d8276a8 591
+content/coverLetter.ts
+  s_4e7426b94faff2::t_ae225daaf5e154 1-25
+public/lab/04-ai-latent.html
+  s_8b45f1277d482f::t_bfb0553f54dfed 548
+  s_8b45f1277d482f::t_8e12d7dcad0a80 445,447,449
+  s_8b45f1277d482f::t_20f76127919970 558
+  s_8b45f1277d482f::t_b2f19f7adce12c 456
+  s_8b45f1277d482f::t_efcf67176b90a0 563-596
+  s_8b45f1277d482f::t_95dc9777bedb0b 431-436
+  s_8b45f1277d482f::t_864f70fe041f46 631-635,646,648-649,652,654,656,659-660,663-670,673-675,677-678,680-681,683,686-688,690,692,694-696,701,712,720,725-732,739
+  s_8b45f1277d482f::t_7ee069f911ab58 480,485,487
+  s_8b45f1277d482f::t_3911f3410c4dac 671-672,676,679,682,684-685,689,693
+  s_8b45f1277d482f::t_c9d2c1b2e824ed 354
+  s_8b45f1277d482f::t_1746297bf8ffec 1034-1036
+  s_8b45f1277d482f::t_581ca6cc1aeba4 935-936,938-942,944-950,953-955,959-961
+  s_8b45f1277d482f::t_7a6c2dce82f727 6
+  s_8b45f1277d482f::t_9585634fd7397c 360,362-363,366-370,372,374-389,391-415
+  s_8b45f1277d482f::t_94efecca9a7d80 1060
+  s_8b45f1277d482f::t_22db600a3654ab 264-265
+  s_8b45f1277d482f::t_3bc2fb21492299 290-294
+  s_8b45f1277d482f::t_739946e4aa03cd 417-427
+  s_8b45f1277d482f::t_a7a3531e8fd927 471
+  s_8b45f1277d482f::t_d51a2debd42a9a 508-510,517,528-530,533-547,549-557,559-562
+  s_8b45f1277d482f::t_7df396b36a6c9b 767
+  s_8b45f1277d482f::t_823ed38e763b8d 1013-1014
+src/components/landing/PretextText.tsx
+  s_648ec0904c663a::t_8d4b6562c56fc6 154-164
+  s_648ec0904c663a::t_1d439e77a69a58 1-59,61-124,136-153,165-174,177-179,181
+  s_648ec0904c663a::t_712db49357459e 60
+  s_648ec0904c663a::t_7d62f14604e162 125-135
+  s_648ec0904c663a::t_388268deef81ab 180
+  s_648ec0904c663a::t_e8a530b2477874 175-176
+src/components/landing/Landing.tsx
+  s_648ec0904c663a::t_d515a566e151a1 122-123,126-127
+  s_648ec0904c663a::t_b3402d23f25df2 1,3,6,9-11,55-56,59-64,66-68,75,113,119,121,134,136-141
+  s_648ec0904c663a::t_f41a24f2304d91 72-74
+  s_648ec0904c663a::t_a16a0fa1179576 69-71
+  s_648ec0904c663a::t_9c07208ee7002e 5
+  s_648ec0904c663a::t_b0e6792a02e51f 2,7-8,12-54,57-58,65,116,120,124-125,128,132,135
+  s_648ec0904c663a::t_7e16f18a7f6d02 114-115,117-118,129
+  s_4e7426b94faff2::t_43604dd16ffa13 130-131,133
+  s_648ec0904c663a::t_174b30224f7fe8 4
+  s_648ec0904c663a::t_e46e4065672a8d 76-112
+src/components/SiteHeader.tsx
+  s_648ec0904c663a::t_009ee310cc4e5b 8-9
+  s_648ec0904c663a::t_3b470dadad2d76 24
+  s_4e7426b94faff2::t_f5d50a978357b5 14
+public/lab/18-sonar-waterfall.html
+  s_8f954b2faecccd::t_29374bb61bc734 228
+  s_8f954b2faecccd::t_b4fcbb9a0c019c 314
+  s_8f954b2faecccd::t_623d0437b53a24 6
+  s_8f954b2faecccd::t_786eaadaab42ae 290
+  s_8f954b2faecccd::t_a31604ef010b87 238-239
+public/lab/scenes.html
+  s_648ec0904c663a::t_7421cbeded16a7 1-36
+public/lab/skills-dev.html
+  s_648ec0904c663a::t_4943601d438f25 18,20
+  s_648ec0904c663a::t_041fb38ef3a6e6 1-17,19,21-23
+public/lab/40-perspectives.html
+  s_76a38f8558895d::t_9409068bfde943 1-614
+public/lab/35-dev-expert.html
+  s_4f8b1ff8663a3b::t_8a03e39012d0dc 651-652
+  s_4f8b1ff8663a3b::t_8d60f1e0c9eec3 1-47,49-299,301-353,366-375,377-394,396-650,653-710
+  s_4f8b1ff8663a3b::t_30d1977cdb62b4 48
+  s_4f8b1ff8663a3b::t_eda18d9529c075 395
+  s_4f8b1ff8663a3b::t_da2e5d3da7bc51 376
+  s_4f8b1ff8663a3b::t_6eaf9014669588 300
+  s_4f8b1ff8663a3b::t_f097f1ad83765d 354-365
+src/components/resume/ResumeDragonHero.tsx
+  s_2d7f771be82d6c::t_e1ba33a0d67564 765-767,769-770,772,774-777,794-795
+  s_2d7f771be82d6c::t_3aa617f5fd4d86 275-276,281-302
+  s_2d7f771be82d6c::t_4f62ae63b00e33 91-97,99-101,103-107
+  s_2d7f771be82d6c::t_f8a64a33b4f7e5 157-160,162-163,171,177,186
+  s_2d7f771be82d6c::t_03ef00f8373152 751-754,757-758
+  s_2d7f771be82d6c::t_bed93791768491 1-90,98,102,108-156,161,164-170,172-176,178-185,187-274,277-280,303-727,740-750,755-756,759-764,768,771,773,778-793,796-810,813-825
+  s_2d7f771be82d6c::t_e026009ffffbd4 811-812
+  s_2d7f771be82d6c::t_7e6e7b1322988a 728-739
+public/lab/30-collision.html
+  s_648ec0904c663a::t_ea73dcdfb4c7cc 6
+  s_5ad8c0ebc964da::t_0909265dda8253 455-459,462
+  s_648ec0904c663a::t_0ab0aa084eadd0 105
+  s_dbf81d148ca48e::t_1c671df12e35ad 1-5,7-104,106-195,198-199,203,206-207,211-454,460-461,463-532
+  s_5ad8c0ebc964da::t_371a8dbf59c210 196-197,200-202,204-205,208-210
+src/app/film/page.tsx
+  s_648ec0904c663a::t_efd646de5909ef 1-7
+public/lab/skills-pm.html
+  s_648ec0904c663a::t_f4e025f8a063ec 1-21
+public/lab/33-ax-era.html
+  s_c0ad8445475d69::t_4a3c65f8c4a6cd 465-468,481,491,503-504,514
+  s_c0ad8445475d69::t_89750b663e4ebb 178-179
+  s_c0ad8445475d69::t_f76fe1d68a84a5 298-299,301-325,327-341
+  s_c0ad8445475d69::t_aa14f307a55887 90-91
+  s_c0ad8445475d69::t_df68288d4b70ef 128
+  s_c0ad8445475d69::t_70cbd124f18705 117
+  s_c0ad8445475d69::t_9b1c738400fbf4 135-137,140
+  s_c0ad8445475d69::t_4dadf4e240bf28 347-351,379-382
+  s_c0ad8445475d69::t_84c84ea0e91520 523
+  s_c0ad8445475d69::t_1c98a0ea409116 264-284
+  s_362c4618c0af8e::t_4aaccc1316507a 1-89,92-116,118-127,129-134,138-139,141-177,180-263,285-297,300,326,342-346,352-378,383-388,395,397-398,401-402,404,406-410,412,424-427,431-439,441,444-464,469-480,482-490,492-502,505-513,515-522,524-531,534-535,538-544,547-550,552-566
+  s_c0ad8445475d69::t_8cbc745b82ddfe 389-394,396,399-400,403,405,411,413-423
+  s_c0ad8445475d69::t_842e7158536f64 428-430,440,442-443
+  s_c0ad8445475d69::t_0aa4399f2c7b00 532-533,536-537,545-546,551
+src/scenes/registry.ts
+  s_648ec0904c663a::t_760f7759cfc076 46
+  s_648ec0904c663a::t_94bc7eb714eb1e 49
+  s_648ec0904c663a::t_86c9af2df3b5cf 48
+  s_648ec0904c663a::t_37c8ba3d2f65dd 45
+  s_648ec0904c663a::t_b82368b21dc3f4 44
+public/lab/26-graphrag.html
+  s_c117aad5e9ccfe::t_d3031e298ed462 6,8-35,37-39,41-88,92-101,104-107,109-112,115-116,119-127,129,131-132,134-265,268-276,278,280-296,299-315,320-342,344-350,353-370,372-412,416-425,427-438,440-504,506,510-528,530-531,534,536,539
+public/lab/13-radar-sonar.html
+  s_8f954b2faecccd::t_d3d271870b79f7 297-298
+  s_8f954b2faecccd::t_a2e73617675796 287
+  s_8f954b2faecccd::t_ea6af4a4cbdba0 6
+  s_8f954b2faecccd::t_4889cad832b7c8 358
+public/lab/_gallery.css
+  s_648ec0904c663a::t_e0a8e36c56611f 1-57
+src/components/film/Film.tsx
+  s_648ec0904c663a::t_061af0f8b9caca 266-288
+  s_648ec0904c663a::t_bf9650c58437e6 7,9,19-24,30-38,40,43,45-46,53,55,62,66-70,72,77-78,80-85,87-94,100-108,110-113,119,123,127,131-132,149,159,164-166,170-174,180,204,216-219,224,260,299,302,307-308,317,319,336
+  s_648ec0904c663a::t_8ede5c7eadc916 242-244,246-251
+  s_648ec0904c663a::t_50fcc800f20800 309
+  s_648ec0904c663a::t_c0506e1d557e84 74-75
+  s_648ec0904c663a::t_40e5f484b87bcc 96-98
+  s_648ec0904c663a::t_da34a2930267de 10-18
+  s_648ec0904c663a::t_2a9434c1ea689e 59
+  s_648ec0904c663a::t_d58f6259da1f98 4
+  s_648ec0904c663a::t_d9fa25d2eb7f1b 160
+  s_648ec0904c663a::t_5fef3f8a916c45 8,28,39,168-169,176,178-179,182,185,193,198-203,205-213,300-301
+  s_648ec0904c663a::t_744bbe8d319d91 114-117,135-136
+  s_648ec0904c663a::t_14067fdf1e74b5 264-265
+  s_648ec0904c663a::t_27997e82b46aa4 151-154,156-158
+  s_648ec0904c663a::t_c7ad725d2faacb 137-139
+  s_648ec0904c663a::t_1f19c39a8416cf 220
+public/lab/23-agent-governance.html
+  s_33294c3b609242::t_54e9709bd47ea4 89,92-93
+  s_33294c3b609242::t_03576bf08c4457 51
+  s_33294c3b609242::t_814e373ccbf45e 219
+  s_33294c3b609242::t_b3256e8f50f2d5 533-544
+  s_33294c3b609242::t_374f62b8161ffb 6
+  s_33294c3b609242::t_95c3ed015e23a6 48
+  s_33294c3b609242::t_f485e80af13b60 103-104
+  s_33294c3b609242::t_bbf1c656aa14c3 132
+  s_33294c3b609242::t_73f6c37d64c4d5 77-78
+  s_33294c3b609242::t_346b8807aebf2f 246-247
+  s_33294c3b609242::t_c25a400ab07a9f 235
+  s_33294c3b609242::t_205f70b3832c97 308-309
+  s_33294c3b609242::t_382e68891e0998 572-573,575-578
+src/components/film/acts.ts
+  s_648ec0904c663a::t_e8919f0784e1e5 3-14,18,22-40,44-46,49,53-56,59-60,62-63
+  s_648ec0904c663a::t_069f117897c04d 1-2,42,51
+public/lab/16-robot-pendant.html
+  s_9ffca596b6a802::t_98125b62207cd3 6
+  s_9ffca596b6a802::t_b35a39aab221e2 32-35
+  s_9ffca596b6a802::t_ccdb031285f2ae 635
+  s_9ffca596b6a802::t_99786af7fe1031 733-734
+public/lab/skills-infra.html
+  s_648ec0904c663a::t_37dbff5cedd796 1-22
+public/lab/_gallery.js
+  s_648ec0904c663a::t_875fa1cbf3e799 1-41
+next.config.ts
+  s_648ec0904c663a::t_f263f8063a728b 4,9-12
+  s_4e7426b94faff2::t_ec31d5848ed6c5 5-7
+public/lab/37-cross-domain.html
+  s_cb3f5b0c9b69e2::t_0bc9f79040ce72 1-204,206-525
+  s_cb3f5b0c9b69e2::t_986362d3ccb905 205
+public/lab/15-scada-hmi.html
+  s_8f954b2faecccd::t_7d447fa277b138 100-101
+  s_8f954b2faecccd::t_305b962dba8b69 394-395
+  s_8f954b2faecccd::t_c95d75e42e5e2a 604-605
+  s_8f954b2faecccd::t_9ff0c13dcb4815 772-773
+  s_8f954b2faecccd::t_98eb64cc9d12ed 1319
+  s_8f954b2faecccd::t_dd26baebbf9b41 715
+  s_8f954b2faecccd::t_bab3c73fe85f9f 6
+  s_8f954b2faecccd::t_b9e0117e593bda 694
+  s_8f954b2faecccd::t_f96979ee83bf8b 668
+  s_8f954b2faecccd::t_021a89afc59bdc 570
+  s_8f954b2faecccd::t_6eda777c3a9f10 855-856
+  s_8f954b2faecccd::t_46eb95f5c5248c 877
+  s_8f954b2faecccd::t_d238958ea69c4f 942
+  s_8f954b2faecccd::t_bf7ebd8152500b 956-967
+  s_8f954b2faecccd::t_5e711f9450934e 390
+  s_8f954b2faecccd::t_57683b9e6eef6a 700
+  s_8f954b2faecccd::t_4023e9927cbade 1297
+public/lab/28-gap-reality.html
+  s_f8a781b182d459::t_1dad21d84362ff 1-213,215-395
+  s_f8a781b182d459::t_9e787b0d86fa54 214
+public/lab/03-pipeline-dag.html
+  s_1e824114589a44::t_5fa0909d483f9b 6
+  s_1e824114589a44::t_53cb44deece7a0 244
+src/components/resume/ResumeDoc.tsx
+  s_2d7f771be82d6c::t_43c65986362d9c 96-97
+  s_2d7f771be82d6c::t_5a06f5043abb39 130-145
+  s_2d7f771be82d6c::t_152c201551c002 48-52,61,69
+  s_2d7f771be82d6c::t_377a095dcea300 258
+  s_2d7f771be82d6c::t_faf0801995f8cb 93-95
+  s_2d7f771be82d6c::t_7d5f8d43255338 1,3
+  s_2d7f771be82d6c::t_607b05ac005954 53-60,62-65
+  s_2d7f771be82d6c::t_10fc4fc2fe7711 83-85
+  s_2d7f771be82d6c::t_86072a876c2b13 2
+  s_4e7426b94faff2::t_ade56d9850dde1 4-47,66-68,70-82,86-92,98-129,146-257,259-263
+src/app/globals.css
+  s_648ec0904c663a::t_32e88d2e5448f3 248-275
+  s_2d7f771be82d6c::t_a6d049e0d2d7dc 359-369
+  s_648ec0904c663a::t_41b08f6dd9237a 204,206-212,214,228,246-247
+  s_2d7f771be82d6c::t_5e0b5dc779f0da 463-483
+  s_648ec0904c663a::t_87afc9dd9fdc4f 114-127,129-139,145-148
+  s_648ec0904c663a::t_8ca92ce5bacf39 57
+  s_648ec0904c663a::t_2cff9ac810a2a7 58,63,66-68,73,75
+  s_648ec0904c663a::t_f950185f244758 79-83,88,90
+  s_648ec0904c663a::t_3d37fe7fb95f0e 16,43-48,50-56,59-62,64-65,69-72,74,76-78,91-96,98-113,128,149-157,161,170-171,173,179,183,188-189,191,197-198
+  s_648ec0904c663a::t_69c24c45a8b03e 140-144
+  s_648ec0904c663a::t_3f014ac448532e 205,213,215-219,221-223,225,227,229-242
+  s_2d7f771be82d6c::t_b26e7a3127deb9 338-342,344-347,349-358
+  s_648ec0904c663a::t_d08995ef25e10f 158-160,162-169,172,174-178,180-182,184-187,190,192,194-195,199-202
+  s_648ec0904c663a::t_50d9e2a41992a5 84-87,89
+  s_648ec0904c663a::t_46cfa26929fa49 97
+  s_2d7f771be82d6c::t_e23644081ea830 410,419-420,426-428
+  s_4e7426b94faff2::t_1d67b825775d53 276-337,343,348,370-407,451-462,484-596,623,627-630
+  s_2d7f771be82d6c::t_48fd4549db02fe 408-409,411-418,421-425,429-450
+  s_2d7f771be82d6c::t_a1ce6c076cb2db 624-626
+  s_2d7f771be82d6c::t_07c0f6c97fd859 597-620,622
+public/lab/07-gcode-printer.html
+  s_880ed07549838b::t_ffbcc9d6d47a35 96
+  s_880ed07549838b::t_fe7a428a9bb12a 205-206
+  s_880ed07549838b::t_46ac9e9ff729ef 190
+  s_880ed07549838b::t_96d37573f07eef 270
+  s_880ed07549838b::t_f03f45a5ad8e7e 212,214
+  s_880ed07549838b::t_b3de440c22d31c 160-161
+  s_880ed07549838b::t_7b181a02d10df7 62
+  s_880ed07549838b::t_a34932d9a84fef 317
+  s_880ed07549838b::t_4838a4e044e5d7 306-307
+  s_880ed07549838b::t_cda8d6f53f9698 55
+  s_880ed07549838b::t_1bd95b815b5b53 236-237
+  s_880ed07549838b::t_4c337a423924eb 465-467
+  s_880ed07549838b::t_0d0689ec23e691 878
+  s_880ed07549838b::t_089497a1e8f70a 255
+  s_880ed07549838b::t_c11b5f8e80992a 6
+  s_880ed07549838b::t_235194969cdc51 242,244
+  s_880ed07549838b::t_0f4eaea80a9506 436,438-449
+  s_880ed07549838b::t_2218d42f1ac798 424
+  s_880ed07549838b::t_a485fe440eff6d 113
+  s_880ed07549838b::t_39c87dca852952 258
+  s_880ed07549838b::t_ace10b97439132 209
+  s_880ed07549838b::t_f186454d7b70ab 251
+  s_880ed07549838b::t_63060733ccac56 175
+  s_880ed07549838b::t_e8a05e6e2a6a1b 183
+  s_880ed07549838b::t_571be6bf7fe11b 371-372
+  s_880ed07549838b::t_dece7da50c8acb 105
+  s_880ed07549838b::t_a19f834e3c22d2 147-148
+  s_880ed07549838b::t_ae70e4ff4f0915 430,433
+  s_880ed07549838b::t_b8df2cbeda4c0b 1234
+  s_880ed07549838b::t_48a1a5a6644e07 202
+  s_880ed07549838b::t_aa51b20707b567 887
+  s_880ed07549838b::t_7a41f27ff56068 228
+  s_880ed07549838b::t_d7e7d5bdc20df0 414-415
+public/lab/09-oscilloscope.html
+  s_4fde780c695961::t_2e3278e097bda5 32-36
+  s_4fde780c695961::t_beb62e7e73ec3b 248-264
+  s_4fde780c695961::t_3c72157f52b4da 6,8-10,14-31,41,49,51,53-54,56,66,70-71,73,75,77-78,81-83,85,90,99-101,105-106,108,110-112,124-125,127-128,132-134,136,142,144,147,154-156,159-164,166-167,170-172,174-178,182-183,186-189,191,194,196-200,204-205,209,211-214,216,228,232-233,237-239,246,268,270-271,275-276,280,283-285,287,292,295-296,299-300,305,307,309,328,330,332-333,337-356,359-367,373,375-376,383-384,390,400,403-405,408-437,439-441,444-448,450-451,453-476,478-479,481-485,488-493,502,504,506-507,509,512-516,519,526-539,541-542,544-551,553-554,556-559,562-589,591,595-610,613-616,619-631,635-636,640-644,646,650-665,668-677,679-688,690-692,695-697,699-711,714-718,720-730,732-740,742,746-747,749,752,758,760,762-763,786-799,803-804,806-823,828-830,832-836,840-843,845-855,858-873,877,880-886,890,1007-1028,1030-1044,1046-1079,1081-1084,1086-1088,1090-1091,1093-1105,1107-1111,1113-1146,1149-1160,1162-1189,1192-1229,1232-1263,1265,1268-1271,1273-1277,1279,1283-1285,1289,1291,1294,1298-1301,1303-1304,1307-1313,1315,1317-1322,1325-1337,1339-1340,1342-1344,1348,1350,1352-1359,1363,1366-1368,1371-1374
+  s_4fde780c695961::t_dba0118711ce0d 689
+  s_4fde780c695961::t_3a6419f30c7497 93-95
+  s_4fde780c695961::t_39e0697e579c51 486-487,494-500,503,505,510-511,517-518,520-525
+  s_4fde780c695961::t_0539a0241c2540 698
+  s_4fde780c695961::t_4cb3dd2752adb0 311-312,315-316,319-320,323-324
+  s_4fde780c695961::t_87e2ab2e3be067 480
+  s_4fde780c695961::t_a48be05725231c 678
+  s_4fde780c695961::t_8d7a0402983a9f 540
+  s_4fde780c695961::t_0ecb25519bc655 402
+  s_4fde780c695961::t_589be55592bb07 741,745,748,751,753,759,761,765-785
+  s_4fde780c695961::t_8ffc872c8370e1 1281
+  s_4fde780c695961::t_7e7b3464a61bd4 1369
+  s_4fde780c695961::t_093b9ce808bbfd 278-279,281-282
+  s_4fde780c695961::t_dbd89ddd79bee8 891-905,907-911,914-947,950-963,966-993,995-1002,1004-1006
+  s_4fde780c695961::t_b91d65b7c61e31 1080
+  s_4fde780c695961::t_a3c1fa1add1d0a 719,731
+public/lab/25-decision-os.html
+  s_b71dd884ba83cb::t_a97b7afc2ca626 522-523
+  s_b71dd884ba83cb::t_c49540cc53ceb0 6
+public/lab/36-bridge-experts.html
+  s_8eb317d934034e::t_3afe6ac81758ed 1-469
+public/lab/20-instrument-rack.html
+  s_b71dd884ba83cb::t_f6b8d75ab682f2 292-293
+  s_b71dd884ba83cb::t_93c2e1013dfcc9 498
+  s_b71dd884ba83cb::t_539ff4903c9ac1 462
+  s_b71dd884ba83cb::t_066e0a0afa03a6 309
+  s_b71dd884ba83cb::t_030c22d87d384f 6
+public/lab/skills-pkm.html
+  s_648ec0904c663a::t_6d022bfd77cc8a 1-19
+src/app/resume/page.tsx
+  s_4e7426b94faff2::t_97cacb662cc20a 1-18
+public/lab/22-db-architecture.html
+  s_5c1f6a41ab9244::t_5d22abce4e43ea 204
+  s_5c1f6a41ab9244::t_69e1401ebdb72c 326
+  s_5c1f6a41ab9244::t_0a7db7612d9daa 570
+  s_648ec0904c663a::t_bde94cdf2045e5 573,1439,1725,1808
+  s_5c1f6a41ab9244::t_a26578eaf543af 250
+  s_5c1f6a41ab9244::t_de461d3a5d5cdf 380
+  s_5c1f6a41ab9244::t_0b26c5fdcbad47 574
+  s_5c1f6a41ab9244::t_6d96db0f5380c8 1522-1532,1534-1536
+  s_5c1f6a41ab9244::t_c3f20146869e1d 6
+  s_5c1f6a41ab9244::t_8c1d9363099109 563
+public/lab/05-bios-boot.html
+  s_1e824114589a44::t_110d7291ca5b91 290
+  s_1e824114589a44::t_f6e2e4790ffcf2 235
+  s_1e824114589a44::t_5def45d93a7431 263,265-267
+  s_1e824114589a44::t_18d657e910c4b9 6
+  s_1e824114589a44::t_e74bfa56106a04 213-214
+  s_1e824114589a44::t_2f67943c52d22a 280
+public/lab/32-the-connector.html
+  s_b4f5bb60fad34a::t_704418c3e936a8 1-5,7-184,188-483
+  s_648ec0904c663a::t_5b8fb59bb90ad6 6
+  s_b4f5bb60fad34a::t_b93dcd6c1f82b6 185-187
+.gitignore
+  s_648ec0904c663a::t_58eb232eb5ef33 34-42
+  s_4e7426b94faff2::t_856254406a4727 33
+public/lab/38-ending-catchphrase.html
+  s_bbe0af50377897::t_c83710616ba5f0 315,319-323
+  s_bbe0af50377897::t_ba095e3c10b956 204-207
+  s_bbe0af50377897::t_2b36269cf783fc 1-203,208-314,316-318,324-333
+src/components/resume/PretextHeading.tsx
+  s_2d7f771be82d6c::t_b320c8d5018726 36-38
+  s_2d7f771be82d6c::t_f984d1ddfd4fff 1-35,39-209
+public/lab/01-mes-console.html
+  s_109edd7adec743::t_6426fc20672f9e 278-279
+  s_109edd7adec743::t_14d7b87cdf4c17 254-255
+  s_109edd7adec743::t_34771415d14b41 856,870
+  s_109edd7adec743::t_5ac62b61747d57 436-437
+  s_109edd7adec743::t_e6ad76494d408c 6
+  s_109edd7adec743::t_bbd3b132920f21 289
+  s_109edd7adec743::t_8197b0e00b9af3 259
+  s_109edd7adec743::t_fc88cd83300586 158
+  s_109edd7adec743::t_f405b745d98598 274-275
+public/lab/19-pid-scheme.html
+  s_b71dd884ba83cb::t_49758ddd3edabf 200
+  s_b71dd884ba83cb::t_6a00ec4e65d051 632
+  s_b71dd884ba83cb::t_5436d621e6e7ec 6
+  s_b71dd884ba83cb::t_00373aab15d8ba 197
+  s_b71dd884ba83cb::t_697f790ff572fe 635
+public/lab/31-cost-cascade.html
+  s_4c89def40933a4::t_39d42f2c223ea5 571-574,576-582
+  s_4c89def40933a4::t_d4d966b73caf10 1-570,575,583-602
+public/lab/skills.html
+  s_648ec0904c663a::t_5a7a90c852f99a 22
+  s_648ec0904c663a::t_ab782490246ec8 1-21,23-28
+public/lab/34-field-expert.html
+  s_d950ef18463003::t_bb352f7f5599c4 4-22,24-139,143-166,168-175,177-178,180-183,188-239,243-273,276-277,279-349,351-373,375-418,420-433
+public/lab/11-weld-thermal.html
+  s_686300bc813a55::t_0bb676eef93bb4 448-449
+  s_686300bc813a55::t_a8efdd9c0281e8 754-757,763-769
+  s_686300bc813a55::t_249f9125017ea0 816-862
+  s_686300bc813a55::t_b0045bca7b65ed 1124
+  s_686300bc813a55::t_0159075ec253cd 517
+  s_686300bc813a55::t_1165e3aab37f44 6
+  s_686300bc813a55::t_aebbb6590198fd 255-256
+  s_686300bc813a55::t_db4a33cc401fe4 388-390,393-396,399-402,405-408,411
+  s_686300bc813a55::t_20f519db6667d1 416-447,450-476
+  s_686300bc813a55::t_76df3e98445397 604-606,609,613,616,618-619,622,624-626,628-630,632,635,637,639
+  s_686300bc813a55::t_72db8280281bc0 294
+  s_686300bc813a55::t_87689ece631b57 531-532,537-543
+  s_686300bc813a55::t_5420767c944826 720-721,725
+  s_686300bc813a55::t_368356574ba288 280-281,284
+tsconfig.json
+  s_4e7426b94faff2::t_fc18212facbf2b 4-8,20-24,26-31,34-37,40-45
+public/lab/12-cmm-metrology.html
+  s_00c18abcd55693::t_58c3caea2ed608 6,8-9,23,25-29,48-58,88,93-94,99-100,103,109-114,122-123,129,131-132,136-137,141-142,146,149,151,166,170,174,177,184-185,190,192,195,202,206,216-217,223,231,241-242,245,247,249,253,255-257,259-261,266,268-273,275,279,281,285,289-290,293-295,299,308,312-314,317,319-321,327,330-331,333-334,338,342-343,356-357,364-368,371-374,376-379,381-388,390-399,404-415,430-437,441-456,458-474,477-478,480-483,485-491,493,495-510,512-515,517,519-551,553-649,651-670,673-688,692,699,711,716,726,731,733-736,778-780,791-803,808,810,813-821,823-846,850-855,857,859,861,864-865,869-909,911,914,917,919,921-923,925,929-931,936,938-941,943,954,962-968,970-971,974,979-987,989-994,997-998,1000,1005
+src/app/page.tsx
+  s_648ec0904c663a::t_07abe3d3d29f9f 1,3-4,6
+public/lab/skills-process.html
+  s_648ec0904c663a::t_ae7d04d2ccc0d0 1-25
+public/lab/06-digital-twin.html
+  s_1e824114589a44::t_d1ea47c0fcef32 385
+  s_1e824114589a44::t_0813d2b7cf9061 248
+  s_1e824114589a44::t_0e46289e99b605 354
+  s_1e824114589a44::t_93816ed800e18f 394
+  s_1e824114589a44::t_9ff43925347cb1 221
+  s_1e824114589a44::t_3858cf4c13c68b 891
+  s_1e824114589a44::t_70c739c876dae2 340
+  s_1e824114589a44::t_80f7f33b22bb23 365
+  s_1e824114589a44::t_0cfb17620e4867 374
+  s_1e824114589a44::t_be7606a017030d 6
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.5.8",
+  "base_commit_sha": "b0f36ba88894670c96069cbd9ca729ae95232cb9",
+  "prompts": {},
+  "sessions": {
+    "s_00c18abcd55693": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "d867d766-c5a9-4fec-b237-0057fea174d7",
+        "model": "claude-opus-4-8"
+      },
+      "human_author": "Yangha Park <davidpark@Yangha-Park-MacBook-Pro14.local>"
+    },
+    "s_109edd7adec743": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "4efa70a7-59a4-4cf4-bc10-383eeeaf8b83",
+        "model": "claude-sonnet-4-6"
+      },
+      "human_author": "Yangha Park <davidpark@Yangha-Park-MacBook-Pro14.local>"
+    },
+    "s_1e824114589a44": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "ab9f4c06-6e56-4861-99d5-23969b4918f1",
+        "model": "claude-sonnet-4-6"
+      },
+      "human_author": "Yangha Park <davidpark@Yangha-Park-MacBook-Pro14.local>"
+    },
+    "s_2d7f771be82d6c": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "aeb8e6a6-cc74-4ee0-a361-b13f60f14c01",
+        "model": "claude-opus-4-8"
+      },
+      "human_author": "Yangha Park <davidpark@Yangha-Park-MacBook-Pro14.local>"
+    },
+    "s_33294c3b609242": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "9fa3d218-e610-4662-a843-02ae95a87cea",
+        "model": "claude-opus-4-8"
+      },
+      "human_author": "Yangha Park <davidpark@Yangha-Park-MacBook-Pro14.local>"
+    },
+    "s_362c4618c0af8e": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "559ce699-f016-4e6c-9eee-360ada5308d3",
+        "model": "claude-opus-4-8"
+      },
+      "human_author": "Yangha Park <davidpark@Yangha-Park-MacBook-Pro14.local>"
+    },
+    "s_40e21e723ab9e8": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "4015b4c7-5140-40ca-bd1b-d70226a0f932",
+        "model": "claude-opus-4-8"
+      },
+      "human_author": "Yangha Park <davidpark@Yangha-Park-MacBook-Pro14.local>"
+    },
+    "s_4c89def40933a4": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "4b3a9aad-568a-4fd8-a8e8-9956f39e0edc",
+        "model": "claude-opus-4-8"
+      },
+      "human_author": "Yangha Park <davidpark@Yangha-Park-MacBook-Pro14.local>"
+    },
+    "s_4e7426b94faff2": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "760ff39e-75c1-4afc-8209-30187686ed89",
+        "model": "claude-opus-4-8"
+      },
+      "human_author": "Yangha Park <davidpark@Yangha-Park-MacBook-Pro14.local>"
+    },
+    "s_4f8b1ff8663a3b": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "1333f4cf-6bf6-4e6f-8228-c4675401918a",
+        "model": "claude-opus-4-8"
+      },
+      "human_author": "Yangha Park <davidpark@Yangha-Park-MacBook-Pro14.local>"
+    },
+    "s_4fde780c695961": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "547c5891-49bd-4ffb-9dd1-56e7edad5c61",
+        "model": "claude-opus-4-8"
+      },
+      "human_author": "Yangha Park <davidpark@Yangha-Park-MacBook-Pro14.local>"
+    },
+    "s_5ad8c0ebc964da": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "a7b20184-f2e6-4349-af1d-3537ac778dfe",
+        "model": "claude-sonnet-4-6"
+      },
+      "human_author": "Yangha Park <davidpark@Yangha-Park-MacBook-Pro14.local>"
+    },
+    "s_5c1f6a41ab9244": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "12ee592f-3cd1-4ee1-b8cb-195d7c09ff84",
+        "model": "claude-sonnet-4-6"
+      },
+      "human_author": "Yangha Park <davidpark@Yangha-Park-MacBook-Pro14.local>"
+    },
+    "s_648ec0904c663a": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "65cb080a-1154-4083-adec-55c66e15afd4",
+        "model": "claude-opus-4-8"
+      },
+      "human_author": "Yangha Park <davidpark@Yangha-Park-MacBook-Pro14.local>"
+    },
+    "s_686300bc813a55": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "512d0e54-e01d-4949-9ced-e55ed507e895",
+        "model": "claude-opus-4-8"
+      },
+      "human_author": "Yangha Park <davidpark@Yangha-Park-MacBook-Pro14.local>"
+    },
+    "s_76a38f8558895d": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "e65b5d56-678f-4706-b234-26f0efb7c0ec",
+        "model": "claude-opus-4-8"
+      },
+      "human_author": "Yangha Park <davidpark@Yangha-Park-MacBook-Pro14.local>"
+    },
+    "s_880ed07549838b": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "d2bcbc36-517d-43d7-aabf-5047cea28051",
+        "model": "claude-sonnet-4-6"
+      },
+      "human_author": "Yangha Park <davidpark@Yangha-Park-MacBook-Pro14.local>"
+    },
+    "s_8b45f1277d482f": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "ff7d734f-9b68-4d46-8b76-4ccbd5b34423",
+        "model": "claude-opus-4-8"
+      },
+      "human_author": "Yangha Park <davidpark@Yangha-Park-MacBook-Pro14.local>"
+    },
+    "s_8eb317d934034e": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "b789e744-8c87-4af5-af3d-cf61251b054e",
+        "model": "claude-opus-4-8"
+      },
+      "human_author": "Yangha Park <davidpark@Yangha-Park-MacBook-Pro14.local>"
+    },
+    "s_8f954b2faecccd": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "2ed9e387-04df-40ad-99ee-d006cf1e9cac",
+        "model": "claude-sonnet-4-6"
+      },
+      "human_author": "Yangha Park <davidpark@Yangha-Park-MacBook-Pro14.local>"
+    },
+    "s_9ffca596b6a802": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "5f5185f9-73cb-471a-9e09-92d5f45c020b",
+        "model": "claude-sonnet-4-6"
+      },
+      "human_author": "Yangha Park <davidpark@Yangha-Park-MacBook-Pro14.local>"
+    },
+    "s_b4f5bb60fad34a": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "b24c2a14-a959-4286-9d7b-c5f629b61b17",
+        "model": "claude-opus-4-8"
+      },
+      "human_author": "Yangha Park <davidpark@Yangha-Park-MacBook-Pro14.local>"
+    },
+    "s_b71dd884ba83cb": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "dd3c76ec-6fe8-49f8-8f24-4c221ac8b472",
+        "model": "claude-sonnet-4-6"
+      },
+      "human_author": "Yangha Park <davidpark@Yangha-Park-MacBook-Pro14.local>"
+    },
+    "s_bbe0af50377897": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "034b3ab6-1781-44fb-bc67-78e7f7b7fc70",
+        "model": "claude-opus-4-8"
+      },
+      "human_author": "Yangha Park <davidpark@Yangha-Park-MacBook-Pro14.local>"
+    },
+    "s_c0ad8445475d69": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "fd189d6e-107f-4798-aabb-cd8c42602864",
+        "model": "claude-opus-4-8"
+      },
+      "human_author": "Yangha Park <davidpark@Yangha-Park-MacBook-Pro14.local>"
+    },
+    "s_c117aad5e9ccfe": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "e009f15f-8df0-4fde-8871-662b6c3424f5",
+        "model": "claude-opus-4-8"
+      },
+      "human_author": "Yangha Park <davidpark@Yangha-Park-MacBook-Pro14.local>"
+    },
+    "s_cb3f5b0c9b69e2": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "da0fb974-9378-4d22-843f-c61b5942bd78",
+        "model": "claude-opus-4-8"
+      },
+      "human_author": "Yangha Park <davidpark@Yangha-Park-MacBook-Pro14.local>"
+    },
+    "s_d950ef18463003": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "43cf049c-e423-4d8f-8573-2db5ac7e6fac",
+        "model": "claude-opus-4-8"
+      },
+      "human_author": "Yangha Park <davidpark@Yangha-Park-MacBook-Pro14.local>"
+    },
+    "s_dbf81d148ca48e": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "8e475544-8d2d-4f44-adaf-43cb966923be",
+        "model": "claude-opus-4-8"
+      },
+      "human_author": "Yangha Park <davidpark@Yangha-Park-MacBook-Pro14.local>"
+    },
+    "s_f8a781b182d459": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "c546dafb-072a-48d5-bd19-aaf270d19ab7",
+        "model": "claude-opus-4-8"
+      },
+      "human_author": "Yangha Park <davidpark@Yangha-Park-MacBook-Pro14.local>"
+    }
+  }
+}

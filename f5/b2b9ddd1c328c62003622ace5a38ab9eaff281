@@ -1,0 +1,24 @@
+src/components/film/acts.ts
+  s_3cec803542c8cc::t_e38bd620913ca6 49
+  s_3cec803542c8cc::t_a80b33383e3931 31-33
+src/compositions/index.ts
+  s_3cec803542c8cc::t_06ec55491b20a5 18
+  s_3cec803542c8cc::t_f0a3cc87d62919 39
+  s_3cec803542c8cc::t_752d128f81c988 25
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.5.7",
+  "base_commit_sha": "f5b2b9ddd1c328c62003622ace5a38ab9eaff281",
+  "prompts": {},
+  "sessions": {
+    "s_3cec803542c8cc": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "35c10f5f-48b0-4fa1-a7f3-45ab04f226a7",
+        "model": "claude-opus-4-8"
+      },
+      "human_author": "Yangha Park <davidpark@Yangha-Park-MacBook-Pro14.local>"
+    }
+  }
+}

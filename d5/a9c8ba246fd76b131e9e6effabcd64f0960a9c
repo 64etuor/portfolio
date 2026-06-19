@@ -1,0 +1,19 @@
+docs/react-port-plan.md
+  s_648ec0904c663a::t_835dc9f0e65d5c 1-95
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.5.8",
+  "base_commit_sha": "d5a9c8ba246fd76b131e9e6effabcd64f0960a9c",
+  "prompts": {},
+  "sessions": {
+    "s_648ec0904c663a": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "65cb080a-1154-4083-adec-55c66e15afd4",
+        "model": "claude-opus-4-8"
+      },
+      "human_author": "Yangha Park <davidpark@Yangha-Park-MacBook-Pro14.local>"
+    }
+  }
+}

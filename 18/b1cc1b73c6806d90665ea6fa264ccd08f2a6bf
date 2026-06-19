@@ -1,0 +1,73 @@
+tsconfig.json
+  s_648ec0904c663a::t_5e88695dadaaaa 37,40
+public/lab/_gallery.css
+  s_648ec0904c663a::t_a04a4d7a7dd781 44-47
+  s_648ec0904c663a::t_555e6101a4eb27 61-65
+src/components/landing/Landing.tsx
+  s_648ec0904c663a::t_317cd153900153 1-4,6,11-13,58-70,72-75,78-88,92-94,96,115,117-132,135,141,186-196,199-204
+  s_648ec0904c663a::t_9ebecf93292e02 89-91,97,99-101,103-104,108-111
+  s_648ec0904c663a::t_c3997476e40a8e 5
+  s_648ec0904c663a::t_8861c2bdceb23c 95,98,102,105-107,112-114,116
+  s_648ec0904c663a::t_21cca0388f7bda 205-207
+public/lab/_gallery.js
+  s_648ec0904c663a::t_ebd57c95efb3d3 1-5,31-32,36-47,50
+public/lab/16-robot-pendant.html
+  s_648ec0904c663a::t_6d85c0ca562278 1240
+  s_648ec0904c663a::t_a8f50d2e0d9184 1148-1164,1170
+src/app/globals.css
+  s_33b5d1e8ce3c6d::t_4ca44e4651a5b9 694
+  s_648ec0904c663a::t_93faf34e7e985d 205-246,259
+  s_33b5d1e8ce3c6d::t_04de8a60a8aa52 695-697
+  s_648ec0904c663a::t_94161e9c9e1327 247-258
+  s_33b5d1e8ce3c6d::t_57895025e28971 411-412
+  s_33b5d1e8ce3c6d::t_24eeaa8e218efc 464-466,468
+  s_33b5d1e8ce3c6d::t_68b543e8744911 489-491,495-502
+public/lab/07-gcode-printer.html
+  s_648ec0904c663a::t_7f81eccb64c070 856-871,876
+public/lab/17-gantt-cpm.html
+  s_648ec0904c663a::t_7c20fb2f97bf8b 38-41
+  s_648ec0904c663a::t_f60d708e4ae108 1170-1172
+next.config.ts
+  s_648ec0904c663a::t_45bd1bf3775d45 8-10
+src/components/resume/ResumeDragonHero.tsx
+  s_33b5d1e8ce3c6d::t_6c1d07d60f6c4b 1007-1009
+  s_33b5d1e8ce3c6d::t_16513abd42e777 725-729,733-745
+  s_33b5d1e8ce3c6d::t_a77bccdabd6284 1012-1016
+  s_33b5d1e8ce3c6d::t_dfe7df408359ac 912-913
+  s_33b5d1e8ce3c6d::t_8d2fd852084c81 985-987
+  s_33b5d1e8ce3c6d::t_9df970a2bfe240 234-246,251-253,255-273,276,278-325
+  s_33b5d1e8ce3c6d::t_0673bfc122c593 110-114
+  s_33b5d1e8ce3c6d::t_e840dd6f1f8d82 954-968
+  s_33b5d1e8ce3c6d::t_0fbf2d3cb575e9 472-492,494-498
+  s_33b5d1e8ce3c6d::t_2104af9ee3fafe 724,730-732,746
+  s_33b5d1e8ce3c6d::t_e7d966660bf083 387-396
+  s_33b5d1e8ce3c6d::t_9e22cdf2dbdbac 218-219
+  s_33b5d1e8ce3c6d::t_215deb52dc09c7 53
+  s_33b5d1e8ce3c6d::t_7e5917815656f3 995-997
+  s_33b5d1e8ce3c6d::t_547fce0af18679 217,226-233,247-250,254,274-275,277,326
+  s_33b5d1e8ce3c6d::t_a34d3b25a098c5 54-59
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.5.8",
+  "base_commit_sha": "18b1cc1b73c6806d90665ea6fa264ccd08f2a6bf",
+  "prompts": {},
+  "sessions": {
+    "s_33b5d1e8ce3c6d": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "f8824ec1-c50e-41d2-a8f5-65951d2b5999",
+        "model": "claude-opus-4-8"
+      },
+      "human_author": "Yangha Park <davidpark@Yangha-Park-MacBook-Pro14.local>"
+    },
+    "s_648ec0904c663a": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "65cb080a-1154-4083-adec-55c66e15afd4",
+        "model": "claude-opus-4-8"
+      },
+      "human_author": "Yangha Park <davidpark@Yangha-Park-MacBook-Pro14.local>"
+    }
+  }
+}

@@ -1,0 +1,514 @@
+src/scenes/29-lost-in-translation/Scene.tsx
+  s_152274de1e0482::t_5f273c91f34648 1-377
+src/scenes/sonar-waterfall/Scene.tsx
+  s_abb50d3a1334b7::t_a5ab41050c3ebe 1-645,650-730
+  s_abb50d3a1334b7::t_c092488f10d41f 646-649
+src/scenes/db-architecture/Scene.tsx
+  s_152274de1e0482::t_88fc18fefdb79a 1-35,37,40-45,51-64,72-458,460-463,466-480,482-502,505-506,513-599,601-620,622-669,671-681,683-735,743-811,813-814,816-818,820-825,827,829-937,939-1013,1015-1086,1103,1105-1437
+  s_152274de1e0482::t_6e5976f21c71c7 46-50
+  s_152274de1e0482::t_46dbf673fe9d1b 510
+  s_152274de1e0482::t_41ae57ae87cd31 682
+  s_152274de1e0482::t_e5c0033e16898e 481
+  s_152274de1e0482::t_21010aa5cc0add 736-742
+  s_152274de1e0482::t_d45ce7efe813b5 503-504
+  s_152274de1e0482::t_5e31ad812379a6 507-509,511-512
+  s_152274de1e0482::t_760cdda99c6c9f 812,815,819,826,828
+  s_152274de1e0482::t_efe7be683b2018 65-71
+  s_152274de1e0482::t_ad0101aa12b80d 1014
+  s_152274de1e0482::t_a9de37fad5946a 36,38-39
+  s_152274de1e0482::t_4e6054d3aa7ce0 600
+  s_152274de1e0482::t_fe539d82d0f428 1087-1102,1104
+  s_152274de1e0482::t_74c081273622f5 938
+  s_152274de1e0482::t_dd01ebec677cc6 621
+  s_152274de1e0482::t_ddc826afb9c006 670
+  s_152274de1e0482::t_bbe3705ffbc23d 459,464-465
+src/scenes/ide-coding/scene.module.css
+  s_88ccaa5599b322::t_caad8596389c46 410
+  s_88ccaa5599b322::t_01a2f58d306454 1-409,411-785
+src/scenes/graphrag/scene.module.css
+  s_152274de1e0482::t_22cfc092eccd2e 1-156
+src/scenes/_host/raf.ts
+  s_152274de1e0482::t_852cc30b35ae61 1-52
+next.config.ts
+  s_152274de1e0482::t_8669418f161181 12-16
+src/scenes/pid-scheme/scene.module.css
+  s_152274de1e0482::t_88969f8d1cc616 1-391,393-394,396-403,405-407,409-410,412-453
+  s_152274de1e0482::t_829601007c281f 392,395,404,408,411
+src/scenes/weld-thermal/scene.module.css
+  s_375e287ada17fb::t_962140f69c8127 1-722
+src/scenes/digital-twin/Scene.tsx
+  s_152274de1e0482::t_6a7080695bce83 877-888,891,893
+  s_152274de1e0482::t_3a158e467bb236 1061
+  s_152274de1e0482::t_edaac22c0257e1 251
+  s_152274de1e0482::t_5a5efa29f024de 72-83
+  s_152274de1e0482::t_449baadb678c2d 350-352
+  s_152274de1e0482::t_08bdf4c1726586 1-16,21-24,30-60,67-71,84-134,136-153,155-156,158-210,223,225,228,230-245,247-250,252-265,269-280,282-288,290-292,294-295,301,305-312,314-316,318,321-325,329-335,341-342,345,347-349,353-357,363-364,366-367,371-384,386-390,394-395,398-405,410-411,425-428,432-436,439,444-446,451-453,455-456,459-460,463,469,471,477,479-481,483,486-488,490-493,495-499,501,503-504,506,508-511,513-514,518,521-525,529-532,534-536,538-540,542-544,546-547,554-555,557-558,561-563,566-567,569-572,574-577,579-592,594-596,602-604,608,613-615,618-624,627-630,633-636,638-640,643-644,646,648-649,651-653,656-667,669-673,676-682,686-687,690-691,693-696,698-699,702-703,705-710,712-715,717-729,732-733,738-739,741,743-752,756-757,760,762-765,767-770,772-779,782-793,796-803,806-813,822-824,827-829,831-832,835-837,866-876,889-890,892,894-990,993-1026,1028-1060,1062-1090
+  s_152274de1e0482::t_f89f03235b3f2c 61-66
+  s_152274de1e0482::t_9d917b7236d0d8 25-29
+  s_152274de1e0482::t_e4a6e347aa7b41 830,833-834
+  s_152274de1e0482::t_61de2bfff6ef9c 683-685
+  s_152274de1e0482::t_a7ee4d60880c56 17-20,135,154,157,211-222,224,226-227,229,246,266-268,281,289,293,296-300,302-304,313,326-328,336-340,343-344,346,358-362,365,368-370,385,391-393,396-397,406-409,412-424,429-431,437-438,440-443,447-450,454,457-458,461-462,464-468,470,472-476,478,482,484-485,489,494,500,502,505,507,512,515-517,519-520,526-528,533,537,541,545,548-553,556,559-560,564-565,568,573,578,593,597-601,605-607,609-612,616-617,625-626,631-632,637,641-642,645,647,650,654-655,668,674-675,688-689,692,697,700-701,704,711,716,730-731,734-737,740,742,753-755,758-759,761,766,771,780-781,794-795,804-805,991-992
+  s_152274de1e0482::t_069e17bf521759 814-821,825-826
+  s_152274de1e0482::t_5c10c559c67be7 838-865
+  s_152274de1e0482::t_7c4d037a8fac58 317,319-320
+  s_152274de1e0482::t_c778e9973847ff 1027
+src/scenes/robot-pendant/scene.module.css
+  s_152274de1e0482::t_e3f083a7c356ab 1-1864
+src/scenes/33-ax-era/Scene.tsx
+  s_152274de1e0482::t_98b88f2c7bdff1 155,158
+  s_152274de1e0482::t_fa56187fb71927 274
+  s_152274de1e0482::t_d82e40874beb27 233-234
+  s_152274de1e0482::t_2c23d49ceaf9a8 1-154,156-157,159-232,235-273,275-525
+src/scenes/05-bios-boot/scene.module.css
+  s_152274de1e0482::t_23f0a1d830d213 4
+  s_152274de1e0482::t_b7125871072e76 1-3,5-240
+src/scenes/05-bios-boot/Scene.tsx
+  s_29552504cb742d::t_65bf93504c87f2 1-267
+src/scenes/33-ax-era/scene.module.css
+  s_152274de1e0482::t_217d61332ce68d 4
+  s_152274de1e0482::t_4d16c4acdeb0aa 1-3,5-270
+src/scenes/agent-governance/data.ts
+  s_74cf3f1152ae0f::t_14b9c236de519b 1-123
+src/scenes/instrument-rack/data.ts
+  s_5c6ed20dc5029d::t_0214e271f9565e 1-168
+src/scenes/31-cost-cascade/scene.module.css
+  s_ff5bcba9b06938::t_c71933d72a7763 1-3,5-276
+  s_152274de1e0482::t_1547cc958613db 4
+src/scenes/weld-thermal/data.ts
+  s_375e287ada17fb::t_962140f69c8127 3-123,126-134,136-138,141-156
+  s_152274de1e0482::t_2691fc873dcf16 1-2
+  s_375e287ada17fb::t_5d30df36c0744e 124-125,135,139-140
+src/scenes/db-architecture/scene.module.css
+  s_152274de1e0482::t_38c87abf24de89 1-1214
+tsconfig.json
+  s_152274de1e0482::t_e6719f7a73c638 38
+src/app/skills/page.tsx
+  s_152274de1e0482::t_3cc4ad14af81d0 1-27
+src/app/template.tsx
+  s_152274de1e0482::t_5f838e14d2d676 1-20
+src/app/layout.tsx
+  s_152274de1e0482::t_3eeec20a922db4 45-46
+  s_cbb454233c6f94::t_8b365aca965be7 51-60
+  s_152274de1e0482::t_1125da9be4e7c2 2-40
+  s_152274de1e0482::t_9bc1b7a167a9c8 71-72
+src/scenes/32-the-connector/Scene.tsx
+  s_6dc6fd0ebe4c6c::t_650b587e09c63b 1-442
+src/scenes/loaders.ts
+  s_152274de1e0482::t_57e5abe2d5af4d 1-8,10-47
+  s_152274de1e0482::t_d648400e9a2c13 9
+docs/react-port-plan.md
+  s_152274de1e0482::t_20c5afdbafe41e 1,3,5,7,12-20,28-35,37,39-40,43-56,59,62-64,66-67,71-76,81-87,92-94,98-103,107-111,113-115
+src/scenes/instrument-rack/Scene.tsx
+  s_5c6ed20dc5029d::t_7b29575a81009a 886
+  s_5c6ed20dc5029d::t_d2861cc312bfd3 1-885,887-899
+src/scenes/decision-os/data.ts
+  s_152274de1e0482::t_2691fc873dcf16 5
+  s_152274de1e0482::t_c2afab436bf6be 195
+  s_152274de1e0482::t_1abc44933db5b2 173,175,177
+  s_152274de1e0482::t_03119da0990737 223
+  s_152274de1e0482::t_ca5d91f2eaa35a 1-4,6-172,174,176,178-194,196-222,224-344
+src/components/film/Film.tsx
+  s_152274de1e0482::t_df2addebb28dae 322,328,333,335-336,355-358
+  s_152274de1e0482::t_c0ca50a2952bb2 189,192-193
+  s_152274de1e0482::t_ceed9a30d1753b 3,5,7-38
+  s_152274de1e0482::t_795e3e5687f9c9 94,106-107
+  s_152274de1e0482::t_4e9d9f9a1b87c6 157
+  s_152274de1e0482::t_0d02ca01d9d2d0 307-309
+src/scenes/pipeline-dag/data.ts
+  s_152274de1e0482::t_422991d95c632c 171-174
+  s_152274de1e0482::t_6296c97c44fbcb 1-170,175-237
+src/scenes/37-cross-domain/Scene.tsx
+  s_152274de1e0482::t_854ff68e659d66 1-522
+src/scenes/36-bridge-experts/Scene.tsx
+  s_869dbc2b410f59::t_2b01f217912257 1-335
+public/favicon.svg
+  s_cbb454233c6f94::t_d60a1c8dc1deeb 1-2
+  s_cbb454233c6f94::t_bd7aaaf909cb86 3
+src/components/film/acts.ts
+  s_152274de1e0482::t_2691fc873dcf16 11
+src/scenes/28-gap-reality/scene.module.css
+  s_152274de1e0482::t_321b31e4c9a6d5 1-162
+src/scenes/scada-hmi/data.ts
+  s_3dc56b59771892::t_dac9c4e2fff58f 12-22,38-45,55
+  s_3dc56b59771892::t_aa5256804062a0 1-11,24-28,30-37,46-54,56-156
+  s_3dc56b59771892::t_42c08c90953d1c 23,29
+src/scenes/decision-os/Scene.tsx
+  s_152274de1e0482::t_437df397e4163d 784
+  s_152274de1e0482::t_fce00f0de40a76 1-783,785-1136
+content/index.ts
+  s_152274de1e0482::t_20afceb1cc1e3b 45
+src/scenes/cmm-metrology/Scene.tsx
+  s_3e93c96d0a9d6f::t_deaf79782a8c95 165,938-939
+  s_3e93c96d0a9d6f::t_a0404bb31b8105 1-164,166-937,940-1174
+src/app/scenes/page.tsx
+  s_152274de1e0482::t_04c06dcb7169ad 1-21
+src/scenes/_host/SceneHost.tsx
+  s_152274de1e0482::t_95e9230ea1fe7a 1-3,5-10,12-17,20-24,28-34,37-41,47-49
+  s_152274de1e0482::t_f3ddc9806bd596 19,26-27,35-36
+  s_152274de1e0482::t_e48fde0ed2b5f1 4,11,18,25,42-46
+src/scenes/ide-coding/Scene.tsx
+  s_88ccaa5599b322::t_ece2539e7e4d29 222,380
+  s_88ccaa5599b322::t_01a2f58d306454 1-221,223-379,381-666
+src/scenes/graphrag/data.ts
+  s_152274de1e0482::t_da84c5e009e1cf 1-19
+src/components/gallery/GalleryGrid.tsx
+  s_152274de1e0482::t_f2458a624c8dfc 1-55
+src/scenes/30-collision/Scene.tsx
+  s_152274de1e0482::t_87281eca1c453b 1-540
+src/scenes/mes-console/data.ts
+  s_29552504cb742d::t_c175326fb51f1b 1-240
+src/scenes/41-perspectives/Scene.tsx
+  s_8a2c75f7f7d524::t_91b7615baefd9f 247,252-254
+  s_8a2c75f7f7d524::t_fde9e9545f7b22 1-246,248-251,255-768
+src/scenes/41-perspectives/scene.module.css
+  s_8a2c75f7f7d524::t_994aea8f6280dd 1-459
+src/scenes/cmm-metrology/data.ts
+  s_152274de1e0482::t_2691fc873dcf16 1-2
+  s_3e93c96d0a9d6f::t_6a4a3b22d559b4 3-99
+src/scenes/agent-governance/Scene.tsx
+  s_152274de1e0482::t_d0a9dec708aa9e 1179
+  s_74cf3f1152ae0f::t_f8c75ac4d70d62 1-1178,1180-1454
+src/scenes/_host/useSceneCanvas.ts
+  s_152274de1e0482::t_432003e08bc7b2 1-128
+docs/scene-port-agent-spec.md
+  s_152274de1e0482::t_d05a6a58440b5d 1-54
+src/scenes/pid-scheme/data.ts
+  s_152274de1e0482::t_5a131c9ffda9f6 1-196
+src/scenes/digital-twin/data.ts
+  s_152274de1e0482::t_dfc210a688c509 1-2,4-7,9-193
+  s_152274de1e0482::t_2691fc873dcf16 3,8
+src/scenes/robot-pendant/Scene.tsx
+  s_7ca9bade2ae0ba::t_d4f5cdeee7b9a0 1-1579,1581-1584
+  s_152274de1e0482::t_3d2b0008234471 1580
+src/scenes/ai-latent/Scene.tsx
+  s_152274de1e0482::t_7eca730fdf99f9 535,537
+  s_152274de1e0482::t_6ee62acde22d7f 481,484
+  s_152274de1e0482::t_c168e2e4eaae9a 508,538,613,618
+  s_152274de1e0482::t_a2c60c6cbc138b 500-501,514,602
+  s_152274de1e0482::t_7fd188d73bbbe9 399-402,404-405,408-413
+  s_152274de1e0482::t_bc9d487135b3e6 445
+  s_152274de1e0482::t_9714f91b97dac1 558,561,569-571
+  s_152274de1e0482::t_31bb117f43916c 563-564
+  s_152274de1e0482::t_9a75df20d4714b 662-663
+  s_152274de1e0482::t_3cb1f1e94666ff 674-680,688
+  s_152274de1e0482::t_c37959b32effe5 685
+  s_152274de1e0482::t_7a645b467d1a7b 691
+  s_152274de1e0482::t_db5d0aef3f1bc3 649
+  s_152274de1e0482::t_a3a44170972274 548
+  s_152274de1e0482::t_ffb672fdd76650 516
+  s_152274de1e0482::t_29c5bf5091f984 1-398,403,406-407,414-444,446-480,482-483,485-499,502-507,509-513,515,517-534,536,539-547,549-550,552-553,555-557,559-560,562,565-568,572-599,603-606,609,612,614-617,619-636,638-642,644-648,650-661,664-673,681-684,686-687,689-690,692-834
+  s_152274de1e0482::t_82ac38ec8a7ed5 554
+  s_152274de1e0482::t_39e8b4fcb6e5cd 643
+  s_152274de1e0482::t_ee78457b44a11c 600-601,607-608,610-611
+  s_152274de1e0482::t_6de8a0b8f09890 551
+  s_152274de1e0482::t_92ce97b9805ee1 637
+src/scenes/radar-sonar/Scene.tsx
+  s_152274de1e0482::t_2e581a148a3d25 1-785,788-913,915-1172
+  s_152274de1e0482::t_8787910f41e9a0 914
+  s_152274de1e0482::t_a04ed5a9df60dd 786-787
+src/scenes/pipeline-dag/scene.module.css
+  s_152274de1e0482::t_829601007c281f 191,198-201,206-224,227-230,234-239,242-251,255-273,276-279,282-283
+  s_152274de1e0482::t_f52d951946c51e 1-185
+  s_152274de1e0482::t_fc07f08b0ee796 186-190,192-197,202-205,225-226,231-233,240-241,252-254,274-275,280-281
+src/components/gallery/data.ts
+  s_152274de1e0482::t_6b8c54eb4e6f38 1-134
+src/scenes/29-lost-in-translation/scene.module.css
+  s_152274de1e0482::t_31c403b741a08b 1-366
+src/scenes/db-architecture/data.ts
+  s_152274de1e0482::t_2691fc873dcf16 6,14,22
+  s_152274de1e0482::t_82e3c6740cc2a0 1-5,7-13,15-21,23-1159
+src/scenes/scada-hmi/Scene.tsx
+  s_3dc56b59771892::t_a0bd01b47ece58 1-1157
+src/scenes/cmm-metrology/scene.module.css
+  s_3e93c96d0a9d6f::t_2079ddd48d8efb 1-960
+src/scenes/ide-coding/data.ts
+  s_88ccaa5599b322::t_01a2f58d306454 1-64
+src/scenes/32-the-connector/scene.module.css
+  s_6dc6fd0ebe4c6c::t_650b587e09c63b 1-210
+src/scenes/36-bridge-experts/scene.module.css
+  s_869dbc2b410f59::t_2b01f217912257 1-315
+src/scenes/oscilloscope/Scene.tsx
+  s_152274de1e0482::t_39d4a86fa01477 1-2023
+src/scenes/pipeline-dag/Scene.tsx
+  s_152274de1e0482::t_2e9437ab9d0afd 1-886
+src/scenes/mes-console/Scene.tsx
+  s_29552504cb742d::t_a729eb3e0ca016 1-1117
+src/scenes/oscilloscope/scene.module.css
+  s_152274de1e0482::t_0d2e10cae4b69e 1-637
+src/scenes/mes-console/scene.module.css
+  s_29552504cb742d::t_f1e53bae512a99 1-1118
+src/scenes/weld-thermal/Scene.tsx
+  s_375e287ada17fb::t_962140f69c8127 1-1211
+package.json
+  s_152274de1e0482::t_b073b01d6fe28f 33
+  s_152274de1e0482::t_9d010961f423d7 40
+  s_152274de1e0482::t_55e7fd4d3059f8 14-23,29
+  s_152274de1e0482::t_d4cf10bf415f23 26-27,31-32
+src/scenes/digital-twin/scene.module.css
+  s_152274de1e0482::t_465400aa8f0d1f 1-705
+src/app/globals.css
+  s_152274de1e0482::t_ba11fecfe1cdc0 789-841
+  s_152274de1e0482::t_dca61e81407e24 1-4
+src/scenes/pid-scheme/Scene.tsx
+  s_152274de1e0482::t_bb7a50252842fa 1-782
+src/scenes/scada-hmi/scene.module.css
+  s_3dc56b59771892::t_f737aa82295dd8 1-1356
+src/scenes/graphrag/Scene.tsx
+  s_152274de1e0482::t_442ce6b655eebc 1-542
+src/scenes/radar-sonar/scene.module.css
+  s_152274de1e0482::t_350f0c7cca4120 1-1002
+src/scenes/gcode-printer/data.ts
+  s_152274de1e0482::t_9b8e8bce52a5d6 138
+  s_89d52a87b651dd::t_fec3c1ffa4a0b7 1-20,22-28,30-137,139-297
+  s_152274de1e0482::t_2691fc873dcf16 21,29
+src/app/s/[scene]/page.tsx
+  s_152274de1e0482::t_59333c0f9166ff 3
+  s_152274de1e0482::t_6f164e09e24e57 18
+  s_152274de1e0482::t_6f56fda1beedae 24-25
+src/scenes/38-ending-catchphrase/Scene.tsx
+  s_ff5bcba9b06938::t_1f1914cf670c23 1-227
+src/scenes/_host/SceneMount.tsx
+  s_152274de1e0482::t_2dbefffbb83f8e 1-30
+src/scenes/agent-governance/scene.module.css
+  s_74cf3f1152ae0f::t_dd6870c2aa54c6 1-1438
+src/scenes/gantt-cpm/scene.module.css
+  s_152274de1e0482::t_f2333cf006a6a9 1-915,931-1023
+  s_152274de1e0482::t_2cc33334919b72 916-930
+src/scenes/decision-os/scene.module.css
+  s_152274de1e0482::t_7008574e7644d3 34
+  s_152274de1e0482::t_02d7671299b7b5 1-33,35-1248
+src/scenes/38-ending-catchphrase/scene.module.css
+  s_ff5bcba9b06938::t_1f1914cf670c23 1-241
+src/scenes/ai-latent/scene.module.css
+  s_152274de1e0482::t_ac974029851909 720
+  s_152274de1e0482::t_5ef24d70332455 735
+  s_152274de1e0482::t_48a7d99dc64cff 1-719,721-724,726-734,736-743,745-751
+  s_152274de1e0482::t_29e6753deac522 725
+  s_152274de1e0482::t_3b11682701d3a5 744
+src/scenes/sonar-waterfall/scene.module.css
+  s_abb50d3a1334b7::t_6b1d22df031912 249-251,253
+  s_abb50d3a1334b7::t_8ce62010b18af9 1,3-248,252,254-714
+  s_abb50d3a1334b7::t_1a85eb4c43f52b 2
+src/scenes/sonar-waterfall/data.ts
+  s_152274de1e0482::t_2691fc873dcf16 1,3
+  s_abb50d3a1334b7::t_e2568464e546bc 2,4-123
+src/scenes/instrument-rack/scene.module.css
+  s_5c6ed20dc5029d::t_a1f19253c16bca 1-1186
+src/scenes/30-collision/scene.module.css
+  s_152274de1e0482::t_cc4717cb250a91 1-186
+src/app/skills/[area]/page.tsx
+  s_152274de1e0482::t_801db27f41dcb5 1-26
+src/scenes/42-era-shift/scene.module.css
+  s_2457a1facb6ef3::t_3e6ff6d48c582e 1-50,53-102,104-119,121-236
+  s_152274de1e0482::t_20ee86f5bf4806 51-52
+  s_152274de1e0482::t_447deaf31c6fa4 120
+  s_152274de1e0482::t_48e900912db68e 103
+src/scenes/gcode-printer/Scene.tsx
+  s_89d52a87b651dd::t_266884d57d276c 529
+  s_89d52a87b651dd::t_8f2f9ae815cab3 1-528,530-773,777-1064
+  s_89d52a87b651dd::t_02e23ebea164f5 774-776
+src/scenes/robot-pendant/data.ts
+  s_152274de1e0482::t_2691fc873dcf16 2
+  s_7ca9bade2ae0ba::t_64bcd60e138ca6 1,3-448
+src/scenes/_host/host.module.css
+  s_152274de1e0482::t_09a0719d261163 1-56
+src/components/gallery/gallery.module.css
+  s_152274de1e0482::t_fbfc30284bcbad 1-83
+src/scenes/42-era-shift/Scene.tsx
+  s_152274de1e0482::t_755dbadf4e0114 156-163
+  s_152274de1e0482::t_95d618ca1bf0e1 59-62
+  s_2457a1facb6ef3::t_3e6ff6d48c582e 1-58,63-95,97-139,141-155,164-222
+  s_152274de1e0482::t_80eccd1a205112 96
+  s_152274de1e0482::t_582faf91769bb9 140
+src/scenes/31-cost-cascade/Scene.tsx
+  s_152274de1e0482::t_c05d7f7b13244b 1-325,327-331,333-336,338-347,349,351-358,360-364,366-555
+  s_152274de1e0482::t_676575226fcad9 337
+  s_152274de1e0482::t_455af08f10ce0a 326
+  s_152274de1e0482::t_b38d4f36c534df 348,350
+  s_152274de1e0482::t_5e3a6eee368d67 359
+  s_152274de1e0482::t_00200f77709bd6 365
+  s_152274de1e0482::t_26ea9d350345cd 332
+src/scenes/_host/types.ts
+  s_152274de1e0482::t_288422bc5470bb 1-32
+src/scenes/gantt-cpm/data.ts
+  s_152274de1e0482::t_1d1f12fc379315 17
+  s_152274de1e0482::t_2691fc873dcf16 21,793
+  s_152274de1e0482::t_758c736fe61efd 1-16,18-20,22-792,794-832
+src/components/CompositionViewer.tsx
+  s_152274de1e0482::t_80d03cf3b76d51 55-56
+  s_152274de1e0482::t_dbc5db3e026793 5
+public/site.webmanifest
+  s_cbb454233c6f94::t_bd7aaaf909cb86 1-11
+src/components/landing/Landing.tsx
+  s_152274de1e0482::t_351ecd4908b068 61-63
+src/scenes/gcode-printer/scene.module.css
+  s_89d52a87b651dd::t_e9a645f8b77673 1-1062
+src/components/ThemeProvider.tsx
+  s_152274de1e0482::t_a179e3dc5536b9 39
+src/scenes/gantt-cpm/Scene.tsx
+  s_152274de1e0482::t_50f8a9db004645 330
+  s_152274de1e0482::t_56d31f1428865e 702-704,706-715,719-725,730-733,739-740,748-749
+  s_152274de1e0482::t_e64d29c2340288 1-329,331-696,698-701,726-728,743-747,750-757,760-921
+  s_152274de1e0482::t_6ffe93a3a5f52a 697,705,716-718,729,734-738,741-742
+  s_152274de1e0482::t_92e76bda6ecb83 758
+  s_152274de1e0482::t_17fa82385030ed 759
+src/scenes/_host/SceneFrame.tsx
+  s_152274de1e0482::t_a65b9109f21976 39-40
+  s_152274de1e0482::t_33f232e78f9fc1 1-38,41-74
+src/scenes/37-cross-domain/scene.module.css
+  s_7ca9bade2ae0ba::t_1cdd16b86bb2ae 1-3,5-197
+  s_152274de1e0482::t_04c2a494cc0ffa 4
+src/scenes/ai-latent/data.ts
+  s_152274de1e0482::t_085069b53d5c1a 1-161
+src/scenes/28-gap-reality/Scene.tsx
+  s_152274de1e0482::t_851a185f687457 1-336
+content/types.ts
+  s_152274de1e0482::t_2691fc873dcf16 3,26,37,43,54,60,66
+  s_152274de1e0482::t_047104dea3cf63 8,12,33,48,74
+src/scenes/radar-sonar/data.ts
+  s_152274de1e0482::t_5f90005efb0fa4 1-373
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.5.9",
+  "base_commit_sha": "93e030a2e78a1fa72a8ef0e5aa9f8d12f7530bff",
+  "prompts": {},
+  "sessions": {
+    "s_152274de1e0482": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "37e7ceab-373c-4e6d-b675-7cf5cc66e06d",
+        "model": "claude-opus-4-8"
+      },
+      "human_author": "Yangha Park <64etuor@gmail.com>"
+    },
+    "s_2457a1facb6ef3": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "019ee4f5-6672-71e3-ba34-4895a4c4d363",
+        "model": "gpt-5.5"
+      },
+      "human_author": "Yangha Park <64etuor@gmail.com>"
+    },
+    "s_29552504cb742d": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "019ee4fc-a976-74b0-81ea-c9a44003c2f7",
+        "model": "gpt-5.5"
+      },
+      "human_author": "Yangha Park <64etuor@gmail.com>"
+    },
+    "s_375e287ada17fb": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "019ee4fc-7f0c-7450-9fb5-bc48a9fdc468",
+        "model": "gpt-5.5"
+      },
+      "human_author": "Yangha Park <64etuor@gmail.com>"
+    },
+    "s_3dc56b59771892": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "019ee4fc-a1db-7f02-88cd-fa4693154ae0",
+        "model": "gpt-5.5"
+      },
+      "human_author": "Yangha Park <64etuor@gmail.com>"
+    },
+    "s_3e93c96d0a9d6f": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "019ee4fc-672d-7100-9693-573deeec2585",
+        "model": "gpt-5.5"
+      },
+      "human_author": "Yangha Park <64etuor@gmail.com>"
+    },
+    "s_5c6ed20dc5029d": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "019ee4fc-6ead-7003-aaf4-56b57b4b799e",
+        "model": "gpt-5.5"
+      },
+      "human_author": "Yangha Park <64etuor@gmail.com>"
+    },
+    "s_6dc6fd0ebe4c6c": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "019ee4fc-494f-7410-8b0c-2a46c79bea39",
+        "model": "gpt-5.5"
+      },
+      "human_author": "Yangha Park <64etuor@gmail.com>"
+    },
+    "s_74cf3f1152ae0f": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "019ee4fc-aff4-7372-8202-0e959eb1e9fb",
+        "model": "gpt-5.5"
+      },
+      "human_author": "Yangha Park <64etuor@gmail.com>"
+    },
+    "s_7ca9bade2ae0ba": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "019ee4fc-9d83-7681-ad5c-b8977aeb51c6",
+        "model": "gpt-5.5"
+      },
+      "human_author": "Yangha Park <64etuor@gmail.com>"
+    },
+    "s_869dbc2b410f59": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "019ee4fc-4f26-75f2-815e-24c3734ff43d",
+        "model": "gpt-5.5"
+      },
+      "human_author": "Yangha Park <64etuor@gmail.com>"
+    },
+    "s_88ccaa5599b322": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "019ee4fc-8efe-7c11-b75c-447ee330be6b",
+        "model": "gpt-5.5"
+      },
+      "human_author": "Yangha Park <64etuor@gmail.com>"
+    },
+    "s_89d52a87b651dd": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "019ee4fc-86a3-7de0-9b18-bf433d141ae3",
+        "model": "gpt-5.5"
+      },
+      "human_author": "Yangha Park <64etuor@gmail.com>"
+    },
+    "s_8a2c75f7f7d524": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "019ee4fc-5ef6-74c2-857a-ef7d464a08ea",
+        "model": "gpt-5.5"
+      },
+      "human_author": "Yangha Park <64etuor@gmail.com>"
+    },
+    "s_abb50d3a1334b7": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "019ee4fc-77ae-7672-ae04-2c8ff76793b7",
+        "model": "gpt-5.5"
+      },
+      "human_author": "Yangha Park <64etuor@gmail.com>"
+    },
+    "s_cbb454233c6f94": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "019ee540-b56c-7621-b5ef-e48fcd0ba56f",
+        "model": "gpt-5.5"
+      },
+      "human_author": "Yangha Park <64etuor@gmail.com>"
+    },
+    "s_ff5bcba9b06938": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "019ee4fc-5719-75c1-bd33-fbfff6e3ac6a",
+        "model": "gpt-5.5"
+      },
+      "human_author": "Yangha Park <64etuor@gmail.com>"
+    }
+  }
+}

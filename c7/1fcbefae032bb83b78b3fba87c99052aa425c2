@@ -1,0 +1,21 @@
+package.json
+  s_fbe45e3f624bee::t_5487c5f043f278 11-13
+src/components/film/Film.tsx
+  s_fbe45e3f624bee::t_43d56a3c3b1d2e 403-405,408-409
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.5.9",
+  "base_commit_sha": "c71fcbefae032bb83b78b3fba87c99052aa425c2",
+  "prompts": {},
+  "sessions": {
+    "s_fbe45e3f624bee": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "16dbed5d-a7b4-4953-a3b7-ff00119e877e",
+        "model": "claude-opus-4-8"
+      },
+      "human_author": "Yangha Park <64etuor@gmail.com>"
+    }
+  }
+}

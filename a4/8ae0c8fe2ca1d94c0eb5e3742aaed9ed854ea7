@@ -1,0 +1,43 @@
+src/scenes/_host/useSceneCanvas.ts
+  s_fbe45e3f624bee::t_c81091beab7568 29-31
+  s_fbe45e3f624bee::t_e0140a23ce8416 53-54,59
+  s_fbe45e3f624bee::t_3d2b484b0ff27e 122,129-135
+src/app/cinematic.css
+  s_fbe45e3f624bee::t_58b4e6c6511ecf 177-216
+  s_fbe45e3f624bee::t_945f0f9bb298c1 168-176
+src/scenes/_host/SceneFrame.tsx
+  s_fbe45e3f624bee::t_dc64c5f7b86050 47-50,55
+  s_fbe45e3f624bee::t_e4e88b9d5f78b6 3,24-25,33,40,45-46,53-54,56-59,74,77-82,87-100
+src/scenes/41-perspectives/Scene.tsx
+  s_fbe45e3f624bee::t_10299692f9d024 158-161
+src/components/film/acts.ts
+  s_fbe45e3f624bee::t_cc0456e5e9370e 33-36
+  s_fbe45e3f624bee::t_16b6307e9e5e53 65-66
+src/scenes/30-collision/Scene.tsx
+  s_fbe45e3f624bee::t_297bcd96a7eaed 200,205,404,415
+  s_fbe45e3f624bee::t_da07e6a9930e06 345,357
+src/components/gallery/GalleryGrid.tsx
+  s_fbe45e3f624bee::t_ee7a7dc55dd807 42
+src/components/film/Film.tsx
+  s_fbe45e3f624bee::t_3eeac2beebba77 268-269,272,274-275,278,281,284
+  s_fbe45e3f624bee::t_25fc3b4beb99c4 358-361
+  s_fbe45e3f624bee::t_b54704f69c7a08 434
+  s_fbe45e3f624bee::t_0d681091ee0367 431-432
+  s_fbe45e3f624bee::t_aea46acf91ff95 420,423
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.5.9",
+  "base_commit_sha": "a48ae0c8fe2ca1d94c0eb5e3742aaed9ed854ea7",
+  "prompts": {},
+  "sessions": {
+    "s_fbe45e3f624bee": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "16dbed5d-a7b4-4953-a3b7-ff00119e877e",
+        "model": "claude-opus-4-8"
+      },
+      "human_author": "Yangha Park <64etuor@gmail.com>"
+    }
+  }
+}

@@ -1,0 +1,34 @@
+src/scenes/32-the-connector/Scene.tsx
+  s_fbe45e3f624bee::t_912e45c5b5d758 9,27-28
+src/scenes/36-bridge-experts/Scene.tsx
+  s_fbe45e3f624bee::t_617d65b9ee97e7 9,21-24
+src/scenes/37-cross-domain/Scene.tsx
+  s_fbe45e3f624bee::t_82db9cf299853c 8,26-27
+src/app/layout.tsx
+  s_fbe45e3f624bee::t_b5b4bb54b69e04 69-70
+src/scenes/41-perspectives/Scene.tsx
+  s_fbe45e3f624bee::t_d9ac5cdd4955cd 8
+  s_fbe45e3f624bee::t_0f8416888e9a57 48,53
+src/scenes/_host/palette.ts
+  s_fbe45e3f624bee::t_81b6e7bc56ba60 1-21
+src/scenes/30-collision/Scene.tsx
+  s_fbe45e3f624bee::t_69239d1eac0e35 9,32-33
+src/scenes/33-ax-era/Scene.tsx
+  s_fbe45e3f624bee::t_6a0f37990b4f3c 9,27-28
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.5.9",
+  "base_commit_sha": "56989a588780efd23975c5e2c9b0d9c61d3321ca",
+  "prompts": {},
+  "sessions": {
+    "s_fbe45e3f624bee": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "16dbed5d-a7b4-4953-a3b7-ff00119e877e",
+        "model": "claude-opus-4-8"
+      },
+      "human_author": "Yangha Park <64etuor@gmail.com>"
+    }
+  }
+}

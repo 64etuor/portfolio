@@ -1,0 +1,21 @@
+src/components/film/acts.ts
+  s_fbe45e3f624bee::t_e7d63b7e5340a9 32-37
+src/scenes/38-ending-catchphrase/Scene.tsx
+  s_fbe45e3f624bee::t_3e70dc97a51a1c 200-202
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.5.9",
+  "base_commit_sha": "3ced342d17b62018c57568f59ba4311c693b4896",
+  "prompts": {},
+  "sessions": {
+    "s_fbe45e3f624bee": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "16dbed5d-a7b4-4953-a3b7-ff00119e877e",
+        "model": "claude-opus-4-8"
+      },
+      "human_author": "Yangha Park <64etuor@gmail.com>"
+    }
+  }
+}

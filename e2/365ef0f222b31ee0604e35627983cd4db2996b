@@ -1,0 +1,24 @@
+src/components/landing/Landing.tsx
+  s_fbe45e3f624bee::t_c4c5efdf28b49b 96-110
+  s_fbe45e3f624bee::t_cddf6509b00203 163
+  s_fbe45e3f624bee::t_adc566441db244 14
+  s_fbe45e3f624bee::t_bc88fe2f649036 5,11-13
+src/components/landing/SplineClient.tsx
+  s_fbe45e3f624bee::t_4da90df402c69a 1-8
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.5.9",
+  "base_commit_sha": "e2365ef0f222b31ee0604e35627983cd4db2996b",
+  "prompts": {},
+  "sessions": {
+    "s_fbe45e3f624bee": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "16dbed5d-a7b4-4953-a3b7-ff00119e877e",
+        "model": "claude-opus-4-8"
+      },
+      "human_author": "Yangha Park <64etuor@gmail.com>"
+    }
+  }
+}

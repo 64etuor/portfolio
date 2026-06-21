@@ -1,0 +1,67 @@
+src/compositions/index.ts
+  s_fbe45e3f624bee::t_fd20989a325835 4-6,8,14
+  s_fbe45e3f624bee::t_a7c193dd942925 7
+src/scenes/_host/useSceneReady.ts
+  s_fbe45e3f624bee::t_d4e851127b74b9 1-40
+src/scenes/_host/raf.ts
+  s_fbe45e3f624bee::t_fee7c68f3cc561 15-16,19-25
+src/components/gallery/GalleryGrid.tsx
+  s_fbe45e3f624bee::t_f37a1ea0ab0588 6,10-11,14,18
+  s_fbe45e3f624bee::t_ec12aaae46b5da 28
+src/scenes/_host/random.ts
+  s_fbe45e3f624bee::t_1046eeaf06fc45 1-37,39,56-60,62-66
+  s_fbe45e3f624bee::t_cf69fa0316178d 38,40-55,61
+src/scenes/loaders.ts
+  s_fbe45e3f624bee::t_5f277e3477f456 43-48,52
+  s_fbe45e3f624bee::t_d5b1c36dcdf393 9-10
+src/scenes/_host/dom-util.ts
+  s_fbe45e3f624bee::t_8ed42dee41f5c0 1-78
+package.json
+  s_fbe45e3f624bee::t_442b240cafa5dd 5
+src/scenes/registry.ts
+  s_fbe45e3f624bee::t_6d8a01dd6443ee 1-2,5-8,18,28-40
+  s_fbe45e3f624bee::t_e58e6f2a40864d 27
+  s_fbe45e3f624bee::t_5b6853997e0a4c 10
+src/scenes/_host/SceneFrame.tsx
+  s_fbe45e3f624bee::t_65453c5a7c181d 3,35,41-43,46-48
+src/components/gallery/data.ts
+  s_fbe45e3f624bee::t_2ad6ac9d6786cf 2-7,10
+src/scenes/_host/color.ts
+  s_fbe45e3f624bee::t_e930d6ddd64807 1-35
+src/scenes/catalog.ts
+  s_fbe45e3f624bee::t_6c2a96a6fdb45e 1-44,48-102,107-109,111-113
+  s_fbe45e3f624bee::t_f667f935813847 45-47
+  s_fbe45e3f624bee::t_cc9002702c8470 103-106,110
+next.config.ts
+  s_fbe45e3f624bee::t_215dbf6654d48b 13
+src/scenes/_host/math.ts
+  s_fbe45e3f624bee::t_9017d913ff76a9 1-64
+src/app/s/[scene]/page.tsx
+  s_fbe45e3f624bee::t_d81ac68cbe5aba 2,5-6,8,13,22
+src/scenes/_host/useSceneCanvas.ts
+  s_fbe45e3f624bee::t_b781b8937a4891 93,96,106
+  s_fbe45e3f624bee::t_c6e0e696bed242 3
+  s_fbe45e3f624bee::t_81706c46027332 91
+  s_fbe45e3f624bee::t_232440b116ea87 86
+  s_fbe45e3f624bee::t_f28800ee4afc25 32-33,46-48
+  s_fbe45e3f624bee::t_292ed00f5b197b 138
+src/components/film/acts.ts
+  s_fbe45e3f624bee::t_6fe57b54edcc68 11-15,17,26
+  s_fbe45e3f624bee::t_16d5a1f970f83a 77
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.5.9",
+  "base_commit_sha": "3d6e0c275b2d4eef2bacea49f64732d8872ddc31",
+  "prompts": {},
+  "sessions": {
+    "s_fbe45e3f624bee": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "16dbed5d-a7b4-4953-a3b7-ff00119e877e",
+        "model": "claude-opus-4-8"
+      },
+      "human_author": "Yangha Park <64etuor@gmail.com>"
+    }
+  }
+}

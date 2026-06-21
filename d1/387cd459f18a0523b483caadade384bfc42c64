@@ -1,0 +1,20 @@
+src/app/fonts.ts
+  s_fbe45e3f624bee::t_c06728e1920055 81
+  s_fbe45e3f624bee::t_51645580a208e0 84
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.5.9",
+  "base_commit_sha": "d1387cd459f18a0523b483caadade384bfc42c64",
+  "prompts": {},
+  "sessions": {
+    "s_fbe45e3f624bee": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "16dbed5d-a7b4-4953-a3b7-ff00119e877e",
+        "model": "claude-opus-4-8"
+      },
+      "human_author": "Yangha Park <64etuor@gmail.com>"
+    }
+  }
+}

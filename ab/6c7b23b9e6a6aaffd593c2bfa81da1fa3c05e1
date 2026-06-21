@@ -1,0 +1,131 @@
+src/scenes/05-bios-boot/Scene.tsx
+  s_fbe45e3f624bee::t_9c07e18ba67ca0 58
+  s_fbe45e3f624bee::t_00a03047eb9e5a 5
+src/scenes/agent-governance/Scene.tsx
+  s_fbe45e3f624bee::t_ffbc13d08a3047 5
+  s_fbe45e3f624bee::t_e4c9a33804e336 244
+src/scenes/ide-coding/Scene.tsx
+  s_fbe45e3f624bee::t_5ace56e7ac0d4c 3,6-7
+  s_fbe45e3f624bee::t_8541d491f20e5a 224
+src/scenes/38-ending-catchphrase/Scene.tsx
+  s_fbe45e3f624bee::t_f2952ea9b95b94 3,7-9,26
+  s_fbe45e3f624bee::t_cd1b880b8da897 50
+src/scenes/pipeline-dag/Scene.tsx
+  s_fbe45e3f624bee::t_dc0d2bd5f3e986 151
+  s_fbe45e3f624bee::t_87057470933ec4 6
+src/scenes/gcode-printer/Scene.tsx
+  s_fbe45e3f624bee::t_9c1e141fca9881 414
+  s_fbe45e3f624bee::t_5034e709304896 6-7
+  s_fbe45e3f624bee::t_ff7f030d70fd9e 290
+src/scenes/oscilloscope/Scene.tsx
+  s_fbe45e3f624bee::t_9ed52bf5b8358f 6
+  s_fbe45e3f624bee::t_d1488c82d46aec 207
+src/scenes/42-era-shift/Scene.tsx
+  s_fbe45e3f624bee::t_aadd8e69ae6714 160-161
+  s_fbe45e3f624bee::t_8475105a38518a 7-8
+  s_fbe45e3f624bee::t_e69886cca086a8 106
+src/scenes/ai-latent/Scene.tsx
+  s_fbe45e3f624bee::t_5dfd6ad309a604 5
+  s_fbe45e3f624bee::t_86552a944769bc 245
+src/scenes/db-architecture/Scene.tsx
+  s_fbe45e3f624bee::t_ab67aee189846d 58
+  s_fbe45e3f624bee::t_618e3c7f1d468e 5
+src/scenes/scada-hmi/Scene.tsx
+  s_fbe45e3f624bee::t_125d49e7f4ae16 6-8
+  s_fbe45e3f624bee::t_684e36e938b27a 244
+  s_fbe45e3f624bee::t_c98cc8fe05b4a6 467,483,488,706,845,882,923,935,979,1032
+src/scenes/mes-console/Scene.tsx
+  s_fbe45e3f624bee::t_606ec4c36ae173 352
+  s_fbe45e3f624bee::t_491a9df2fe9690 6-7
+src/scenes/sonar-waterfall/Scene.tsx
+  s_fbe45e3f624bee::t_f947e109423777 6
+  s_fbe45e3f624bee::t_92c5f0468e21ea 508
+src/scenes/decision-os/Scene.tsx
+  s_fbe45e3f624bee::t_665e202007faa4 5
+  s_fbe45e3f624bee::t_b5cab948e5596c 42
+src/scenes/30-collision/Scene.tsx
+  s_fbe45e3f624bee::t_fe6d8ad7662f0d 30-32
+  s_fbe45e3f624bee::t_129c6e906fcbeb 3,6-9
+  s_fbe45e3f624bee::t_5c021844bf9396 161
+src/scenes/radar-sonar/Scene.tsx
+  s_fbe45e3f624bee::t_f46c748aff6cb0 6
+  s_fbe45e3f624bee::t_472f8abf372552 162
+src/scenes/instrument-rack/Scene.tsx
+  s_fbe45e3f624bee::t_635e4c0abced27 6
+  s_fbe45e3f624bee::t_4e91949808ff95 393
+src/scenes/gantt-cpm/Scene.tsx
+  s_fbe45e3f624bee::t_5b71092f5a9b00 78
+  s_fbe45e3f624bee::t_05599092a89f33 5
+src/scenes/29-lost-in-translation/Scene.tsx
+  s_fbe45e3f624bee::t_8f09f7bcd9467a 6-7
+  s_fbe45e3f624bee::t_5e5037d85ba53a 121
+  s_fbe45e3f624bee::t_04bc7199963fb3 71
+src/scenes/weld-thermal/Scene.tsx
+  s_fbe45e3f624bee::t_48c6daf49a0edf 956
+  s_fbe45e3f624bee::t_dbc79d443830f0 6-7
+src/scenes/32-the-connector/Scene.tsx
+  s_fbe45e3f624bee::t_8d4d2f2adee4c5 3,6-9
+  s_fbe45e3f624bee::t_9908d818964850 21
+  s_fbe45e3f624bee::t_36dd22b0e9eb65 291
+src/scenes/37-cross-domain/Scene.tsx
+  s_fbe45e3f624bee::t_b785513a60d351 133
+  s_fbe45e3f624bee::t_df3d9471b39062 3,7-10
+  s_fbe45e3f624bee::t_b9e3d7f6a1b1ef 24,33
+src/scenes/cmm-metrology/Scene.tsx
+  s_fbe45e3f624bee::t_c21fd289752ab6 979
+  s_fbe45e3f624bee::t_a42398cd1d1312 584
+  s_fbe45e3f624bee::t_b502b8bd9d68eb 5-6
+src/scenes/33-ax-era/Scene.tsx
+  s_fbe45e3f624bee::t_62d9a63eb362c9 157
+  s_fbe45e3f624bee::t_edd29a8127eff3 26-29,32
+  s_fbe45e3f624bee::t_a6b588d1562d08 3,6-9
+src/scenes/36-bridge-experts/Scene.tsx
+  s_fbe45e3f624bee::t_3f58f22c51a7c5 3,6-8
+  s_fbe45e3f624bee::t_82e3fa34076fb2 257
+src/scenes/graphrag/Scene.tsx
+  s_fbe45e3f624bee::t_9824adb45de5b5 486
+  s_fbe45e3f624bee::t_ac3e3d100ee1a7 11,14
+src/scenes/41-perspectives/Scene.tsx
+  s_fbe45e3f624bee::t_f946ff1c60158f 54-55
+  s_fbe45e3f624bee::t_31d85bea6bca78 127
+  s_fbe45e3f624bee::t_31779d9d83c4e3 3,7,9-10
+  s_fbe45e3f624bee::t_59d39737e75c7d 8
+  s_fbe45e3f624bee::t_2bcbc62952c123 605
+  s_fbe45e3f624bee::t_98ba546113f5d3 626
+  s_fbe45e3f624bee::t_0936bef9b3f486 532
+src/scenes/28-gap-reality/Scene.tsx
+  s_fbe45e3f624bee::t_b1d98a969962cc 3,6-7
+  s_fbe45e3f624bee::t_44e3f050a4f3f3 87
+  s_fbe45e3f624bee::t_dc0334e8153fc8 57
+  s_fbe45e3f624bee::t_dcfa6a976e52ca 164
+  s_fbe45e3f624bee::t_a3b17d131d11a2 289-290
+src/scenes/31-cost-cascade/Scene.tsx
+  s_fbe45e3f624bee::t_8179e33c56f996 116
+  s_fbe45e3f624bee::t_92ad51480810b9 10,13-15
+src/scenes/pid-scheme/Scene.tsx
+  s_fbe45e3f624bee::t_bc9cc50053af0c 5
+  s_fbe45e3f624bee::t_5b94a65e1cd3ab 78
+src/scenes/robot-pendant/Scene.tsx
+  s_fbe45e3f624bee::t_fd89a44760d96e 6-8
+  s_fbe45e3f624bee::t_51fd42bd1605d3 179,237
+  s_fbe45e3f624bee::t_36dcd2ea66a8b4 1066
+src/scenes/digital-twin/Scene.tsx
+  s_fbe45e3f624bee::t_9101acccb7f5ab 24
+  s_fbe45e3f624bee::t_dfd3a2f334bb14 5
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.5.9",
+  "base_commit_sha": "ab6c7b23b9e6a6aaffd593c2bfa81da1fa3c05e1",
+  "prompts": {},
+  "sessions": {
+    "s_fbe45e3f624bee": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "16dbed5d-a7b4-4953-a3b7-ff00119e877e",
+        "model": "claude-opus-4-8"
+      },
+      "human_author": "Yangha Park <64etuor@gmail.com>"
+    }
+  }
+}

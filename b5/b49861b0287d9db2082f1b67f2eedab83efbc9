@@ -1,0 +1,46 @@
+.gitignore
+  s_fbe45e3f624bee::t_ca01c4c750e029 46-48
+src/scenes/_host/SceneHost.tsx
+  s_fbe45e3f624bee::t_dea89e265e86be 4
+src/app/scenes/page.tsx
+  s_fbe45e3f624bee::t_3669c028242491 3,9-12,15-18,20
+src/scenes/38-ending-catchphrase/scene.module.css
+  s_fbe45e3f624bee::t_cd02051c1e3d40 4-5
+src/app/skills/page.tsx
+  s_fbe45e3f624bee::t_5dfa418d649b48 3,10-14,25
+  s_fbe45e3f624bee::t_c60a9cab792d55 18
+src/scenes/05-bios-boot/scene.module.css
+  s_fbe45e3f624bee::t_a8841cfd4cc775 91,105,111,129,132,136,143,146,154,173,176,185,194,204
+src/scenes/37-cross-domain/scene.module.css
+  s_fbe45e3f624bee::t_a51124d54360ec 14,81,119,147,171
+src/scenes/_styles/tokens.css
+  s_fbe45e3f624bee::t_6bde1f56908774 1-7
+src/scenes/oscilloscope/scene.module.css
+  s_fbe45e3f624bee::t_bcdccd079112af 11,87,110,244,277,326,372,395,417,459,478,493,528,543,558,607,620
+src/scenes/30-collision/scene.module.css
+  s_fbe45e3f624bee::t_bc904a1df53bfe 97,115,153,168,180
+src/components/gallery/GalleryPageShell.tsx
+  s_fbe45e3f624bee::t_d6aecb60469bbe 1-22
+src/scenes/31-cost-cascade/scene.module.css
+  s_fbe45e3f624bee::t_32144ba7ad3313 13,80,111,135,171,180,202,210,223,254
+src/app/skills/[area]/page.tsx
+  s_fbe45e3f624bee::t_192e5e113a8f73 4,17-21,23
+src/scenes/graphrag/scene.module.css
+  s_fbe45e3f624bee::t_40b1e5f60fc812 8,78,98,121,134,154
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.5.9",
+  "base_commit_sha": "b5b49861b0287d9db2082f1b67f2eedab83efbc9",
+  "prompts": {},
+  "sessions": {
+    "s_fbe45e3f624bee": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "16dbed5d-a7b4-4953-a3b7-ff00119e877e",
+        "model": "claude-opus-4-8"
+      },
+      "human_author": "Yangha Park <64etuor@gmail.com>"
+    }
+  }
+}

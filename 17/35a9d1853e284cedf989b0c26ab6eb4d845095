@@ -1,0 +1,22 @@
+src/scenes/42-era-shift/scene.module.css
+  s_2ce97a5d9763f2::t_efefd4b4afaf00 97
+src/scenes/42-era-shift/Scene.tsx
+  s_2ce97a5d9763f2::t_4232f7b9baa244 201
+  s_2ce97a5d9763f2::t_472aca2def9fb6 175-183
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.5.10",
+  "base_commit_sha": "1735a9d1853e284cedf989b0c26ab6eb4d845095",
+  "prompts": {},
+  "sessions": {
+    "s_2ce97a5d9763f2": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "eb612cac-3418-4aaf-9daa-04127d856567",
+        "model": "claude-opus-4-8"
+      },
+      "human_author": "Yangha Park <64etuor@gmail.com>"
+    }
+  }
+}

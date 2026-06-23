@@ -1,0 +1,98 @@
+src/scenes/sonar-waterfall/constants.ts
+  s_2ce97a5d9763f2::t_41b595797217e3 1-10
+src/scenes/sonar-waterfall/runtime.ts
+  s_2ce97a5d9763f2::t_41b595797217e3 1-342
+src/scenes/ai-latent/runtime.ts
+  s_2ce97a5d9763f2::t_41b595797217e3 1-463
+src/scenes/robot-pendant/dom.ts
+  s_2ce97a5d9763f2::t_54677fa35c4de3 1-72
+src/scenes/oscilloscope/Scene.tsx
+  s_2ce97a5d9763f2::t_90f63be3027b78 8-17,25-27,30-31,78,90-91,94,109,114,116-128,131,133,135-136,142,145,148-149,151,154-155,157-160,163,167-170,172,176,178-182,185
+src/scenes/db-architecture/draw.ts
+  s_2ce97a5d9763f2::t_9fb6d4ac2cc8ce 1,4-14
+  s_2ce97a5d9763f2::t_555ae0b7ed7c65 94-261
+src/scenes/db-architecture/runtime.ts
+  s_2ce97a5d9763f2::t_729b61048d8a67 1-932
+src/scenes/oscilloscope/draw.ts
+  s_2ce97a5d9763f2::t_e2025c0b58a159 6-37
+  s_2ce97a5d9763f2::t_ce362e73b83127 91-1043
+src/scenes/ai-latent/types.ts
+  s_2ce97a5d9763f2::t_41b595797217e3 1-29
+src/scenes/ai-latent/draw.ts
+  s_2ce97a5d9763f2::t_41b595797217e3 1-167
+src/scenes/robot-pendant/constants.ts
+  s_2ce97a5d9763f2::t_e24a3d0d71aad9 1
+src/scenes/robot-pendant/draw.ts
+  s_2ce97a5d9763f2::t_df33597de747ef 1-298
+src/scenes/robot-pendant/Scene.tsx
+  s_2ce97a5d9763f2::t_c0f40e8b74eb29 7-11,44
+src/scenes/agent-governance/draw.ts
+  s_2ce97a5d9763f2::t_d45329837873d3 1-2
+  s_2ce97a5d9763f2::t_b49aa0a4996647 282
+  s_2ce97a5d9763f2::t_be9ad46a8b57b6 3-281,283-325
+src/scenes/db-architecture/Scene.tsx
+  s_2ce97a5d9763f2::t_36db76862d0951 9-10,21-25,53,60
+src/scenes/sonar-waterfall/draw.ts
+  s_2ce97a5d9763f2::t_41b595797217e3 1-111
+src/scenes/oscilloscope/view.tsx
+  s_2ce97a5d9763f2::t_80694caac2e456 1-9,11-377
+  s_2ce97a5d9763f2::t_6aadf83bd6f7d8 10
+src/scenes/agent-governance/Scene.tsx
+  s_2ce97a5d9763f2::t_9004fec9673662 7-9,11-19,23-90,94-95,97,102-104,107-110,113-124
+src/scenes/ai-latent/constants.ts
+  s_2ce97a5d9763f2::t_41b595797217e3 1-4
+src/scenes/ai-latent/Scene.tsx
+  s_2ce97a5d9763f2::t_41b595797217e3 5,7-10,14-17,19-26,28-29,32-37,41-42,45,47,49,52,54-56,64-75,79-121,124-153
+src/scenes/robot-pendant/runtime.ts
+  s_2ce97a5d9763f2::t_9417c3b5db5ac2 1-14,16-640
+  s_2ce97a5d9763f2::t_13b8c3baac1a28 15
+src/scenes/robot-pendant/types.ts
+  s_2ce97a5d9763f2::t_d8918edfc814c4 1-57
+src/scenes/robot-pendant/view.tsx
+  s_2ce97a5d9763f2::t_97a849ea52d1f3 1,7
+  s_2ce97a5d9763f2::t_40c1193f771c7e 2-6,8-481
+src/scenes/sonar-waterfall/types.ts
+  s_2ce97a5d9763f2::t_41b595797217e3 1-35
+src/scenes/agent-governance/dom.ts
+  s_2ce97a5d9763f2::t_c211111d04c2ef 2-156
+  s_2ce97a5d9763f2::t_db72cb95e700d2 157-172
+  s_2ce97a5d9763f2::t_b14d048f2e1a1d 1
+src/scenes/sonar-waterfall/view.tsx
+  s_2ce97a5d9763f2::t_41b595797217e3 1-171
+src/scenes/sonar-waterfall/Scene.tsx
+  s_2ce97a5d9763f2::t_41b595797217e3 7-11,111-124
+src/scenes/ai-latent/view.tsx
+  s_2ce97a5d9763f2::t_41b595797217e3 1-215
+src/scenes/agent-governance/runtime.ts
+  s_2ce97a5d9763f2::t_9bfaa6ceb2cd4c 1-18,20-493
+  s_2ce97a5d9763f2::t_9041d7652ab172 19
+src/scenes/db-architecture/view.tsx
+  s_2ce97a5d9763f2::t_10ed0983bee477 1-324
+src/scenes/oscilloscope/types.ts
+  s_2ce97a5d9763f2::t_c1e1efb758575f 49-138
+src/scenes/agent-governance/types.ts
+  s_2ce97a5d9763f2::t_b27c3ad82f26e1 115-150
+  s_2ce97a5d9763f2::t_7aaf56b1541f89 1-2
+src/scenes/oscilloscope/runtime.ts
+  s_2ce97a5d9763f2::t_f4cf3d927fe837 1-451
+src/scenes/db-architecture/types.ts
+  s_2ce97a5d9763f2::t_95d7b92dfc5cf2 1-20
+src/scenes/agent-governance/view.tsx
+  s_2ce97a5d9763f2::t_831a68e2e4dad9 1-310
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.5.10",
+  "base_commit_sha": "8d2d357f164d6e03d657cc0438565ff97984abed",
+  "prompts": {},
+  "sessions": {
+    "s_2ce97a5d9763f2": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "eb612cac-3418-4aaf-9daa-04127d856567",
+        "model": "unknown"
+      },
+      "human_author": "Yangha Park <64etuor@gmail.com>"
+    }
+  }
+}

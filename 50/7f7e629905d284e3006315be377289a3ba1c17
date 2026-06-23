@@ -1,0 +1,21 @@
+src/app/cinematic.css
+  s_2ce97a5d9763f2::t_9145485fabe7c4 172-201,206,209-211,213-214,216-222
+  s_2ce97a5d9763f2::t_da0f285106a44f 207-208,212,215
+  s_2ce97a5d9763f2::t_27da4f7cb27cb5 202-205
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.5.10",
+  "base_commit_sha": "507f7e629905d284e3006315be377289a3ba1c17",
+  "prompts": {},
+  "sessions": {
+    "s_2ce97a5d9763f2": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "eb612cac-3418-4aaf-9daa-04127d856567",
+        "model": "claude-opus-4-8"
+      },
+      "human_author": "Yangha Park <64etuor@gmail.com>"
+    }
+  }
+}

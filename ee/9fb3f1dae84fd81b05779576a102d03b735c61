@@ -1,0 +1,23 @@
+src/scenes/_styles/scene-fonts.ts
+  s_2ce97a5d9763f2::t_70134978faa2d4 1-27
+src/scenes/_host/SceneHost.tsx
+  s_2ce97a5d9763f2::t_7f397304203852 5
+src/app/fonts.ts
+  s_2ce97a5d9763f2::t_8b0366504b9c8d 24-26
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.5.10",
+  "base_commit_sha": "ee9fb3f1dae84fd81b05779576a102d03b735c61",
+  "prompts": {},
+  "sessions": {
+    "s_2ce97a5d9763f2": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "eb612cac-3418-4aaf-9daa-04127d856567",
+        "model": "claude-opus-4-8"
+      },
+      "human_author": "Yangha Park <64etuor@gmail.com>"
+    }
+  }
+}

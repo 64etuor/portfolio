@@ -1,0 +1,48 @@
+src/app/cinematic.css
+  s_3452cb0a8ef200::t_dad85fbc14df6d 126,128,133-137,142,145-148,151
+src/scenes/_host/LazyScene.tsx
+  s_fbe45e3f624bee::t_14f055070459cb 1-68
+src/components/film/SceneSlot.tsx
+  s_fbe45e3f624bee::t_2c5714fd3e0847 1,9
+src/scenes/_host/SceneFrame.tsx
+  s_fbe45e3f624bee::t_d1ac0316e160af 3,5
+  s_fbe45e3f624bee::t_5823953fac71a3 63-72,77-78
+src/scenes/catalog.ts
+  s_0a868fce866418::t_9af37769a3c951 12,28,43,46-56,59-60,63-68,71-74,77,80-81,84-87,90
+src/app/globals.css
+  s_3452cb0a8ef200::t_407705380b7384 15-23,64,66,71-75,78-81,85,90,95,98
+src/scenes/registry.ts
+  s_0a868fce866418::t_5053252a5655e7 9
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.5.9",
+  "base_commit_sha": "97c6f8a31d8d7637c1e2a3b7e6f61781237e5682",
+  "prompts": {},
+  "sessions": {
+    "s_0a868fce866418": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "019ef25d-4390-7582-b48f-54a1926c47dd",
+        "model": "gpt-5.5"
+      },
+      "human_author": "Yangha Park <64etuor@gmail.com>"
+    },
+    "s_3452cb0a8ef200": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "019ef25d-436b-7613-a5ca-e79860f6522d",
+        "model": "gpt-5.5"
+      },
+      "human_author": "Yangha Park <64etuor@gmail.com>"
+    },
+    "s_fbe45e3f624bee": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "16dbed5d-a7b4-4953-a3b7-ff00119e877e",
+        "model": "claude-opus-4-8"
+      },
+      "human_author": "Yangha Park <64etuor@gmail.com>"
+    }
+  }
+}

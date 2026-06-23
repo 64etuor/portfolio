@@ -1,0 +1,19 @@
+README.md
+  s_fbe45e3f624bee::t_ac15785547235c 1,3-7,11-13,15-19,25,27-31,34-55,60-61,63-76,81-94
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.5.9",
+  "base_commit_sha": "5ae48ab4e8cd231d0b9bd9c55014be758902c284",
+  "prompts": {},
+  "sessions": {
+    "s_fbe45e3f624bee": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "16dbed5d-a7b4-4953-a3b7-ff00119e877e",
+        "model": "claude-opus-4-8"
+      },
+      "human_author": "Yangha Park <64etuor@gmail.com>"
+    }
+  }
+}

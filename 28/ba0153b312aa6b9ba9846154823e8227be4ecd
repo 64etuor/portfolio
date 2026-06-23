@@ -1,0 +1,68 @@
+src/scenes/pipeline-dag/types.ts
+  s_2ce97a5d9763f2::t_6ff577ca29d871 1-12
+src/scenes/instrument-rack/draw.ts
+  s_2ce97a5d9763f2::t_33a25ca2f9872a 1-357
+src/scenes/pipeline-dag/draw.ts
+  s_2ce97a5d9763f2::t_c0b33d88cece8e 61-62,66,69-71,74-75,77-79,81-84,93,98,109,114
+  s_2ce97a5d9763f2::t_d723a3c53bfd93 1-60,63-65,67-68,72-73,76,80,85-92,94-97,99-108,110-113,115-149
+src/scenes/cmm-metrology/view.tsx
+  s_2ce97a5d9763f2::t_c30fe3b04b3c6a 1-2,4-9,11-191
+  s_2ce97a5d9763f2::t_c548c7e44f9bbb 3,10
+src/scenes/instrument-rack/types.ts
+  s_2ce97a5d9763f2::t_98a6cb151d8be0 1-5
+src/scenes/pipeline-dag/Scene.tsx
+  s_2ce97a5d9763f2::t_26aa923a610ab3 9-10,12-17,21-22,26-35,37-44,55,58,60,62,64,67,70-71,75-76,78,82-92,100,118-120,223-224,342-345,436,650,653-670
+src/scenes/pipeline-dag/view.tsx
+  s_2ce97a5d9763f2::t_37297fbf0aadf3 5
+  s_2ce97a5d9763f2::t_4f278da97cf634 1-4,6-17,19-137
+  s_2ce97a5d9763f2::t_79c8166ed7dbea 18
+src/scenes/instrument-rack/Scene.tsx
+  s_2ce97a5d9763f2::t_e84598f5e9c4f8 7-11,97,216-234
+src/scenes/cmm-metrology/runtime.ts
+  s_2ce97a5d9763f2::t_ccc579e3318c7f 1-404
+src/scenes/decision-os/constants.ts
+  s_2ce97a5d9763f2::t_4854e55c792d4f 10-16
+src/scenes/decision-os/runtime.ts
+  s_2ce97a5d9763f2::t_f7e869cd8b1f21 1-124
+src/scenes/instrument-rack/view.tsx
+  s_2ce97a5d9763f2::t_16a7ce4efa1e19 1-2,4-19,21-359
+  s_2ce97a5d9763f2::t_e28e4fc0ee53eb 3
+  s_2ce97a5d9763f2::t_9ad000c87be69a 20
+src/scenes/decision-os/view.tsx
+  s_2ce97a5d9763f2::t_7b3d514f397d87 1-359
+src/scenes/instrument-rack/constants.ts
+  s_2ce97a5d9763f2::t_f14457e65db485 1-13
+src/scenes/decision-os/draw.ts
+  s_2ce97a5d9763f2::t_d5290a61f475de 97-393
+  s_2ce97a5d9763f2::t_45584f2760771e 4-18
+src/scenes/cmm-metrology/Scene.tsx
+  s_2ce97a5d9763f2::t_e14752f451884a 3,8-11,15,74,80
+src/scenes/decision-os/types.ts
+  s_2ce97a5d9763f2::t_7d494a1e66b4be 1-23
+src/scenes/cmm-metrology/constants.ts
+  s_2ce97a5d9763f2::t_4c15039b6714b7 1-28
+src/scenes/cmm-metrology/draw.ts
+  s_2ce97a5d9763f2::t_7fab8aea695a5f 1-424
+src/scenes/cmm-metrology/types.ts
+  s_2ce97a5d9763f2::t_860c4fb94af57e 1-82,85-95
+  s_2ce97a5d9763f2::t_f0e6e9c61648ce 83-84
+src/scenes/decision-os/Scene.tsx
+  s_2ce97a5d9763f2::t_f16c1ffda5f20d 8
+  s_2ce97a5d9763f2::t_62e517e1bb5123 9,11-23,33-36,50,53-60,64,68-69,71-72,85,88,95,97-102,109,113,123-127,130-131,134,137-138,140,146-147,151,182-183,200,208,221,226,231,251,260-261,265,279,296-300,303-304,324-328,331,333,337,345,360
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.5.10",
+  "base_commit_sha": "28ba0153b312aa6b9ba9846154823e8227be4ecd",
+  "prompts": {},
+  "sessions": {
+    "s_2ce97a5d9763f2": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "eb612cac-3418-4aaf-9daa-04127d856567",
+        "model": "claude-opus-4-8"
+      },
+      "human_author": "Yangha Park <64etuor@gmail.com>"
+    }
+  }
+}

@@ -1,0 +1,72 @@
+src/scenes/db-architecture/components.tsx
+  s_3d896c38b5ae3e::t_92266a731cfbff 1-142,144-162,164-175,177-334
+  s_3d896c38b5ae3e::t_82694e25d71385 143,163,176
+src/components/film/Film.tsx
+  s_3d896c38b5ae3e::t_0e0eb23cb72df6 8,128-129
+  s_3d896c38b5ae3e::t_e01bd6b2167189 6-7,9-10,14,115-116,120-122,127,134-136,138-139,141
+src/components/film/FilmViewport.tsx
+  s_3d896c38b5ae3e::t_e01bd6b2167189 1-58
+src/components/film/FilmChrome.tsx
+  s_3d896c38b5ae3e::t_0e0eb23cb72df6 18
+  s_3d896c38b5ae3e::t_e01bd6b2167189 1-17,19-74
+src/components/film/FilmLetterbox.tsx
+  s_3d896c38b5ae3e::t_0e0eb23cb72df6 1-14
+src/scenes/robot-pendant/draw.ts
+  s_3d896c38b5ae3e::t_86b2f73b198d76 1-268
+src/scenes/robot-pendant/Scene.tsx
+  s_3d896c38b5ae3e::t_86b2f73b198d76 18,22
+  s_3d896c38b5ae3e::t_c5069a6a415878 17,19-20
+src/scenes/robot-pendant/io.ts
+  s_3d896c38b5ae3e::t_c5069a6a415878 1-53
+src/scenes/oscilloscope/Scene.tsx
+  s_3d896c38b5ae3e::t_520c23619ad5ab 5,1529-1571
+src/components/resume/dragonHeroDrawing.ts
+  s_3d896c38b5ae3e::t_8a885bb51fc9b0 1-230
+src/scenes/db-architecture/types.ts
+  s_3d896c38b5ae3e::t_92266a731cfbff 1-19
+src/scenes/db-architecture/Scene.tsx
+  s_3d896c38b5ae3e::t_3e0fb20fa9afa3 992
+  s_3d896c38b5ae3e::t_81cd34762bf91f 8,24-26,106,130,171,173,175,276,483,489,550,558,858
+src/components/resume/dragonHeroPalette.ts
+  s_3d896c38b5ae3e::t_883f38c34866e6 1-54
+src/scenes/robot-pendant/dom.ts
+  s_3d896c38b5ae3e::t_c5069a6a415878 1-34
+src/scenes/oscilloscope/OscilloscopeFrame.tsx
+  s_3d896c38b5ae3e::t_52ea3621f699d7 1,49,52,57,140,166,202-203,219,226,305,353
+  s_3d896c38b5ae3e::t_2ea90862a4de68 2-48,50-51,53-56,58-139,141-165,167-201,204-218,220-225,227-304,306-352,354-400
+src/components/resume/ResumeDragonHero.tsx
+  s_3d896c38b5ae3e::t_c8d4f0e49e76d5 46-48,641-643,645,649-652,692-694
+  s_3d896c38b5ae3e::t_fc4c85b0d2f9f4 644,646-648
+  s_3d896c38b5ae3e::t_35a442adcce7e5 5-9,11-21,55
+  s_3d896c38b5ae3e::t_f6a50de92d6ec4 10
+src/components/film/ReducedMotionFilm.tsx
+  s_3d896c38b5ae3e::t_e01bd6b2167189 1-18
+src/components/film/useFilmKeyboard.ts
+  s_3d896c38b5ae3e::t_e01bd6b2167189 1-27
+src/components/film/filmProgress.ts
+  s_3d896c38b5ae3e::t_e01bd6b2167189 1-8
+src/components/resume/dragonHeroTypes.ts
+  s_3d896c38b5ae3e::t_883f38c34866e6 1-49
+src/scenes/robot-pendant/types.ts
+  s_3d896c38b5ae3e::t_c5069a6a415878 1-57
+src/scenes/robot-pendant/runtime.ts
+  s_3d896c38b5ae3e::t_c5069a6a415878 1-44
+src/scenes/db-architecture/view-model.ts
+  s_3d896c38b5ae3e::t_92266a731cfbff 1-65
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.5.10",
+  "base_commit_sha": "232d8ff7967cb68f3933292f4d530ed27091e1b4",
+  "prompts": {},
+  "sessions": {
+    "s_3d896c38b5ae3e": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "019ef4e8-b773-7180-9b30-7177cbb75a7a",
+        "model": "gpt-5.5"
+      },
+      "human_author": "Yangha Park <64etuor@gmail.com>"
+    }
+  }
+}

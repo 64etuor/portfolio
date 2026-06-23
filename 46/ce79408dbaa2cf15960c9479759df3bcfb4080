@@ -1,0 +1,144 @@
+src/app/layout.tsx
+  s_2ce97a5d9763f2::t_15feda7114af22 44-54,59-62
+  s_2ce97a5d9763f2::t_2880683e861cb2 14,17-31
+public/lab/30-collision.html
+  s_2ce97a5d9763f2::t_5823cfbc5d316b 7-8
+public/lab/32-the-connector.html
+  s_2ce97a5d9763f2::t_73571fabef1f7e 7-8
+public/lab/28-gap-reality.html
+  s_2ce97a5d9763f2::t_804c0cd4d7ec1e 7-8
+src/app/scenes/page.tsx
+  s_2ce97a5d9763f2::t_144524c46a542f 5-9
+src/scenes/digital-twin/Scene.tsx
+  s_2ce97a5d9763f2::t_7cf35f77d7828d 28
+src/app/opengraph-image.tsx
+  s_2ce97a5d9763f2::t_325c4c16aa898e 1-35
+public/lab/oscilloscope.html
+  s_2ce97a5d9763f2::t_3e73d4ce9e606b 7-8
+public/lab/41-perspectives.html
+  s_2ce97a5d9763f2::t_22dce8b3b671f1 22-23
+public/lab/36-bridge-experts.html
+  s_2ce97a5d9763f2::t_871b25e8356afc 7-8
+next.config.ts
+  s_2ce97a5d9763f2::t_c334730c33ccf4 44
+  s_2ce97a5d9763f2::t_29abb119f3fcf6 45-47
+  s_2ce97a5d9763f2::t_1961f610a900bb 51-52
+  s_2ce97a5d9763f2::t_0e3e46b161d5e9 53-54
+  s_2ce97a5d9763f2::t_2432a2a2e2fd8e 25-26,28-43,48-50,55-74
+  s_2ce97a5d9763f2::t_2b77831a8248e0 27
+  s_2ce97a5d9763f2::t_4b403ffaeb280b 12-15
+src/scenes/radar-sonar/Scene.tsx
+  s_2ce97a5d9763f2::t_8882730eceb2f3 9,24-26
+src/scenes/oscilloscope/Scene.tsx
+  s_2ce97a5d9763f2::t_8882730eceb2f3 16
+src/scenes/oscilloscope/draw.ts
+  s_2ce97a5d9763f2::t_8882730eceb2f3 13-22,38-40
+package.json
+  s_2ce97a5d9763f2::t_4857905feac310 40-41,48-49
+  s_2ce97a5d9763f2::t_2683c45badd900 10-11
+src/app/c/[comp]/page.tsx
+  s_2ce97a5d9763f2::t_aef1c5b8c9ef12 1,7-16
+src/scenes/scada-hmi/data.ts
+  s_2ce97a5d9763f2::t_14cb66a381ec73 119
+  s_2ce97a5d9763f2::t_944029c3c7cd25 103
+public/lab/31-cost-cascade.html
+  s_2ce97a5d9763f2::t_dded041f0163f4 7-8
+src/scenes/_host/SceneHost.tsx
+  s_2ce97a5d9763f2::t_86a3d2d240eade 38,52,56-60
+  s_2ce97a5d9763f2::t_45b17df788bae9 29-30,34-37,39-48,50-51,54,67
+public/lab/33-ax-era.html
+  s_2ce97a5d9763f2::t_1ab331d7ac85c6 7-8
+public/lab/digital-twin.html
+  s_2ce97a5d9763f2::t_0ab046577832c5 7-8
+  s_2ce97a5d9763f2::t_fa4e9bd6fb09cb 343-344
+src/scenes/oscilloscope/constants.ts
+  s_2ce97a5d9763f2::t_8882730eceb2f3 60-130
+public/lab/instrument-rack.html
+  s_2ce97a5d9763f2::t_539b9c3c96b42f 7-8
+public/lab/37-cross-domain.html
+  s_2ce97a5d9763f2::t_964fd7d3c1f306 7-8
+src/scenes/weld-thermal/Scene.tsx
+  s_2ce97a5d9763f2::t_8882730eceb2f3 56-98,120,129,136
+tests/smoke.spec.ts
+  s_2ce97a5d9763f2::t_5d92f0f29ea3f8 1-38
+tsconfig.json
+  s_2ce97a5d9763f2::t_ba8a073237bdc1 38-39
+src/app/skills/page.tsx
+  s_2ce97a5d9763f2::t_038104157f991c 6-10
+public/lab/graphrag.html
+  s_2ce97a5d9763f2::t_7a54ac72f1ea4b 7-8
+public/lab/38-ending-catchphrase.html
+  s_2ce97a5d9763f2::t_1923028a55c2d7 7-8
+public/lab/42-era-shift.html
+  s_2ce97a5d9763f2::t_4895852b643e25 7-8
+public/lab/gantt-cpm.html
+  s_2ce97a5d9763f2::t_7edd8180d79125 7-8
+src/scenes/radar-sonar/helpers.ts
+  s_2ce97a5d9763f2::t_8882730eceb2f3 4
+content/profile.ts
+  s_2ce97a5d9763f2::t_115014d513f7f0 376
+public/lab/robot-pendant.html
+  s_2ce97a5d9763f2::t_71418218edb669 7-8
+src/app/skills/[area]/page.tsx
+  s_2ce97a5d9763f2::t_745ef7e7f17a14 1,7-17
+public/lab/cmm-metrology.html
+  s_2ce97a5d9763f2::t_05378f2ec0da21 7-8
+src/app/globals.css
+  s_2ce97a5d9763f2::t_dfbc93684a85f8 51-68
+eslint.config.mjs
+  s_2ce97a5d9763f2::t_69a97159518a53 1-16,18-22,25-30
+  s_2ce97a5d9763f2::t_eb1d4db61ef9ba 17,23-24
+public/lab/ide-coding.html
+  s_2ce97a5d9763f2::t_bde49ee4588238 7-8
+src/scenes/oscilloscope/runtime.ts
+  s_2ce97a5d9763f2::t_8882730eceb2f3 6-17
+src/scenes/radar-sonar/draw.ts
+  s_2ce97a5d9763f2::t_8882730eceb2f3 4-5
+src/scenes/agent-governance/Scene.tsx
+  s_2ce97a5d9763f2::t_8882730eceb2f3 105
+public/lab/mes-console.html
+  s_2ce97a5d9763f2::t_0363519b182967 438-439
+src/app/s/[scene]/page.tsx
+  s_2ce97a5d9763f2::t_d91a236c9b4650 1,6-18
+public/resume.json
+  s_2ce97a5d9763f2::t_23c8a70bdf5b64 31
+src/app/robots.ts
+  s_2ce97a5d9763f2::t_33467a1e6781f3 1-11
+public/lab/gcode-printer.html
+  s_2ce97a5d9763f2::t_9cb895dc22677c 8-9
+src/scenes/radar-sonar/constants.ts
+  s_2ce97a5d9763f2::t_8882730eceb2f3 1-4
+src/app/fonts.ts
+  s_2ce97a5d9763f2::t_e06e468e3fefe5 41
+src/scenes/radar-sonar/runtime.ts
+  s_2ce97a5d9763f2::t_8882730eceb2f3 5-6,8
+src/scenes/radar-sonar/types.ts
+  s_2ce97a5d9763f2::t_8882730eceb2f3 4-34
+src/app/sitemap.ts
+  s_2ce97a5d9763f2::t_3539c96956c61b 1-26
+public/lab/weld-thermal.html
+  s_2ce97a5d9763f2::t_746d5c14017a48 7-8
+playwright.config.ts
+  s_2ce97a5d9763f2::t_531dbc40b70fe4 1-29
+public/lab/05-bios-boot.html
+  s_2ce97a5d9763f2::t_d135ee16c0269d 7-8
+.github/workflows/ci.yml
+  s_2ce97a5d9763f2::t_c79b786940e240 31-33,35
+  s_2ce97a5d9763f2::t_1ea0434cd3ca33 1-30,34,36-68
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.5.10",
+  "base_commit_sha": "46ce79408dbaa2cf15960c9479759df3bcfb4080",
+  "prompts": {},
+  "sessions": {
+    "s_2ce97a5d9763f2": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "eb612cac-3418-4aaf-9daa-04127d856567",
+        "model": "claude-opus-4-8"
+      },
+      "human_author": "Yangha Park <64etuor@gmail.com>"
+    }
+  }
+}

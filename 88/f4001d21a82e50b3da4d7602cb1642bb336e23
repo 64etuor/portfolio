@@ -1,0 +1,59 @@
+src/scenes/oscilloscope/constants.ts
+  s_2ce97a5d9763f2::t_30aa1b934b0ab4 1-59
+src/scenes/agent-governance/Scene.tsx
+  s_2ce97a5d9763f2::t_536d889583b6af 24-25
+src/scenes/agent-governance/types.ts
+  s_2ce97a5d9763f2::t_2725f50c8a8fe0 1-112
+src/scenes/decision-os/Scene.tsx
+  s_2ce97a5d9763f2::t_8b71e379856acf 437
+  s_2ce97a5d9763f2::t_48d2c5c71bc7aa 21
+  s_2ce97a5d9763f2::t_d2e3d80a15cf44 153
+  s_2ce97a5d9763f2::t_4ecdb88c7c13b4 75
+  s_2ce97a5d9763f2::t_141e40623dfb94 20
+src/scenes/db-architecture/draw.ts
+  s_2ce97a5d9763f2::t_181b4753b34a9c 1-81
+src/scenes/db-architecture/constants.ts
+  s_2ce97a5d9763f2::t_e40f4694d08925 1-18
+src/scenes/mes-console/draw.ts
+  s_2ce97a5d9763f2::t_5b444cc7223ac0 6
+  s_2ce97a5d9763f2::t_9bd19e8b04550f 5
+  s_2ce97a5d9763f2::t_7bbf1d7fbb4cd7 1-4,7-334
+src/scenes/mes-console/Scene.tsx
+  s_2ce97a5d9763f2::t_e4db7eeec977e6 19-41,136,181-182,187,196-198,225,229-230,257,433-434,438,666
+src/scenes/oscilloscope/draw.ts
+  s_2ce97a5d9763f2::t_81eda027045575 1-60
+src/scenes/mes-console/types.ts
+  s_2ce97a5d9763f2::t_1deebd8d0bfb28 1-20
+src/scenes/agent-governance/constants.ts
+  s_2ce97a5d9763f2::t_2669395bd0c4c3 1-38
+src/scenes/oscilloscope/Scene.tsx
+  s_2ce97a5d9763f2::t_159c81fe7186cc 19
+  s_2ce97a5d9763f2::t_46f1921e0b43cd 9-11
+src/scenes/decision-os/constants.ts
+  s_2ce97a5d9763f2::t_a96d917403a756 1-9
+src/scenes/oscilloscope/types.ts
+  s_2ce97a5d9763f2::t_54456bcb213a86 1-48
+src/scenes/mes-console/constants.ts
+  s_2ce97a5d9763f2::t_bafa4ce115f686 1-8
+src/scenes/db-architecture/Scene.tsx
+  s_2ce97a5d9763f2::t_c91e287dc17ea1 798-799
+  s_2ce97a5d9763f2::t_846c57dbc49641 24-25
+src/scenes/decision-os/draw.ts
+  s_2ce97a5d9763f2::t_b5b839cf2b09a3 1-83
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.5.10",
+  "base_commit_sha": "88f4001d21a82e50b3da4d7602cb1642bb336e23",
+  "prompts": {},
+  "sessions": {
+    "s_2ce97a5d9763f2": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "eb612cac-3418-4aaf-9daa-04127d856567",
+        "model": "claude-opus-4-8"
+      },
+      "human_author": "Yangha Park <64etuor@gmail.com>"
+    }
+  }
+}

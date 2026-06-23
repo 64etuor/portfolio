@@ -1,0 +1,19 @@
+src/scenes/digital-twin/Scene.tsx
+  s_2ce97a5d9763f2::t_86794d1428cc30 344-348
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.5.10",
+  "base_commit_sha": "cc8fda69c86917e615c82ecb1ec68a76cbb470ea",
+  "prompts": {},
+  "sessions": {
+    "s_2ce97a5d9763f2": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "eb612cac-3418-4aaf-9daa-04127d856567",
+        "model": "claude-opus-4-8"
+      },
+      "human_author": "Yangha Park <64etuor@gmail.com>"
+    }
+  }
+}

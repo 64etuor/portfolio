@@ -1,0 +1,54 @@
+src/scenes/gcode-printer/Scene.tsx
+  s_2ce97a5d9763f2::t_65ec1d5812a002 3,9,22,24
+src/scenes/gcode-printer/constants.ts
+  s_2ce97a5d9763f2::t_65ec1d5812a002 1-5
+src/scenes/radar-sonar/helpers.ts
+  s_2ce97a5d9763f2::t_ea02a2d0110d02 1-87
+src/scenes/weld-thermal/draw.ts
+  s_2ce97a5d9763f2::t_60f83e5b98a0be 1-67
+src/scenes/gantt-cpm/Scene.tsx
+  s_2ce97a5d9763f2::t_dfa20e3d3cfda4 8
+src/scenes/digital-twin/Scene.tsx
+  s_2ce97a5d9763f2::t_abac84400ffe5e 9
+src/scenes/weld-thermal/Scene.tsx
+  s_2ce97a5d9763f2::t_43c6d8c5e74ff9 11-20
+src/scenes/weld-thermal/types.ts
+  s_2ce97a5d9763f2::t_956db9586172c6 1-136
+src/scenes/digital-twin/constants.ts
+  s_2ce97a5d9763f2::t_aa3dfbd119b1b9 1-22
+src/scenes/gantt-cpm/draw.ts
+  s_2ce97a5d9763f2::t_039cb206680b64 1-39
+src/scenes/scada-hmi/Scene.tsx
+  s_2ce97a5d9763f2::t_65ec1d5812a002 10,27,29
+src/scenes/gcode-printer/types.ts
+  s_2ce97a5d9763f2::t_65ec1d5812a002 1-35
+src/scenes/radar-sonar/data.ts
+  s_2ce97a5d9763f2::t_fe392251496ed6 367-373
+src/scenes/radar-sonar/Scene.tsx
+  s_2ce97a5d9763f2::t_66a512532542ab 966,968
+  s_2ce97a5d9763f2::t_8086ac2beecd72 13,15-26
+src/scenes/gcode-printer/draw.ts
+  s_2ce97a5d9763f2::t_65ec1d5812a002 1-230
+src/scenes/scada-hmi/draw.ts
+  s_2ce97a5d9763f2::t_65ec1d5812a002 1-102
+src/scenes/scada-hmi/constants.ts
+  s_2ce97a5d9763f2::t_65ec1d5812a002 1-26
+src/scenes/scada-hmi/types.ts
+  s_2ce97a5d9763f2::t_65ec1d5812a002 1-31
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.5.10",
+  "base_commit_sha": "9394d4750608974e491e306dbf752f8eed9dffb8",
+  "prompts": {},
+  "sessions": {
+    "s_2ce97a5d9763f2": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "eb612cac-3418-4aaf-9daa-04127d856567",
+        "model": "claude-opus-4-8"
+      },
+      "human_author": "Yangha Park <64etuor@gmail.com>"
+    }
+  }
+}

@@ -1,0 +1,24 @@
+src/components/gallery/gallery.module.css
+  s_2ce97a5d9763f2::t_34e6690c22d9da 60-62
+src/scenes/_host/SceneHost.tsx
+  s_2ce97a5d9763f2::t_cfcdd77999fd37 104-105,108
+  s_2ce97a5d9763f2::t_a530bd1667e89e 3,7-19,24-30,54-64
+  s_2ce97a5d9763f2::t_b8f72806fb293d 20-21
+  s_2ce97a5d9763f2::t_04da0231e52727 22-23,31-53
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.5.10",
+  "base_commit_sha": "514ded584604734de66216527672ab654d47f5af",
+  "prompts": {},
+  "sessions": {
+    "s_2ce97a5d9763f2": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "eb612cac-3418-4aaf-9daa-04127d856567",
+        "model": "claude-opus-4-8"
+      },
+      "human_author": "Yangha Park <64etuor@gmail.com>"
+    }
+  }
+}

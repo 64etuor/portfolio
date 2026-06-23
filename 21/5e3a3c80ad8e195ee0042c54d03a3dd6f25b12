@@ -1,0 +1,21 @@
+src/scenes/33-ax-era/Scene.tsx
+  s_fbe45e3f624bee::t_4976ebadc09f9f 288
+src/scenes/30-collision/Scene.tsx
+  s_fbe45e3f624bee::t_a85412c56ab12e 83-85
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.5.9",
+  "base_commit_sha": "215e3a3c80ad8e195ee0042c54d03a3dd6f25b12",
+  "prompts": {},
+  "sessions": {
+    "s_fbe45e3f624bee": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "16dbed5d-a7b4-4953-a3b7-ff00119e877e",
+        "model": "claude-opus-4-8"
+      },
+      "human_author": "Yangha Park <64etuor@gmail.com>"
+    }
+  }
+}

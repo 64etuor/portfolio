@@ -1,0 +1,28 @@
+src/app/resume/layout.tsx
+  s_2ce97a5d9763f2::t_0f986862bfffd7 1-7
+src/scenes/_host/math.ts
+  s_2ce97a5d9763f2::t_5cf88d40aaf5de 4-5
+src/app/layout.tsx
+  s_2ce97a5d9763f2::t_103b30ccaa724b 6
+src/scenes/_host/SceneHost.tsx
+  s_2ce97a5d9763f2::t_a20f5abc1dd265 17-20,22-24,27-32,43-50,52,55-65,68,70-71
+src/components/landing/PretextText.tsx
+  s_2ce97a5d9763f2::t_b07ddbde0a0699 173
+  s_2ce97a5d9763f2::t_5cf69601e6fecf 117-119,125-126,129-132,151-152,157-159,164-167,171-172,174-175,180,192,195,198
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.5.10",
+  "base_commit_sha": "a3c8129cce2f723bdb1da8e7b350f4a048513945",
+  "prompts": {},
+  "sessions": {
+    "s_2ce97a5d9763f2": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "eb612cac-3418-4aaf-9daa-04127d856567",
+        "model": "claude-opus-4-8"
+      },
+      "human_author": "Yangha Park <64etuor@gmail.com>"
+    }
+  }
+}

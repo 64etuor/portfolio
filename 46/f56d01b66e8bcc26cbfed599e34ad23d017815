@@ -1,0 +1,41 @@
+src/scenes/28-gap-reality/Scene.tsx
+  s_ff4b7bd852d2a8::t_9f6f82ee1b4604 293
+src/scenes/37-cross-domain/Scene.tsx
+  s_ff4b7bd852d2a8::t_9f6f82ee1b4604 464
+src/scenes/42-era-shift/Scene.tsx
+  s_ff4b7bd852d2a8::t_9f6f82ee1b4604 172
+src/scenes/graphrag/Scene.tsx
+  s_ff4b7bd852d2a8::t_9f6f82ee1b4604 503
+src/scenes/30-collision/Scene.tsx
+  s_ff4b7bd852d2a8::t_9f6f82ee1b4604 480
+src/scenes/32-the-connector/Scene.tsx
+  s_ff4b7bd852d2a8::t_9f6f82ee1b4604 388
+src/scenes/38-ending-catchphrase/Scene.tsx
+  s_ff4b7bd852d2a8::t_9f6f82ee1b4604 164
+src/scenes/29-lost-in-translation/Scene.tsx
+  s_ff4b7bd852d2a8::t_9f6f82ee1b4604 319
+src/scenes/31-cost-cascade/Scene.tsx
+  s_ff4b7bd852d2a8::t_9f6f82ee1b4604 495
+src/scenes/_host/useSceneCanvas.ts
+  s_ff4b7bd852d2a8::t_669f7cfa5065d2 13-15,17-18,21,29-30,32,35-36,40-41,46,49-53,57-58,62-64,70-74,77,80,93,102,131
+src/scenes/33-ax-era/Scene.tsx
+  s_ff4b7bd852d2a8::t_9f6f82ee1b4604 238
+src/scenes/36-bridge-experts/Scene.tsx
+  s_ff4b7bd852d2a8::t_9f6f82ee1b4604 282
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.5.13",
+  "base_commit_sha": "46f56d01b66e8bcc26cbfed599e34ad23d017815",
+  "prompts": {},
+  "sessions": {
+    "s_ff4b7bd852d2a8": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "015e96ae-75e4-41de-88ad-0a8cd9d089f3",
+        "model": "claude-opus-4-8"
+      },
+      "human_author": "Yangha Park <64etuor@gmail.com>"
+    }
+  }
+}

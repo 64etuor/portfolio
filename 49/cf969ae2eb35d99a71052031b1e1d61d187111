@@ -1,0 +1,22 @@
+src/scenes/_host/useSceneCanvas.ts
+  s_6735c02b53370a::t_c19f746bb56bd8 5-6,15-18,20,23,26,28-33,47,54-74,78,82-89,94-99,101-118,120-125,127,130,143,152,180-183
+  s_6735c02b53370a::t_1ff576a5c834ae 41-43
+src/scenes/_host/types.ts
+  s_6735c02b53370a::t_ec503873d67c7d 3-4,26-29
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.5.13",
+  "base_commit_sha": "49cf969ae2eb35d99a71052031b1e1d61d187111",
+  "prompts": {},
+  "sessions": {
+    "s_6735c02b53370a": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "019ef9a9-3947-7c31-adaa-581734dc0743",
+        "model": "gpt-5.5"
+      },
+      "human_author": "Yangha Park <64etuor@gmail.com>"
+    }
+  }
+}

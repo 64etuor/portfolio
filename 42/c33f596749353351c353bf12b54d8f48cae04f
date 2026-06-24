@@ -1,0 +1,19 @@
+tests/visual.spec.ts
+  s_6735c02b53370a::t_b706cbc47b3c45 200-207
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.5.13",
+  "base_commit_sha": "42c33f596749353351c353bf12b54d8f48cae04f",
+  "prompts": {},
+  "sessions": {
+    "s_6735c02b53370a": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "019ef9a9-3947-7c31-adaa-581734dc0743",
+        "model": "gpt-5.5"
+      },
+      "human_author": "Yangha Park <64etuor@gmail.com>"
+    }
+  }
+}

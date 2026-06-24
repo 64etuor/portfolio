@@ -1,0 +1,19 @@
+src/scenes/_host/postfx/shader.ts
+  s_ff4b7bd852d2a8::t_b9523453a80a4a 61-62,69-70
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.5.13",
+  "base_commit_sha": "485ef5a16e2285989e0a0131d8a3eb9641845cf5",
+  "prompts": {},
+  "sessions": {
+    "s_ff4b7bd852d2a8": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "015e96ae-75e4-41de-88ad-0a8cd9d089f3",
+        "model": "claude-opus-4-8"
+      },
+      "human_author": "Yangha Park <64etuor@gmail.com>"
+    }
+  }
+}

@@ -1,0 +1,67 @@
+src/scenes/decision-os/data.ts
+  s_ff4b7bd852d2a8::t_0b974085fb33ba 212
+src/scenes/agent-governance/view.tsx
+  s_ff4b7bd852d2a8::t_71dbcf8697c4bf 216
+postcss.config.mjs
+  s_ff4b7bd852d2a8::t_5e2e1bc94c145a 1,6
+src/scenes/gcode-printer/runtime.ts
+  s_ff4b7bd852d2a8::t_9ab9813150b938 6
+src/scenes/ai-latent/runtime.ts
+  s_ff4b7bd852d2a8::t_49b486265534f6 412
+src/components/resume/ResumeDoc.tsx
+  s_ff4b7bd852d2a8::t_2b448c8b85c54b 62
+src/scenes/robot-pendant/runtime.ts
+  s_ff4b7bd852d2a8::t_bb904df1975841 607
+  s_ff4b7bd852d2a8::t_94813acfd56401 602
+src/scenes/pipeline-dag/Scene.tsx
+  s_ff4b7bd852d2a8::t_a0c4411cf4d590 14
+  s_ff4b7bd852d2a8::t_574215364da29b 426
+src/scenes/mes-console/Scene.tsx
+  s_ff4b7bd852d2a8::t_e99c4e7cbe839c 3
+src/scenes/29-lost-in-translation/Scene.tsx
+  s_ff4b7bd852d2a8::t_0b974085fb33ba 83,290
+  s_ff4b7bd852d2a8::t_a5d082039df368 169
+src/scenes/scada-hmi/view.tsx
+  s_ff4b7bd852d2a8::t_42db12afaa00e4 657
+src/scenes/sonar-waterfall/runtime.ts
+  s_ff4b7bd852d2a8::t_07e2b54c318c67 2
+src/scenes/cmm-metrology/runtime.ts
+  s_ff4b7bd852d2a8::t_777a2f0965fefa 5
+src/scenes/cmm-metrology/view.tsx
+  s_ff4b7bd852d2a8::t_55016c4c1d103d 140
+src/scenes/radar-sonar/view.tsx
+  s_ff4b7bd852d2a8::t_e01a688385f0fc 132
+src/scenes/mes-console/view.tsx
+  s_ff4b7bd852d2a8::t_e46580cd593755 126
+  s_ff4b7bd852d2a8::t_c3f5d3faf1edb9 343
+  s_ff4b7bd852d2a8::t_0a85257a14cb53 450
+  s_ff4b7bd852d2a8::t_cbd36cb6100a84 160
+  s_ff4b7bd852d2a8::t_961e78e83a0437 7
+  s_ff4b7bd852d2a8::t_6e9edec482a92b 310
+src/scenes/weld-thermal/runtime.ts
+  s_ff4b7bd852d2a8::t_6e3b6a94e08a0d 4
+src/scenes/instrument-rack/view.tsx
+  s_ff4b7bd852d2a8::t_15cdb8d8f79a2e 108
+  s_ff4b7bd852d2a8::t_f12007d1579176 111
+src/scenes/db-architecture/runtime.ts
+  s_ff4b7bd852d2a8::t_95034a5b27ee6c 300
+  s_ff4b7bd852d2a8::t_ab92954a79b880 249
+src/scenes/37-cross-domain/Scene.tsx
+  s_ff4b7bd852d2a8::t_b52f3768469d1e 259
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.5.13",
+  "base_commit_sha": "7fc571397485146ef0936caafb5ffe33f97c9b12",
+  "prompts": {},
+  "sessions": {
+    "s_ff4b7bd852d2a8": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "015e96ae-75e4-41de-88ad-0a8cd9d089f3",
+        "model": "claude-opus-4-8"
+      },
+      "human_author": "Yangha Park <64etuor@gmail.com>"
+    }
+  }
+}

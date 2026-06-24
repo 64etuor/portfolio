@@ -1,0 +1,19 @@
+docs/superpowers/specs/2026-06-24-scene-postfx-webgl-design.md
+  s_ff4b7bd852d2a8::t_09ac7da0c3f9be 1-126
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.5.13",
+  "base_commit_sha": "e00b0b15a7f9b3ff7127adb685eeb0f08e6e6b39",
+  "prompts": {},
+  "sessions": {
+    "s_ff4b7bd852d2a8": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "015e96ae-75e4-41de-88ad-0a8cd9d089f3",
+        "model": "claude-opus-4-8"
+      },
+      "human_author": "Yangha Park <64etuor@gmail.com>"
+    }
+  }
+}

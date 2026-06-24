@@ -1,0 +1,19 @@
+src/scenes/_host/postfx/glRenderer.ts
+  s_3c5f51e67c8c08::t_158513ac2fa1b2 1-143
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.5.13",
+  "base_commit_sha": "e787f1973cd95364ee9459b53f9621c12782c198",
+  "prompts": {},
+  "sessions": {
+    "s_3c5f51e67c8c08": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "019ef97e-cd5c-7c20-bf60-c95dad159472",
+        "model": "gpt-5.5"
+      },
+      "human_author": "Yangha Park <64etuor@gmail.com>"
+    }
+  }
+}

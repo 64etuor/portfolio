@@ -1,0 +1,39 @@
+src/scenes/30-collision/Scene.tsx
+  s_6735c02b53370a::t_be653c8bb51c16 480
+src/scenes/28-gap-reality/Scene.tsx
+  s_6735c02b53370a::t_be653c8bb51c16 293
+src/scenes/29-lost-in-translation/Scene.tsx
+  s_6735c02b53370a::t_be653c8bb51c16 319
+src/scenes/31-cost-cascade/Scene.tsx
+  s_6735c02b53370a::t_be653c8bb51c16 495
+src/scenes/32-the-connector/Scene.tsx
+  s_6735c02b53370a::t_be653c8bb51c16 388
+src/scenes/37-cross-domain/Scene.tsx
+  s_6735c02b53370a::t_be653c8bb51c16 464
+src/scenes/42-era-shift/Scene.tsx
+  s_6735c02b53370a::t_be653c8bb51c16 172
+src/scenes/38-ending-catchphrase/Scene.tsx
+  s_6735c02b53370a::t_be653c8bb51c16 164
+src/scenes/33-ax-era/Scene.tsx
+  s_6735c02b53370a::t_be653c8bb51c16 238
+src/scenes/graphrag/Scene.tsx
+  s_6735c02b53370a::t_be653c8bb51c16 504
+src/scenes/36-bridge-experts/Scene.tsx
+  s_6735c02b53370a::t_be653c8bb51c16 282
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.5.13",
+  "base_commit_sha": "93209040fd88efd2b44bc46afeddd7618f0aca00",
+  "prompts": {},
+  "sessions": {
+    "s_6735c02b53370a": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "019ef9a9-3947-7c31-adaa-581734dc0743",
+        "model": "gpt-5.5"
+      },
+      "human_author": "Yangha Park <64etuor@gmail.com>"
+    }
+  }
+}

@@ -1,0 +1,19 @@
+src/scenes/_host/postfx/shader.ts
+  s_3c5f51e67c8c08::t_30f935bd9d02ad 1-92
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.5.13",
+  "base_commit_sha": "64a445e26e6fd73d42167ba9c4665c999ce55619",
+  "prompts": {},
+  "sessions": {
+    "s_3c5f51e67c8c08": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "019ef97e-cd5c-7c20-bf60-c95dad159472",
+        "model": "gpt-5.5"
+      },
+      "human_author": "Yangha Park <64etuor@gmail.com>"
+    }
+  }
+}

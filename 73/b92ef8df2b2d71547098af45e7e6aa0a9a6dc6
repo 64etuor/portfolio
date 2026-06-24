@@ -1,0 +1,23 @@
+src/scenes/_host/postfx/presets.ts
+  s_e7ffa96bf5c474::t_b9e88de8cd6c5f 1-55
+src/scenes/_host/postfx/types.ts
+  s_e7ffa96bf5c474::t_b9e88de8cd6c5f 1-21
+tests/unit/postfx-presets.ts
+  s_e7ffa96bf5c474::t_b9e88de8cd6c5f 1-32
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.5.13",
+  "base_commit_sha": "73b92ef8df2b2d71547098af45e7e6aa0a9a6dc6",
+  "prompts": {},
+  "sessions": {
+    "s_e7ffa96bf5c474": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "019ef97a-11ba-75c1-84a4-0a550758cef7",
+        "model": "gpt-5.5"
+      },
+      "human_author": "Yangha Park <64etuor@gmail.com>"
+    }
+  }
+}

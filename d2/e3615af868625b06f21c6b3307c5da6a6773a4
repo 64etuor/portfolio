@@ -1,0 +1,27 @@
+public/resume.json
+  s_ff4b7bd852d2a8::t_6d91a973f0deac 21,105,112
+content/profile.ts
+  s_ff4b7bd852d2a8::t_d0cf7560fe35c8 102
+  s_ff4b7bd852d2a8::t_035a521dc1acf3 367
+  s_ff4b7bd852d2a8::t_512d5fb8648935 90-91
+docs/superpowers/plans/2026-06-15-portfolio-4-perspective-restructure.md
+  s_ff4b7bd852d2a8::t_45aabe9343b8f2 20,451
+docs/superpowers/specs/2026-06-15-portfolio-4-perspective-restructure-design.md
+  s_ff4b7bd852d2a8::t_45aabe9343b8f2 111
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.5.13",
+  "base_commit_sha": "d2e3615af868625b06f21c6b3307c5da6a6773a4",
+  "prompts": {},
+  "sessions": {
+    "s_ff4b7bd852d2a8": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "015e96ae-75e4-41de-88ad-0a8cd9d089f3",
+        "model": "claude-opus-4-8"
+      },
+      "human_author": "Yangha Park <64etuor@gmail.com>"
+    }
+  }
+}

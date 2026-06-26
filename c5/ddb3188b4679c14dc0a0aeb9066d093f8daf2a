@@ -1,0 +1,21 @@
+src/scenes/gantt-cpm/Scene.tsx
+  s_ff4b7bd852d2a8::t_50d33139c7d870 171-173,178-179,181,184-186,188-189,191-192
+src/scenes/gantt-cpm/scene.module.css
+  s_ff4b7bd852d2a8::t_ea4e96d88fd4e2 612-614
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.6.1",
+  "base_commit_sha": "c5ddb3188b4679c14dc0a0aeb9066d093f8daf2a",
+  "prompts": {},
+  "sessions": {
+    "s_ff4b7bd852d2a8": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "015e96ae-75e4-41de-88ad-0a8cd9d089f3",
+        "model": "claude-opus-4-8"
+      },
+      "human_author": "Yangha Park <64etuor@gmail.com>"
+    }
+  }
+}

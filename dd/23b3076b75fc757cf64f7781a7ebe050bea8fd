@@ -1,0 +1,27 @@
+src/components/projects/inline.tsx
+  s_dffed029cddc37::t_4696f08bd0873c 1-66
+docs/superpowers/specs/2026-07-01-portfolio-project-docs-design.md
+  s_dffed029cddc37::t_a8a9beb5581cc0 1-156
+content/projects/index.ts
+  s_dffed029cddc37::t_e977721e09f4c9 1-21
+docs/superpowers/plans/2026-07-01-portfolio-project-docs.md
+  s_dffed029cddc37::t_714bb52646d4cf 1-146
+content/projects/types.ts
+  s_dffed029cddc37::t_7190c7dbd53415 1-64
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.6.8",
+  "base_commit_sha": "dd23b3076b75fc757cf64f7781a7ebe050bea8fd",
+  "prompts": {},
+  "sessions": {
+    "s_dffed029cddc37": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "58fceb45-a4a9-4540-9715-b73e530722f3",
+        "model": "claude-opus-4-8"
+      },
+      "human_author": "Yangha Park <64etuor@gmail.com>"
+    }
+  }
+}

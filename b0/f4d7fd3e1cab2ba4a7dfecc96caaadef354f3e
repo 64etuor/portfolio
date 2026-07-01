@@ -1,0 +1,28 @@
+src/app/resume.css
+  s_dffed029cddc37::t_b5daccd8261644 301-332
+  s_dffed029cddc37::t_a3ba6136db0a85 407-408
+src/components/resume/ResumeDoc.tsx
+  s_dffed029cddc37::t_7fba27d3ebb394 1
+  s_dffed029cddc37::t_8b6a927dbd8706 173,175
+  s_dffed029cddc37::t_9dc3cae0c453fc 209,211
+  s_dffed029cddc37::t_94c6e41a954125 20-36
+  s_dffed029cddc37::t_f2c7f4b67b73e3 171-172,174,176,178-183,185,187-208,210,212-215
+  s_dffed029cddc37::t_c7086452076a63 184,186
+  s_dffed029cddc37::t_81cadeab1b0cc9 19
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.6.8",
+  "base_commit_sha": "b0f4d7fd3e1cab2ba4a7dfecc96caaadef354f3e",
+  "prompts": {},
+  "sessions": {
+    "s_dffed029cddc37": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "58fceb45-a4a9-4540-9715-b73e530722f3",
+        "model": "claude-opus-4-8"
+      },
+      "human_author": "Yangha Park <64etuor@gmail.com>"
+    }
+  }
+}

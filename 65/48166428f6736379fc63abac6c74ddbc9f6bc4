@@ -1,0 +1,43 @@
+content/projects/mes-console.ts
+  s_dffed029cddc37::t_850504d869d785 1-44
+content/projects/notion-os.ts
+  s_dffed029cddc37::t_aea71ddfc251e1 1-47
+content/projects/kh-project.ts
+  s_dffed029cddc37::t_41fe85b639320b 1-54
+content/projects/process-data.ts
+  s_dffed029cddc37::t_39bdbdeb39d7c4 1-44
+content/projects/traceability.ts
+  s_dffed029cddc37::t_fc1f33ac69d4a5 1-42
+content/projects/index.ts
+  s_dffed029cddc37::t_c27f5ac4f1199d 2,5-16,18-31
+content/projects/line-innovation.ts
+  s_dffed029cddc37::t_6c284b891b701b 1-38
+content/projects/samsung-logistics.ts
+  s_dffed029cddc37::t_61556becca3a07 1-35
+content/projects/idle-equipment.ts
+  s_dffed029cddc37::t_9e52b932f23119 1-35
+content/projects/work-radar.ts
+  s_dffed029cddc37::t_304336900b2f14 1-124
+content/projects/mirrorless.ts
+  s_dffed029cddc37::t_cbb264a7fd4cc0 1-51
+content/projects/smart-factory.ts
+  s_dffed029cddc37::t_cc8bd128ffbcf2 1-33
+content/projects/dv-data.ts
+  s_dffed029cddc37::t_c6c2ef3878bc68 1-43
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.6.8",
+  "base_commit_sha": "6548166428f6736379fc63abac6c74ddbc9f6bc4",
+  "prompts": {},
+  "sessions": {
+    "s_dffed029cddc37": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "58fceb45-a4a9-4540-9715-b73e530722f3",
+        "model": "claude-opus-4-8"
+      },
+      "human_author": "Yangha Park <64etuor@gmail.com>"
+    }
+  }
+}

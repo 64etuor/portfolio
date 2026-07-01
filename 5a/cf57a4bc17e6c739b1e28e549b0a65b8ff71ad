@@ -1,0 +1,21 @@
+src/app/sitemap.ts
+  s_dffed029cddc37::t_0344836610ba1b 31
+  s_dffed029cddc37::t_5f6673689592c1 4,11,16-17
+  s_dffed029cddc37::t_c3e145600e5748 18-20
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.6.8",
+  "base_commit_sha": "5acf57a4bc17e6c739b1e28e549b0a65b8ff71ad",
+  "prompts": {},
+  "sessions": {
+    "s_dffed029cddc37": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "58fceb45-a4a9-4540-9715-b73e530722f3",
+        "model": "claude-opus-4-8"
+      },
+      "human_author": "Yangha Park <64etuor@gmail.com>"
+    }
+  }
+}

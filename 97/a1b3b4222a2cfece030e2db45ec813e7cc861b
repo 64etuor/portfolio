@@ -1,0 +1,25 @@
+scripts/ingest-projects.ts
+  s_dffed029cddc37::t_1d4e43fd75e7e6 1-184
+content/projects/manifest.ts
+  s_dffed029cddc37::t_98ffae54c6093f 1-51
+package.json
+  s_dffed029cddc37::t_ae65c5e98dfc50 14-15
+.gitignore
+  s_dffed029cddc37::t_b37ce5c5dfc863 50-52
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.6.8",
+  "base_commit_sha": "97a1b3b4222a2cfece030e2db45ec813e7cc861b",
+  "prompts": {},
+  "sessions": {
+    "s_dffed029cddc37": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "58fceb45-a4a9-4540-9715-b73e530722f3",
+        "model": "claude-opus-4-8"
+      },
+      "human_author": "Yangha Park <64etuor@gmail.com>"
+    }
+  }
+}

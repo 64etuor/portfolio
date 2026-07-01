@@ -1,0 +1,29 @@
+src/components/projects/projectDrawer.css
+  s_dffed029cddc37::t_83d660430e48e7 1-106
+src/scenes/gantt-cpm/Scene.tsx
+  s_dffed029cddc37::t_70f5d99663e030 271,273-276
+  s_dffed029cddc37::t_199e400d76b3cb 3,6-7
+  s_dffed029cddc37::t_5a311b8aeafa64 50
+  s_dffed029cddc37::t_fd24de7fa5af91 752-772
+src/components/projects/ProjectDrawer.tsx
+  s_dffed029cddc37::t_e47b88445a0525 26-34
+  s_dffed029cddc37::t_28fc3ca6e109b0 4
+  s_dffed029cddc37::t_dd3933724af5ac 46-48
+  s_dffed029cddc37::t_272ec531aaf9f0 1-3,5-25,35-45,49-110
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.6.8",
+  "base_commit_sha": "50b206f7f4a3562ff51645ce0a0e159c41c0a6de",
+  "prompts": {},
+  "sessions": {
+    "s_dffed029cddc37": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "58fceb45-a4a9-4540-9715-b73e530722f3",
+        "model": "claude-opus-4-8"
+      },
+      "human_author": "Yangha Park <64etuor@gmail.com>"
+    }
+  }
+}

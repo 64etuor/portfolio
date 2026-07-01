@@ -1,0 +1,35 @@
+src/components/projects/Gallery.tsx
+  s_dffed029cddc37::t_569e3eafc2fb4f 1-18
+src/components/projects/MetricGrid.tsx
+  s_dffed029cddc37::t_542853c1ecb431 1-17
+src/components/projects/Hero.tsx
+  s_dffed029cddc37::t_2f72b8906cd627 1-31
+src/components/projects/Diagram.tsx
+  s_dffed029cddc37::t_6f3c9393818bd6 1-89
+src/app/projects/layout.tsx
+  s_dffed029cddc37::t_0c38e1e411b6b4 1-5
+src/components/projects/StackTags.tsx
+  s_dffed029cddc37::t_492ed6d1ffd63b 1-11
+src/app/projects.css
+  s_dffed029cddc37::t_1b438b0858370c 1-269
+src/components/projects/ProjectNav.tsx
+  s_dffed029cddc37::t_48b803222ae6d8 1-19
+src/components/projects/Prose.tsx
+  s_dffed029cddc37::t_7091e15db4a635 1-16
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.6.8",
+  "base_commit_sha": "8e72b88711cef09b9472743f93736cf11fc94239",
+  "prompts": {},
+  "sessions": {
+    "s_dffed029cddc37": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "58fceb45-a4a9-4540-9715-b73e530722f3",
+        "model": "claude-opus-4-8"
+      },
+      "human_author": "Yangha Park <64etuor@gmail.com>"
+    }
+  }
+}

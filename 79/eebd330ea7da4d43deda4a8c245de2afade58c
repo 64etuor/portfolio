@@ -1,0 +1,24 @@
+public/lab/gantt-cpm.html
+  s_dffed029cddc37::t_de7bef7c949907 1211-1221
+  s_dffed029cddc37::t_850559da1f2c33 452
+  s_dffed029cddc37::t_c4790330946000 567,592,605,616,629,642,654,666,704,740,776
+  s_dffed029cddc37::t_2ce9fd333eafba 1281-1282
+  s_dffed029cddc37::t_87d18596899485 1259-1263
+  s_dffed029cddc37::t_adff0f0da495eb 1283
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.6.8",
+  "base_commit_sha": "79eebd330ea7da4d43deda4a8c245de2afade58c",
+  "prompts": {},
+  "sessions": {
+    "s_dffed029cddc37": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "58fceb45-a4a9-4540-9715-b73e530722f3",
+        "model": "claude-opus-4-8"
+      },
+      "human_author": "Yangha Park <64etuor@gmail.com>"
+    }
+  }
+}

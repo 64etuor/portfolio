@@ -1,0 +1,21 @@
+src/app/pretendard.css
+  s_30447084594b45::t_3e0db2fe609901 1-927
+src/app/fonts.ts
+  s_30447084594b45::t_497b6da06fb94a 16-22
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.6.8",
+  "base_commit_sha": "212e7ed276cb5caeb3fb814338306c421c50bcc1",
+  "prompts": {},
+  "sessions": {
+    "s_30447084594b45": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "d6d7f55d-1b01-43e9-837b-070183522dcb",
+        "model": "claude-opus-4-8"
+      },
+      "human_author": "Yangha Park <64etuor@gmail.com>"
+    }
+  }
+}

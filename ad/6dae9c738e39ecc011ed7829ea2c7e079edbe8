@@ -1,0 +1,21 @@
+content/projects/notion-os.ts
+  s_30447084594b45::t_5a9980655bb430 34
+content/projects/kiosk-app.ts
+  s_30447084594b45::t_b05fa93447128e 16,18-22,27-28,30,36,39,41,44,46
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.6.9",
+  "base_commit_sha": "ad6dae9c738e39ecc011ed7829ea2c7e079edbe8",
+  "prompts": {},
+  "sessions": {
+    "s_30447084594b45": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "d6d7f55d-1b01-43e9-837b-070183522dcb",
+        "model": "claude-opus-4-8"
+      },
+      "human_author": "Yangha Park <64etuor@gmail.com>"
+    }
+  }
+}

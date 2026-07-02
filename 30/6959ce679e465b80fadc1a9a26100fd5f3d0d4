@@ -1,0 +1,25 @@
+src/scenes/pipeline-dag/scene.module.css
+  s_30447084594b45::t_1d89e440e950e1 11
+src/scenes/scada-hmi/scene.module.css
+  s_30447084594b45::t_3f0250325fa819 23
+src/scenes/decision-os/scene.module.css
+  s_30447084594b45::t_ae20acda1b60bc 29
+src/scenes/agent-governance/scene.module.css
+  s_30447084594b45::t_aa32a031a7ce1a 20
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.6.8",
+  "base_commit_sha": "306959ce679e465b80fadc1a9a26100fd5f3d0d4",
+  "prompts": {},
+  "sessions": {
+    "s_30447084594b45": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "d6d7f55d-1b01-43e9-837b-070183522dcb",
+        "model": "claude-opus-4-8"
+      },
+      "human_author": "Yangha Park <64etuor@gmail.com>"
+    }
+  }
+}

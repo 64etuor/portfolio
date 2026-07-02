@@ -1,0 +1,19 @@
+.vercelignore
+  s_dffed029cddc37::t_0b3998c68e041e 1-5
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.6.8",
+  "base_commit_sha": "2c3fbc1fb9a2649dc7657266b081301c25ee4688",
+  "prompts": {},
+  "sessions": {
+    "s_dffed029cddc37": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "58fceb45-a4a9-4540-9715-b73e530722f3",
+        "model": "claude-opus-4-8"
+      },
+      "human_author": "Yangha Park <64etuor@gmail.com>"
+    }
+  }
+}

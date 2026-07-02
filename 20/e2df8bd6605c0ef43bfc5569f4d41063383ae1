@@ -1,0 +1,22 @@
+package.json
+  s_dffed029cddc37::t_b8632e6dba24d7 15
+src/components/SiteHeader.tsx
+  s_dffed029cddc37::t_b583924c9328bc 27-32
+  s_dffed029cddc37::t_757b008de01f37 12
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.6.8",
+  "base_commit_sha": "20e2df8bd6605c0ef43bfc5569f4d41063383ae1",
+  "prompts": {},
+  "sessions": {
+    "s_dffed029cddc37": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "58fceb45-a4a9-4540-9715-b73e530722f3",
+        "model": "claude-opus-4-8"
+      },
+      "human_author": "Yangha Park <64etuor@gmail.com>"
+    }
+  }
+}

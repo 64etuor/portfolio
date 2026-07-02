@@ -1,0 +1,33 @@
+src/components/resume/ResumeDoc.tsx
+  s_30447084594b45::t_be81d095ed75e0 28
+content/projects/manifest.ts
+  s_30447084594b45::t_7f785c77d4f31d 47
+public/lab/gantt-cpm.html
+  s_30447084594b45::t_be81d095ed75e0 749
+content/projects/kiosk-app.ts
+  s_30447084594b45::t_29bae601dff037 3-13
+  s_30447084594b45::t_7a49c6472d256c 38
+content/projects/index.ts
+  s_30447084594b45::t_448831694903d0 15
+  s_30447084594b45::t_5e849335d33c65 28
+content/projects/notion-os.ts
+  s_30447084594b45::t_be81d095ed75e0 44
+src/scenes/gantt-cpm/data.ts
+  s_30447084594b45::t_be81d095ed75e0 628
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.6.9",
+  "base_commit_sha": "804446e48f06cf6fb5a74f5f9e670d85eddfba37",
+  "prompts": {},
+  "sessions": {
+    "s_30447084594b45": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "d6d7f55d-1b01-43e9-837b-070183522dcb",
+        "model": "claude-opus-4-8"
+      },
+      "human_author": "Yangha Park <64etuor@gmail.com>"
+    }
+  }
+}

@@ -1,0 +1,81 @@
+src/scenes/42-era-shift/scene.module.css
+  s_30447084594b45::t_c221a364e21dad 31,143
+src/scenes/ai-latent/scene.module.css
+  s_30447084594b45::t_c221a364e21dad 23
+src/scenes/41-perspectives/draw.ts
+  s_30447084594b45::t_c221a364e21dad 105
+src/scenes/graphrag/scene.module.css
+  s_30447084594b45::t_c221a364e21dad 9
+public/lab/30-collision.html
+  s_30447084594b45::t_c221a364e21dad 82,219,221,374,382,430,440
+src/scenes/graphrag/Scene.tsx
+  s_30447084594b45::t_c221a364e21dad 329,355,359,368,420,432,453
+public/lab/36-bridge-experts.html
+  s_30447084594b45::t_c221a364e21dad 21
+public/lab/agent-governance.html
+  s_30447084594b45::t_c221a364e21dad 27
+src/scenes/28-gap-reality/Scene.tsx
+  s_30447084594b45::t_c221a364e21dad 241,252,262
+public/lab/graphrag.html
+  s_30447084594b45::t_c221a364e21dad 21
+public/lab/ai-latent.html
+  s_30447084594b45::t_c221a364e21dad 28
+public/lab/32-the-connector.html
+  s_30447084594b45::t_c221a364e21dad 19
+public/lab/41-perspectives.html
+  s_30447084594b45::t_c221a364e21dad 35,352
+public/lab/05-bios-boot.html
+  s_30447084594b45::t_c221a364e21dad 46
+public/lab/28-gap-reality.html
+  s_30447084594b45::t_c221a364e21dad 40,318,329,339
+public/lab/38-ending-catchphrase.html
+  s_30447084594b45::t_c221a364e21dad 20
+public/lab/37-cross-domain.html
+  s_30447084594b45::t_c221a364e21dad 38,80,89,321,455,488,509
+public/lab/31-cost-cascade.html
+  s_30447084594b45::t_c221a364e21dad 38,63,74,111
+public/lab/33-ax-era.html
+  s_30447084594b45::t_c221a364e21dad 20
+public/lab/decision-os.html
+  s_30447084594b45::t_c221a364e21dad 34
+src/scenes/31-cost-cascade/scene.module.css
+  s_30447084594b45::t_c221a364e21dad 28,75,106,198
+src/scenes/37-cross-domain/Scene.tsx
+  s_30447084594b45::t_c221a364e21dad 228,372,409,430
+src/scenes/33-ax-era/scene.module.css
+  s_30447084594b45::t_c221a364e21dad 12,136,199
+src/scenes/38-ending-catchphrase/scene.module.css
+  s_30447084594b45::t_c221a364e21dad 8
+src/scenes/41-perspectives/scene.module.css
+  s_30447084594b45::t_c221a364e21dad 10
+public/lab/42-era-shift.html
+  s_30447084594b45::t_c221a364e21dad 27,71
+src/scenes/28-gap-reality/scene.module.css
+  s_30447084594b45::t_c221a364e21dad 24
+src/scenes/32-the-connector/scene.module.css
+  s_30447084594b45::t_c221a364e21dad 7
+src/scenes/36-bridge-experts/scene.module.css
+  s_30447084594b45::t_c221a364e21dad 12
+src/scenes/30-collision/scene.module.css
+  s_30447084594b45::t_c221a364e21dad 131
+src/scenes/37-cross-domain/scene.module.css
+  s_30447084594b45::t_c221a364e21dad 130
+src/scenes/29-lost-in-translation/scene.module.css
+  s_30447084594b45::t_c221a364e21dad 52,249,300
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.6.8",
+  "base_commit_sha": "d02734b02dc9100d548eb32f0acee1184c61a42e",
+  "prompts": {},
+  "sessions": {
+    "s_30447084594b45": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "d6d7f55d-1b01-43e9-837b-070183522dcb",
+        "model": "claude-opus-4-8"
+      },
+      "human_author": "Yangha Park <64etuor@gmail.com>"
+    }
+  }
+}

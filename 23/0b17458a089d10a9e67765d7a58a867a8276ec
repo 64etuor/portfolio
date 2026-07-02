@@ -1,0 +1,21 @@
+src/components/projects/ProjectDrawer.tsx
+  s_dffed029cddc37::t_3056e0f0fab261 4,6-17
+  s_dffed029cddc37::t_5807e129bc9233 36
+  s_dffed029cddc37::t_8cb98bf0627895 54-56
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.6.8",
+  "base_commit_sha": "230b17458a089d10a9e67765d7a58a867a8276ec",
+  "prompts": {},
+  "sessions": {
+    "s_dffed029cddc37": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "58fceb45-a4a9-4540-9715-b73e530722f3",
+        "model": "claude-opus-4-8"
+      },
+      "human_author": "Yangha Park <64etuor@gmail.com>"
+    }
+  }
+}

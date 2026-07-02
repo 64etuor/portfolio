@@ -1,0 +1,19 @@
+src/components/projects/projectDrawer.css
+  s_dffed029cddc37::t_6a16d849db0875 133-142
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.6.8",
+  "base_commit_sha": "3e118a3df3bb23ddcfb3dadaba4a630e29c64748",
+  "prompts": {},
+  "sessions": {
+    "s_dffed029cddc37": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "58fceb45-a4a9-4540-9715-b73e530722f3",
+        "model": "unknown"
+      },
+      "human_author": "Yangha Park <64etuor@gmail.com>"
+    }
+  }
+}

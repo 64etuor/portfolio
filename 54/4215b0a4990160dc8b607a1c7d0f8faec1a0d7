@@ -1,0 +1,25 @@
+src/app/projects/[slug]/page.tsx
+  s_dffed029cddc37::t_3f4da335f0b0a9 38
+  s_dffed029cddc37::t_0b013314c2515c 6
+src/components/projects/ProjectBody.tsx
+  s_dffed029cddc37::t_2760ff8f1ce0cd 1-50
+src/components/projects/ProjectDrawer.tsx
+  s_dffed029cddc37::t_198e4c65fa61ea 72
+  s_dffed029cddc37::t_f157e02d8ba63e 9
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.6.8",
+  "base_commit_sha": "544215b0a4990160dc8b607a1c7d0f8faec1a0d7",
+  "prompts": {},
+  "sessions": {
+    "s_dffed029cddc37": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "58fceb45-a4a9-4540-9715-b73e530722f3",
+        "model": "unknown"
+      },
+      "human_author": "Yangha Park <64etuor@gmail.com>"
+    }
+  }
+}

@@ -1,0 +1,24 @@
+scripts/gen-resume-pdf.mjs
+  s_dffed029cddc37::t_2fb52476df06ae 1-31
+package.json
+  s_dffed029cddc37::t_455de8ef945f58 15-16
+src/components/SiteHeader.tsx
+  s_dffed029cddc37::t_087ef859ff5ab0 12
+  s_dffed029cddc37::t_9ee8f0189afad6 27-33
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.6.8",
+  "base_commit_sha": "7c796a1216ec90a85ec7c7a59668c9cd217f403e",
+  "prompts": {},
+  "sessions": {
+    "s_dffed029cddc37": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "58fceb45-a4a9-4540-9715-b73e530722f3",
+        "model": "claude-opus-4-8"
+      },
+      "human_author": "Yangha Park <64etuor@gmail.com>"
+    }
+  }
+}

@@ -1,0 +1,160 @@
+public/lab/digital-twin.html
+  s_874755c2567b28::t_3763f4957e39de 22
+  s_874755c2567b28::t_06399dee8f2788 7
+  s_874755c2567b28::t_71a838cd2ec53b 9
+  s_874755c2567b28::t_8aa9cda645d412 82,94,142,764
+public/lab/decision-os.html
+  s_874755c2567b28::t_fa29dd0fdcdcbb 31
+  s_874755c2567b28::t_06399dee8f2788 7
+public/lab/pid-scheme.html
+  s_874755c2567b28::t_06399dee8f2788 7
+public/lab/33-ax-era.html
+  s_874755c2567b28::t_06399dee8f2788 7
+  s_874755c2567b28::t_3763f4957e39de 17
+src/scenes/db-architecture/scene.module.css
+  s_874755c2567b28::t_e9eb52da696f30 1069-1072
+  s_874755c2567b28::t_8aa9cda645d412 454,485,508,831,856,892,975,1099,1203
+public/lab/db-architecture.html
+  s_874755c2567b28::t_e54cf95148fd5c 36,41
+  s_874755c2567b28::t_8aa9cda645d412 189,197,205,265,269,275,294,325,358
+  s_874755c2567b28::t_06399dee8f2788 7
+src/scenes/cmm-metrology/scene.module.css
+  s_874755c2567b28::t_8aa9cda645d412 131,225,281,357,411,746,929
+  s_874755c2567b28::t_e9eb52da696f30 819-823
+public/lab/31-cost-cascade.html
+  s_874755c2567b28::t_06399dee8f2788 7,21,25
+  s_874755c2567b28::t_fa29dd0fdcdcbb 17
+src/scenes/weld-thermal/scene.module.css
+  s_874755c2567b28::t_8aa9cda645d412 524,620,662
+src/scenes/pipeline-dag/draw.ts
+  s_874755c2567b28::t_2088be4d67edbc 63-67
+src/scenes/digital-twin/scene.module.css
+  s_874755c2567b28::t_8aa9cda645d412 171,202,410
+public/lab/ide-coding.html
+  s_874755c2567b28::t_fa29dd0fdcdcbb 40
+  s_874755c2567b28::t_06399dee8f2788 7,11,15,19
+public/lab/scada-hmi.html
+  s_874755c2567b28::t_e54cf95148fd5c 42,132
+  s_874755c2567b28::t_06399dee8f2788 7
+src/scenes/radar-sonar/scene.module.css
+  s_874755c2567b28::t_8aa9cda645d412 167,545,756
+src/app/globals.css
+  s_874755c2567b28::t_8aa9cda645d412 133
+public/lab/gantt-cpm.html
+  s_874755c2567b28::t_e54cf95148fd5c 65
+  s_874755c2567b28::t_71a838cd2ec53b 9
+  s_874755c2567b28::t_06399dee8f2788 7
+  s_874755c2567b28::t_3763f4957e39de 31
+  s_874755c2567b28::t_8aa9cda645d412 61
+public/lab/37-cross-domain.html
+  s_874755c2567b28::t_06399dee8f2788 7,21,25
+  s_874755c2567b28::t_fa29dd0fdcdcbb 17
+public/lab/32-the-connector.html
+  s_874755c2567b28::t_3763f4957e39de 16
+  s_874755c2567b28::t_06399dee8f2788 7
+src/components/gallery/gallery.module.css
+  s_874755c2567b28::t_8aa9cda645d412 30
+public/lab/ai-latent.html
+  s_874755c2567b28::t_3763f4957e39de 28
+  s_874755c2567b28::t_8aa9cda645d412 63,113,127
+  s_874755c2567b28::t_06399dee8f2788 7
+public/lab/cmm-metrology.html
+  s_874755c2567b28::t_71a838cd2ec53b 9
+  s_874755c2567b28::t_8aa9cda645d412 73,88,99,112,122,184,220
+  s_874755c2567b28::t_06399dee8f2788 7
+  s_874755c2567b28::t_3763f4957e39de 27
+public/lab/radar-sonar.html
+  s_874755c2567b28::t_e54cf95148fd5c 28,58,94,96,106,120,130,187,238,247
+  s_874755c2567b28::t_8aa9cda645d412 86,164,219
+  s_874755c2567b28::t_06399dee8f2788 7
+public/lab/42-era-shift.html
+  s_874755c2567b28::t_fa29dd0fdcdcbb 18
+  s_874755c2567b28::t_06399dee8f2788 7,10,12
+public/lab/pipeline-dag.html
+  s_874755c2567b28::t_06399dee8f2788 7
+  s_874755c2567b28::t_fa29dd0fdcdcbb 27
+  s_874755c2567b28::t_8aa9cda645d412 206,217,237
+public/lab/oscilloscope.html
+  s_874755c2567b28::t_06399dee8f2788 7
+public/lab/36-bridge-experts.html
+  s_874755c2567b28::t_3763f4957e39de 18
+  s_874755c2567b28::t_06399dee8f2788 7
+public/fonts/lab.css
+  s_874755c2567b28::t_9b6d7586d39ca8 178-193
+  s_874755c2567b28::t_8bc217ceacb816 1-177
+src/scenes/gcode-printer/scene.module.css
+  s_874755c2567b28::t_8aa9cda645d412 72,316,335,367,389
+public/lab/41-perspectives.html
+  s_874755c2567b28::t_3763f4957e39de 32
+  s_874755c2567b28::t_06399dee8f2788 7
+public/lab/30-collision.html
+  s_874755c2567b28::t_fa29dd0fdcdcbb 17
+  s_874755c2567b28::t_06399dee8f2788 7,21,25
+src/scenes/sonar-waterfall/scene.module.css
+  s_874755c2567b28::t_8aa9cda645d412 573
+public/lab/28-gap-reality.html
+  s_874755c2567b28::t_fa29dd0fdcdcbb 16
+  s_874755c2567b28::t_06399dee8f2788 7,20,24
+public/lab/instrument-rack.html
+  s_874755c2567b28::t_06399dee8f2788 7
+public/lab/weld-thermal.html
+  s_874755c2567b28::t_3763f4957e39de 18
+  s_874755c2567b28::t_06399dee8f2788 7
+  s_874755c2567b28::t_8aa9cda645d412 151,173,183
+public/lab/graphrag.html
+  s_874755c2567b28::t_06399dee8f2788 7
+  s_874755c2567b28::t_3763f4957e39de 18
+public/lab/05-bios-boot.html
+  s_874755c2567b28::t_06399dee8f2788 7,21,27
+  s_874755c2567b28::t_fa29dd0fdcdcbb 16
+public/lab/robot-pendant.html
+  s_874755c2567b28::t_71a838cd2ec53b 9
+  s_874755c2567b28::t_06399dee8f2788 7
+  s_874755c2567b28::t_3763f4957e39de 32
+src/scenes/pipeline-dag/scene.module.css
+  s_874755c2567b28::t_8aa9cda645d412 118,137,173
+public/lab/sonar-waterfall.html
+  s_874755c2567b28::t_e54cf95148fd5c 28,59
+  s_874755c2567b28::t_8aa9cda645d412 181
+  s_874755c2567b28::t_06399dee8f2788 7
+src/scenes/robot-pendant/scene.module.css
+  s_874755c2567b28::t_e9eb52da696f30 464-467,614-617
+src/scenes/decision-os/scene.module.css
+  s_874755c2567b28::t_e9eb52da696f30 1238-1241
+public/lab/agent-governance.html
+  s_874755c2567b28::t_fa29dd0fdcdcbb 27
+  s_874755c2567b28::t_06399dee8f2788 7
+public/lab/38-ending-catchphrase.html
+  s_874755c2567b28::t_3763f4957e39de 17
+  s_874755c2567b28::t_06399dee8f2788 7
+public/fonts/pretendard.css
+  s_874755c2567b28::t_749375eb50f89e 1-938
+public/lab/gcode-printer.html
+  s_874755c2567b28::t_8aa9cda645d412 57,116,121,127,135
+  s_874755c2567b28::t_06399dee8f2788 7
+  s_874755c2567b28::t_3763f4957e39de 24
+src/scenes/ai-latent/scene.module.css
+  s_874755c2567b28::t_8aa9cda645d412 79,256,319
+public/lab/mes-console.html
+  s_874755c2567b28::t_71a838cd2ec53b 9
+  s_874755c2567b28::t_e54cf95148fd5c 30,47-49
+  s_874755c2567b28::t_06399dee8f2788 7
+public/lab/29-lost-in-translation.html
+  s_874755c2567b28::t_e459fe69e1097c 7,16,20,22
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.6.19",
+  "base_commit_sha": "14059a8910989faf609e9af1e494740079609e60",
+  "prompts": {},
+  "sessions": {
+    "s_874755c2567b28": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "45ad941c-f2e8-4941-8a1c-21596f7d0819",
+        "model": "claude-opus-5"
+      },
+      "human_author": "64etuor <64etuor@gmail.com>"
+    }
+  }
+}

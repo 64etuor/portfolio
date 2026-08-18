@@ -1,0 +1,27 @@
+src/app/cinematic.css
+  s_874755c2567b28::t_cebd0a698d2939 18-37
+  s_874755c2567b28::t_8aa9cda645d412 151
+src/components/landing/Landing.tsx
+  s_874755c2567b28::t_0f54e2d373b2b6 112-118,121
+  s_874755c2567b28::t_714fc3867d19e7 178,186
+  s_874755c2567b28::t_3eaed3188f659f 6
+  s_874755c2567b28::t_1d0faf498b8bb2 172-177,179-185
+src/app/page.tsx
+  s_874755c2567b28::t_7beb1baa802837 5-11,13-19
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.6.19",
+  "base_commit_sha": "3b6b1a4a0fc18b02e51188d96d64ba3ee53906e2",
+  "prompts": {},
+  "sessions": {
+    "s_874755c2567b28": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "45ad941c-f2e8-4941-8a1c-21596f7d0819",
+        "model": "claude-opus-5"
+      },
+      "human_author": "64etuor <64etuor@gmail.com>"
+    }
+  }
+}

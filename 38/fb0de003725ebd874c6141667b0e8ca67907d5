@@ -1,0 +1,21 @@
+tests/smoke.spec.ts
+  s_874755c2567b28::t_097bdcf54cb7ef 32-37
+tests/film-cut.spec.ts
+  s_874755c2567b28::t_4a0690ec47b964 1-59
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.6.19",
+  "base_commit_sha": "38fb0de003725ebd874c6141667b0e8ca67907d5",
+  "prompts": {},
+  "sessions": {
+    "s_874755c2567b28": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "45ad941c-f2e8-4941-8a1c-21596f7d0819",
+        "model": "claude-opus-5"
+      },
+      "human_author": "64etuor <64etuor@gmail.com>"
+    }
+  }
+}

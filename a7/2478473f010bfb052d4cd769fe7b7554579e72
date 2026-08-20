@@ -1,0 +1,21 @@
+content/projects/work-radar.ts
+  s_874755c2567b28::t_faf2ebfe4d105c 12,16,18-22
+  s_874755c2567b28::t_2cd9ecd6d89775 61-64,67-68
+  s_874755c2567b28::t_fd7c1313a0502c 60
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.6.19",
+  "base_commit_sha": "a72478473f010bfb052d4cd769fe7b7554579e72",
+  "prompts": {},
+  "sessions": {
+    "s_874755c2567b28": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "45ad941c-f2e8-4941-8a1c-21596f7d0819",
+        "model": "claude-opus-5"
+      },
+      "human_author": "64etuor <64etuor@gmail.com>"
+    }
+  }
+}

@@ -1,0 +1,23 @@
+public/resume.json
+  s_874755c2567b28::t_15bf0b37b9de09 443-447
+  s_874755c2567b28::t_62a7e18512c6cd 442
+content/profile.ts
+  s_874755c2567b28::t_3ff2d36639d846 530-534
+  s_874755c2567b28::t_9d8beaa6d8505c 529
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.6.19",
+  "base_commit_sha": "865bdf0a444cd0788cfba8139c2cd04072de89fc",
+  "prompts": {},
+  "sessions": {
+    "s_874755c2567b28": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "45ad941c-f2e8-4941-8a1c-21596f7d0819",
+        "model": "claude-opus-5"
+      },
+      "human_author": "64etuor <64etuor@gmail.com>"
+    }
+  }
+}

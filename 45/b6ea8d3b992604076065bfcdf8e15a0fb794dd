@@ -1,0 +1,25 @@
+content/projects/kip.ts
+  s_874755c2567b28::t_d20b9a115cc10b 1-63
+src/scenes/gantt-cpm/data.ts
+  s_874755c2567b28::t_f9d0435ede5c35 738-766
+public/lab/gantt-cpm.html
+  s_874755c2567b28::t_a57cac99d00475 795-806
+content/projects/index.ts
+  s_874755c2567b28::t_da8bf0657b22b1 16,30
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.6.19",
+  "base_commit_sha": "45b6ea8d3b992604076065bfcdf8e15a0fb794dd",
+  "prompts": {},
+  "sessions": {
+    "s_874755c2567b28": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "45ad941c-f2e8-4941-8a1c-21596f7d0819",
+        "model": "claude-opus-5"
+      },
+      "human_author": "64etuor <64etuor@gmail.com>"
+    }
+  }
+}

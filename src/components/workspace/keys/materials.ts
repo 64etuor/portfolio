@@ -125,7 +125,7 @@ export function createResinMaterial(u: KeyUniforms, legend: THREE.Texture | null
          // 켜지면 유리 몸이 제 색으로 물든다 — 투과광에 곱해지는 색이라 맑은 채로 색이 든다
          vec3 glass = mix(uResin, mix(vec3(1.0, 0.96, 0.9), uTone, 0.22 + 0.6 * uDay), min(uOn, 1.0));
          // 켜지면 뒤에서 빛이 비치는 글자 — 밤의 밝은 글자도 먹색으로 가라앉아 빛 위에서 읽힌다
-         diffuseColor.rgb = mix(glass, mix(uGlyph, vec3(0.09, 0.1, 0.12), min(uOn, 1.0)), lgM);`,
+         diffuseColor.rgb *= mix(glass, mix(uGlyph, vec3(0.09, 0.1, 0.12), min(uOn, 1.0)), lgM);`,
       )
       .replace(
         '#include <transmission_fragment>',

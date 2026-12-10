@@ -14,7 +14,7 @@ export interface GalleryCard {
   desc: LocalizedString
 }
 
-export type SkillAreaKey = 'planning' | 'smart-factory' | 'process' | 'data' | 'ops' | 'ai'
+export type SkillAreaKey = 'planning' | 'smart-factory' | 'process' | 'dev' | 'ops' | 'ai'
 
 export interface SkillArea {
   key: SkillAreaKey
@@ -51,7 +51,7 @@ export const SCENES_GALLERY: GalleryCard[] = [
 export const SKILL_AREAS: SkillArea[] = [
   {
     key: 'planning',
-    label: copy('생산계획', 'Production planning'),
+    label: copy('생산계획', 'Planning'),
     blurb: copy('소요량 · 원가 · 재고', 'Requirements, cost, inventory'),
     cards: [
       card('x-mrp', '생산계획 · MRP', 'Production Planning · MRP', 'MRP', 'MRP', 'MPS → BOM 전개 → 순소요량 → 리드타임만큼 앞당긴 발주. 안전재고 아래로 떨어지는 품목부터.', 'MPS → BOM explosion → net requirements → orders offset by lead time. Items dropping below safety stock first.'),
@@ -61,7 +61,7 @@ export const SKILL_AREAS: SkillArea[] = [
   },
   {
     key: 'smart-factory',
-    label: copy('스마트팩토리', 'Smart factory'),
+    label: copy('스마트팩토리', 'Smart Factory'),
     blurb: copy('ERP · MES', 'ERP, MES'),
     cards: [
       card('x-smart-factory', 'ERP · 스마트 팩토리 도입', 'ERP · Smart Factory Adoption', 'ERP', 'ERP', '과제 신청부터 PM · 요구사항까지. Ecount ERP · 바코드 입출고 · 태블릿 실적으로 수기 기록 대체.', 'From the program application through PM and requirements. Ecount ERP, barcode stock moves, and tablet logging replaced paper.'),
@@ -70,7 +70,7 @@ export const SKILL_AREAS: SkillArea[] = [
   },
   {
     key: 'process',
-    label: copy('공정기술', 'Process engineering'),
+    label: copy('공정기술', 'Process Tech'),
     blurb: copy('용착 · 라인 · 설비 · 검사 · 추적성', 'Welding, line, equipment, inspection, traceability'),
     cards: [
       card('x-weld-doe', '초음파 용착 DOE', 'Ultrasonic Welding DOE', '용착', 'Welding', '진폭·가압력·시간 DOE. 용착 불량률 15% → 0%대, 재작업·폐기 연 6,800만원 절감.', 'DOE on amplitude, pressure, and weld time. Weld defects 15% → ~0%; ₩68M a year saved on rework and scrap.'),
@@ -81,9 +81,9 @@ export const SKILL_AREAS: SkillArea[] = [
     ],
   },
   {
-    key: 'data',
-    label: copy('데이터', 'Data'),
-    blurb: copy('DB 전환 · 모델링', 'Databases and modeling'),
+    key: 'dev',
+    label: copy('개발', 'Dev'),
+    blurb: copy('데이터 · DB · 소프트웨어', 'Data, databases, software'),
     cards: [
       card('x-excel-to-db', '엑셀 → DB 전환', 'Excel → Database', '데이터', 'Data', '담당자별 엑셀 8종을 DB 하나로, Power BI 자동 갱신. 사무 공수 하루 451분 감축.', 'Eight per-owner Excel files into one database, auto-refreshing Power BI. Office work cut by 451 minutes a day.'),
       card('db-architecture', 'DB 모델링', 'DB Modeling', 'DB', 'DB', '엑셀 파편화 → 정규화 관계형 DB(26테이블 ERD).', 'Fragmented spreadsheets → normalized relational DB (26-table ERD).'),
@@ -91,7 +91,7 @@ export const SKILL_AREAS: SkillArea[] = [
   },
   {
     key: 'ops',
-    label: copy('조직 운영', 'Operations'),
+    label: copy('조직 운영', 'Ops'),
     blurb: copy('운영 OS · 의사결정', 'Operating OS, decisions'),
     cards: [
       card('pipeline-dag', 'Notion OS · DAG', 'Notion OS · DAG', '운영 OS', 'Operating OS', 'Notion 조직 운영 OS를 노드 그래프로. SSOT · 백로그 · PRD · Decision · OKR · Runbook · 연계, 7개 하위 시스템.', 'A Notion operating system for the team, drawn as a node graph. Seven subsystems: SSOT, backlog, PRD, decisions, OKR, runbooks, integrations.'),
@@ -100,7 +100,7 @@ export const SKILL_AREAS: SkillArea[] = [
   },
   {
     key: 'ai',
-    label: copy('AI · 지식', 'AI · Knowledge'),
+    label: copy('AI · 지식', 'AI'),
     blurb: copy('에이전트 · 자동화 · RAG', 'Agents, automation, RAG'),
     cards: [
       card('x-work-radar-rails', 'Work Radar · 두 레일', 'Work Radar · Two Rails', 'AI 워크플로우', 'AI workflow', '일정·PR·백로그 신호는 자동 수집, 승격은 사람이 결정. 자동화는 샌드박스 제안 레일에서만.', 'Calendar, PR, and backlog signals are collected automatically; a person decides what gets promoted. Automation runs only in a sandboxed proposal rail.'),
@@ -147,12 +147,12 @@ export const AREA_META: Record<SkillAreaKey, { heading: LocalizedString; sub: Lo
     labelLine: copy('ERP · MES', 'ERP · MES'),
   },
   process: {
-    heading: copy('공정기술 · 용착 · 라인 · 설비 · 품질', 'Process engineering · Welding · Line · Equipment · Quality'),
+    heading: copy('공정기술 · 용착 · 라인 · 설비 · 품질', 'Process Tech · Welding · Line · Equipment · Quality'),
     sub: copy('용착 DOE, 라인 밸런싱, 로봇 티칭, 비전 검사, S/N 추적.', 'Weld DOE, line balancing, robot teaching, vision inspection, S/N tracing.'),
     labelLine: copy('DOE · LOB · 로봇 · 비전 · S/N', 'DOE · LOB · Robot · Vision · S/N'),
   },
-  data: {
-    heading: copy('데이터 · DB 전환 · 모델링', 'Data · Database migration · Modeling'),
+  dev: {
+    heading: copy('개발 · 데이터 · DB', 'Dev · Data · Databases'),
     sub: copy('엑셀 → DB 전환, DB 모델링.', 'Excel → DB, DB modeling.'),
     labelLine: copy('엑셀→DB · DB 모델링', 'Excel→DB · DB modeling'),
   },

@@ -135,6 +135,8 @@ export async function createWorkspace(canvas: HTMLCanvasElement, cssHost: HTMLEl
   renderer.outputColorSpace = THREE.SRGBColorSpace
   renderer.toneMapping = THREE.ACESFilmicToneMapping
   renderer.shadowMap.enabled = true
+  // 프린터에서 나오는 종이: 출구 뒤(속)는 잘라 그리지 않는다
+  renderer.localClippingEnabled = true
   renderer.shadowMap.type = THREE.PCFSoftShadowMap
   // 빛 · 물건이 움직이지 않으니 그림자 지도는 필요할 때만 다시 굽는다
   renderer.shadowMap.autoUpdate = false
@@ -152,6 +154,13 @@ export async function createWorkspace(canvas: HTMLCanvasElement, cssHost: HTMLEl
   deck.setContent(opts.deck.nav, opts.deck.util, opts.deck.copy)
 
   const room = buildRoom()
+  // 이력서는 처음엔 프린터 속 — 크게 보기에서 이력서로 돌아온 길이면 이미 뽑혀 책상에 있다
+  room.printer.set(opts.start?.zone === 'paper' ? 1 : 0)
+  /** 조상까지 다 보이는가(숨은 것은 맞히지 않는다) */
+  const shown = (o: THREE.Object3D | null): boolean => {
+    for (let x = o; x; x = x.parent) if (!x.visible) return false
+    return true
+  }
   room.flag.set(opts.locale, false)
   scene.add(room.root)
 
@@ -510,6 +519,8 @@ export async function createWorkspace(canvas: HTMLCanvasElement, cssHost: HTMLEl
 
   /** 영역: 면을 정면으로, 위 막대 · 여백을 뺀 자리에 꼭 맞게. */
   function zonePose(zone: ZoneId, scale = 1): Pose {
+    // 이력서는 프린터에서 나오는 중일 수 있다 — 다가갈 자리는 종이가 앉을 자리
+    if (zone === 'paper' && room.printer.k < 1) return room.printer.rest(() => zonePose(zone, scale))
     const s = room.surfaces[zone]
     const ins = opts.insets()
     s.anchor.updateWorldMatrix(true, false)
@@ -613,7 +624,8 @@ export async function createWorkspace(canvas: HTMLCanvasElement, cssHost: HTMLEl
     raycaster.setFromCamera(ndc, camera)
     const key = deck.pick(raycaster)
     if (key) return `deck:${key}`
-    const hit = raycaster.intersectObjects(pickables, false)[0]
+    // 숨은 것(아직 프린터 속의 종이)은 맞히지 않는다
+    const hit = raycaster.intersectObjects(pickables, false).find((h) => shown(h.object))
     if (!hit) return null
     if (hit.object.userData.action === 'daynight') return 'window'
     if (hit.object.userData.action === 'shelf') return 'shelf'
@@ -938,6 +950,28 @@ export async function createWorkspace(canvas: HTMLCanvasElement, cssHost: HTMLEl
     for (const x of s.extras) x.visible = keepExtras && k < 0.5
   }
 
+  /** 이력서 출력 — 처음 이력서로 갈 때 한 번, 프린터에서 뽑혀 나와 책상에 앉는다 */
+  const PRINT_S = 2.6
+  let printing = false
+  let printT = 0
+  /** 출력을 지켜보는 자리 — 프린터와 종이가 앉을 자리를 함께 내려다본다 */
+  function printWatchPose(): Pose {
+    const target = new THREE.Vector3(32, 77, 34)
+    const dir = new THREE.Vector3(0, 0.95, 1).normalize()
+    const d = 92 * Math.max(1, 16 / 9 / (vw / vh))
+    return lookPose(target.clone().addScaledVector(dir, d), target, new THREE.Vector3(0, 1, 0))
+  }
+  function startPrint() {
+    if (room.printer.k >= 1 || printing) return
+    if (opts.reducedMotion) {
+      room.printer.set(1)
+      return
+    }
+    printing = true
+    // 카메라가 프린터 앞에 거의 다다랐을 즈음 첫 장이 밀려 나오기 시작한다
+    printT = -0.75
+  }
+
   let steamAcc = 0
   function frame(now: number) {
     raf = requestAnimationFrame(frame)
@@ -960,6 +994,17 @@ export async function createWorkspace(canvas: HTMLCanvasElement, cssHost: HTMLEl
       moving = true
     }
     if (deck.update(dt, clockT)) moving = true
+    if (printing) {
+      printT += dt
+      room.printer.set(Math.max(0, printT / PRINT_S))
+      shadowsDirty = true
+      moving = true
+      if (room.printer.k >= 1) {
+        printing = false
+        // 다 앉았다 — 이제 종이 앞으로 다가가 페이지를 켠다
+        if (zone === 'paper') window.setTimeout(() => zone === 'paper' && !arrived && flyTo(() => zonePose('paper'), 1.0, () => arrive('paper')), 250)
+      }
+    }
     if (shotGhosts.length) {
       stepShotGhosts(dt)
       moving = true
@@ -1139,6 +1184,14 @@ export async function createWorkspace(canvas: HTMLCanvasElement, cssHost: HTMLEl
       syncLit()
       load(z)
       opts.onZone?.(z, false)
+      if (z === 'paper' && room.printer.k < 1) {
+        // 처음 이력서로 갈 때: 먼저 프린터를 내려다보며 뽑혀 나오는 것을 보여 준다(다 나오면 다가간다)
+        startPrint()
+        if (room.printer.k < 1) {
+          flyTo(printWatchPose, 1.0)
+          return
+        }
+      }
       flyTo(() => zonePose(z), 1.05, () => arrive(z))
     },
     overview() {

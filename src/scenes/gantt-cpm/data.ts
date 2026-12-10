@@ -565,7 +565,7 @@ export const PROJECTS: Row[] = [
     built:
       'Notion 중심의 조직 운영 OS를 혼자 기획·설계·구축해 SSOT 거버넌스·백로그·PRD·Decision OS·OKR·Runbook·GitHub 연계 등 7개 하위 시스템을 현재까지 운영·고도화 중.',
     rewind: 'startup',
-    scene: 'pipeline-dag', // 전용 씬(Notion OS DAG) — 회사 기본 되감기(pid-scheme) 대신 이쪽으로 직행.
+    scene: 'pipeline-dag', // 전용 씬(Notion OS DAG)
     desc:
       '문서·의사결정·목표·개발 실행·운영 지식을 Notion 중심으로 연결한 조직 운영 OS를 혼자 기획·설계·구축하고 현재까지 운영·고도화 중. SSOT 거버넌스, 개발문서 허브, Jira 대체 백로그·에픽·PRD, Decision OS(Ledger·Action·Boost/Drag), OKR/KPI 체크인, 운영·보안 Runbook, GitHub·Drive·AI 연계와 Google Workspace 세팅까지 전부 직접 구성.',
     metrics: [
@@ -683,6 +683,29 @@ export const PROJECTS: Row[] = [
     stack: ['기구설계', 'HW 프로토타입', '외주관리'],
   },
   {
+    id: 'p-kiosk-hw-mp',
+    tier: 1,
+    parent: 'mir',
+    co: '스타트업 · 하드웨어',
+    color: COLORS.mir,
+    role: '키오스크 HW 양산 설계',
+    start: ym(2026, 11),
+    end: ym(2026, 11),
+    pct: 20,
+    crit: false,
+    deps: ['p-kiosk-hw'],
+    slack: 0,
+    ongoing: true,
+    problem: '프로토타입으로 매장 조건을 검증한 뒤, 여러 매장에 설치할 수 있도록 양산 가능한 설계가 필요해졌음.',
+    built: '프로토타입 기구를 양산성·조립성·원가 기준으로 다시 설계하고, 제작 협력사와 양산 사양을 맞추는 중.',
+    desc: '프로토타입을 마친 키오스크 하드웨어를 2026년 11월부터 양산 설계로 전환. 양산성·조립성·원가 기준으로 기구 설계를 다듬고 제작 협력사와 양산 사양을 조율 중.',
+    metrics: [
+      { k: '단계', v: '양산 설계', cls: '', c: '2026.11 ~' },
+      { k: '기준', v: '양산성·원가', cls: '', c: '조립성 포함' },
+    ],
+    stack: ['기구설계', '양산 설계', '협력사 관리'],
+  },
+  {
     id: 'p-infra',
     tier: 1,
     parent: 'mir',
@@ -699,8 +722,6 @@ export const PROJECTS: Row[] = [
       '백엔드가 단일 EC2에서 운영되어 장애 시 수동 복구가 필요했고 배포 중 다운타임·비용 가시성 부재·에러 추적 불가 문제가 있었음.',
     built:
       'ECS Fargate Multi-AZ·Terraform IaC·ALB·ECR·SSM·Sentry·CloudWatch 전체 인프라와 관제 체계를 직접 설계·구축해 무중단 롤링 배포·자동 페일오버·예산 알람을 확보함.',
-    rewind: 'startup',
-    scene: 'pid-scheme',
     desc:
       '백엔드 런타임을 단일 EC2에서 컨테이너 오케스트레이션(ECS Fargate·Multi-AZ)으로 이전해 무중단 롤링 배포·자동 페일오버·셀프힐을 확보. 로드밸런싱·컨테이너 레지스트리·런타임 시크릿·검색엔진 등 서비스 구성과 에러 추적·로그·메트릭·예산 알람 기반 관제까지 IaC(Terraform)로 전면 코드화 — 전부 직접 설계·구축.',
     metrics: [
@@ -884,9 +905,9 @@ export const SKILLS: SkillGroup[] = [
 
 export const REWIND_ROUTES: Record<string, string> = {
   eunseong: '/s/instrument-rack',
-  elentec: '/s/weld-thermal',
+  elentec: '/s/line-balance',
   solaredge: '/s/mes-line',
-  startup: '/s/pid-scheme',
+  startup: '/s/pipeline-dag',
   epilogue: '/s/work-radar',
 }
 

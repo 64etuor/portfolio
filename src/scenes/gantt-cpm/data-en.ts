@@ -207,6 +207,15 @@ const ROW_EN: Record<string, RowEn> = {
     metrics: [['Design', 'Mechanical prototype', 'Kiosk hardware'], ['Management', 'Outsourced build', 'Fabrication · operations review']],
     stack: ['Mechanical design', 'Hardware prototyping', 'Vendor management'],
   },
+  'p-kiosk-hw-mp': {
+    co: 'Startup · Hardware',
+    role: 'Kiosk Hardware — Production Design',
+    problem: 'Once the prototype had proven itself in stores, the kiosk needed a design that could be built in volume for many stores.',
+    built: 'Reworking the prototype for manufacturability, assembly, and cost, and aligning production specs with the fabrication partner.',
+    desc: 'Since November 2026 the kiosk hardware has moved from prototype to production design: the mechanical design is being refined for manufacturability, assembly, and cost, and production specs are being aligned with the fabrication partner.',
+    metrics: [['Stage', 'Production design', 'Nov 2026 –'], ['Criteria', 'Manufacturability · cost', 'Incl. assembly']],
+    stack: ['Mechanical design', 'Production design', 'Partner management'],
+  },
   'p-infra': {
     co: 'Startup · Infrastructure',
     role: 'Infrastructure & Monitoring — ECS · Terraform · Observability',

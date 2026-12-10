@@ -759,11 +759,20 @@ const PROJECTS = [
       {k:'관리', v:'외주 제작', cls:'', c:'제작·운영 검토'}
     ],
     stack:['기구설계','HW 프로토타입','외주관리'] },
+  { id:'p-kiosk-hw-mp', tier:1, parent:'mir', co:'스타트업 · 하드웨어', color:COLORS.mir, role:'키오스크 HW 양산 설계',
+    start:ym(2026,11), end:ym(2026,11), pct:20, crit:false, deps:['p-kiosk-hw'], slack:0, ongoing:true,
+    problem:'프로토타입으로 매장 조건을 검증한 뒤, 여러 매장에 설치할 수 있도록 양산 가능한 설계가 필요해졌음.',
+    built:'프로토타입 기구를 양산성·조립성·원가 기준으로 다시 설계하고, 제작 협력사와 양산 사양을 맞추는 중.',
+    desc:'프로토타입을 마친 키오스크 하드웨어를 2026년 11월부터 양산 설계로 전환. 양산성·조립성·원가 기준으로 기구 설계를 다듬고 제작 협력사와 양산 사양을 조율 중.',
+    metrics:[
+      {k:'단계', v:'양산 설계', cls:'', c:'2026.11 ~'},
+      {k:'기준', v:'양산성·원가', cls:'', c:'조립성 포함'}
+    ],
+    stack:['기구설계','양산 설계','협력사 관리'] },
   { id:'p-infra', tier:1, parent:'mir', co:'스타트업 · 인프라', color:COLORS.mir, role:'인프라·관제 — ECS·Terraform·관측성',
     start:ym(2026,2), end:ym(2026,6), pct:100, crit:false, deps:[], slack:0,
     problem:'백엔드가 단일 EC2에서 운영되어 장애 시 수동 복구가 필요했고 배포 중 다운타임·비용 가시성 부재·에러 추적 불가 문제가 있었음.',
     built:'ECS Fargate Multi-AZ·Terraform IaC·ALB·ECR·SSM·Sentry·CloudWatch 전체 인프라와 관제 체계를 직접 설계·구축해 무중단 롤링 배포·자동 페일오버·예산 알람을 확보함.',
-    rewind:'startup', scene:'pid-scheme',
     desc:'백엔드 런타임을 단일 EC2에서 컨테이너 오케스트레이션(ECS Fargate·Multi-AZ)으로 이전해 무중단 롤링 배포·자동 페일오버·셀프힐을 확보. 로드밸런싱·컨테이너 레지스트리·런타임 시크릿·검색엔진 등 서비스 구성과 에러 추적·로그·메트릭·예산 알람 기반 관제까지 IaC(Terraform)로 전면 코드화 — 전부 직접 설계·구축.',
     metrics:[
       {k:'런타임', v:'ECS Fargate', cls:'g', c:'Multi-AZ 무중단 배포'},
@@ -1180,9 +1189,9 @@ document.head.appendChild(styleDim);
 const detail=document.getElementById('detail');
 const REWIND_ROUTES={
   eunseong:'/s/instrument-rack',
-  elentec:'/s/weld-thermal',
+  elentec:'/s/line-balance',
   solaredge:'/s/mes-line',
-  startup:'/s/pid-scheme',
+  startup:'/s/pipeline-dag',
   epilogue:'/s/work-radar'
 };
 const REPLAY_STEPS=[

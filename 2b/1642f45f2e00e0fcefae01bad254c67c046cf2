@@ -1,0 +1,41 @@
+src/components/workspace/knobs.ts
+  s_0c18dd2d544339::t_6cd7c7e89fef10 2,5-7,18,20,28-31,64-104,130,132-135,137,139-141,143-145,147-153,156-158,167,169,172-173,182-205,207-208,228-229,233,235-237,242-243,251-253,256-260,264-272,276,280,287-288,293,295-296
+  s_0c18dd2d544339::t_11e8f85115b7e6 136,138,146
+  s_0c18dd2d544339::t_d19953a65817ea 159-166,168,261,263
+  s_0c18dd2d544339::t_1505baef68e644 142,154-155,170-171,262
+src/components/workspace/room.ts
+  s_0c18dd2d544339::t_1505baef68e644 388
+  s_0c18dd2d544339::t_1b731c838ca568 1279
+  s_0c18dd2d544339::t_d3d7116d0e51a3 101-105,124,126,316,331,364
+src/components/workspace/engine.ts
+  s_0c18dd2d544339::t_d3d7116d0e51a3 330
+  s_0c18dd2d544339::t_a978ed420402db 13
+src/components/film/FilmControls.tsx
+  s_0c18dd2d544339::t_37883c768eb427 110-133,135,141-143,145,147-150,158,172,177,201
+  s_0c18dd2d544339::t_c0381e09136d23 202
+src/app/cinematic.css
+  s_0c18dd2d544339::t_acd366d6e908e5 311-521
+  s_0c18dd2d544339::t_58f430e2f71323 522
+src/components/film/Film.tsx
+  s_0c18dd2d544339::t_52a5b5e6d2adb8 144,146-150
+content/site.ts
+  s_0c18dd2d544339::t_37883c768eb427 107
+tests/i18n.spec.ts
+  s_0c18dd2d544339::t_22f1a64e15bc35 63,67
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.6.19",
+  "base_commit_sha": "2b1642f45f2e00e0fcefae01bad254c67c046cf2",
+  "prompts": {},
+  "sessions": {
+    "s_0c18dd2d544339": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "231cf9c9-9cc7-4c16-9fd8-73ae938842f8",
+        "model": "claude-opus-5-5"
+      },
+      "human_author": "64etuor <64etuor@gmail.com>"
+    }
+  }
+}

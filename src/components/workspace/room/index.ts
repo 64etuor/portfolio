@@ -1,0 +1,155 @@
+// 작업실 세트 — 단위는 cm. y 위, 뒷벽은 z = 0 평면(앞 = +z), 책상 윗면은 y = 74.
+//
+// 책상 위: 왼쪽 벽에 기댄 클립보드(스킬), 옛 올인원 컴퓨터(포트폴리오 필름), 키보드 · 마우스, 책 더미,
+// 가운데 이력서 종이 더미(이력서), 오른쪽 스탠드 · 머그 · 화분. 벽: 간트 포스터(프로젝트) · 코르크 보드(장면).
+// 왼쪽 화면 밖의 창(그림자만 드리우는 가림막)으로 햇빛이 들어와 창살 그림자가 벽과 책상에 진다.
+// 뒷벽 오른쪽엔 진짜 창이 있다 — 누르면 밖이 노을을 지나 밤으로(또는 아침으로) 바뀌고, 방의 빛이 따라간다.
+//
+// 「면(surface)」은 실제 페이지가 켜질 자리다: 자기 좌표 XY 평면, +z 가 앞(보는 쪽), 가운데가 원점.
+import * as THREE from 'three'
+import type { ZoneId } from '@/lib/desk/zones'
+import type { Flagpole } from '../flag'
+import type { Steam } from '../steam'
+import type { Knobs } from '../knobs'
+import { createKit } from './kit'
+import { buildShell } from './shell'
+import { buildComputer } from './computer'
+import { buildPaper } from './paper'
+import { buildClipboard } from './clipboard'
+import { buildLamp } from './lamp'
+import { buildProps } from './props'
+import { buildWall } from './wall'
+import { buildShelf } from './shelf'
+import { buildWindow } from './window'
+
+export type { ZoneId }
+export { SCREEN_R_FRAC } from './constants'
+
+export interface Surface {
+  id: ZoneId
+  /** 내용 평면의 자리(자기 좌표 XY, +z 앞) */
+  anchor: THREE.Object3D
+  /** 내용 평면의 크기(cm) */
+  w: number
+  h: number
+  /** 미리보기 인쇄물(실제 페이지가 켜지면 사라진다) */
+  preview: THREE.Mesh<THREE.BufferGeometry, THREE.MeshStandardMaterial | THREE.MeshPhysicalMaterial>
+  previewCanvas: HTMLCanvasElement
+  previewTex: THREE.CanvasTexture
+  /** 실제 페이지 자리 — 투명으로 뚫어 뒤의 CSS 층(iframe)을 보이게 하는 구멍 */
+  hole: THREE.Mesh
+  /** 누르면 이 자리로 다가가는 물건들 */
+  pickables: THREE.Object3D[]
+  /** 다가갔을 때 내용 아래로 더 담을 높이(cm) — 컴퓨터는 턱의 다이얼까지 */
+  frameBelow?: number
+  /** 면 오른쪽에 함께 담을 폭(이력서 옆의 전체 이력서 더미) */
+  frameRight?: number
+  /** 실제 페이지가 켜지면 숨길 것(핀 · 폴라로이드) */
+  extras: THREE.Object3D[]
+  /** 다가갔을 때 카메라가 비껴 서는 정도(0 = 정면) */
+  tilt: number
+  /** 다가갔을 때 비껴 보는 각(라디안) — 가로(yaw, 세상 위축) · 내려다봄(pitch) */
+  view?: { yaw: number; pitch: number }
+}
+
+export interface Room {
+  root: THREE.Group
+  surfaces: Record<ZoneId, Surface>
+  /** 스탠드 전구 위치 · 갓 안 전구(밝기 조절) */
+  lampHead: THREE.Object3D
+  /** 관절 스탠드 — 엔진이 겨냥점에 맞춰 팔 전체를 움직인다 */
+  lampRig: { root: THREE.Group; head: THREE.Group; shoulderY: number; reach: number; pose(yaw: number, r: number, h: number): void }
+  lampTarget: THREE.Object3D
+  bulb: THREE.MeshStandardMaterial
+  /** 모니터 화면(빛 · 스크린 밝기) */
+  screenGlowAt: THREE.Vector3
+  /** 그림자만 드리우는 창 가림막 */
+  windowCaster: THREE.Object3D
+  /** 창 밖 하늘(uT: 0 낮 · 1 밤) · 블라인드(0..1 내려온 정도) · 누르면 낮/밤이 바뀌는 것들 */
+  sky: THREE.ShaderMaterial
+  setBlind(k: number): void
+  windowPick: THREE.Object3D[]
+  /** 책장(블로그) — 누를 것들 · 뽑히는 책 · 이름표 자리(세계 좌표) */
+  shelf: { pick: THREE.Object3D[]; book: THREE.Object3D; tagAt: THREE.Vector3 }
+  /** 프린터 옆에 이미 뽑혀 있는 전체 이력서 더미 — 윗장 인쇄면 캔버스 · 이름표 자리 */
+  stack: { pick: THREE.Object3D[]; top: THREE.Object3D; canvas: HTMLCanvasElement; tex: THREE.Texture; tagAt: THREE.Vector3 }
+  /** 벽걸이 국기 꽂이(언어) — 창 오른쪽 벽 */
+  flag: Flagpole
+  /** 머그 위 김 */
+  steam: Steam
+  /** 밤이면 종이 더미 밑장도 밤 페이지(어두운 종이) 색으로 — 맨 위 장(사진)과 어긋나지 않게 */
+  setPaperNight(k: number): void
+  /** 이력서 프린터 — set(0..1) 로 종이를 뽑아 낸다 */
+  printer: { pick: THREE.Object3D[]; readonly k: number; set(k: number): void; rest<T>(fn: () => T): T }
+  /** 컴퓨터 턱의 필름 다이얼(되감기 · 재생 · 소리) */
+  knobs: Knobs
+  /** 처음 둘러볼 때 카메라가 맞출 상자(세계 좌표) */
+  overview: THREE.Box3
+  /** 실사 재질이 다 들어왔다(실패한 것은 캔버스 결로 남는다) */
+  ready: Promise<void>
+  dispose(): void
+}
+
+export function buildRoom(): Room {
+  const root = new THREE.Group()
+  const kit = createKit(root)
+  // 물건을 짓는 순서는 그대로 둔다(같은 순서로 만들어야 재질 · 물체 번호와 그리는 차례가 예전과 같다)
+  const { wallMap } = buildShell(kit)
+  const computer = buildComputer(kit)
+  const { knobs } = computer
+  const paper = buildPaper(kit, computer)
+  const clipboard = buildClipboard(kit)
+  const { lampHead, lampRig, lampTarget, bulbMat } = buildLamp(kit)
+  const { steam } = buildProps(kit)
+  const wall = buildWall(kit)
+  const shelf = buildShelf(kit)
+  const { flag, sky, setBlind, winPick, windowCaster } = buildWindow(kit, wallMap)
+
+  const surfaces: Record<ZoneId, Surface> = {
+    computer: computer.surface,
+    poster: wall.poster,
+    board: wall.board,
+    clipboard: clipboard.surface,
+    paper: paper.surface,
+  }
+  for (const s of Object.values(surfaces)) for (const p of s.pickables) p.traverse((o) => (o.userData.zone = s.id))
+
+  const screenGlowAt = new THREE.Vector3()
+  root.updateMatrixWorld(true)
+  surfaces.computer.anchor.localToWorld(screenGlowAt.set(0, 0, 18))
+
+  return {
+    root,
+    surfaces,
+    lampHead,
+    lampRig,
+    ready: Promise.all(kit.pending).then(() => undefined),
+    lampTarget,
+    bulb: bulbMat,
+    screenGlowAt,
+    windowCaster,
+    sky,
+    setBlind,
+    windowPick: winPick,
+    stack: paper.stack,
+    shelf,
+    flag,
+    steam,
+    printer: paper.printer,
+    setPaperNight: paper.setPaperNight,
+    knobs,
+    // 오른쪽 끝 = 벽걸이 깃대에 걸린 성조기(더 긴 기)의 끝
+    overview: new THREE.Box3(new THREE.Vector3(-100, 16, 0), new THREE.Vector3(250, 186, 72)),
+    dispose() {
+      root.traverse((o) => {
+        const m = o as THREE.Mesh
+        m.geometry?.dispose()
+        const mat = m.material as THREE.Material | THREE.Material[] | undefined
+        ;(Array.isArray(mat) ? mat : mat ? [mat] : []).forEach((x) => x.dispose())
+      })
+      kit.disposables.forEach((d) => d.dispose())
+      flag.dispose()
+      knobs.dispose()
+    },
+  }
+}

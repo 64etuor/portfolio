@@ -48,7 +48,9 @@ const COURSE_EN: Record<string, [string, string]> = {
 
 const strip = (u: string) => u.replace(/^https?:\/\//, '').replace(/\/$/, '')
 
-export function OnePager({ data }: { data: ResumeData }) {
+/** `inline` = 다른 문서의 첫 장으로 든다(<main> 은 뒤따르는 본문이 가진다) */
+export function OnePager({ data, inline = false }: { data: ResumeData; inline?: boolean }) {
+  const Wrap = inline ? 'div' : 'main'
   const { locale } = useLocale()
   const en = locale === 'en'
   const t = L[en ? 'en' : 'ko']
@@ -67,7 +69,7 @@ export function OnePager({ data }: { data: ResumeData }) {
   const github = b.profiles?.find((p) => p.network === 'GitHub')
 
   return (
-    <main className={s.desk}>
+    <Wrap className={s.desk}>
       <article className={s.sheet} lang={en ? 'en' : 'ko'} aria-label={en ? 'One-page résumé' : '한 장 이력서'}>
         <header className={s.mast}>
           <h1 className={s.name}>{en ? (b.nameEn ?? b.name) : (b.nameEn ?? b.name).split(' ').reverse().join(' ')}</h1>
@@ -228,6 +230,6 @@ export function OnePager({ data }: { data: ResumeData }) {
           </a>
         </div>
       </article>
-    </main>
+    </Wrap>
   )
 }

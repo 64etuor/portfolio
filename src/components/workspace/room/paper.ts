@@ -6,6 +6,9 @@ import { DESK_Y, STACK_DX } from './constants'
 import { blob, holeMesh, mesh, previewPlane, std, type Kit } from './kit'
 import type { Room, Surface } from '.'
 
+/** 출력 진행(0‥1) 중 출구에서 다 나온 때 — 그 뒤는 더미 위로 옮겨 얹는 구간(카메라도 이때 함께 다가간다) */
+export const PRINT_OUT = 0.6
+
 export function buildPaper(kit: Kit, { beige, beigeDark }: { beige: THREE.MeshPhysicalMaterial; beigeDark: THREE.MeshPhysicalMaterial }) {
   const { root, keep, blobTex, onDesk } = kit
   // ── 책 더미 ──────────────────────────────────────────────
@@ -34,6 +37,10 @@ export function buildPaper(kit: Kit, { beige, beigeDark }: { beige: THREE.MeshPh
   root.add(bBlob)
 
   // ── 이력서(종이 더미) ──────────────────────────────────────
+  // 전체 이력서 더미의 자리 — 프린터 출구 축의 왼쪽. 뽑힌 한 장은 그 위에 얹힌다
+  const STACK = { x: 34 + STACK_DX, z: 46, ry: 0.04 }
+  /** 더미 맨 위 장보다 살짝 위 */
+  const ON_STACK = 0.36
   const PW = 21
   const PH = 29.7
   const paperMat = std('#f7f5ef', 0.88, 0, { sheen: 0.3, sheenRoughness: 0.9 })
@@ -91,17 +98,19 @@ export function buildPaper(kit: Kit, { beige, beigeDark }: { beige: THREE.MeshPh
   const clip = mesh(new THREE.BoxGeometry(4, 0.12, 0.3), std('#c8c8c8', 0.25, 1))
   clip.position.set(-4, 0.5, 0)
   pen.add(clip)
-  pen.position.set(15.5, 0.62, 6)
+  // 펜은 프린터 출구 앞 오른쪽 책상에(종이 묶음 밖)
+  pen.position.set(52 - STACK.x, 0.62 - ON_STACK, 54 - STACK.z)
   pen.rotation.y = -1.9
   paperStack.add(pen)
-  // 한 장은 프린터 출구 바로 앞에 곧게 앉는다 — 나온 길 그대로 앞으로 미끄러질 뿐 옆으로 틀지 않는다
-  const REST = { x: 34, z: 46, ry: -0.03 }
-  onDesk(paperStack, REST.x, REST.z, REST.ry)
+  // 한 장은 출구에서 곧게 나온 뒤, 들려 왼쪽 전체 이력서 더미 위에 얹힌다 — 둘이 한 묶음이 된다
+  // (넘기면 그 아래 전체 이력서가 이어진다 · /resume/summary)
+  onDesk(paperStack, STACK.x, STACK.z, STACK.ry)
+  paperStack.position.y += ON_STACK
   // 펜은 처음부터 책상에 — 종이와 따로 둔다(자리는 그대로)
   paperStack.updateMatrixWorld(true)
   root.attach(pen)
   const pBlob = blob(blobTex, 30, 38, 0.22)
-  pBlob.position.set(REST.x, DESK_Y + 0.04, REST.z)
+  pBlob.position.set(STACK.x, DESK_Y + 0.04, STACK.z)
   root.add(pBlob)
   const pBlobMat = pBlob.material as THREE.MeshBasicMaterial
 
@@ -165,7 +174,8 @@ export function buildPaper(kit: Kit, { beige, beigeDark }: { beige: THREE.MeshPh
   const wQuat = new THREE.Quaternion()
   const wMat = new THREE.Matrix4()
   const one = new THREE.Vector3(1, 1, 1)
-  const ease = (t: number) => t * t * (3 - 2 * t)
+  // 들어 올려 옮겨 놓는 동안은 부드럽게 가속 · 감속(quintic) — 손으로 옮겨 놓듯
+  const ease = (t: number) => t * t * t * (t * (t * 6 - 15) + 10)
   let printK = 1
   const printerApi = {
     pick: [prBody, prRest, prBlank, prTray] as THREE.Object3D[],
@@ -175,15 +185,16 @@ export function buildPaper(kit: Kit, { beige, beigeDark }: { beige: THREE.MeshPh
     /** 0 = 프린터 속(안 보임), 1 = 책상 제자리. 그 사이는 출력 중 */
     set(k: number) {
       printK = Math.min(1, Math.max(0, k))
-      const a = Math.min(1, printK / 0.7)
-      const b = Math.max(0, (printK - 0.7) / 0.3)
-      if (printK < 0.7) {
+      const a = Math.min(1, printK / PRINT_OUT)
+      const b = Math.max(0, (printK - PRINT_OUT) / (1 - PRINT_OUT))
+      if (printK < PRINT_OUT) {
         wPos.lerpVectors(pIn, pOut, a)
         wQuat.slerpQuaternions(qFlat, qDroop, a)
       } else {
         const e = ease(b)
         wPos.lerpVectors(pOut, pRest, e)
-        wPos.y += Math.sin(Math.PI * e) * 0.8
+        // 더미 가장자리 · 집게를 넘도록 들어 올려 얹는다
+        wPos.y += Math.sin(Math.PI * e) * 3.2
         wQuat.slerpQuaternions(qDroop, qRest, e)
       }
       wMat.compose(wPos, wQuat, one).premultiply(restInv)
@@ -191,7 +202,7 @@ export function buildPaper(kit: Kit, { beige, beigeDark }: { beige: THREE.MeshPh
       feed.visible = printK > 0.001
       pBlobMat.opacity = 0.22 * ease(b)
       // 출력 중엔 프린터가 잘게 떨고, 상태 등이 깜빡인다
-      const busy = printK > 0 && printK < 0.72
+      const busy = printK > 0 && printK < PRINT_OUT + 0.02
       printer.position.y = DESK_Y + (busy ? Math.sin(printK * 260) * 0.05 : 0)
       prLedMat.color.set(busy ? (Math.sin(printK * 90) > 0 ? '#7dff9e' : '#2f6b3c') : printK >= 1 ? '#5fd17f' : '#3a3a32')
     },
@@ -237,8 +248,6 @@ export function buildPaper(kit: Kit, { beige, beigeDark }: { beige: THREE.MeshPh
     fullStack.add(w)
   }
   stackPick.push(clipBody)
-  // 한 장 이력서의 왼쪽(출구 앞 길 밖) — 다가가면 두 장이 나란히 보인다
-  const STACK = { x: REST.x + STACK_DX * Math.cos(REST.ry), z: REST.z - STACK_DX * Math.sin(REST.ry), ry: 0.04 }
   onDesk(fullStack, STACK.x, STACK.z, STACK.ry)
   for (const o of stackPick) o.userData.action = 'stack'
   const sBlob = blob(blobTex, PW + 8, PH + 8, 0.28)
@@ -251,7 +260,6 @@ export function buildPaper(kit: Kit, { beige, beigeDark }: { beige: THREE.MeshPh
     anchor: paperAnchor,
     w: PW,
     h: PH,
-    frameRight: STACK_DX - 1,
     preview: paperPreview,
     previewCanvas: paperCanvas,
     previewTex: paperTex,
@@ -260,6 +268,7 @@ export function buildPaper(kit: Kit, { beige, beigeDark }: { beige: THREE.MeshPh
     // 펜은 종이 옆 책상에 놓여 있다 — 다가가도 그대로 보인다
     extras: [],
     tilt: 0.18,
+    fill: true,
   }
   const stack: Room['stack'] = {
     pick: stackPick,

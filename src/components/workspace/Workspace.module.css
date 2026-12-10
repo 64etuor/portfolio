@@ -356,6 +356,12 @@
 .root[data-zone]:not([data-zone='']) .hint {
   opacity: 0.8;
 }
+/* 종이는 화면 높이를 꽉 채운다 — 안내는 가운데(종이 위)가 아니라 오른쪽 아래 빈 책상으로 */
+.root[data-zone='paper'] .hint {
+  left: auto;
+  right: clamp(20px, 3vw, 40px);
+  translate: none;
+}
 
 /* 3D 가 없을 때(아직 · 실패): 이름과 메뉴만 있는 차분한 한 장 */
 .root:not([data-ready='1']) .hint,

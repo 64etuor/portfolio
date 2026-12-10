@@ -13,8 +13,6 @@ const BARE = new Set(['/', '/film'])
  * 장면 · 묶음은 모니터 한 대를 꽉 채운다 — 종이처럼 스크롤되는 문서가 아니다.
  * 단 물건 자체가 장면인 경우(벽의 간트 차트 = /s/gantt-cpm)는 그 물건(액자)으로 든다.
  */
-/** 프린터가 뽑는 한 장 이력서 */
-const ONE_PAGE = '/resume/summary'
 const isImmersive = (p: string, home: string) => (p.startsWith('/s/') || p.startsWith('/c/')) && p !== home
 
 /**
@@ -68,8 +66,8 @@ export function DeskShell({ children }: { children: ReactNode }) {
         data-immersive={immersive ? '' : undefined}
         data-screen={immersive ? '' : undefined}
       >
-        {/* 책상 위 종이(이력서)는 낱장으로 넘겨 본다 — 한 장 이력서(/resume/summary)는 처음부터 한 장이다 */}
-        {zone?.surface === 'paper' && !immersive && pathname !== ONE_PAGE ? <PaperPages>{children}</PaperPages> : children}
+        {/* 책상 위 종이(이력서)는 낱장으로 넘겨 본다 — 한 장 이력서(/resume/summary)가 첫 장, 넘기면 전체 이력서 */}
+        {zone?.surface === 'paper' && !immersive ? <PaperPages>{children}</PaperPages> : children}
       </div>
     </>
   )

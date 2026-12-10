@@ -55,12 +55,21 @@ function paginate(flow: HTMLElement, pageH: number, margin: number): Page[] {
   })
   const ok = (y: number) => !spans.some(([a, b]) => a < y - 0.5 && b > y + 0.5)
   const sorted = [...cands].sort((a, b) => a - b)
+  // 꼭 여기서 끊는 자리(data-page-break) — 한 장 이력서처럼 그 앞이 통째로 한 장인 것
+  const forced = [...flow.querySelectorAll<HTMLElement>('[data-page-break]')].map((el) => Math.round(el.getBoundingClientRect().top - base)).sort((a, b) => a - b)
 
   const pages: Page[] = []
   let start = 0
   while (start < total - 1) {
     const avail = pageH - margin - (pages.length === 0 ? 0 : margin)
     const limit = start + avail
+    // 끊는 자리가 이 장 안(여백까지 쳐서 한 장 높이 안)에 있으면 거기서 끊는다
+    const brk = forced.find((y) => y > start + 1 && y <= start + pageH + 1)
+    if (brk !== undefined) {
+      pages.push({ start, end: brk })
+      start = brk
+      continue
+    }
     if (limit >= total) {
       pages.push({ start, end: total })
       break

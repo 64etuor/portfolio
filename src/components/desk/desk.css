@@ -43,7 +43,9 @@
 /* 책상 — 오크 무늬목 사진. 밤엔 같은 나무에 빛만 줄인다(곱하기) */
 .desk-backdrop[data-surface='paper'],
 .desk-backdrop[data-surface='clipboard'] {
-  background: var(--desk-tex-oak) center top / 1400px auto repeat, var(--desk-wood-tint);
+  background:
+    var(--desk-tex-oak) center top / 1400px auto repeat,
+    var(--desk-wood-tint);
   background-blend-mode: multiply, normal;
 }
 /* 벽 — 칠한 미장의 얼룩 · 요철만 얹는다(색은 벽 색 그대로) */
@@ -55,11 +57,15 @@
 }
 /* 코르크 보드 — 알갱이 타일 + 테두리 나무 틀의 그림자 */
 .desk-backdrop[data-surface='cork'] {
-  background: var(--desk-tex-cork) 0 0 / 640px 640px repeat, var(--desk-cork-tint);
+  background:
+    var(--desk-tex-cork) 0 0 / 640px 640px repeat,
+    var(--desk-cork-tint);
   background-blend-mode: multiply, normal;
 }
 .desk-backdrop[data-surface='cork']::before {
-  box-shadow: inset 0 0 0 1px rgba(0, 0, 0, 0.25), inset 0 0 70px rgba(40, 20, 5, 0.4);
+  box-shadow:
+    inset 0 0 0 1px rgba(0, 0, 0, 0.25),
+    inset 0 0 70px rgba(40, 20, 5, 0.4);
 }
 /* 꺼진 방 — 모니터만 밝다 */
 .desk-backdrop[data-surface='room'] {
@@ -322,9 +328,7 @@ html[data-theme='dark'] .desk-sunmoon__sun {
   height: clamp(36px, 4.4vw, 52px);
   translate: -50% 0;
   border-radius: 12px 12px 8px 8px;
-  background:
-    radial-gradient(circle at 50% 30%, var(--desk-board) 0 7px, transparent 8px),
-    linear-gradient(180deg, #eef0f2 0%, #b7bdc4 45%, #8d949c 70%, #b3b9bf 100%);
+  background: radial-gradient(circle at 50% 30%, var(--desk-board) 0 7px, transparent 8px), linear-gradient(180deg, #eef0f2 0%, #b7bdc4 45%, #8d949c 70%, #b3b9bf 100%);
   box-shadow:
     inset 0 1px 0 rgba(255, 255, 255, 0.8),
     inset 0 -2px 3px rgba(0, 0, 0, 0.25),
@@ -368,7 +372,9 @@ html[data-theme='dark'] .desk-sunmoon__sun {
 /* 작업실 안 화면(iframe)에선 바탕이 숨으니 판 자체가 코르크를 입는다(종이색으로 덮이지 않게) */
 html[data-embed='tv'] .desk-object[data-surface='cork'] {
   min-height: 100dvh;
-  background: var(--desk-tex-cork) 0 0 / 640px 640px repeat, var(--desk-cork-tint);
+  background:
+    var(--desk-tex-cork) 0 0 / 640px 640px repeat,
+    var(--desk-cork-tint);
   background-blend-mode: multiply, normal;
   box-shadow: inset 0 0 70px rgba(40, 20, 5, 0.4);
 }
@@ -708,7 +714,10 @@ html[data-embed='tv'] .paper-pages__nav {
 }
 /* 아래 깔린 장들 — 남은 장 수만큼 가장자리가 살짝 비껴 보인다 */
 .desk-object[data-paged][data-under='1'] {
-  box-shadow: 3px 4px 0 -1px var(--desk-paper-2), 3px 4px 2px -1px rgba(0, 0, 0, 0.12), var(--desk-shadow);
+  box-shadow:
+    3px 4px 0 -1px var(--desk-paper-2),
+    3px 4px 2px -1px rgba(0, 0, 0, 0.12),
+    var(--desk-shadow);
 }
 .desk-object[data-paged][data-under='2'] {
   box-shadow:
@@ -768,4 +777,10 @@ html[data-embed='tv'] .paper-pages__nav {
 /* 작업실 안 종이는 3D 종이 묶음이 이미 그림자 · 겹을 그린다 */
 html[data-embed='tv'] .desk-object[data-paged] {
   box-shadow: none;
+}
+
+/* 책상 위 종이로 든 전체 이력서 — 한 장 이력서(OnePager)와 같은 A4 안 여백. 화면용 20px 옆 여백은 종이에선 너무 좁다 */
+.desk-object[data-surface='paper'] .rz-root {
+  padding: 9% 8.5% 10%;
+  min-height: 0;
 }

@@ -96,7 +96,9 @@ export function createCamera(ctx: Ctx, frames: Frames, hasDrag: () => boolean) {
       const r0 = new THREE.Vector3(1, 0, 0).applyQuaternion(q)
       q.premultiply(new THREE.Quaternion().setFromAxisAngle(r0, -s.view.pitch)).premultiply(new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(0, 1, 0), s.view.yaw))
     }
-    const ins = opts.insets()
+    // 꽉 채우는 면(종이): 위 막대 아래부터 화면 끝까지 — 옆 · 아래 여백은 두지 않는다
+    const ins0 = opts.insets()
+    const ins = s.fill ? { ...ins0, left: 0, right: 0, bottom: 10 } : ins0
     const normal = new THREE.Vector3(0, 0, 1).applyQuaternion(q)
     const up = new THREE.Vector3(0, 1, 0).applyQuaternion(q)
     const t = Math.tan(THREE.MathUtils.degToRad(FOV / 2))
@@ -134,11 +136,12 @@ export function createCamera(ctx: Ctx, frames: Frames, hasDrag: () => boolean) {
   const orbitQ2 = new THREE.Quaternion()
   const Y_AXIS = new THREE.Vector3(0, 1, 0)
 
-  function flyTo(to: () => Pose, dur: number, done?: () => void) {
+  /** `exact` = 거리로 늘이지 않고 꼭 dur 초 — 다른 움직임(출력되는 종이)과 박자를 맞출 때 */
+  function flyTo(to: () => Pose, dur: number, done?: () => void, exact = false) {
     const from = { pos: cur.pos.clone(), quat: cur.quat.clone() }
     const end = to()
     const dist = from.pos.distanceTo(end.pos)
-    fly = { from, to, t: 0, dur: opts.reducedMotion ? 0.001 : dur * (0.75 + Math.min(0.5, dist / 900)), arc: Math.min(40, dist * 0.12), done }
+    fly = { from, to, t: 0, dur: opts.reducedMotion ? 0.001 : exact ? dur : dur * (0.75 + Math.min(0.5, dist / 900)), arc: Math.min(40, dist * 0.12), done }
   }
 
   function resize() {

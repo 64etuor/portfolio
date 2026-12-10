@@ -22,7 +22,7 @@ export const DAYNIGHT_S = 1.2
 export const ORBIT_YAW = 0.32
 export const ORBIT_PITCH = 0.12
 /** 이력서 출력 — 프린터에서 뽑혀 나와 책상에 앉기까지(초) */
-export const PRINT_S = 2.6
+export const PRINT_S = 3.4
 
 // ── 프레임 ────────────────────────────────────────────────
 /** 한 프레임에 밀 수 있는 가장 긴 시간(초) — 탭이 멈췄다 돌아와도 한 번에 튀지 않게 */
@@ -46,9 +46,8 @@ export const FLY_S = {
   overview: 1.0,
   /** 크게 보기로 파고듦 */
   dive: 0.85,
-  /** 프린터를 내려다보는 자리로 · 다 뽑힌 종이 앞으로 */
+  /** 프린터를 내려다보는 자리로 */
   printWatch: 1.0,
-  printArrive: 1.0,
   /** 첫 방문: 방 앞에서 다가오며 시작 */
   intro: 1.8,
   /** 페이지 · 필름에서 돌아옴: 그 물건 앞에서 물러나며 시작 */
@@ -66,6 +65,3 @@ export const FADE_SNAP = 0.002
 export const BOARD_SHOT_RATE = 3.5
 /** 언어가 바뀔 때 이전 사진이 흐려 사라지는 시간(초) — 낮밤은 DAYNIGHT_S */
 export const LOCALE_FADE_S = 0.6
-
-/** 이력서가 다 앉은 뒤 종이 앞으로 다가가기까지(ms) */
-export const PRINT_ARRIVE_DELAY_MS = 250

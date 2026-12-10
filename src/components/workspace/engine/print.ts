@@ -1,7 +1,8 @@
 // 이력서 출력 — 처음 이력서로 갈 때 한 번, 프린터에서 뽑혀 나와 책상에 앉는다.
 import * as THREE from 'three'
 import type { ZoneId } from '../room'
-import { FLY_S, PRINT_ARRIVE_DELAY_MS, PRINT_S } from './constants'
+import { PRINT_OUT } from '../room/paper'
+import { PRINT_S } from './constants'
 import type { Cam } from './camera'
 import type { Ctx, Pose } from './ctx'
 
@@ -30,25 +31,22 @@ export function createPrint(ctx: Ctx, cam: Cam, arrive: (z: ZoneId) => void) {
     },
     step(dt: number) {
       if (!printing) return false
+      const k0 = room.printer.k
       printT += dt
       room.printer.set(Math.max(0, printT / PRINT_S))
       ctx.shadowsDirty = true
-      if (room.printer.k >= 1) {
-        printing = false
-        // 다 앉았다 — 이제 종이 앞으로 다가가 페이지를 켠다
-        if (ctx.zone === 'paper')
-          window.setTimeout(
-            () =>
-              ctx.zone === 'paper' &&
-              !ctx.arrived &&
-              cam.flyTo(
-                () => cam.zonePose('paper'),
-                FLY_S.printArrive,
-                () => arrive('paper'),
-              ),
-            PRINT_ARRIVE_DELAY_MS,
-          )
+      // 출구에서 다 나와 더미 위로 옮겨 가기 시작하는 바로 그때 카메라도 함께 다가간다 —
+      // 종이가 더미에 얹히는 순간 화면을 꽉 채우며 도착한다(둘이 한 움직임)
+      if (k0 < PRINT_OUT && room.printer.k >= PRINT_OUT && ctx.zone === 'paper' && !ctx.arrived) {
+        const left = (1 - PRINT_OUT) * PRINT_S
+        cam.flyTo(
+          () => cam.zonePose('paper'),
+          left,
+          () => ctx.zone === 'paper' && arrive('paper'),
+          true,
+        )
       }
+      if (room.printer.k >= 1) printing = false
       return true
     },
   }

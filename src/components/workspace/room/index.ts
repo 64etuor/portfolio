@@ -44,6 +44,8 @@ export interface Surface {
   frameBelow?: number
   /** 면 오른쪽에 함께 담을 폭(이력서 옆의 전체 이력서 더미) */
   frameRight?: number
+  /** 다가가면 위 막대 아래 화면 높이를 꽉 채운다(옆 여백 · 아래 안내 무시) — 종이를 전체 화면으로 */
+  fill?: boolean
   /** 실제 페이지가 켜지면 숨길 것(핀 · 폴라로이드) */
   extras: THREE.Object3D[]
   /** 다가갔을 때 카메라가 비껴 서는 정도(0 = 정면) */

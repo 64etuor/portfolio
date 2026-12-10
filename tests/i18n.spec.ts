@@ -30,7 +30,8 @@ test('language choice persists and updates shared gallery content', async ({ pag
   await expect(page.locator('html')).toHaveAttribute('lang', 'en')
   await expect(page).toHaveTitle('Scenes · Film Narrative — Lab')
   await expect(page.getByRole('heading', { name: 'Scenes · Film Narrative' })).toBeVisible()
-  await expect(page.getByRole('link', { name: 'Open full screen ↗' }).first()).toBeVisible()
+  // 코르크 보드의 폴라로이드 — 링크 이름이 장면 제목(언어를 따른다)
+  await expect(page.getByRole('link', { name: 'Ending · The Makers' })).toBeVisible()
 
   await page.reload({ waitUntil: 'domcontentloaded' })
   await expect(page.locator('html')).toHaveAttribute('lang', 'en')

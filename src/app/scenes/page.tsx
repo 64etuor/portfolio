@@ -1,6 +1,6 @@
 import { GalleryGrid } from '@/components/gallery/GalleryGrid'
 import { SCENES_GALLERY } from '@/components/gallery/data'
-import { GalleryPageShell } from '@/components/gallery/GalleryPageShell'
+import { CorkBoardPage } from '@/components/gallery/CorkBoard'
 import { SITE } from '@content/site'
 import { pageMetadata } from '../seo'
 
@@ -10,11 +10,7 @@ export const metadata = pageMetadata({
   path: '/scenes',
 })
 
-// 코르크 보드 — 사진만 꽂힌 판이다. 연락처 꼬리(SiteFooter)는 두지 않는다.
+// 코르크 보드 — 작업실 벽의 보드와 같은 자리에 같은 종이가 꽂힌 판(boardArt). 좁은 화면에선 사진 줄.
 export default function ScenesPage() {
-  return (
-    <GalleryPageShell title={SITE.gallery.scenes.title} sub={SITE.gallery.scenes.sub}>
-      <GalleryGrid cards={SCENES_GALLERY} polaroid />
-    </GalleryPageShell>
-  )
+  return <CorkBoardPage title={SITE.gallery.scenes.title} sub={SITE.gallery.scenes.sub} cards={SCENES_GALLERY} narrow={<GalleryGrid cards={SCENES_GALLERY} polaroid />} />
 }

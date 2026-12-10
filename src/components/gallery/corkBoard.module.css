@@ -1,0 +1,120 @@
+/* 코르크 보드 — 64 × 46cm 판. 1cm = 100/64 cqw (작업실 iframe 1024px 에선 16px) */
+
+.board {
+  --cm: calc(100cqw / 64);
+  position: relative;
+  width: 100%;
+  aspect-ratio: 64 / 46;
+  /* 3D 보드와 같은 코르크 사진 · 같은 되풀이(가로 1.6 · 세로 1.15 장) */
+  background: url('/textures/cork.webp') 0 0 / 62.5% 87% repeat, #b98a57;
+  box-shadow:
+    inset 0 calc(var(--cm) * 1.4) calc(var(--cm) * 2.2) rgba(40, 22, 8, 0.38),
+    inset 0 0 calc(var(--cm) * 3) rgba(40, 22, 8, 0.32);
+  overflow: hidden;
+}
+.wrap {
+  container-type: inline-size;
+}
+
+.item {
+  position: absolute;
+  transform-origin: 50% 50%;
+  /* 종이 그늘: 빛이 위 왼쪽에서 — 오른쪽 아래로 */
+  filter: drop-shadow(calc(var(--cm) * 0.3) calc(var(--cm) * 0.5) calc(var(--cm) * 0.35) rgba(30, 16, 4, 0.42));
+}
+.canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+.link {
+  display: block;
+  width: 100%;
+  height: 100%;
+  border-radius: 1px;
+}
+.link:focus-visible {
+  outline: 2px solid #b4532f;
+  outline-offset: 3px;
+}
+.photo {
+  transition:
+    translate 0.25s cubic-bezier(0.2, 0.8, 0.2, 1),
+    scale 0.25s cubic-bezier(0.2, 0.8, 0.2, 1),
+    filter 0.25s ease;
+}
+.photo:hover,
+.photo:has(:focus-visible) {
+  translate: 0 calc(var(--cm) * -0.25);
+  scale: 1.025;
+  z-index: 2;
+  filter: drop-shadow(calc(var(--cm) * 0.5) calc(var(--cm) * 0.9) calc(var(--cm) * 0.6) rgba(30, 16, 4, 0.45));
+}
+
+.string {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  overflow: visible;
+  filter: drop-shadow(calc(var(--cm) * 0.15) calc(var(--cm) * 0.3) calc(var(--cm) * 0.12) rgba(30, 16, 4, 0.4));
+}
+.string path {
+  fill: none;
+  stroke: #b3261e;
+  stroke-width: 0.12;
+  stroke-linecap: round;
+}
+
+/* 지도 핀 — 반짝이는 구슬 + 아래 오른쪽 그늘 */
+.pin,
+.tack {
+  position: absolute;
+  translate: -50% -50%;
+  border-radius: 50%;
+  pointer-events: none;
+  z-index: 3;
+}
+.pin {
+  width: calc(var(--cm) * 1.2);
+  height: calc(var(--cm) * 1.2);
+  background:
+    radial-gradient(circle at 34% 30%, rgba(255, 255, 255, 0.85) 0 9%, rgba(255, 255, 255, 0) 24%),
+    radial-gradient(circle at 50% 50%, var(--pin) 0 55%, color-mix(in oklab, var(--pin) 60%, black) 100%);
+  box-shadow: calc(var(--cm) * 0.45) calc(var(--cm) * 0.55) calc(var(--cm) * 0.35) rgba(20, 10, 2, 0.45);
+}
+.tack {
+  width: calc(var(--cm) * 1.1);
+  height: calc(var(--cm) * 1.1);
+  background: radial-gradient(circle at 38% 34%, #f6dd9a 0 12%, #d3ab55 38%, #8a6a2a 100%);
+  box-shadow: calc(var(--cm) * 0.25) calc(var(--cm) * 0.3) calc(var(--cm) * 0.25) rgba(20, 10, 2, 0.45);
+}
+
+/* 좁은 화면에선 판 대신 사진 목록(기존 폴라로이드 줄) */
+.narrow {
+  display: none;
+}
+@media (max-width: 759px) {
+  .wrap {
+    display: none;
+  }
+  .narrow {
+    display: block;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .photo {
+    transition: none;
+  }
+}
+
+.page {
+  margin: 0 auto;
+  /* 화면 높이에 판이 다 들도록(위 막대 · 여백을 빼고) */
+  width: min(100%, calc((100dvh - var(--desk-bar-h, 64px) - 72px) * 64 / 46));
+}
+:global(html[data-embed='tv']) .page {
+  width: 100%;
+}

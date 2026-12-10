@@ -96,17 +96,17 @@ export function createResinMaterial(u: KeyUniforms, legend: THREE.Texture | null
   const material = new THREE.MeshPhysicalMaterial({
     color: 0xffffff,
     metalness: 0,
-    roughness: 0.06,
-    transmission: 1,
-    thickness: 14,
+    // 흰 자기(磁器) — 속이 비치지 않는 매끈한 흰 몸에 얇은 유약(클리어코트)이 한 겹
+    roughness: 0.38,
+    transmission: 0,
     ior: GLASS_IOR,
-    dispersion: 2.2,
-    attenuationColor: new THREE.Color(0.9, 0.97, 0.95),
-    attenuationDistance: 700,
-    specularIntensity: 1,
+    sheen: 0.35,
+    sheenRoughness: 0.5,
+    sheenColor: new THREE.Color(1, 0.98, 0.95),
+    specularIntensity: 0.6,
     clearcoat: 1,
-    clearcoatRoughness: 0.03,
-    envMapIntensity: 2.6,
+    clearcoatRoughness: 0.1,
+    envMapIntensity: 1.4,
     map: legend,
   })
   material.onBeforeCompile = (shader) => {

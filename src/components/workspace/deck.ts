@@ -24,9 +24,9 @@ export type DeckRect = { x: number; y: number; w: number; h: number }
 
 /** 판이 있던 두께 — 판은 없어졌지만 키가 솟아오르는 바닥 · 화면 맞춤 깊이로 남는다 */
 const SHEET = 10
-const KEY_DEPTH = 24
+const KEY_DEPTH = 16
 const FLOAT_GAP = 10
-const KEY_BEVEL = 6.5
+const KEY_BEVEL = 6
 const SINK = 3.5
 const HOVER_LIFT = 5
 /** 카메라에서 판까지(cm) — 방(수백 cm)보다 훨씬 앞, 가까운 면(5)보다는 뒤 */
@@ -79,15 +79,17 @@ interface Pane {
 const HERO_H = 318
 function tallLayout(n: number) {
   const pad = 40
-  const pw = 440
-  const ph = 88
-  const gap = 20
+  /** 글자 칸은 넓게, 키는 그보다 좁게 — 키가 이름 아래 왼쪽 줄에 맞춰 선다 */
+  const heroW = 428
+  const pw = 320
+  const ph = 84
+  const gap = 18
   const bottom = 58
   const head = HERO_H + 26
-  const W = pw + pad * 2
+  const W = heroW + 12 + pad * 2
   const H = pad + head + n * ph + (n - 1) * gap + bottom
   const rects: Rect[] = Array.from({ length: n }, (_, i) => ({ x: pad, y: pad + head + i * (ph + gap), w: pw, h: ph }))
-  const layout: PrintLayout = { w: W, h: H, r: 46, pad, engraveY: H - bottom / 2 + 4, hero: { x: pad + 6, y: pad - 2, w: pw - 12, h: HERO_H } }
+  const layout: PrintLayout = { w: W, h: H, r: 46, pad, engraveY: H - bottom / 2 + 4, hero: { x: pad + 6, y: pad - 2, w: heroW, h: HERO_H } }
   return { W, H, r: 46, rects, layout }
 }
 

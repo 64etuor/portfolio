@@ -85,10 +85,9 @@ export function drawPrint(canvas: HTMLCanvasElement, L: PrintLayout, copy: Print
   ctx.shadowOffsetY = 0.8 * scale
   ctx.fillStyle = c.ink
   ctx.globalAlpha = 0.62
+  // 받침판이 없으니 키 줄 아래 왼쪽에 한 줄로만 — 오른쪽 끝에 붙이면 좁은 키보다 삐져나간다
   ctx.font = `600 9px ${FONT_MONO}`
-  tracked(ctx, `${copy.name.toUpperCase()}  —  ${copy.eyebrow.toUpperCase()}`, L.pad + 6, L.engraveY, 2.6)
-  ctx.font = `500 9px ${FONT_MONO}`
-  tracked(ctx, copy.domain.toUpperCase(), L.w - L.pad - 6, L.engraveY, 2.2, 'right')
+  tracked(ctx, `${copy.name.toUpperCase()}  ·  ${copy.domain.toUpperCase()}`, L.pad + 6, L.engraveY, 2.4)
   ctx.globalAlpha = 1
 }
 

@@ -2,7 +2,7 @@
 // 다가가면 3D 물건 위로 실제 페이지가 겹쳐 켜지므로, 둘이 한 장씩 같은 자리에 같은 모습이어야 이어 보인다.
 // 여기는 three 없이 캔버스만 쓴다(페이지에서도 싣는다).
 
-import { FONT_MONO, HAND, rng } from './canvas'
+import { FONT_MONO, HAND, HAND_SCALE, rng } from './canvas'
 
 /** 종이 결 — 아주 옅은 얼룩 · 섬유 점 */
 function grain(ctx: CanvasRenderingContext2D, w: number, h: number, seed: number, k = 1) {
@@ -24,7 +24,7 @@ function hand(ctx: CanvasRenderingContext2D, text: string, x: number, y: number,
   ctx.save()
   ctx.translate(x, y)
   ctx.rotate(tilt)
-  ctx.font = `400 ${size}px ${HAND}`
+  ctx.font = `400 ${size * HAND_SCALE}px ${HAND}`
   ctx.fillStyle = color
   ctx.textBaseline = 'alphabetic'
   ctx.fillText(text, 0, 0)
@@ -65,7 +65,7 @@ function drawPolaroid(c: HTMLCanvasElement, h: number, img: HTMLImageElement | n
   if (fonts) {
     // 캡션은 한 줄 — 넘치면 글자를 줄인다
     let size = 1.15 * PX
-    ctx.font = `400 ${size}px ${HAND}`
+    ctx.font = `400 ${size * HAND_SCALE}px ${HAND}`
     const room = iw - 12
     const tw = ctx.measureText(caption).width
     if (tw > room) size *= room / tw

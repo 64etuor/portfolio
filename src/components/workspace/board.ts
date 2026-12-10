@@ -5,7 +5,7 @@
 // 둘러볼 땐 이 3D 물건들이 보이고, 다가가면 엔진이 실제 페이지 사진(미리보기)을 그 위로 스미게 한다.
 // 그래서 내용 평면(anchor)은 핀 머리보다 앞, 틀 앞면과 같은 높이에 둔다 — 사진 · 구멍 · iframe 이 모든 물건을 덮는다.
 import * as THREE from 'three'
-import '@fontsource/nanum-pen-script/latin-400.css'
+import '@fontsource/reenie-beanie/latin-400.css'
 import { drawCork, drawWood, tex } from './textures'
 import { canvas, HAND, rng } from '@/lib/desk/canvas'
 import { BOARD_ITEMS, BOARD_STRING, drawItem, onItem, pinOf, PX, tacksOf } from '@/lib/desk/boardArt'

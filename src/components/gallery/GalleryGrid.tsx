@@ -6,7 +6,7 @@ import { loaderFor } from '@/scenes/loaders'
 import { catalogEntry } from '@/scenes/catalog'
 import type { GalleryCard } from './data'
 // 인화지 아래 손글씨 캡션(코르크 보드) — unicode-range 서브셋이라 쓰인 글자 조각만 받는다.
-import '@fontsource/nanum-pen-script/400.css'
+import '@fontsource/reenie-beanie/latin-400.css'
 import styles from './gallery.module.css'
 import { SITE } from '@content/site'
 import { useLocale } from '../LocaleProvider'

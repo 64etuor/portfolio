@@ -2,7 +2,7 @@
 
 import Link from 'next/link'
 import { useEffect, useRef, type CSSProperties } from 'react'
-import '@fontsource/nanum-pen-script/latin-400.css'
+import '@fontsource/reenie-beanie/latin-400.css'
 import { BOARD_H, BOARD_ITEMS, BOARD_STRING, BOARD_W, drawItem, onItem, PIN_HEX, pinOf, PX, tacksOf, type BoardItem } from '@/lib/desk/boardArt'
 import { HAND } from '@/lib/desk/canvas'
 import { catalogEntry } from '@/scenes/catalog'

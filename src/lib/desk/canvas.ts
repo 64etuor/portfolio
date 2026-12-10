@@ -2,7 +2,9 @@
 
 export const FONT_MONO = "'JetBrains Mono', 'Pretendard Variable', monospace"
 export const FONT_SERIF = "'Playfair Display', 'Noto Serif KR', 'Pretendard Variable', serif"
-export const HAND = "'Nanum Pen Script', 'Pretendard Variable', cursive"
+/** 보드의 손글씨 — 가는 연필 글씨(Reenie Beanie, 라틴만 · 한글은 Pretendard 로). 같은 크기에서 글자가 작게 앉아 HAND_SCALE 만큼 키워 쓴다 */
+export const HAND = "'Reenie Beanie', 'Pretendard Variable', cursive"
+export const HAND_SCALE = 1.22
 
 /** 결정적 난수(같은 씨앗 → 같은 그림) */
 export function rng(seed: number) {

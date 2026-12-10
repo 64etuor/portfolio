@@ -36,13 +36,13 @@ export const SCENES_GALLERY: GalleryCard[] = [
   card('42-era-shift', 'SCENE 01 · 시대 — THE ACCELERATION', 'SCENE 01 · Era — THE ACCELERATION', 'Scene 01', 'Scene 01', '가속하는 시대.', 'An accelerating era.'),
   card('33-ax-era', 'SCENE 02 · 선언 — AX ERA', 'SCENE 02 · Declaration — AX ERA', 'Scene 02', 'Scene 02', 'DX 다음은 AX. 데이터와 지식이 경쟁력이 된다.', 'After DX comes AX. Data and knowledge become the edge.'),
   card('28-gap-reality', 'SCENE 03 · 현실 — THE DIVERGENCE', 'SCENE 03 · Reality — THE DIVERGENCE', 'Scene 03', 'Scene 03', '기대와 성과가 갈라진다.', 'Expectations and outcomes split apart.'),
-  card('29-lost-in-translation', 'SCENE 04 · 소통 — LOST IN TRANSLATION', 'SCENE 04 · Communication — LOST IN TRANSLATION', 'Scene 04', 'Scene 04', '기술은 손실 있는 번역. 핵심은 소통.', 'Technology translates with loss. Communication is the point.'),
-  card('41-perspectives', 'SCENE 05 · 관점 — PERSPECTIVES', 'SCENE 05 · Perspective — PERSPECTIVES', 'Scene 05', 'Scene 05', 'RACK FOCUS. 현장과 시스템 사이를 오가는 초점.', 'RACK FOCUS. Focus moves between the floor and the system.'),
+  card('29-lost-in-translation', 'SCENE 04 · 소통 — LOST IN TRANSLATION', 'SCENE 04 · Communication — LOST IN TRANSLATION', 'Scene 04', 'Scene 04', '현장과 기술 사이에서 말이 새어 나간다.', 'Meaning leaks between the floor and the tech.'),
+  card('41-perspectives', 'SCENE 05 · 관점 — PERSPECTIVES', 'SCENE 05 · Perspective — PERSPECTIVES', 'Scene 05', 'Scene 05', '현장과 시스템, 두 관점.', 'The shop floor and the system, side by side.'),
   card('30-collision', 'SCENE 06 · 충돌 — LEXICAL COLLISION', 'SCENE 06 · Collision — LEXICAL COLLISION', 'Scene 06', 'Scene 06', '언어가 부딪히고 요구사항이 찢긴다.', 'Languages collide. Requirements tear.'),
   card('31-cost-cascade', 'SCENE 07 · 비용 — COST CASCADE', 'SCENE 07 · Cost — COST CASCADE', 'Scene 07', 'Scene 07', '어긋남 하나가 세 갈래 비용으로 번진다.', 'One misalignment spreads into three costs.'),
   card('32-the-connector', 'SCENE 08 · 연결 — THE CONNECTOR', 'SCENE 08 · Connection — THE CONNECTOR', 'Scene 08', 'Scene 08', '현장과 기술을 잇는 사람.', 'The person between the shop floor and technology.'),
-  card('36-bridge-experts', 'SCENE 09 · 해결 — THE BRIDGE', 'SCENE 09 · Solution — THE BRIDGE', 'Scene 09', 'Scene 09', '제조와 디지털을 양쪽으로 잇는다. 필름에선 Work Radar·KIP 장면이 뒤따른다.', 'Manufacturing and digital, joined both ways. In the film, Work Radar and KIP follow.'),
-  card('37-cross-domain', 'SCENE 10 · 핵심 — CROSS-DOMAIN', 'SCENE 10 · Core — CROSS-DOMAIN', 'Scene 10', 'Scene 10', '영역이 겹치는 곳에서 경쟁력이 나온다. 필름에선 스마트 팩토리·엑셀→DB·MES 장면이 뒤따른다.', 'The edge is where domains overlap. In the film, smart factory, Excel → DB, and MES follow.'),
+  card('36-bridge-experts', 'SCENE 09 · 해결 — THE BRIDGE', 'SCENE 09 · Solution — THE BRIDGE', 'Scene 09', 'Scene 09', '제조와 디지털을 양쪽으로 잇는다.', 'Manufacturing and digital, joined both ways.'),
+  card('37-cross-domain', 'SCENE 10 · 핵심 — CROSS-DOMAIN', 'SCENE 10 · Core — CROSS-DOMAIN', 'Scene 10', 'Scene 10', '영역이 겹치는 곳에서 경쟁력이 나온다.', 'The edge is where domains overlap.'),
   card('38-ending-catchphrase', '엔딩 · 미래를 만드는 사람', 'Ending · The Makers', 'Ending', 'Ending', '"미래를 만드는 사람."', '“The people who make the future.”'),
 ]
 

@@ -10,6 +10,8 @@ import { clamp, lerp, smooth01 } from '../_host/math'
 import { mulberry32 } from '../_host/random'
 import { useSceneReady } from '../_host/useSceneReady'
 import s from './scene.module.css'
+import { useCopy } from '../_host/copy'
+import { COPY } from './copy'
 
 /* ════════════════════════════════════════════════════════════════
    SCENE 10 · 핵심 메시지 — CROSS-DOMAIN INTERSECTION
@@ -32,12 +34,6 @@ const GOLD: [number, number, number] = [240, 200, 121]
 const GOLDH: [number, number, number] = [255, 241, 207]
 
 const smooth = smooth01
-
-/* ---- domain vocabularies (generic — no names/numbers) ---- */
-const TERMS_MFG = ['공정', '설비', '양산', '수율', '금형', '품질', '계측', '현장']
-const TERMS_IT = ['데이터', '모델', '파이프라인', '배포', '추론', '스키마', '센서', '학습']
-const TERMS_MFG_EN = ['process', 'equipment', 'ramp-up', 'yield', 'tooling', 'quality', 'metrology', 'shop floor']
-const TERMS_IT_EN = ['data', 'model', 'pipeline', 'deploy', 'inference', 'schema', 'sensor', 'training']
 
 interface FieldDot {
   a: number
@@ -116,11 +112,10 @@ function build(termsMfg: string[], termsIt: string[]): {
   return { mfgField, itField, mfgTerms, itTerms, particles }
 }
 
-/* stable scene data — built once at module level (seeded PRNG → deterministic) */
-// Same seed per locale → identical geometry; only the drawn vocabulary differs.
+/* stable scene data — seeded PRNG → 언어와 상관없이 같은 배치, 낱말만 다르다 */
 const SCENE_DATA = {
-  ko: build(TERMS_MFG, TERMS_IT),
-  en: build(TERMS_MFG_EN, TERMS_IT_EN),
+  ko: build(COPY.termsMfg.map((w) => w.ko), COPY.termsIt.map((w) => w.ko)),
+  en: build(COPY.termsMfg.map((w) => w.en), COPY.termsIt.map((w) => w.en)),
 }
 
 /* ════════ TIMELINE ════════ */
@@ -133,8 +128,8 @@ function conv(f: number): number {
   return 1 - smooth((f - 0.84) / 0.16)
 }
 
-export default function Scene({ running = true, onReady, locale = 'ko' }: SceneProps) {
-  const en = locale === 'en'
+export default function Scene({ running = true, onReady, locale }: SceneProps) {
+  const copy = useCopy(COPY, locale)
   const l1Ref = useRef<HTMLHeadingElement | null>(null)
   const l2Ref = useRef<HTMLHeadingElement | null>(null)
 
@@ -148,7 +143,7 @@ export default function Scene({ running = true, onReady, locale = 'ko' }: SceneP
       const f = (t % CYCLE) / CYCLE
       const cv01 = conv(f)
 
-      const { mfgField, itField, mfgTerms, itTerms, particles } = SCENE_DATA[locale]
+      const { mfgField, itField, mfgTerms, itTerms, particles } = SCENE_DATA[locale === 'en' ? 'en' : 'ko']
 
       const MIN = Math.min(W, H)
       const CX = W / 2
@@ -161,7 +156,6 @@ export default function Scene({ running = true, onReady, locale = 'ko' }: SceneP
       const HY = ringD < R ? Math.sqrt(R * R - ringD * ringD) : 0
 
       const bloom = 0.5 + 0.5 * Math.sin(t * 1.7)
-      const goldPulse = 0.6 + 0.4 * Math.sin(t * 1.6)
 
       g.clearRect(0, 0, W, H)
 
@@ -409,7 +403,6 @@ export default function Scene({ running = true, onReady, locale = 'ko' }: SceneP
         g.textAlign = 'center'
         g.textBaseline = 'middle'
         const bigpx = Math.max(20, Math.min(40, MIN * 0.036))
-        const tagpx = Math.max(9, Math.min(12, MIN * 0.011))
         const lx = LCX - R * 0.6,
           rx = RCX + R * 0.6
 
@@ -417,33 +410,12 @@ export default function Scene({ running = true, onReady, locale = 'ko' }: SceneP
         g.fillStyle = rgba(mix(PHOS, WARM, 0.4), 0.92)
         g.shadowColor = rgba(WARM, 0.35)
         g.shadowBlur = 12
-        g.fillText(en ? 'Factory' : '제조', lx, CY - bigpx * 0.18)
+        g.fillText(copy.mfg, lx, CY)
         g.fillStyle = rgba(mix(PHOS, COOL, 0.4), 0.92)
         g.shadowColor = rgba(COOL, 0.35)
         g.shadowBlur = 12
-        g.fillText('IT', rx, CY - bigpx * 0.18)
+        g.fillText('IT', rx, CY)
         g.shadowBlur = 0
-
-        g.font = "700 " + tagpx + "px 'JetBrains Mono', 'Pretendard Variable', monospace"
-        g.fillStyle = rgba(mix(DIM, WARM, 0.4), 0.7)
-        g.fillText('MANUFACTURING', lx, CY + bigpx * 0.55)
-        g.fillStyle = rgba(mix(DIM, COOL, 0.4), 0.7)
-        g.fillText('DIGITAL', rx, CY + bigpx * 0.55)
-
-        if (HY > 0 && cv01 > 0.18) {
-          const a = smooth((cv01 - 0.18) / 0.4)
-          const yTag = CY - HY - tagpx * 2.1
-          g.font =
-            "800 " + Math.max(14, Math.min(22, MIN * 0.02)) + "px 'Pretendard Variable', sans-serif"
-          g.fillStyle = rgba(GOLDH, (0.5 + 0.45 * goldPulse) * a)
-          g.shadowColor = rgba(GOLD, 0.8)
-          g.shadowBlur = 16 * a
-          g.fillText(en ? 'Intersection' : '교집합', CX, yTag)
-          g.shadowBlur = 0
-          g.font = "700 " + tagpx + "px 'JetBrains Mono', 'Pretendard Variable', monospace"
-          g.fillStyle = rgba(GOLD, 0.6 * a)
-          if (!en) g.fillText('INTERSECTION', CX, yTag + tagpx * 1.9)
-        }
       }
 
       /* ---- draw order ---- */
@@ -478,38 +450,13 @@ export default function Scene({ running = true, onReady, locale = 'ko' }: SceneP
 
       {/* corner chrome */}
       <div className={`${s.frame} ${s.frameTr}`} />
-      <div className={`${s.frame} ${s.frameBl}`}>
-        {en ? 'MANUFACTURING' : '제조'}&nbsp;<b>⟡</b>&nbsp;IT
-      </div>
-      <div className={`${s.frame} ${s.frameBr}`}>∞&nbsp;SEAMLESS&nbsp;LOOP</div>
-
-      {/* eyebrow */}
-      <div className={`${s.eyebrow} ${s.kr}`}>
-        <b>SCENE 10</b> · {en ? 'CORE' : '핵심'} — CROSS-DOMAIN
-      </div>
 
       {/* hero typography — 인라인 opacity:0 로 CSS 모듈 로드 전 FOUC 플래시 방지(draw 가 매 프레임 덮어씀) */}
       <h1 ref={l1Ref} className={`${s.l1} ${s.kr}`} style={{ opacity: 0 }}>
-        {en ? (
-          <>
-            An era when cross-domain knowledge becomes a <em>competitive edge</em>.
-          </>
-        ) : (
-          <>
-            크로스 도메인 지식이 <em>경쟁력</em>이 되는 시대.
-          </>
-        )}
+        {copy.l1.pre}<em>{copy.l1.em}</em>{copy.l1.post}
       </h1>
       <h2 ref={l2Ref} className={`${s.l2} ${s.kr}`} style={{ opacity: 0 }}>
-        {en ? (
-          <>
-            People who understand the <em>boundary</em> between manufacturing and IT drive <em>change</em>.
-          </>
-        ) : (
-          <>
-            제조와 IT의 <em>경계</em>를 이해하는 사람이 <em>변화</em>를 만듭니다.
-          </>
-        )}
+        {copy.l2.a}<em>{copy.l2.em1}</em>{copy.l2.b}<em>{copy.l2.em2}</em>{copy.l2.c}
       </h2>
 
       <div className={s.shell} />

@@ -23,18 +23,7 @@
   left: clamp(18px, 3.2vw, 52px);
   top: clamp(16px, 4.5vh, 44px);
 }
-.kicker {
-  font-size: 10.5px;
-  letter-spacing: 0.1em;
-  color: #8d8d8d;
-  text-transform: uppercase;
-}
-/* KO 키커는 한글이 섞여 넓은 자간이 벌어져 보임 */
-.hud[data-locale='ko'] .kicker {
-  letter-spacing: 0.02em;
-}
 .title {
-  margin-top: 8px;
   font-family: var(--font-sans);
   font-size: clamp(18px, 1.75vw, 26px);
   letter-spacing: var(--track-heading);
@@ -252,7 +241,6 @@
     left: 14px;
     top: 12px;
   }
-  .kicker,
   .factors,
   .slider,
   .legend,
@@ -263,7 +251,6 @@
     display: none;
   }
   .title {
-    margin-top: 0;
     font-size: 17px;
   }
   .counterBox {

@@ -45,10 +45,6 @@ export function createSetup(): ThreeSetup {
       setStyle(e, 'transform', `translate3d(${sx.toFixed(1)}px, ${sy.toFixed(1)}px, 0)`)
       setStyle(e, 'opacity', (vis ? op : 0).toFixed(3))
     }
-    const setOp = (k: string, op: number) => {
-      const e = el(k)
-      if (e) setStyle(e, 'opacity', op.toFixed(3))
-    }
     const setText = (k: string, s: string) => {
       const e = el(k)
       if (e && e.textContent !== s) e.textContent = s
@@ -180,12 +176,6 @@ export function createSetup(): ThreeSetup {
         })
 
         /* ── HUD ── */
-        // 단계 캡션
-        const ph1 = seg(t, 1.0, 1.4) * (1 - seg(t, 3.7, 4.1))
-        const ph2 = seg(t, 4.2, 4.8)
-        setOp('ph0', 1 - seg(t, 0.9, 1.3))
-        setOp('ph1', ph1)
-        setOp('ph2', ph2)
         SYSTEMS.forEach((sy, i) => setOn(`sys${i}`, t >= sy.at))
 
         // 바닥 라인 라벨(물리)

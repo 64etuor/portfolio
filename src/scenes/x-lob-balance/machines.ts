@@ -4,7 +4,11 @@
 
 import type * as THREE_NS from 'three'
 import type { Three } from '../_host/three/types'
+import type { Resolved } from '../_host/copy'
 import { BELT_TOP, COL, CONV_Z, hdr, type Kit } from './build'
+import type { COPY } from './copy'
+
+export type FtScreenCopy = Resolved<typeof COPY.ftScreen>
 
 export type StationKind = 'asm' | 'neck' | 'weld' | 'label' | 'ft' | 'final'
 
@@ -41,7 +45,7 @@ function cyl(THREE: Three, r: number, h: number, x: number, y: number, z: number
 }
 
 /** 검사기 화면. mode: sleep(지그 전) | wake(포고 전류) | test | ready. 바뀔 때만 호출. */
-export function paintFtScreen(cv: HTMLCanvasElement, mode: string, en: boolean) {
+export function paintFtScreen(cv: HTMLCanvasElement, mode: string, ft: FtScreenCopy) {
   const g = cv.getContext('2d')
   if (!g) return
   const W = cv.width
@@ -57,28 +61,12 @@ export function paintFtScreen(cv: HTMLCanvasElement, mode: string, en: boolean) 
   g.globalAlpha = 1
   g.fillStyle = '#8fd8e6'
   g.font = "600 20px 'Pretendard Variable', sans-serif"
-  g.fillText(en ? 'CORE-PACK FT' : 'CORE-PACK 기능검사', 16, 32)
+  g.fillText(ft.title, 16, 32)
   g.font = "500 16px 'Pretendard Variable', sans-serif"
   g.fillStyle = '#9aa7ad'
-  const sub =
-    mode === 'sleep'
-      ? en
-        ? 'No jig · cell asleep'
-        : '지그 없음 · 셀 슬립'
-      : mode === 'wake'
-        ? en
-          ? '2 lines · current in'
-          : '2라인 · 회로에 전류'
-        : mode === 'test'
-          ? en
-            ? '2 lines · function test'
-            : '2라인 · 기능검사'
-          : en
-            ? '2 lines · wake-up jig'
-            : '2라인 · 웨이크업 지그'
+  const sub = mode === 'sleep' ? ft.sleepSub : mode === 'wake' ? ft.wakeSub : mode === 'test' ? ft.testSub : ft.readySub
   g.fillText(sub, 16, 58)
-  const label =
-    mode === 'sleep' ? (en ? 'SLEEP' : '슬립') : mode === 'wake' ? (en ? 'WAKE-UP' : '웨이크업') : mode === 'test' ? (en ? 'TEST' : '검사') : en ? 'READY' : '대기'
+  const label = mode === 'sleep' ? ft.sleep : mode === 'wake' ? ft.wake : mode === 'test' ? ft.test : ft.ready
   g.fillStyle = accent
   g.font = "700 32px 'Pretendard Variable', sans-serif"
   g.fillText(label, 16, 108)
@@ -94,7 +82,7 @@ export function paintFtScreen(cv: HTMLCanvasElement, mode: string, en: boolean) 
   }
 }
 
-export function buildStations(THREE: Three, kit: Kit): StationRig[] {
+export function buildStations(THREE: Three, kit: Kit, ft: FtScreenCopy): StationRig[] {
   const RB = kit.RoundedBox
   const darkMat = new THREE.MeshStandardMaterial({ color: 0x2c343b, metalness: 0.72, roughness: 0.38 })
   const steelMat = new THREE.MeshStandardMaterial({ color: 0x8e989f, metalness: 0.9, roughness: 0.28 })
@@ -191,7 +179,7 @@ export function buildStations(THREE: Three, kit: Kit): StationRig[] {
       const cv = document.createElement('canvas')
       cv.width = 320
       cv.height = 180
-      paintFtScreen(cv, 'sleep', false)
+      paintFtScreen(cv, 'sleep', ft)
       const tex = new THREE.CanvasTexture(cv)
       tex.colorSpace = THREE.SRGBColorSpace
       tex.anisotropy = 4

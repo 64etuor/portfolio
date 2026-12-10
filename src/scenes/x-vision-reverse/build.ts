@@ -230,7 +230,7 @@ export function coverGlassMaterial(THREE: Three) {
         float e = min(min(vUv.x, 1.0 - vUv.x), min(vUv.y, 1.0 - vUv.y));
         float edge = 1.0 - smoothstep(0.0, 0.035, e);
         float fres = pow(1.0 - abs(dot(normalize(vN), normalize(vV))), 4.0);
-        if (vN.y < -0.5) discard; // 바닥면 없음(상판 위에 놓인 덮개)
+        if (vN.y < -0.5) discard; // no bottom face (cover sits on the table top)
         float a = uOp*(0.004 + 0.02*fres + 0.05*edge);
         gl_FragColor = vec4(uColor, a);
       }`,

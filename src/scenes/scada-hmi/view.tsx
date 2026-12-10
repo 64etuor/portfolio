@@ -2,25 +2,24 @@
 
 import { cx } from '../_host/dom-util'
 import { SCM_AREA_MAX } from './constants'
+import type { Resolved } from '../_host/copy'
+import type { COPY } from './copy'
 import {
-  ACTION_DEFS,
-  HIST,
-  IO_ITEMS,
+  IO_KINDS,
   NAV_TABS,
   PV_DEFS,
-  Q_DEFS,
-  SCM_AREAS,
-  SCM_PV_DEFS,
-  SP_DEFS,
-  SW_ITEMS,
-  TF_ITEMS,
+  Q_DELTAS,
+  SCM_AREA_CNT,
+  SCM_PV_TAGS,
+  SP_COLORS,
+  SW_KINDS,
+  TF_ITEM_STYLE,
   type TabId,
 } from './data'
 import type { AckPhase } from './types'
 
 export interface HmiViewProps {
-  /** EN copy for short labels whose generic Korean word is translated differently by other scenes. */
-  english?: boolean
+  t: Resolved<typeof COPY>
   activeTab: TabId
   ackPhase: AckPhase
   onTabChange: (id: TabId) => void
@@ -55,7 +54,7 @@ export interface HmiViewProps {
 }
 
 export function HmiView({
-  english = false,
+  t,
   activeTab,
   ackPhase,
   onTabChange,
@@ -95,21 +94,16 @@ export function HmiView({
             <div className="brand">
               <div className="logo" />
               <div>
-                <h1>창고물류 이관 개선 HMI</h1>
-                <div className="sub">INVENTORY TRANSFER DIGITALIZATION BOARD</div>
+                <h1>{t.title}</h1>
               </div>
             </div>
             <div className="hdr-block">
               <div className="k">Plant</div>
-              <div className="v">제조창고</div>
+              <div className="v">{t.plant}</div>
             </div>
             <div className="hdr-block">
               <div className="k">Operator</div>
               <div className="v">OPERATOR · SCM TF</div>
-            </div>
-            <div className="hdr-block">
-              <div className="k">기간</div>
-              <div className="v">2023.03 ~ 2023.05</div>
             </div>
             <div className="hdr-spacer" />
             <div className="mode-pill">
@@ -134,7 +128,7 @@ export function HmiView({
                 onClick={() => onTabChange(tab.id)}
                 type="button"
               >
-                {tab.label} <span className="tag">{tab.tag}</span>
+                {t.tabs[tab.id]} <span className="tag">{tab.tag}</span>
               </button>
             ))}
           </nav>
@@ -145,18 +139,14 @@ export function HmiView({
             </div>
             <div className="msg">
               <div className="lvl">
-                {ackPhase === 'cleared' ? 'RTN · 정상복귀 (CLEARED)' : ackPhase === 'ramping' ? 'ACK · 개선 조치 적용' : 'PROBLEM · 개선 전'}
+                {t.banner[ackPhase].lvl}
               </div>
               <div className="txt">
-                {ackPhase === 'cleared'
-                  ? '재고 정확도 개선 · 과잉/부족 재고 반복 해소 · 재고회전율 +17% 보조 KPI 유지'
-                  : ackPhase === 'ramping'
-                    ? '이관 기준 정리·ERP 기록 프로세스 반영·창고 3정5S 적용 -- 재고 정확도 개선 추적'
-                    : '제조·영업 간 재고 이관 프로세스가 전산화되어 있지 않아 재고 정확도가 낮고 과잉·부족 재고가 반복되었음.'}
+                {t.banner[ackPhase].txt}
               </div>
             </div>
             <button className={cx('ack-btn', ackPhase === 'cleared' && 'ok')} disabled={ackPhase !== 'active'} onClick={onAck} type="button">
-              {ackPhase === 'cleared' ? '* CLEARED' : ackPhase === 'ramping' ? '개선 적용중...' : 'ACK · 개선 적용'}
+              {ackPhase === 'cleared' ? '* CLEARED' : ackPhase === 'ramping' ? t.banner.ramping.btn : t.banner.active.btn}
             </button>
           </div>
 
@@ -166,9 +156,7 @@ export function HmiView({
               <div>
                 <div className="panel">
                   <div className="panel-h">
-                    <div className="ttl">
-                      재고·물류 MIMIC <small>제조·영업 재고 이관 공정</small>
-                    </div>
+                    <div className="ttl">{t.mimic.title}</div>
                     <div className="tagid">MIM-001</div>
                   </div>
                   <div className="mimic-wrap">
@@ -234,7 +222,7 @@ export function HmiView({
                           TK-01
                         </text>
                         <text x="45" y="138" textAnchor="middle" fill="#7e8c99" fontSize="9">
-                          구매 입고 · 자재창고
+                          {t.mimic.tk1}
                         </text>
                         <text ref={tk1pctRef} x="45" y="65" textAnchor="middle" fill="#fff" fontFamily="'Share Tech Mono', 'Pretendard Variable', monospace" fontSize="13" fontWeight="400">
                           --%
@@ -259,15 +247,12 @@ export function HmiView({
                       <g transform="translate(560,95)">
                         <rect x="0" y="0" width="120" height="110" rx="8" fill="url(#steelG)" stroke="#46535f" strokeWidth="2" />
                         <text x="60" y="-8" textAnchor="middle" fill="#dbe7f0" fontSize="11" fontWeight="700">
-                          MFG-WH 제조창고
-                        </text>
-                        <text x="60" y="128" textAnchor="middle" fill="#7e8c99" fontSize="9">
-                          수기 이관 → 전산 기준
+                          {t.mimic.mfg}
                         </text>
                         <rect x="14" y="30" width="92" height="14" rx="3" fill="#0c1014" stroke="#3a4654" />
                         <rect ref={weldBarRef} x="16" y="32" width="20" height="10" rx="2" fill="#ffb020" />
                         <text x="60" y="66" textAnchor="middle" fill="#7e8c99" fontSize="9" fontFamily="'Share Tech Mono', 'Pretendard Variable', monospace">
-                          재고정확도
+                          {t.mimic.accuracy}
                         </text>
                         <text ref={weldCtRef} x="60" y="84" textAnchor="middle" fill="#39d6ff" fontSize="15" fontWeight="400" fontFamily="'Share Tech Mono', 'Pretendard Variable', monospace">
                           --
@@ -297,7 +282,7 @@ export function HmiView({
                           SLS-WH
                         </text>
                         <text x="50" y="138" textAnchor="middle" fill="#7e8c99" fontSize="9">
-                          영업창고 · 완제품 · 3정5S
+                          {t.mimic.sls}
                         </text>
                         <text ref={tk2pctRef} x="50" y="105" textAnchor="middle" fill="#fff" fontFamily="'Share Tech Mono', 'Pretendard Variable', monospace" fontSize="13" fontWeight="400">
                           --%
@@ -317,10 +302,10 @@ export function HmiView({
                         </g>
                         <rect ref={convBoxRef} x="0" y="2" width="26" height="16" rx="2" fill="#ffd23f" />
                         <text x="120" y="58" textAnchor="middle" fill="#7e8c99" fontSize="9">
-                          CONV-1 · 제조→영업 이관 전산 프로세스
+                          {t.mimic.conv}
                         </text>
                         <text ref={uphRef} x="120" y="-8" textAnchor="middle" fill="#dbe7f0" fontSize="10" fontWeight="400" fontFamily="'Share Tech Mono', 'Pretendard Variable', monospace">
-                          정합 ----
+                          {t.mimic.match} ----
                         </text>
                       </g>
 
@@ -341,35 +326,32 @@ export function HmiView({
                       <g transform="translate(560,275)">
                         <rect x="0" y="0" width="260" height="90" rx="10" fill="url(#steelG)" stroke="#46535f" strokeWidth="2" />
                         <text x="130" y="-8" textAnchor="middle" fill="#dbe7f0" fontSize="11" fontWeight="700">
-                          TF-CTR · SCM 개선 TF 통합관제
-                        </text>
-                        <text x="130" y="108" textAnchor="middle" fill="#7e8c99" fontSize="9">
-                          SCM 개선 TF · 제조·영업 이관 전산화 · 재고회전율 +17%
+                          {t.mimic.ctr}
                         </text>
                         <g fontFamily="'Share Tech Mono', 'Pretendard Variable', monospace" fontSize="9">
                           <circle cx="30" cy="30" r="6" fill="#21d07a" className="led" />
                           <text x="44" y="34" fill="#c4d2dd">
-                            구매
+                            {t.mimic.leds.purchasing}
                           </text>
                           <circle cx="100" cy="30" r="6" fill="#21d07a" className="led" />
                           <text x="114" y="34" fill="#c4d2dd">
-                            영업
+                            {t.mimic.leds.sales}
                           </text>
                           <circle cx="165" cy="30" r="6" fill="#21d07a" className="led" />
                           <text x="179" y="34" fill="#c4d2dd">
-                            {english ? 'Mfg.' : '제조'}
+                            {t.mimic.leds.mfg}
                           </text>
                           <circle cx="30" cy="58" r="6" fill="#39d6ff" className="led" />
                           <text x="44" y="62" fill="#c4d2dd">
-                            생산관리
+                            {t.mimic.leds.planning}
                           </text>
                           <circle cx="100" cy="58" r="6" fill="#39d6ff" className="led" />
                           <text x="114" y="62" fill="#c4d2dd">
-                            3정5S
+                            {t.mimic.leds.fiveS}
                           </text>
                           <circle ref={axLedRef} cx="165" cy="58" r="6" fill="#ffb020" className="led" />
                           <text x="179" y="62" fill="#c4d2dd">
-                            이관전산
+                            {t.mimic.leds.erp}
                           </text>
                         </g>
                       </g>
@@ -381,7 +363,7 @@ export function HmiView({
                   {PV_DEFS.map((p, i) => (
                     <div className={cx('pv-tile', p.cls)} key={p.tag} ref={i === 4 ? riskTileRef : undefined}>
                       <div className="lbl">
-                        <span>{p.lbl}</span>
+                        <span>{t.pv[i].lbl}</span>
                         <span className="tg">{p.tag}</span>
                       </div>
                       <div>
@@ -390,49 +372,42 @@ export function HmiView({
                         </span>
                         <span className="unit">{p.unit}</span>
                       </div>
-                      <div className="sp">{p.sp}</div>
+                      <div className="sp">{t.pv[i].sp}</div>
                     </div>
                   ))}
                 </div>
 
                 <div className="panel inv-panel mt16">
                   <div className="panel-h">
-                    <div className="ttl">
-                      창고 물류 개선 과제 <small>제조·영업 이관 프로세스 전산화</small>
-                    </div>
+                    <div className="ttl">{t.inv.title}</div>
                     <div className="tagid">WH-TF</div>
                   </div>
                   <div className="inv-grid">
                     <div className="inv-gauge role-card">
                       <div className="role-code">SCM TF · WH LOGISTICS</div>
-                      <div className="role-title">창고 물류 개선</div>
-                      <div className="role-copy">제조창고와 영업창고 사이의 재고 이관을 수기 처리에서 전산 승인·기록 프로세스로 전환한 개선 과제.</div>
-                      <div className="role-flow">수기 이관 → ERP 기준 기록 → 재고 정확도 개선 → 과잉·부족 반복 해소</div>
-                      <span className="micro-kpi" title="정본 유지 KPI: 재고회전율 +17%">
+                      <div className="role-title">{t.inv.roleTitle}</div>
+                      <span className="micro-kpi">
                         <span className="muted">KPI</span> +17% TURN
                       </span>
                     </div>
                     <div className="inv-body">
                       <div className="inv-stat">
                         <span className="k">TF</span>
-                        <span className="v">창고물류 개선 TF (2023.03 ~ 2023.05)</span>
+                        <span className="v">{t.inv.tfValue}</span>
                       </div>
                       <div className="inv-stat">
-                        <span className="k">{english ? 'Team' : '구성'}</span>
-                        <span className="v">TF 5명 · 제조·영업·구매·생산관리 협업</span>
+                        <span className="k">{t.inv.teamKey}</span>
+                        <span className="v">{t.inv.teamValue}</span>
                       </div>
                       <div className="inv-stat">
-                        <span className="k">문제</span>
-                        <span className="v">제조·영업 간 재고 이관 프로세스가 전산화되어 있지 않아 재고 정확도가 낮고 과잉·부족 재고가 반복되었음.</span>
+                        <span className="k">{t.inv.problemKey}</span>
+                        <span className="v">{t.inv.problemValue}</span>
                       </div>
                       <div className="inv-stat">
-                        <span className="k">{english ? 'Result' : '성과'}</span>
+                        <span className="k">{t.inv.resultKey}</span>
                         <span className="v">
-                          재고 정확도 개선·과잉/부족 반복 해소 <span className="micro-kpi" title="정본 유지 보조 KPI">재고회전율 +17%</span>
+                          {t.inv.resultValue} <span className="micro-kpi">{t.inv.resultKpi}</span>
                         </span>
-                      </div>
-                      <div className="inv-note">
-                        창고 물류 개선 TF 관점에서 이관 기준, 부서 승인 흐름, ERP 기록 기준, 현장 3정5S를 함께 정리해 제조창고와 영업창고의 재고 위치·책임·수량 기준을 맞춘 과제.
                       </div>
                     </div>
                   </div>
@@ -440,11 +415,11 @@ export function HmiView({
                     <div className="trend-legend">
                       <span>
                         <i className="swatch-run" />
-                        이관 전산화 정착도
+                        {t.inv.legendAdoption}
                       </span>
                       <span>
                         <i className="swatch-pv" />
-                        재고 정확도 개선 추이
+                        {t.inv.legendAccuracy}
                       </span>
                     </div>
                     <canvas className="trendCanvas" height={160} ref={trendInvRef} width={900} />
@@ -453,24 +428,22 @@ export function HmiView({
 
                 <div className="panel mt16">
                   <div className="panel-h">
-                    <div className="ttl">
-                      개선 TREND <small>TF 추진 단계별 재고 정확도·이관 정착 추이</small>
-                    </div>
+                    <div className="ttl">{t.trend.title}</div>
                     <div className="tagid">TRD-101</div>
                   </div>
                   <div className="trend-box">
                     <div className="trend-legend">
                       <span>
                         <i className="swatch-alarm" />
-                        수기 이관 리스크 지수
+                        {t.trend.risk}
                       </span>
                       <span>
                         <i className="swatch-pv" />
-                        재고 정확도 개선 추이
+                        {t.trend.accuracy}
                       </span>
                       <span>
                         <i className="swatch-sp" />
-                        관리 기준선
+                        {t.trend.limit}
                       </span>
                     </div>
                     <canvas className="trendCanvas" height={200} ref={trendRef} width={900} />
@@ -481,22 +454,22 @@ export function HmiView({
               <aside>
                 <div className="panel">
                   <div className="panel-h">
-                    <div className="ttl">SETPOINT · 핵심 SCM PV</div>
+                    <div className="ttl">{t.setpoint.title}</div>
                     <div className="tagid">SP-KPI</div>
                   </div>
                   <div className="sp-list">
-                    {SP_DEFS.map((item) => (
+                    {t.setpoint.rows.map((item, i) => (
                       <div className="sp-row" key={item.nm}>
-                        <span className="area-led" style={{ background: item.c, color: item.c }} />
+                        <span className="area-led" style={{ background: SP_COLORS[i], color: SP_COLORS[i] }} />
                         <div className="info">
                           <div className="nm">{item.nm}</div>
                           <div className="yr">{item.yr}</div>
                         </div>
                         <div className="val">
-                          <div className="pv" style={{ color: item.c }}>
+                          <div className="pv" style={{ color: SP_COLORS[i] }}>
                             {item.pv}
                           </div>
-                          <div className="un">{english && item.un === '구성' ? 'team' : item.un}</div>
+                          <div className="un">{item.un}</div>
                         </div>
                       </div>
                     ))}
@@ -504,7 +477,7 @@ export function HmiView({
                 </div>
                 <div className="panel mt16">
                   <div className="panel-h">
-                    <div className="ttl">최근 알람</div>
+                    <div className="ttl">{t.recentAlarms}</div>
                     <div className="tagid">ALM-LOG</div>
                   </div>
                   <div className="alm-list" ref={alarmMiniRef} />
@@ -517,17 +490,15 @@ export function HmiView({
           <section className={cx('stage', activeTab === 'line1' && 'show')}>
             <div className="panel">
               <div className="panel-h">
-                <div className="ttl">
-                  SCM·제조 역량 IO 목록 <small>보유 역량 = I/O 포인트</small>
-                </div>
+                <div className="ttl">{t.io.title}</div>
                 <div className="tagid">IO-L01</div>
               </div>
               <div className="io-grid">
-                {IO_ITEMS.map((item, i) => (
-                  <div className="io-tag" key={item[0]}>
+                {t.io.items.map((name, i) => (
+                  <div className="io-tag" key={name}>
                     <span className="io-led" />
-                    <span className="io-nm">{item[0]}</span>
-                    <span className="io-addr">%{item[1]}{String(i).padStart(3, '0')}</span>
+                    <span className="io-nm">{name}</span>
+                    <span className="io-addr">%{IO_KINDS[i]}{String(i).padStart(3, '0')}</span>
                   </div>
                 ))}
               </div>
@@ -535,15 +506,15 @@ export function HmiView({
             <div className="gridrow">
               <div className="panel">
                 <div className="panel-h">
-                  <div className="ttl">물류·재고 관리 도구</div>
+                  <div className="ttl">{t.io.toolsTitle}</div>
                   <div className="tagid">SCM-STK</div>
                 </div>
                 <div className="io-grid">
-                  {SW_ITEMS.map((item, i) => (
-                    <div className="io-tag" key={item[0]}>
+                  {t.io.tools.map((name, i) => (
+                    <div className="io-tag" key={name}>
                       <span className="io-led" />
-                      <span className="io-nm">{item[0]}</span>
-                      <span className="io-addr">%{item[1]}{String(i).padStart(3, '0')}</span>
+                      <span className="io-nm">{name}</span>
+                      <span className="io-addr">%{SW_KINDS[i]}{String(i).padStart(3, '0')}</span>
                     </div>
                   ))}
                 </div>
@@ -555,37 +526,40 @@ export function HmiView({
           <section className={cx('stage', activeTab === 'quality' && 'show')}>
             <div className="panel">
               <div className="panel-h">
-                <div className="ttl">
-                  SCM 성과 지표 대시보드 <small>창고물류 개선 TF 실측 KPI</small>
-                </div>
+                <div className="ttl">{t.kpi.title}</div>
                 <div className="tagid">KPI-001</div>
               </div>
               <div className="q-grid">
-                {Q_DEFS.map((q) => (
+                {t.kpi.cards.map((q, i) => (
                   <div className="q-card" key={q.big}>
                     <div className="big">{q.big}</div>
-                    <div className="cap" dangerouslySetInnerHTML={{ __html: q.cap }} />
-                    <div className="delta">{q.delta}</div>
+                    <div className="cap">
+                      {q.cap.map((line, j) => (
+                        <span key={line}>
+                          {j > 0 && <br />}
+                          {line}
+                        </span>
+                      ))}
+                    </div>
+                    <div className="delta">{Q_DELTAS[i]}</div>
                   </div>
                 ))}
               </div>
             </div>
             <div className="panel mt16">
               <div className="panel-h">
-                <div className="ttl">
-                  재고회전율 개선 TREND <small>TF 추진 전-&gt;후 추이</small>
-                </div>
+                <div className="ttl">{t.kpi.trendTitle}</div>
                 <div className="tagid">KPI-TRD</div>
               </div>
               <div className="trend-box">
                 <div className="trend-legend">
                   <span>
                     <i className="swatch-run" />
-                    재고회전율 PV (%UP)
+                    {t.kpi.turnover}
                   </span>
                   <span>
                     <i className="swatch-pv" />
-                    입출고 리드타임 PV (단축 추이)
+                    {t.kpi.leadTime}
                   </span>
                 </div>
                 <canvas className="trendCanvas" height={200} ref={trend2Ref} width={900} />
@@ -597,9 +571,7 @@ export function HmiView({
           <section className={cx('stage', activeTab === 'alarms' && 'show')}>
             <div className="panel">
               <div className="panel-h">
-                <div className="ttl">
-                  개선 이벤트 기록 <small>문제 정의 / 조치 / 결과</small>
-                </div>
+                <div className="ttl">{t.events}</div>
                 <div className="tagid">EVT-FULL</div>
               </div>
               <div className="alm-list" ref={alarmFullRef} />
@@ -610,13 +582,11 @@ export function HmiView({
           <section className={cx('stage', activeTab === 'history' && 'show')}>
             <div className="panel">
               <div className="panel-h">
-                <div className="ttl">
-                  SCM 개선 추진 이력 <small>TF 단계별 배치 이력 (Batch History)</small>
-                </div>
+                <div className="ttl">{t.history.title}</div>
                 <div className="tagid">HIST-001</div>
               </div>
               <div className="hist">
-                {HIST.map((h) => (
+                {t.history.rows.map((h) => (
                   <div className="hist-row" key={h.when}>
                     <div className="when">
                       {h.when}
@@ -626,13 +596,6 @@ export function HmiView({
                       <div className="role">{h.role}</div>
                       <div className="org">{h.org}</div>
                       <div className="body">{h.body}</div>
-                      <div className="chips">
-                        {h.chips.map((chip) => (
-                          <span className="chip" key={chip}>
-                            {chip}
-                          </span>
-                        ))}
-                      </div>
                     </div>
                   </div>
                 ))}
@@ -640,12 +603,13 @@ export function HmiView({
             </div>
             <div className="panel mt16">
               <div className="panel-h">
-                <div className="ttl">운영자 연락 채널</div>
+                <div className="ttl">{t.history.contactTitle}</div>
                 <div className="tagid">COMM</div>
               </div>
               <div className="contact-bar">
                 <span>
-                  <span className="ic">◆</span>CONTACT · SCM 개선 TF
+                  <span className="ic">◆</span>
+                  {t.history.contact}
                 </span>
               </div>
             </div>
@@ -653,31 +617,17 @@ export function HmiView({
 
           {/* ── SCM TF ── */}
           <section className={cx('stage', activeTab === 'scmtf' && 'show')}>
-            <div className="scm-creed">
-              <span className="ic">◎</span>
-              <div className="ct">
-                재고 측정은 현장 / 검토 트리거는 TF 주간회의 / 처분(이관·면책)은 부서 합의 -- <b className="blue">수치는 판결이 아니라 개선의 시작이다.</b>
-                <span className="principle">TF 운영 원칙: &ldquo;불합리한 재고 흐름을 방치하지 않는다.&rdquo;</span>
-              </div>
-            </div>
-            <div className="scm-note">
-              <b>SCM 개선 TF (2023.03 ~ 2023.05)</b> -- 구매·영업·제조·생산관리 4개 부서 TF 5명을 구성, 3개월 운영. 제조·영업 간 재고 이관 프로세스가
-              전산화되어 있지 않아 재고 정확도가 낮고 과잉·부족 재고가 반복되던 문제를 이관 기준 정리 → ERP 기록 프로세스 반영 → 창고 3정5S → 재고 정확도 개선·과잉/부족
-              해소로 연결했다. 재고회전율 <span className="micro-kpi" title="정본 유지 보조 KPI">+17%</span>는 보조 성과지표로 유지한다.
-            </div>
-
             <div className="layout">
               <div>
                 <div className="panel">
                   <div className="panel-h">
-                    <div className="ttl">
-                      SCM 개선 공정 영역 <small>단계별 재고 흐름 개선도 = 탱크 레벨</small>
-                    </div>
+                    <div className="ttl">{t.scm.areasTitle}</div>
                     <div className="tagid">TF-PARA</div>
                   </div>
                   <div className="para-grid">
-                    {SCM_AREAS.map((area, i) => {
-                      const pct = Math.round((area.cnt / SCM_AREA_MAX) * 100)
+                    {t.scm.areas.map((area, i) => {
+                      const cnt = SCM_AREA_CNT[i]
+                      const pct = Math.round((cnt / SCM_AREA_MAX) * 100)
                       return (
                         <div className="para-tank" key={area.root}>
                           <div className="ph">
@@ -692,9 +642,9 @@ export function HmiView({
                             >
                               <div className="wave" />
                             </div>
-                            <div className="cnt">{area.cnt}%</div>
+                            <div className="cnt">{cnt}%</div>
                           </div>
-                          <div className="cap">개선도 · {pct}% lvl</div>
+                          <div className="cap">{t.scm.areaCap} · {pct}% lvl</div>
                         </div>
                       )
                     })}
@@ -702,11 +652,11 @@ export function HmiView({
                 </div>
 
                 <div className="pv-strip">
-                  {SCM_PV_DEFS.map((p) => (
-                    <div className={cx('pv-tile', p.cls)} key={p.tag}>
+                  {t.scm.pv.map((p, i) => (
+                    <div className="pv-tile good" key={SCM_PV_TAGS[i]}>
                       <div className="lbl">
                         <span>{p.lbl}</span>
-                        <span className="tg">{p.tag}</span>
+                        <span className="tg">{SCM_PV_TAGS[i]}</span>
                       </div>
                       <div>
                         <span className="num">{p.val}</span>
@@ -719,24 +669,22 @@ export function HmiView({
 
                 <div className="panel mt16">
                   <div className="panel-h">
-                    <div className="ttl">
-                      TF 추진 개선 TREND <small>스트립 차트 · 이관 전산화·재고 정확도 추이</small>
-                    </div>
+                    <div className="ttl">{t.scm.trendTitle}</div>
                     <div className="tagid">TRD-TF</div>
                   </div>
                   <div className="trend-box">
                     <div className="trend-legend">
                       <span>
                         <i className="swatch-run" />
-                        재고회전율 개선도 PV (%)
+                        {t.scm.turnover}
                       </span>
                       <span>
                         <i className="swatch-pv" />
-                        창고 운영 효율 PV (%)
+                        {t.scm.efficiency}
                       </span>
                       <span>
                         <i className="swatch-sp" />
-                        목표 기준선
+                        {t.scm.target}
                       </span>
                     </div>
                     <canvas className="trendCanvas" height={200} ref={trendScmRef} width={900} />
@@ -747,34 +695,32 @@ export function HmiView({
               <aside>
                 <div className="panel">
                   <div className="panel-h">
-                    <div className="ttl">TF 추진 항목 · 진행상태</div>
+                    <div className="ttl">{t.scm.itemsTitle}</div>
                     <div className="tagid">TF-SP</div>
                   </div>
                   <div className="ssot-grid">
-                    {TF_ITEMS.map((item) => (
+                    {t.scm.items.map((item, i) => (
                       <div className="ssot-row" key={item.nm}>
-                        <span className="sl" style={{ background: item.col, color: item.col }} />
+                        <span className="sl" style={{ background: TF_ITEM_STYLE[i].col, color: TF_ITEM_STYLE[i].col }} />
                         <div className="nm">
                           {item.nm}
                           <small>{item.sub}</small>
                         </div>
-                        <div className="pv" style={{ color: item.col }}>
+                        <div className="pv" style={{ color: TF_ITEM_STYLE[i].col }}>
                           {item.v}
                         </div>
-                        <div className="sp">{item.sp}</div>
+                        <div className="sp">{TF_ITEM_STYLE[i].sp}</div>
                       </div>
                     ))}
                   </div>
                 </div>
                 <div className="panel mt16">
                   <div className="panel-h">
-                    <div className="ttl">
-                      개선 액션 큐 <small>부서별 실행 항목</small>
-                    </div>
+                    <div className="ttl">{t.scm.actionsTitle}</div>
                     <div className="tagid">ACT-Q</div>
                   </div>
                   <div className="gap-queue">
-                    {ACTION_DEFS.map((item, i) => (
+                    {t.scm.actions.map((item, i) => (
                       <div className="gap-item" key={item.lk}>
                         <span className="rk">#{i + 1}</span>
                         <span className="lk">
@@ -782,8 +728,8 @@ export function HmiView({
                           <br />
                           <small>{item.sub}</small>
                         </span>
-                        <span className="dep green">{item.dep}</span>
-                        <span className="qd">{item.qd}</span>
+                        <span className="dep green">{t.scm.done}</span>
+                        <span className="qd">RTN</span>
                       </div>
                     ))}
                   </div>
@@ -798,21 +744,21 @@ export function HmiView({
               <b>RUN</b>
             </div>
             <div className="seg">
-              문서상태: <b className="green">정본 반영</b>
+              {t.status.state}: <b className="green">{t.status.closed}</b>
             </div>
             <div className="seg">
-              검토주기: <b className="mono">TF WEEKLY</b>
+              {t.status.review}: <b className="mono">TF WEEKLY</b>
             </div>
             <div className="seg">
-              개선항목:{' '}
+              {t.status.open}:{' '}
               <b className="mono green" ref={sbAlmRef}>
                 5
               </b>
             </div>
             <div className="seg">
-              노드: <b className="mono">SCM-TF-01</b>
+              {t.status.node}: <b className="mono">SCM-TF-01</b>
             </div>
-            <div className="seg hdr-spacer footer-note">SCM 재고·물류 HMI DEMO</div>
+            <div className="seg hdr-spacer footer-note">{t.status.note}</div>
           </footer>
         </div>
       </div>

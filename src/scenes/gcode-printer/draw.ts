@@ -1,6 +1,6 @@
 import type { CSSProperties } from 'react'
 import { LAYER_H, PLATE, T_TARGET, jigWorld, type Point } from './data'
-import type { Cam, FixtureAnnotation, SimState } from './types'
+import type { Cam, FixtureAnnotation, GcodeCopy, SimState } from './types'
 
 export function fmt(n: number, d = 1) {
   return n.toFixed(d)
@@ -87,14 +87,14 @@ export function drawPlate(g: CanvasRenderingContext2D, cam: Cam) {
   g.stroke()
 }
 
-export function drawFixtureAnnotations(g: CanvasRenderingContext2D, cam: Cam, layer: number) {
+export function drawFixtureAnnotations(g: CanvasRenderingContext2D, cam: Cam, layer: number, t: GcodeCopy['annot']) {
   const z = Math.max(2.2, layer * LAYER_H + 1.6)
   const labels: FixtureAnnotation[] = [
-    { p: [58, 56], text: '카트리지 컷팅/누름 JIG', dx: -96, dy: -18 },
-    { p: [126, 38], text: 'Insert 자동화 포켓', dx: 18, dy: -24 },
-    { p: [126, 84], text: 'Insert 자동화 포켓', dx: 18, dy: 12 },
-    { p: [18, 18], text: '체결 보스', dx: -44, dy: -18 },
-    { p: [102, 78], text: '기준 리브', dx: -18, dy: 24 },
+    { p: [58, 56], text: t.jig, dx: -96, dy: -18 },
+    { p: [126, 38], text: t.pocket, dx: 18, dy: -24 },
+    { p: [126, 84], text: t.pocket, dx: 18, dy: 12 },
+    { p: [18, 18], text: t.boss, dx: -44, dy: -18 },
+    { p: [102, 78], text: t.rib, dx: -18, dy: 24 },
   ]
   g.save()
   g.font = '10px "JetBrains Mono", "Pretendard Variable", monospace'

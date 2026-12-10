@@ -142,13 +142,6 @@
   letter-spacing: 0.02em;
 }
 
-.root :global(.brand .sub) {
-  margin-top: 2px;
-  color: var(--txt-dim);
-  font-size: 10.5px;
-  letter-spacing: 0.12em;
-}
-
 .root :global(.hdr-block) {
   display: flex;
   height: 100%;
@@ -426,14 +419,6 @@
   text-transform: uppercase;
 }
 
-.root :global(.panel-h .ttl small) {
-  margin-left: 8px;
-  color: var(--txt-dim);
-  font-weight: 500;
-  letter-spacing: 0.02em;
-  text-transform: none;
-}
-
 .root :global(.panel-h .tagid) {
   padding: 2px 7px;
   border: 1px solid var(--line);
@@ -580,18 +565,6 @@
   line-height: 1.2;
 }
 
-.root :global(.role-copy) {
-  color: var(--txt);
-  font-size: 11.5px;
-  line-height: 1.65;
-}
-
-.root :global(.role-flow) {
-  color: var(--sp);
-  font: 700 11px 'Share Tech Mono', 'Pretendard Variable', monospace;
-  line-height: 1.5;
-}
-
 .root :global(.micro-kpi) {
   display: inline-flex;
   align-items: center;
@@ -641,15 +614,6 @@
 .root :global(.inv-stat .v b) {
   color: #21d07a;
   font: 700 14px 'Share Tech Mono', 'Pretendard Variable', monospace;
-}
-
-.root :global(.inv-note) {
-  margin-top: 2px;
-  padding-top: 8px;
-  border-top: 1px dashed rgba(58, 70, 84, 0.5);
-  color: var(--txt-dim);
-  font-size: 11px;
-  line-height: 1.6;
 }
 
 .root :global(.trend-box) {
@@ -951,22 +915,6 @@
   line-height: 1.6;
 }
 
-.root :global(.hist-row .what .chips) {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 6px;
-  margin-top: 9px;
-}
-
-.root :global(.hist-row .chip) {
-  padding: 3px 8px;
-  border: 1px solid var(--run-d);
-  border-radius: 4px;
-  background: rgba(33, 208, 122, 0.1);
-  color: var(--run);
-  font: 600 9.5px 'Share Tech Mono', 'Pretendard Variable', monospace;
-}
-
 .root :global(.contact-bar) {
   display: flex;
   flex-wrap: wrap;
@@ -991,50 +939,6 @@
 
 .root :global(.contact-bar .ic) {
   color: var(--info);
-}
-
-.root :global(.scm-creed) {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  margin: 0 14px 14px;
-  padding: 11px 14px;
-  border: 1px solid var(--line);
-  border-left: 3px solid var(--info);
-  border-radius: 6px;
-  background: linear-gradient(180deg, #11171c, #0d1217);
-}
-
-.root :global(.scm-creed .ic) {
-  flex: none;
-  color: var(--info);
-  font-size: 18px;
-}
-
-.root :global(.scm-creed .ct) {
-  color: var(--txt);
-  font-size: 11.5px;
-  line-height: 1.5;
-}
-
-.root :global(.scm-creed .ct .principle) {
-  display: block;
-  margin-top: 4px;
-  color: var(--sp);
-  font-size: 11px;
-  font-weight: 700;
-}
-
-.root :global(.scm-note) {
-  padding: 0 14px 12px;
-  color: var(--txt-dim);
-  font-size: 11px;
-  line-height: 1.6;
-}
-
-.root :global(.scm-note b) {
-  color: var(--sp);
-  font-weight: 700;
 }
 
 .root :global(.para-grid) {
@@ -1281,10 +1185,6 @@
 
 .root :global(.swatch-sp) {
   background: #ffd23f;
-}
-
-.root :global(.blue) {
-  color: #39b6ff;
 }
 
 .root :global(.green) {

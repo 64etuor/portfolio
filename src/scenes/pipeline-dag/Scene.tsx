@@ -5,9 +5,8 @@ import { useSceneCanvas } from '../_host/useSceneCanvas'
 import { useSceneReady } from '../_host/useSceneReady'
 import type { Frame, SceneProps } from '../_host/types'
 import s from './scene.module.css'
-import './en'
 import {
-  NODES, EDGES, SCHEMAS, LOG_TEMPLATES, METRIC_DEFS,
+  NODES, EDGES, SCHEMAS, METRIC_DEFS,
   doLayout, worldBounds, type NodeDef,
 } from './data'
 import {
@@ -16,6 +15,8 @@ import {
 } from './draw'
 import type { EdgeEl, SweepState } from './types'
 import { PipelineDagView } from './view'
+import { useCopy } from '../_host/copy'
+import { COPY } from './copy'
 
 /* ═══════════════════════════════════════════════════════════════════
    pipeline-dag — Notion OS : 조직 운영 시스템 DAG
@@ -54,7 +55,10 @@ function colorSpan(color: string, text: string) {
   return el
 }
 
-export default function Scene({ running = true, onReady }: SceneProps) {
+export default function Scene({ locale, running = true, onReady }: SceneProps) {
+  // 언어가 바뀌면 LazyScene 이 새로 마운트한다 — 글자는 마운트 때 한 번 푼다
+  const t = useCopy(COPY, locale)
+
   // ── DOM refs ──────────────────────────────────────────────────────
   const stageRef      = useRef<HTMLDivElement | null>(null)
   const worldRef      = useRef<HTMLDivElement | null>(null)
@@ -260,7 +264,7 @@ export default function Scene({ running = true, onReady }: SceneProps) {
   function pushLogEntry(tMs: number) {
     const logEl = logElRef.current
     if (!logEl) return
-    const tpl = LOG_TEMPLATES[Math.floor(Math.random() * LOG_TEMPLATES.length)]
+    const tpl = t.log[Math.floor(Math.random() * t.log.length)]
     const msg = tpl.msgs[Math.floor(Math.random() * tpl.msgs.length)]
     const line = document.createElement('div')
     line.style.cssText = 'opacity:0;transition:opacity .4s;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;'
@@ -384,21 +388,11 @@ export default function Scene({ running = true, onReady }: SceneProps) {
         `<span style="color:#414c5c">${KIND_LABEL[n.kind] ?? ''} · ${TYPE_LABEL[n.type] ?? 'TASK'}</span>` +
         `<span style="color:#414c5c">&#9201; ${n.dur}</span>`
     }
-    let html = `<div class="sec"><h4>description</h4><div class="desc">${n.desc}</div></div>`
-    if (n.kv) {
+    let html = ''
+    if (n.kv.length) {
       html += '<div class="sec"><h4>params</h4>'
       n.kv.forEach(([k, v]) => { html += `<div class="kv"><span class="k">${k}</span><span class="v">${v}</span></div>` })
       html += '</div>'
-    }
-    if (n.ach) {
-      html += '<div class="sec"><h4>output metrics</h4>'
-      n.ach.forEach(([a, b]) => { html += `<div class="ach"><span class="n">${a}</span><span class="t">${b}</span></div>` })
-      html += '</div>'
-    }
-    if (n.tags) {
-      html += '<div class="sec"><h4>tags</h4><div class="tags">' +
-        n.tags.map(t => `<span class="tag ${n.kind === 'okr' ? 'hl' : ''}">${t}</span>`).join('') +
-        '</div></div>'
     }
     const up: string[] = [], down: string[] = []
     for (const [from, to] of EDGES) {
@@ -453,7 +447,7 @@ export default function Scene({ running = true, onReady }: SceneProps) {
 
   useEffect(() => {
     // 1) Layout
-    const ns = NODES.map(n => ({ ...n }))
+    const ns: NodeDef[] = NODES.map(n => ({ ...n, ...t.nodes[n.id] }))
     doLayout(ns)
     const nb: Record<string, NodeDef> = {}
     ns.forEach(n => { nb[n.id] = n })
@@ -683,7 +677,12 @@ export default function Scene({ running = true, onReady }: SceneProps) {
       schemaRef={schemaRef}
       minimapSvgRef={minimapSvgRef}
       legendRef={legendRef}
-      panel={{ panelRef, piconRef, pnameRef, pmetaRef, pbodyRef }}
+      panelRef={panelRef}
+      piconRef={piconRef}
+      pnameRef={pnameRef}
+      pmetaRef={pmetaRef}
+      pbodyRef={pbodyRef}
+      t={t}
       onFit={fit}
       onZoomIn={() => zoomBtn(1.2)}
       onZoomOut={() => zoomBtn(0.83)}

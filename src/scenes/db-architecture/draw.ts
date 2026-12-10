@@ -5,9 +5,7 @@ import {
   SM_STATES,
   SM_W,
   SM_H,
-  SM_EDGES,
   REC_TREE,
-  type DdlRow,
 } from './data'
 import { svg } from '../_host/richText'
 
@@ -143,7 +141,7 @@ export function renderDDL(
   s: ClassMap,
   keywords: RegExp,
   types: RegExp,
-  ddl: DdlRow[]
+  ddl: string[][]
 ): string {
   let html = ''
   ddl.forEach((row, i) => {
@@ -197,14 +195,14 @@ export function flowDotSvg(x: number, y: number, col: string): string {
 }
 
 /** State-machine diagram → SVG string for the given active state. */
-export function drawSmStr(s: ClassMap, smCur: string): string {
+export function drawSmStr(s: ClassMap, smCur: string, edges: string[][]): string {
   const smPos = (id: string) => {
     const st = SM_STATES.find((x) => x.id === id)!
     return { cx: st.x + SM_W / 2, cy: st.y + SM_H / 2, ...st }
   }
   let str =
     '<defs><marker id="sma" markerWidth="9" markerHeight="9" refX="7" refY="3.2" orient="auto"><path d="M0,0 L7,3.2 L0,6.4 Z" fill="#3a4d66"/></marker><marker id="sma-hot" markerWidth="9" markerHeight="9" refX="7" refY="3.2" orient="auto"><path d="M0,0 L7,3.2 L0,6.4 Z" fill="#00e0a4"/></marker></defs>'
-  SM_EDGES.forEach(([a, b, lbl]) => {
+  edges.forEach(([a, b, lbl]) => {
     const pa = smPos(a),
       pb = smPos(b)
     const dx = pb.cx - pa.cx,
@@ -222,7 +220,7 @@ export function drawSmStr(s: ClassMap, smCur: string): string {
     str +=
       '<path d="M' + ea.x + ',' + ea.y + ' C' + ctrl + ' ' + eb.x + ',' + eb.y + '" fill="none" stroke="' + col + '" stroke-width="' + (hot ? 2.4 : 1.4) + '" marker-end="url(#' + (hot ? 'sma-hot' : 'sma') + ')" opacity="' + (hot ? 1 : 0.7) + '"/>'
     str +=
-      '<text x="' + mx + '" y="' + (my - 4) + '" fill="' + (hot ? '#00e0a4' : '#5c708a') + '" font-size="9.5" font-family="JetBrains Mono" text-anchor="middle">' + lbl + '</text>'
+      '<text x="' + mx + '" y="' + (my - 4) + '" fill="' + (hot ? '#00e0a4' : '#5c708a') + '" font-size="9.5" font-family="JetBrains Mono" text-anchor="middle">' + escHtml(lbl) + '</text>'
   })
   SM_STATES.forEach((st) => {
     const active = st.id === smCur

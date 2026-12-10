@@ -3,7 +3,6 @@ import { ErrorBoundary } from 'react-error-boundary'
 import { loaderFor } from '@/scenes/loaders'
 import type { SceneProps } from './types'
 import { useLocale } from '@/components/LocaleProvider'
-import { SceneLocalizedRoot } from './localize'
 
 type Loader = () => Promise<{ default: ComponentType<SceneProps> }>
 
@@ -63,14 +62,10 @@ export function LazyScene({
 
   return (
     <ErrorBoundary fallback={errorFallback}>
-      {/* The localized root sits outside Suspense so its observer keeps watching one
-          stable node while lazy scene chunks suspend, resolve, and swap. */}
-      <SceneLocalizedRoot locale={locale}>
-        <Suspense fallback={loadingFallback}>
-          {/* 언어가 바뀌면 새로 마운트 — 장면은 마운트 때의 locale 로 글자(copy.ts)를 한 번 푼다 */}
-          <Comp key={locale} locale={locale} running={running} onReady={onReady} />
-        </Suspense>
-      </SceneLocalizedRoot>
+      <Suspense fallback={loadingFallback}>
+        {/* 언어가 바뀌면 새로 마운트 — 장면은 마운트 때의 locale 로 글자(copy.ts)를 한 번 푼다 */}
+        <Comp key={locale} locale={locale} running={running} onReady={onReady} />
+      </Suspense>
     </ErrorBoundary>
   )
 }

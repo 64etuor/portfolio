@@ -5,10 +5,10 @@ import {
   COMPANY,
   IO_MAP,
   PLC_SEQ,
-  PROGRAM,
-  SKILLS,
+  SKILL_COUNT,
   WAYPOINTS,
   WP_IO,
+  buildProgramRows,
 } from './data'
 import type { IoKey } from './data'
 import { LOG_MAX } from './constants'
@@ -21,7 +21,7 @@ export function ioGridHtml(rt: Runtime) {
     return (
       `<div class="iocell${on ? ' on' : ''}${io.r ? ' r' : ''}" data-io="${io.k}">` +
       `<span class="iolamp"></span><span class="iotag">${io.id}</span>` +
-      `<span class="io-label">${io.lab}</span>` +
+      `<span class="io-label">${rt.t.io[io.k]}</span>` +
       `<span class="iov">${on ? 'ON' : 'OFF'}</span></div>`
     )
   }).join('')
@@ -42,7 +42,7 @@ export function plcRowsHtml(rt: Runtime) {
   return PLC_SEQ.map(
     (p, i) =>
       `<div class="plcrow${i === rt.plcActStep ? ' act' : ''}" data-step="${i}">` +
-      `<span class="stp">S${p.s}</span><span class="cond">${p.c}</span><span class="out">${p.o}</span></div>`
+      `<span class="stp">S${p.s}</span><span class="cond">${rt.t.plc[i]}</span><span class="out">${p.o}</span></div>`
   ).join('')
 }
 
@@ -66,7 +66,7 @@ export function applyWaypointIO(rt: Runtime, i: number) {
 export function buildProgram(rt: Runtime) {
   rt.progScroll.innerHTML = ''
   let ln = 0
-  PROGRAM.forEach((row) => {
+  buildProgramRows(rt.t.prog).forEach((row) => {
     const line = document.createElement('div')
     const isMove = row.t === 'mv'
     let cls = 'pline'
@@ -79,7 +79,7 @@ export function buildProgram(rt: Runtime) {
       lnLabel = `${String(ln).padStart(3, '0')}:`
     }
 
-    const codeArr = isMove ? WAYPOINTS[row.wp].code : row.code
+    const codeArr = isMove ? [...WAYPOINTS[row.wp].code, ['cm', `  ; ${rt.t.waypoints[row.wp].cm}`]] : row.code
     const codeHtml = codeArr.map((c) => `<span class="${c[0]}">${c[1] ?? ''}</span>`).join('')
     line.innerHTML =
       `<span class="ln">${lnLabel}</span>` +
@@ -96,7 +96,7 @@ export function buildProgram(rt: Runtime) {
 
   const reg = document.createElement('div')
   reg.className = 'pline reg-line'
-  reg.innerHTML = `<span class="ln"></span><span class="code"><span class="cm">; TOOL/REG — ${SKILLS.length} SKILLS · UT[1..3] · UF[1] · ${WAYPOINTS.length} PR[ ]</span></span>`
+  reg.innerHTML = `<span class="ln"></span><span class="code"><span class="cm">; TOOL/REG — ${SKILL_COUNT} SKILLS · UT[1..3] · UF[1] · ${WAYPOINTS.length} PR[ ]</span></span>`
   rt.progScroll.appendChild(reg)
 }
 
@@ -104,6 +104,8 @@ export function selectLine(rt: Runtime, i: number, fromUser: boolean) {
   rt.state.selected = i
   const wp = WAYPOINTS[i]
   if (!wp) return
+  const wt = rt.t.waypoints[i]
+  const tc = rt.t.card
 
   all<HTMLElement>(rt, '.pline').forEach((p) => p.classList.remove('sel'))
   const el = rt.progScroll.querySelector<HTMLElement>(`.pline[data-idx="${i}"]`)
@@ -132,42 +134,38 @@ export function selectLine(rt: Runtime, i: number, fromUser: boolean) {
   if (wp.weld) {
     const wd = wp.weld
     weldCard =
-      `<div class="tpcard"><div class="tph">WELD SCHEDULE <span class="chk">[확인필요 · 예시값]</span></div>` +
+      `<div class="tpcard"><div class="tph">WELD SCHEDULE</div>` +
       `<div class="wsg">` +
-      `<div class="wscell"><span class="k">가압력</span><span class="v">${wd.force.toFixed(2)}<small> kN</small></span></div>` +
-      `<div class="wscell"><span class="k">전류</span><span class="v">${wd.cur.toFixed(1)}<small> kA</small></span></div>` +
-      `<div class="wscell"><span class="k">통전</span><span class="v">${wd.on}<small> cyc</small></span></div>` +
-      `<div class="wscell"><span class="k">홀드</span><span class="v">${wd.hold}<small> cyc</small></span></div>` +
+      `<div class="wscell"><span class="k">${tc.force}</span><span class="v">${wd.force.toFixed(2)}<small> kN</small></span></div>` +
+      `<div class="wscell"><span class="k">${tc.current}</span><span class="v">${wd.cur.toFixed(1)}<small> kA</small></span></div>` +
+      `<div class="wscell"><span class="k">${tc.weldTime}</span><span class="v">${wd.on}<small> cyc</small></span></div>` +
+      `<div class="wscell"><span class="k">${tc.hold}</span><span class="v">${wd.hold}<small> cyc</small></span></div>` +
       `</div></div>`
   }
 
   const toolMatch = wp.tool.match(/UT:(\d)/)
   rt.detail.innerHTML =
     `<div class="dtag"><span><span class="dot" style="background:${c.color};box-shadow:0 0 8px ${c.color}"></span>P[${wp.id}] WAYPOINT · ${wp.tool}</span><span>${wp.speed}% ${wp.motn}</span></div>` +
-    `<div class="role">${wp.role}</div>` +
-    `<h3>${wp.company}</h3>` +
+    `<h3>${wt.name}</h3>` +
     `<div class="period">UF:1 · UT:${toolMatch ? toolMatch[1] : '1'} · GP1 · ${wp.period}</div>` +
-    `<div class="desc">${wp.desc}</div>` +
     `<div class="tpstack">` +
     `<div class="tpcard"><div class="tph">CURRENT POS · WORLD <b>UF:1</b></div><div class="posg">${worldCells}</div></div>` +
     `<div class="tpcard"><div class="tph">JOINT · J1~J6 <b>UT:1</b></div><div class="posg">${jointCells}</div></div>` +
     weldCard +
-    `<div class="tpcard"><div class="tph">I/O 상태 · DI/DO</div><div class="iog">${ioGridHtml(rt)}</div></div>` +
-    `<div class="tpcard"><div class="tph">PLC 시퀀스 · 취출/단축 <span class="chk">STEP/조건/출력</span></div><div class="plcwrap"><div class="plcscroll">${plcRowsHtml(rt)}</div></div></div>` +
+    `<div class="tpcard"><div class="tph">${tc.io}</div><div class="iog">${ioGridHtml(rt)}</div></div>` +
+    `<div class="tpcard"><div class="tph">${tc.plc} <span class="chk">${tc.plcCols}</span></div><div class="plcwrap"><div class="plcscroll">${plcRowsHtml(rt)}</div></div></div>` +
     `</div>` +
-    `<div class="regs">${wp.regs
-      .map((r) => (r[0] ? `<span class="reg">${r[0]}${r[1] ? ` <b>${r[1]}</b>` : ''}</span>` : ''))
-      .join('')}</div>`
+    `<div class="regs">${wt.regs.map((r) => `<span class="reg">${r.id}${'lab' in r ? ` <b>${r.lab}</b>` : ''}</span>`).join('')}</div>`
 
   setText(rt, 'mi-cur', `P[${wp.id}]`)
   setText(rt, 'lt-line', String(i + 1).padStart(4, '0'))
   setText(rt, 'st-tool', wp.tool)
   setText(rt, 'st-spd', `${wp.speed}%`)
   setText(rt, 'st-motn', wp.motn)
-  setText(rt, 'st-msg', `${wp.period} · ${wp.company}`)
+  setText(rt, 'st-msg', `${wp.period} · ${wt.name}`)
   setText(rt, 'vp-pt', `▸ AT P[${wp.id}]`)
   if (!rt.state.estop) rt.state.jntTgt = [...wp.pose]
-  if (fromUser) toast(rt, `P[${wp.id}] SELECTED · ${wp.company}`)
+  if (fromUser) toast(rt, `P[${wp.id}] SELECTED · ${wt.name}`)
 }
 
 export function setRunLine(rt: Runtime, i: number) {
@@ -198,15 +196,16 @@ export function tickAutoPlay(rt: Runtime, dt: number) {
   const st = rt.state
   if (!st.autoPlay || st.mode !== 'PLAY' || st.estop) return
   const wp = WAYPOINTS[st.running]
+  const m = rt.t.msg
   let err = 0
   for (let i = 0; i < 6; i += 1) err += Math.abs(st.jntCur[i] - st.jntTgt[i])
 
   if (!st.arrived && err < 1.2) {
     st.arrived = true
     st.dwellLeft = 520 + (wp.motn === 'FINE' ? 280 : 80)
-    pushLog(rt, `P[${wp.id}] REACHED · ${wp.company} · ${wp.motn}`)
-    if (wp.motn === 'FINE') pushLog(rt, `FINE STOP: P[${wp.id}] 위치 확정 · DO[${wp.id}] CHK`)
-    else pushLog(rt, `CNT BLEND: P[${wp.id}] 통과 — 감속 없음`)
+    pushLog(rt, `P[${wp.id}] REACHED · ${rt.t.waypoints[st.running].name} · ${wp.motn}`)
+    if (wp.motn === 'FINE') pushLog(rt, `FINE STOP: P[${wp.id}] ${m.fineStop} · DO[${wp.id}] CHK`)
+    else pushLog(rt, `CNT BLEND: P[${wp.id}] ${m.cntBlend}`)
   }
 
   if (!st.arrived) return
@@ -216,8 +215,8 @@ export function tickAutoPlay(rt: Runtime, dt: number) {
   if (st.running >= WAYPOINTS.length - 1) {
     st.cycle += 1
     setText(rt, 'mi-cyc', String(st.cycle).padStart(6, '0'))
-    toast(rt, 'CYCLE COMPLETE · P[1]→P[10] 1주기 완료 · 재순환')
-    pushLog(rt, `CYCLE #${st.cycle} COMPLETE · P[1] 재순환`, 'ev-reach')
+    toast(rt, m.cycleToast)
+    pushLog(rt, `CYCLE #${st.cycle} COMPLETE · P[1] ${m.loop}`, 'ev-reach')
     WAYPOINTS.forEach((_, idx) => {
       const el = rt.progScroll.querySelector<HTMLElement>(`.pline[data-idx="${idx}"]`)
       if (el) el.classList.remove('done')
@@ -236,13 +235,13 @@ export function tickAutoPlay(rt: Runtime, dt: number) {
 export function play(rt: Runtime) {
   const st = rt.state
   if (st.estop) {
-    toast(rt, 'E-STOP 해제 필요', true)
+    toast(rt, rt.t.msg.estopFirst, true)
     return
   }
   setMode(rt, 'PLAY')
   if (st.running >= WAYPOINTS.length - 1) st.running = -1
   const next = Math.max(0, st.running + 1)
-  pushLog(rt, `PROG[SPOT_WLD] START · P[${WAYPOINTS[next].id}] 이동`)
+  pushLog(rt, `PROG[SPOT_WLD] START · P[${WAYPOINTS[next].id}] ${rt.t.msg.move}`)
   gotoLine(rt, next)
   st.autoPlay = true
 }
@@ -250,7 +249,7 @@ export function play(rt: Runtime) {
 export function pause(rt: Runtime) {
   setMode(rt, 'PAUSED')
   rt.state.autoPlay = false
-  pushLog(rt, 'HOLD — 피드 홀드')
+  pushLog(rt, rt.t.msg.hold)
 }
 
 export function stepFwd(rt: Runtime) {
@@ -269,7 +268,7 @@ export function rewind(rt: Runtime) {
   })
   gotoLine(rt, 0)
   toast(rt, 'REWIND → P[1]')
-  pushLog(rt, 'REWIND — P[1] 복귀')
+  pushLog(rt, rt.t.msg.rewound)
 }
 
 export function setMode(rt: Runtime, mode: Exclude<Mode, 'AUTO_PAUSED'>) {
@@ -300,9 +299,10 @@ export function startWeldReteach(rt: Runtime) {
   rt.reTeachActive = true
   rt.reTeachPct = 15
   rt.reTeachNext = 320
-  setText(rt, 'st-msg', 'P[2] 용접점 편차 검출 — 재교시 실행 중')
-  toast(rt, '! 용접점 위치 편차 — 재교시(RE-TEACH) 실행', true)
-  pushLog(rt, '! P[2] 용접점 편차 검출 — RE-TEACH 시작', 'ev-warn')
+  const m = rt.t.msg
+  setText(rt, 'st-msg', m.reteachStatus)
+  toast(rt, m.reteachToast, true)
+  pushLog(rt, m.reteachLog, 'ev-warn')
 }
 
 export function tickReteach(rt: Runtime, dt: number) {
@@ -311,18 +311,19 @@ export function tickReteach(rt: Runtime, dt: number) {
   if (rt.reTeachNext > 0) return
   rt.reTeachNext += 320
   rt.reTeachPct -= 3
+  const m = rt.t.msg
   if (rt.reTeachPct <= 0) {
     rt.reTeachPct = 0
     rt.reTeachActive = false
     rt.state.weldFx = 0
     rt.state.weldDone = true
-    setText(rt, 'st-msg', 'RE-TEACH 완료 · 용접점 위치 수렴 OK')
-    toast(rt, 'P[2] 재교시 완료 — 용접점 정상 등록')
-    pushLog(rt, 'RE-TEACH DONE · 위치편차 0.00mm · 가압 OK', 'ev-reach')
+    setText(rt, 'st-msg', m.reteachDoneStatus)
+    toast(rt, m.reteachDoneToast)
+    pushLog(rt, m.reteachDoneLog, 'ev-reach')
   } else {
-    const msg = `용접점 위치 교정 중… 편차 ${(rt.reTeachPct / 100).toFixed(2)}mm`
-    setText(rt, 'st-msg', msg)
-    pushLog(rt, `P[2] 위치 보정 ${(rt.reTeachPct / 100).toFixed(2)}mm 수렴 중`, 'ev-warn')
+    const dev = `${(rt.reTeachPct / 100).toFixed(2)}mm`
+    setText(rt, 'st-msg', `${m.correcting} ${dev}`)
+    pushLog(rt, `${m.correctLog} ${dev}`, 'ev-warn')
   }
 }
 
@@ -330,11 +331,11 @@ export function jog(rt: Runtime, dir: string | undefined) {
   const st = rt.state
   if (!dir) return
   if (st.estop) {
-    toast(rt, 'E-STOP 상태 · JOG 불가', true)
+    toast(rt, rt.t.msg.jogEstop, true)
     return
   }
   if (!st.servo) {
-    toast(rt, 'SERVO OFF · JOG 불가', true)
+    toast(rt, rt.t.msg.jogServo, true)
     return
   }
   const stepDeg = 4 * (st.ovr / 100)
@@ -387,9 +388,9 @@ export function tickBgEvents(rt: Runtime, dt: number) {
   if (rt.state.estop) return
   rt.bgEvNext -= dt
   if (rt.bgEvNext > 0) return
-  const ev = BG_EVENTS[rt.bgEvIdx % BG_EVENTS.length]
+  const k = rt.bgEvIdx % BG_EVENTS.length
   rt.bgEvIdx += 1
-  pushLog(rt, ev.t, ev.cls)
+  pushLog(rt, rt.t.events[k], BG_EVENTS[k])
   rt.bgEvNext = 1100 + Math.random() * 1400
 }
 
@@ -444,9 +445,9 @@ export function wireEvents(rt: Runtime) {
     addListener(cleanups, p, 'click', () => {
       p.classList.toggle('on')
       syncEnvelopeMeter(rt)
-      const nm = p.querySelector('.pname')?.childNodes[0]?.textContent?.trim() || ''
-      if (p.classList.contains('on')) toast(rt, `기둥 충족 → ${nm}`)
-      else toast(rt, `기둥 누락 → ${nm} · 하네스 빈 구멍`, true)
+      const nm = p.querySelector('.pname')?.textContent?.trim() || ''
+      if (p.classList.contains('on')) toast(rt, `${nm} · ON`)
+      else toast(rt, `${nm} · OFF`, true)
     })
   })
 
@@ -456,20 +457,14 @@ export function wireEvents(rt: Runtime) {
       k.classList.add('active')
       rt.state.soft = k.dataset.soft || 'SELECT'
       press(rt, k)
-      const msg: Record<string, string> = {
-        SELECT: '프로그램 선택 모드 — 라인을 눌러 스킬 상세 보기',
-        EDIT: 'EDIT 모드 — 라인 편집 활성',
-        DATA: 'DATA 모드 — 레지스터 R[ ] 표시',
-        RESET: 'RESET — 알람/FAULT 해제',
-        HARNESS: 'SKILL — 스킬 상세 / 티칭 역량 페이지',
-      }
-      if (rt.state.soft === 'RESET') {
+      const soft = rt.state.soft
+      if (soft === 'RESET') {
         if (rt.state.mode === 'FAULT') setMode(rt, 'PAUSED')
-        toast(rt, 'RESET · 알람 해제')
-      } else if (rt.state.soft === 'HARNESS') {
+        toast(rt, rt.t.msg.reset)
+      } else if (soft === 'HARNESS') {
         openHarness(rt)
-      } else {
-        toast(rt, msg[rt.state.soft])
+      } else if (soft === 'SELECT' || soft === 'EDIT' || soft === 'DATA') {
+        toast(rt, rt.t.msg.soft[soft])
       }
     })
   })
@@ -515,7 +510,7 @@ export function wireEvents(rt: Runtime) {
       setText(rt, 'dro-frame', rt.state.coord)
       setText(rt, 'vp-tl', `VIEW · ${rt.state.coord} FRAME`)
       syncHarnessLive(rt)
-      toast(rt, `좌표계 → ${rt.state.coord}`)
+      toast(rt, `${rt.t.msg.frame} → ${rt.state.coord}`)
     })
   })
 
@@ -546,7 +541,7 @@ export function wireEvents(rt: Runtime) {
       setText(rt, 'l-t1-label', rt.state.keyMode)
       setText(rt, 'lcd-mode', rt.state.coord === 'JOINT' ? 'JOINT' : rt.state.keyMode)
       syncHarnessLive(rt)
-      toast(rt, `운전 모드 → ${rt.state.keyMode}`)
+      toast(rt, `${rt.t.msg.mode} → ${rt.state.keyMode}`)
     })
   })
 
@@ -554,7 +549,7 @@ export function wireEvents(rt: Runtime) {
   if (servoSw) {
     addListener(cleanups, servoSw, 'click', () => {
       if (rt.state.estop) {
-        toast(rt, 'E-STOP 상태 · SERVO ON 불가', true)
+        toast(rt, rt.t.msg.servoEstop, true)
         return
       }
       rt.state.servo = !rt.state.servo
@@ -563,7 +558,7 @@ export function wireEvents(rt: Runtime) {
       byRef(rt, 'l-servo')?.classList.toggle('on', rt.state.servo)
       if (!rt.state.servo) pause(rt)
       syncHarnessLive(rt)
-      toast(rt, rt.state.servo ? 'SERVO ON · 서보 투입' : 'SERVO OFF · 서보 차단', !rt.state.servo)
+      toast(rt, rt.state.servo ? rt.t.msg.servoOn : rt.t.msg.servoOff, !rt.state.servo)
     })
   }
 
@@ -580,11 +575,11 @@ export function wireEvents(rt: Runtime) {
         setText(rt, 'servo-label', 'SERVO OFF')
         byRef(rt, 'l-servo')?.classList.remove('on')
         byRef(rt, 'faultflash')?.classList.add('on')
-        toast(rt, '⛔ EMERGENCY STOP — 비상정지', true)
+        toast(rt, rt.t.msg.estopOn, true)
       } else {
         byRef(rt, 'faultflash')?.classList.remove('on')
         setMode(rt, 'PAUSED')
-        toast(rt, 'E-STOP 해제 · RESET 후 SERVO ON 필요')
+        toast(rt, rt.t.msg.estopOff)
       }
       syncHarnessLive(rt)
     })
@@ -617,7 +612,7 @@ export function wireEvents(rt: Runtime) {
 export function initRuntime(rt: Runtime) {
   buildProgram(rt)
   setText(rt, 'mi-lines', `${WAYPOINTS.length} / ${WAYPOINTS.length}`)
-  setText(rt, 'mi-skill', `TOOL[01..${SKILLS.length}]`)
+  setText(rt, 'mi-skill', `TOOL[01..${SKILL_COUNT}]`)
   rt.state.jntCur = [...WAYPOINTS[0].pose]
   rt.state.jntTgt = [...WAYPOINTS[0].pose]
   selectLine(rt, 0, false)
@@ -625,14 +620,14 @@ export function initRuntime(rt: Runtime) {
   setMode(rt, 'PAUSED')
   const lt = byRef(rt, 'lt-state')
   if (lt) {
-    lt.textContent = '⏸ READY · CYCLE 대기'
+    lt.textContent = rt.t.msg.ready
     lt.style.color = 'var(--amber)'
   }
   setText(rt, 'mi-cyc', String(rt.state.cycle).padStart(6, '0'))
   rt.timers.push(
     window.setTimeout(() => {
-      pushLog(rt, 'PROG[SPOT_WLD] LOADED · P[1]~P[4] 교시 완료', 'ev-reach')
-      pushLog(rt, 'SERVO ON · 스팟용접 로봇 READY', 'ev-io')
+      pushLog(rt, rt.t.msg.loaded, 'ev-reach')
+      pushLog(rt, rt.t.msg.servoReady, 'ev-io')
     }, 200)
   )
   rt.timers.push(window.setTimeout(() => play(rt), 800))

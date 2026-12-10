@@ -7,19 +7,20 @@
 // /s 페이지를 가진다(catalogEntry 사용). 여기 SCENES/sceneById 의 외부 API 는 유지.
 
 import { SCENES_CATALOG } from './catalog'
+import type { L } from './_host/copy'
 
 export interface Scene {
   id: string // "01"
   slug: string
   file: string
-  title: string
-  domain: string
+  title: L
+  domain: L
   bg: string
 }
 
 export const SCENES: Scene[] = SCENES_CATALOG.flatMap((s) =>
   s.registry
-    ? [{ id: s.id as string, slug: s.slug, file: s.file, title: s.title, domain: s.domain as string, bg: s.bg }]
+    ? [{ id: s.id as string, slug: s.slug, file: s.file, title: s.title, domain: s.domain as L, bg: s.bg }]
     : [],
 )
 

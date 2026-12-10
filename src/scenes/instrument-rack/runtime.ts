@@ -2,7 +2,7 @@ import type { Frame } from '../_host/types'
 import { LEDGER } from './data'
 import { buildWaterfallSvg, buildScopeSvg, buildGaugeSvg, setGauge } from './draw'
 import { BOOT, STEP, END_HOLD, ROW_SCAN, LAND_SHORT, WALK_CYCLE, easeOutCubic, easeIO } from './constants'
-import type { WfBar, DigitRoll, ScopeParts, GaugeParts } from './types'
+import type { WfBar, DigitRoll, ScopeParts, GaugeParts, RackCopy } from './types'
 import type { SceneViewRefs } from './view'
 import s from './scene.module.css'
 
@@ -15,7 +15,8 @@ export interface InstrumentRackRuntime {
   tick: (f: Frame) => void
 }
 
-export function createRuntime(refs: RuntimeRefs): InstrumentRackRuntime {
+/** getRefs — ref 묶음(렌더 밖에서만 부른다) · t — 마운트 때의 언어로 풀어 둔 화면 글자 */
+export function createRuntime(getRefs: () => RuntimeRefs, t: RackCopy): InstrumentRackRuntime {
   const digitRolls = { current: [] as DigitRoll[] }
   const wfBars = { current: [] as WfBar[] }
   const scopeRef = { current: null as ScopeParts | null }
@@ -26,27 +27,27 @@ export function createRuntime(refs: RuntimeRefs): InstrumentRackRuntime {
   const written = new WeakMap<Element, string>()
 
   const showInterro = (i: number) => {
-    const item = LEDGER[i]
+    const refs = getRefs()
+    const item = t.ledger[i]
     if (!item) return
     if (activeLedgerRef.current !== i) {
       refs.rowRefs.current.forEach((el, j) => el?.classList.toggle(s.active, j === i))
       activeLedgerRef.current = i
     }
-    // Compare against the last value written (not the live DOM text): the EN
-    // locale layer rewrites these nodes, and re-writing Korean every frame churns.
-    const write = (el: Element | null, value: string, html = false) => {
+    // 매 프레임 불린다 — 마지막에 쓴 값과 같으면 DOM 을 건드리지 않는다
+    const write = (el: Element | null, value: string) => {
       if (!el || written.get(el) === value) return
       written.set(el, value)
-      if (html) el.innerHTML = value
-      else el.textContent = value
+      el.textContent = value
     }
     write(refs.qRef.current, item.q)
-    write(refs.aRef.current, item.a, true)
+    write(refs.aRef.current, item.a)
     write(refs.levRef.current, item.lever)
-    write(refs.idxRef.current, `항목 ${String(i + 1).padStart(2, '0')} / ${String(LEDGER.length).padStart(2, '0')}`)
+    write(refs.idxRef.current, `${t.item} ${String(i + 1).padStart(2, '0')} / ${String(LEDGER.length).padStart(2, '0')}`)
   }
 
   const selectLedger = (i: number) => {
+    const refs = getRefs()
     walkingRef.current = false
     refs.rowRefs.current.forEach((el) => el?.classList.remove(s.scan))
     refs.ledTotalRef.current?.classList.remove(s.land)
@@ -67,10 +68,11 @@ export function createRuntime(refs: RuntimeRefs): InstrumentRackRuntime {
   }
 
   const setupDom = () => {
+    const refs = getRefs()
     const wfSvg = refs.wfSvgRef.current
     const scopeSvg = refs.scopeSvgRef.current
     const gaugeSvg = refs.gaugeSvgRef.current
-    if (wfSvg) buildWaterfallSvg(wfSvg, wfBars)
+    if (wfSvg) buildWaterfallSvg(wfSvg, wfBars, t.steps.map((step) => step.bar))
     if (scopeSvg) buildScopeSvg(scopeSvg, scopeRef)
     if (gaugeSvg) buildGaugeSvg(gaugeSvg, gaugeRef)
 
@@ -93,6 +95,7 @@ export function createRuntime(refs: RuntimeRefs): InstrumentRackRuntime {
   }
 
   const tick = (f: Frame) => {
+    const refs = getRefs()
     const now = f.t * 1000
     const reduce = reducedRef.current
 

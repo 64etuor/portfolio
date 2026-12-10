@@ -9,6 +9,8 @@ import type { RGB } from '../_host/color'
 import { PALETTE_WARM, PALETTE_COLD_BLUE, PALETTE_TEAL, PALETTE_TEAL_HI } from '../_host/palette'
 import type { Frame, SceneProps } from '../_host/types'
 import s from './scene.module.css'
+import { useCopy } from '../_host/copy'
+import { COPY } from './copy'
 
 /* ════════════════════════════════════════════════════════════════
    SCENE 09 · 해결 — THE BRIDGE  (36-bridge-experts.html 이식)
@@ -207,7 +209,7 @@ function drawNode(g: CanvasRenderingContext2D, time: number, beat: number, cx: n
   g.shadowBlur = 0
 }
 
-function drawLabels(g: CanvasRenderingContext2D, time: number, cx: number, cy: number, a: number, h: number) {
+function drawLabels(g: CanvasRenderingContext2D, time: number, cx: number, cy: number, a: number, h: number, labels: { mfg: string; digital: string }) {
   const breath = 0.5 + 0.5 * Math.sin(time * 0.9)
   const lx = cx - a * 0.96
   const rx = cx + a * 0.96
@@ -219,21 +221,15 @@ function drawLabels(g: CanvasRenderingContext2D, time: number, cx: number, cy: n
   g.fillStyle = rgba(WARM, 0.7 + 0.2 * breath)
   g.shadowColor = rgba(WARM, 0.4)
   g.shadowBlur = 10
-  g.fillText('제조', lx, ly - 9)
+  g.fillText(labels.mfg, lx, ly + 5)
   g.shadowBlur = 0
-  g.font = "500 9px 'JetBrains Mono', 'Pretendard Variable', monospace"
-  g.fillStyle = rgba(WARM, 0.45)
-  g.fillText('MANUFACTURING', lx, ly + 8)
 
   g.font = "700 14px 'JetBrains Mono', 'Pretendard Variable', monospace"
   g.fillStyle = rgba(COLD, 0.7 + 0.2 * (1 - breath))
   g.shadowColor = rgba(COLD, 0.4)
   g.shadowBlur = 10
-  g.fillText('디지털', rx, ry - 9)
+  g.fillText(labels.digital, rx, ry + 5)
   g.shadowBlur = 0
-  g.font = "500 9px 'JetBrains Mono', 'Pretendard Variable', monospace"
-  g.fillStyle = rgba(COLD, 0.45)
-  g.fillText('DIGITAL', rx, ry + 8)
   g.restore()
 }
 
@@ -252,8 +248,18 @@ function drawAxis(g: CanvasRenderingContext2D, beat: number, cx: number, cy: num
   g.restore()
 }
 
-export default function Scene({ running = true, locale = 'ko', onReady }: SceneProps) {
-  const english = locale === 'en'
+/** '[m|제조]를 …' → 강조 조각마다 span */
+function marked(src: string) {
+  const parts = src.split(/\[(\w+)\|([^\]]*)\]/)
+  return parts.map((part, i) => {
+    if (i % 3 === 0) return part
+    if (i % 3 === 1) return null
+    return <span key={i} className={s[parts[i - 1]]}>{part}</span>
+  })
+}
+
+export default function Scene({ running = true, locale, onReady }: SceneProps) {
+  const copy = useCopy(COPY, locale)
   const timeOffset = useRef<number | null>(null)
 
   useSceneReady(onReady)
@@ -279,7 +285,7 @@ export default function Scene({ running = true, locale = 'ko', onReady }: SceneP
     drawChevrons(g, time, CX, CY, A, YS)
     drawParticles(g, time, CX, CY, A, YS)
     drawNode(g, time, beat, CX, CY, A)
-    drawLabels(g, time, CX, CY, A, H)
+    drawLabels(g, time, CX, CY, A, H, copy)
   }, { running })
 
   return (
@@ -301,34 +307,15 @@ export default function Scene({ running = true, locale = 'ko', onReady }: SceneP
     >
       <canvas ref={ref} className={s.scene} />
 
-      <div className={`${s.eyebrow} ${s.kr}`}>
-        <b>SCENE 09</b> · {english ? 'SOLUTION' : '해결'} — THE BRIDGE
-      </div>
-      <div className={`${s.frame} ${s.bl}`}>{english ? 'MANUFACTURING ∞ DIGITAL' : '제조 ∞ 디지털'}</div>
-      <div className={`${s.frame} ${s.br}`}>ONE MIND · {english ? 'CROSS-FUNCTIONAL' : '양손잡이'}</div>
-
-      <div className={s.kicker}>
-        <span className={s.dot} />
-        <span className={`${s.cv} ${s.kr}`}>{english ? 'One person who understands both directions' : '양방향으로 이해하는 한 사람'}</span>
-      </div>
-
       <div className={s.hero}>
         <div className={`${s.line} ${s.kr} ${s.line1}`}>
-          {english ? <><span className={s.m}>Manufacturing</span>{' '}<span className={s.x}>expert</span> who understands <span className={s.d}>digital</span></> : <><span className={s.m}>제조</span>를 이해하는 <span className={s.d}>디지털</span>{' '}<span className={s.x}>전문가</span></>}<span className={s.dot}>.</span>
+          {marked(copy.line1)}<span className={s.dot}>.</span>
         </div>
         <div className={`${s.line} ${s.kr} ${s.line2}`}>
-          {english ? <><span className={s.lead}>And</span>{' '}<span className={s.d}>digital</span>{' '}<span className={s.x}>expert</span> who understands <span className={s.m}>manufacturing</span></> : <><span className={s.lead}>그리고</span> <span className={s.d}>디지털</span>을 이해하는{' '}<span className={s.m}>제조</span> <span className={s.x}>전문가</span></>}<span className={s.dot}>.</span>
+          {marked(copy.line2)}<span className={s.dot}>.</span>
         </div>
       </div>
       <div className={s.seam}>⟷</div>
-
-      <div className={s.footer}>
-        <span className={s.w}>{english ? 'Manufacturing' : '제조'}</span>
-        <span className={s.arr}>⟷</span>
-        <span className={s.c}>{english ? 'Digital' : '디지털'}</span>
-        <span className={s.sep}>·</span>
-        <span className={s.one}>ONE EXPERT · {english ? 'One person' : '한 사람'}</span>
-      </div>
 
     </SceneHost>
   )

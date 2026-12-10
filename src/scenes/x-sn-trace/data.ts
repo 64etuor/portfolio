@@ -1,6 +1,4 @@
-import type { Locale } from '@/i18n/content'
-
-// 공정 추적성(S/N genealogy) 씬 — 사실·라벨·타이밍.
+// 공정 추적성(S/N genealogy) 씬 — 수치 · 타이밍(글자는 copy.ts).
 // 사실 출처: content/projects/traceability.ts, content/profile.ts (traceability-2403).
 // 그래프 노드 수·LOT/SN 번호는 시각 텍스처일 뿐 성과 수치가 아니다.
 
@@ -42,53 +40,3 @@ export const DECOR = {
   lot: 'LOT-0417',
   unreg: 'SN-2405-1132',
 }
-
-export interface HudText {
-  kicker: string
-  title: string
-  layers: [string, string, string, string]
-  defect: string
-  lotFound: string
-  rangeUnknown: string
-  rangeKnown: string
-  gate: string
-  gateSub: string
-  steps: [string, string, string]
-  award: string
-  awardSub: string
-  stack: string
-}
-
-const KO: HudText = {
-  kicker: 'SOLAREDGE KOREA · 2024.03–06',
-  title: '공정 추적성 관리',
-  layers: ['원자재 LOT', '서브 조립', '상위 공정 조립', '출하 제품 S/N'],
-  defect: '필드 원자재 불량',
-  lotFound: '원인 LOT 역추적',
-  rangeUnknown: '영향 범위 ?',
-  rangeKnown: '영향 S/N 특정',
-  gate: '미등록 제품',
-  gateSub: '상위 공정 투입 차단',
-  steps: ['수기 S/N → 리스크 범위 측정 불가', 'S/N 추적 → 영향 범위 특정', '미등록 제품 상위 공정 차단'],
-  award: '2024 Core Value Award',
-  awardSub: '필드 원자재 불량 재발 방지',
-  stack: 'Power Apps · Power BI · Power Automate',
-}
-
-const EN: HudText = {
-  kicker: 'SOLAREDGE KOREA · 2024.03–06',
-  title: 'Process Traceability',
-  layers: ['RAW LOT', 'SUB-ASSY', 'UPPER ASSY', 'SHIPPED S/N'],
-  defect: 'FIELD DEFECT · raw material',
-  lotFound: 'root LOT traced back',
-  rangeUnknown: 'affected range ?',
-  rangeKnown: 'affected S/N set',
-  gate: 'UNREGISTERED',
-  gateSub: 'blocked at upper process',
-  steps: ['Manual S/N → risk range unmeasurable', 'S/N trace → affected range pinpointed', 'Unregistered units blocked at upper process'],
-  award: '2024 Core Value Award',
-  awardSub: 'field defect recurrence prevention',
-  stack: 'Power Apps · Power BI · Power Automate',
-}
-
-export const hudText = (locale: Locale | undefined): HudText => (locale === 'en' ? EN : KO)

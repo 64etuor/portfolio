@@ -1,6 +1,14 @@
 // db-architecture.html 이식 — 큰 상수 데이터 분리.
 // 원본 <script> 의 MODELS / CDC 이벤트 / FLOW / 상태머신 / 재귀 트리 상수.
-// 수치·카피·구조 원본과 동일. (실용적 포팅)
+// 수치·구조 원본과 동일. 화면 글자(한글 DDL 주석 · 라벨)는 copy.ts 의 쌍을 가리킨다 — runtime 이 마운트 때 resolveCopy 로 푼다.
+
+import type { L } from '../_host/copy'
+import { COPY } from './copy'
+
+const M = COPY.ddlMes
+const E = COPY.ddlEbom
+const F = COPY.flow
+const SE = COPY.sm.edges
 
 /* ---------- 타입 ---------- */
 interface ColDef {
@@ -10,7 +18,7 @@ interface ColDef {
   fk?: string
   nn?: number
 }
-export type DdlRow = [string, string] // [cls, line]
+export type DdlRow = [string, string | L] // [cls, line]
 interface TableDef {
   name: string
   x: number
@@ -21,11 +29,9 @@ interface TableDef {
 }
 type RelDef = [string, string, string, string, string] // [tblA, colA, tblB, colB, card]
 export interface ModelDef {
-  label: string
-  desc: string
-  engine: string
+  label: L
+  engine: L
   enginePill: string
-  caption: string
   tables: TableDef[]
   rels: RelDef[]
   defaultTable: string
@@ -36,12 +42,9 @@ export interface ModelDef {
    ============================================================ */
 export const MODELS: Record<string, ModelDef> = {
   mes: {
-    label: 'MES 공정 데이터 관리 스키마',
-    desc: '공정·BOM·S/N·자재·검사 정규화',
-    engine: 'PostgreSQL · 정규화 MES 스키마',
+    label: COPY.models.mes.label,
+    engine: COPY.models.mes.engine,
     enginePill: 'PostgreSQL engine',
-    caption:
-      '엑셀 파편화 → PostgreSQL 기반 **정규화 관계형 DB**. {tableCount}개 테이블로 작업지시·공정실적·BOM·S/N 계보·자재 lot·검사 이력을 분리하고, 1NF/2NF/3NF, PK/FK, partial index, `WITH RECURSIVE` 전개 쿼리까지 일관되게 설계.',
     tables: [
       {
         name: 'customer',
@@ -54,14 +57,14 @@ export const MODELS: Record<string, ModelDef> = {
           { n: 'region', t: 'TEXT' },
         ],
         ddl: [
-          ['com', '-- 고객사 마스터 (customer_key: 001 = Pacific Energy, 007 = ACE Power 등)'],
-          ['com', '-- 3NF: customer_name을 prod_raw에서 분리 — 부분 함수 종속 제거'],
+          ['com', M.customer.head],
+          ['com', M.customer.nf],
           ['sql', 'CREATE TABLE customer ('],
           ['sql', "  customer_key  TEXT PRIMARY KEY,  -- '001','007','009'..."],
           ['sql', '  customer_name TEXT NOT NULL,'],
-          ['sql', '  region        TEXT               -- 글로벌 거래처'],
+          ['sql', M.customer.region],
           ['sql', ');'],
-          ['com', '-- 실 데이터 예시: 001=Pacific Energy, 007=ACE Power Engineering, 009=ABB s.r.o.'],
+          ['com', M.customer.sample],
         ],
       },
       {
@@ -78,8 +81,8 @@ export const MODELS: Record<string, ModelDef> = {
           { n: 'version', t: 'INT', nn: 1 },
         ],
         ddl: [
-          ['com', '-- 제품 마스터 (product_key: MM001~MM010, SR001~SR005, SC001~SC004 등)'],
-          ['com', '-- EBOM 버전별 분리: 논산 Cell(Ver.1) / 음성 Cell(Ver.2) 등'],
+          ['com', M.productMaster.head],
+          ['com', M.productMaster.ver],
           ['sql', 'CREATE TABLE product_master ('],
           ['sql', "  product_key  TEXT PRIMARY KEY,    -- 'MM001','MM002',..."],
           ['sql', "  product_no   TEXT NOT NULL UNIQUE, -- 'KMD255166E222F1'"],
@@ -89,7 +92,7 @@ export const MODELS: Record<string, ModelDef> = {
           ['sql', "  type         TEXT NOT NULL,        -- 'ESS_MD','UPS_MD','ESS_Rack'..."],
           ['sql', '  version      INT  NOT NULL DEFAULT 1'],
           ['sql', ');'],
-          ['com', '-- 복합 인덱스: 라인·타입 기준 필터'],
+          ['com', M.productMaster.idx],
           ['sql', 'CREATE INDEX idx_pm_line_type ON product_master(line, type);'],
         ],
       },
@@ -106,8 +109,8 @@ export const MODELS: Record<string, ModelDef> = {
           { n: 'created_date', t: 'DATE' },
         ],
         ddl: [
-          ['com', '-- 수주(P/O) 헤더 — prod_raw의 P/ONo 컬럼 정규화'],
-          ['com', '-- 예: 23P30073=충주호 소방정, 23P30027=RED project'],
+          ['com', M.purchaseOrder.head],
+          ['com', M.purchaseOrder.ex],
           ['sql', 'CREATE TABLE purchase_order ('],
           ['sql', "  po_no        TEXT PRIMARY KEY,     -- '23P30073','23P30027'"],
           ['sql', '  customer_key TEXT NOT NULL REFERENCES customer(customer_key),'],
@@ -115,7 +118,7 @@ export const MODELS: Record<string, ModelDef> = {
           ['sql', '  po_qty       INT  NOT NULL CHECK (po_qty > 0),'],
           ['sql', '  created_date DATE'],
           ['sql', ');'],
-          ['com', '-- 고객사별 수주 조회'],
+          ['com', M.purchaseOrder.idx],
           ['sql', 'CREATE INDEX idx_po_customer ON purchase_order(customer_key);'],
         ],
       },
@@ -135,8 +138,8 @@ export const MODELS: Record<string, ModelDef> = {
           { n: 'opened_at', t: 'DATE', nn: 1 },
         ],
         ddl: [
-          ['com', '-- 작업지시(W/O) — prod_raw의 W/ONo 컬럼 정규화'],
-          ['com', '-- 예: 23P30073KMDL2 → PO 23P30073, 제품 KMD255151E220L2'],
+          ['com', M.workOrder.head],
+          ['com', M.workOrder.ex],
           ['sql', 'CREATE TABLE work_order ('],
           ['sql', "  wo_no        TEXT PRIMARY KEY,     -- '23P30073KMDL2'"],
           ['sql', '  po_no        TEXT NOT NULL REFERENCES purchase_order(po_no),'],
@@ -148,7 +151,7 @@ export const MODELS: Record<string, ModelDef> = {
           ['sql', "               CHECK (status IN ('OPEN','IN_PROGRESS','COMPLETED','HOLD')),"],
           ['sql', '  opened_at    DATE NOT NULL DEFAULT CURRENT_DATE'],
           ['sql', ');'],
-          ['com', '-- W/O별 누적 실적 조회'],
+          ['com', M.workOrder.idx],
           ['sql', 'CREATE INDEX idx_wo_po ON work_order(po_no);'],
         ],
       },
@@ -169,22 +172,22 @@ export const MODELS: Record<string, ModelDef> = {
           { n: 'lost_desc', t: 'TEXT' },
         ],
         ddl: [
-          ['com', '-- 공정별 생산실적 (prod_raw 원본 — 정규화 후 팩트 테이블)'],
-          ['com', '-- 공정: Cell검사 / Module적층 / Module조립 / ELT / 포장 등'],
+          ['com', M.productionResult.head],
+          ['com', M.productionResult.procs],
           ['sql', 'CREATE TABLE production_result ('],
           ['sql', '  id          BIGSERIAL PRIMARY KEY,'],
           ['sql', '  wo_no       TEXT NOT NULL REFERENCES work_order(wo_no),'],
           ['sql', '  prod_date   DATE NOT NULL,'],
-          ['sql', "  shift       TEXT NOT NULL CHECK (shift IN ('주간','야간')),"],
-          ['sql', "  process     TEXT NOT NULL,  -- 'Cell검사','Module적층','포장'..."],
+          ['sql', M.productionResult.shift],
+          ['sql', M.productionResult.process],
           ['sql', '  prod_qty    INT  NOT NULL CHECK (prod_qty >= 0),'],
-          ['sql', '  input_mh    INT  NOT NULL CHECK (input_mh >= 0),  -- 투입 공수(분)'],
-          ['sql', '  lost_mh     INT,                                  -- 손실 공수(분)'],
-          ['sql', '  lost_desc   TEXT                                   -- 손실 사유'],
+          ['sql', M.productionResult.inputMh],
+          ['sql', M.productionResult.lostMh],
+          ['sql', M.productionResult.lostDesc],
           ['sql', ');'],
-          ['com', '-- 일자별 W/O별 집계 인덱스'],
+          ['com', M.productionResult.idx],
           ['sql', 'CREATE INDEX idx_pr_date_wo ON production_result(prod_date, wo_no);'],
-          ['com', '-- BIGSERIAL PK: UNIQUE 제약 중복 차단 대체'],
+          ['com', M.productionResult.pk],
         ],
       },
       {
@@ -203,19 +206,19 @@ export const MODELS: Record<string, ModelDef> = {
           { n: 'material_min', t: 'INT' },
         ],
         ddl: [
-          ['com', '-- 일별 인원·공수 원장 (att_raw 정규화 — 3NF)'],
-          ['com', '-- 직접직/연장/휴게/계획정지/자재관리 분 단위 기록'],
+          ['com', M.attendanceRaw.head],
+          ['com', M.attendanceRaw.cols],
           ['sql', 'CREATE TABLE attendance_raw ('],
           ['sql', '  id               BIGSERIAL PRIMARY KEY,'],
           ['sql', '  rec_date         DATE NOT NULL,'],
           ['sql', "  line             TEXT NOT NULL,  -- 'MD','SYS'"],
-          ['sql', '  direct_cnt       INT  NOT NULL,  -- 직접직 인원수'],
-          ['sql', '  overtime_min     INT,            -- 연장(분)'],
-          ['sql', '  break_min        INT,            -- 휴게시간(분)'],
-          ['sql', '  planned_stop_min INT,            -- 계획정지(분)'],
-          ['sql', '  material_min     INT             -- 자재관리(분)'],
+          ['sql', M.attendanceRaw.direct],
+          ['sql', M.attendanceRaw.overtime],
+          ['sql', M.attendanceRaw.brk],
+          ['sql', M.attendanceRaw.stop],
+          ['sql', M.attendanceRaw.material],
           ['sql', ');'],
-          ['com', '-- 라인·날짜 복합 인덱스 (Power BI 집계 가속)'],
+          ['com', M.attendanceRaw.idx],
           ['sql', 'CREATE UNIQUE INDEX idx_att_date_line ON attendance_raw(rec_date, line);'],
         ],
       },
@@ -235,8 +238,8 @@ export const MODELS: Record<string, ModelDef> = {
           { n: 'rework_flag', t: 'BOOLEAN', nn: 1 },
         ],
         ddl: [
-          ['com', '-- 불량 이력 (공정별 불량 S/N 및 유형 기록)'],
-          ['com', '-- S/N 기반 추적성: 필드 원자재 불량 리스크 범위 측정 가능'],
+          ['com', M.defectHistory.head],
+          ['com', M.defectHistory.trace],
           ['sql', 'CREATE TABLE defect_history ('],
           ['sql', '  id          BIGSERIAL PRIMARY KEY,'],
           ['sql', '  wo_no       TEXT    NOT NULL REFERENCES work_order(wo_no),'],
@@ -244,10 +247,10 @@ export const MODELS: Record<string, ModelDef> = {
           ['sql', '  process     TEXT    NOT NULL,'],
           ['sql', '  defect_code TEXT    NOT NULL REFERENCES defect_code(code),'],
           ['sql', '  defect_qty  INT     NOT NULL CHECK (defect_qty > 0),'],
-          ['sql', '  sn          TEXT,              -- 시리얼 번호 (추적성)'],
+          ['sql', M.defectHistory.sn],
           ['sql', '  rework_flag BOOLEAN NOT NULL DEFAULT FALSE'],
           ['sql', ');'],
-          ['com', '-- S/N 조회: 이력 추적 인덱스'],
+          ['com', M.defectHistory.idx],
           ['sql', 'CREATE INDEX idx_dh_sn ON defect_history(sn) WHERE sn IS NOT NULL;'],
         ],
       },
@@ -263,12 +266,12 @@ export const MODELS: Record<string, ModelDef> = {
           { n: 'severity', t: 'TEXT', nn: 1 },
         ],
         ddl: [
-          ['com', '-- 불량 유형 코드 마스터 (2NF: defect_history에서 분리)'],
-          ['com', '-- 예: DC01=Cell 극성 불량, DA01=외관 스크래치, DV01=전압 이상'],
+          ['com', M.defectCode.head],
+          ['com', M.defectCode.ex],
           ['sql', 'CREATE TABLE defect_code ('],
           ['sql', "  code        TEXT PRIMARY KEY,  -- 'DC01','DA01','DV01'..."],
           ['sql', '  description TEXT NOT NULL,'],
-          ['sql', '  process     TEXT NOT NULL,     -- 해당 공정명'],
+          ['sql', M.defectCode.process],
           ['sql', "  severity    TEXT NOT NULL DEFAULT 'MINOR'"],
           ['sql', "               CHECK (severity IN ('CRITICAL','MAJOR','MINOR'))"],
           ['sql', ');'],
@@ -289,18 +292,18 @@ export const MODELS: Record<string, ModelDef> = {
           { n: 'inspector', t: 'TEXT' },
         ],
         ddl: [
-          ['com', '-- 검사 실적 (공정별 검사 결과 — Cell검사 / ELT 등)'],
-          ['com', '-- SN 기반 상위 공정 경로 검증: 미등록 제품 투입 차단'],
+          ['com', M.inspectionResult.head],
+          ['com', M.inspectionResult.route],
           ['sql', 'CREATE TABLE inspection_result ('],
           ['sql', '  id              BIGSERIAL PRIMARY KEY,'],
           ['sql', '  wo_no           TEXT NOT NULL REFERENCES work_order(wo_no),'],
-          ['sql', '  sn              TEXT NOT NULL,  -- 부품/제품 시리얼 번호'],
-          ['sql', "  process         TEXT NOT NULL,  -- 'OCV/IR','ELT','포장'..."],
+          ['sql', M.inspectionResult.sn],
+          ['sql', M.inspectionResult.process],
           ['sql', '  inspection_date DATE NOT NULL,'],
           ['sql', "  result          TEXT NOT NULL CHECK (result IN ('PASS','FAIL','REWORK')),"],
-          ['sql', '  inspector       TEXT            -- 작업자명'],
+          ['sql', M.inspectionResult.inspector],
           ['sql', ');'],
-          ['com', '-- S/N × 공정 복합 인덱스 (경로 검증 쿼리)'],
+          ['com', M.inspectionResult.idx],
           ['sql', 'CREATE INDEX idx_ir_sn_process ON inspection_result(sn, process);'],
         ],
       },
@@ -317,8 +320,8 @@ export const MODELS: Record<string, ModelDef> = {
           { n: 'created_at', t: 'DATE', nn: 1 },
         ],
         ddl: [
-          ['com', '-- BOM 헤더 (EBOM / MBOM 분리 관리)'],
-          ['com', '-- EBOM: Engineering BOM, MBOM: Manufacturing BOM (PostgreSQL 변환 함수 출력)'],
+          ['com', M.bomHeader.head],
+          ['com', M.bomHeader.types],
           ['sql', 'CREATE TABLE bom_header ('],
           ['sql', '  bom_id      BIGSERIAL PRIMARY KEY,'],
           ['sql', '  product_key TEXT NOT NULL REFERENCES product_master(product_key),'],
@@ -326,7 +329,7 @@ export const MODELS: Record<string, ModelDef> = {
           ['sql', '  version     INT  NOT NULL DEFAULT 1,'],
           ['sql', '  created_at  DATE NOT NULL DEFAULT CURRENT_DATE'],
           ['sql', ');'],
-          ['com', '-- 제품·타입 복합 인덱스'],
+          ['com', M.bomHeader.idx],
           ['sql', 'CREATE INDEX idx_bom_prod_type ON bom_header(product_key, bom_type);'],
         ],
       },
@@ -345,22 +348,22 @@ export const MODELS: Record<string, ModelDef> = {
           { n: 'make_buy', t: 'TEXT', nn: 1 },
         ],
         ddl: [
-          ['com', '-- BOM 라인 (자기참조 계층 — 다단계 BOM 전개)'],
-          ['com', '-- PostgreSQL 재귀 CTE 전개 알고리즘: levels(n) = levels(n-1) * qty_per'],
+          ['com', M.bomLine.head],
+          ['com', M.bomLine.algo],
           ['com', '-- make_buy: E=Engineering, EP=Purchased, SC=Sub-Contract'],
           ['sql', 'CREATE TABLE bom_line ('],
           ['sql', '  id             BIGSERIAL PRIMARY KEY,'],
           ['sql', '  bom_id         BIGINT  NOT NULL REFERENCES bom_header(bom_id),'],
-          ['sql', '  parent_id      BIGINT  REFERENCES bom_line(id),  -- NULL = 최상위'],
+          ['sql', M.bomLine.parent],
           ['sql', '  component_no   TEXT    NOT NULL,'],
           ['sql', '  component_name TEXT    NOT NULL,'],
           ['sql', '  qty_per        DECIMAL NOT NULL CHECK (qty_per > 0),'],
           ['sql', '  make_buy       TEXT    NOT NULL'],
           ['sql', "               CHECK (make_buy IN ('E','EP','SC'))"],
           ['sql', ');'],
-          ['com', '-- WITH RECURSIVE BOM 전개: parent_id 인덱스'],
+          ['com', M.bomLine.idxParent],
           ['sql', 'CREATE INDEX idx_bl_parent ON bom_line(parent_id, id);'],
-          ['com', '-- 루트 부품 partial index'],
+          ['com', M.bomLine.idxRoot],
           ['sql', 'CREATE INDEX idx_bl_root ON bom_line(bom_id) WHERE parent_id IS NULL;'],
         ],
       },
@@ -377,7 +380,7 @@ export const MODELS: Record<string, ModelDef> = {
           { n: 'qc_required', t: 'BOOLEAN', nn: 1 },
         ],
         ddl: [
-          ['com', '-- 공정 마스터: 공정명을 팩트 테이블에서 분리해 명칭 드리프트 차단'],
+          ['com', M.processMaster],
           ['sql', 'CREATE TABLE process_master ('],
           ['sql', "  process_code TEXT PRIMARY KEY,  -- 'CELL_OCV','MOD_STACK','ELT','PACK'"],
           ['sql', '  process_name TEXT    NOT NULL,'],
@@ -403,7 +406,7 @@ export const MODELS: Record<string, ModelDef> = {
           { n: 'active', t: 'BOOLEAN', nn: 1 },
         ],
         ddl: [
-          ['com', '-- 제품별 표준 라우팅. 작업지시는 이 라우팅으로 공정 순서를 검증'],
+          ['com', M.routingStep],
           ['sql', 'CREATE TABLE routing_step ('],
           ['sql', '  routing_id    BIGSERIAL PRIMARY KEY,'],
           ['sql', '  product_key   TEXT NOT NULL REFERENCES product_master(product_key),'],
@@ -430,7 +433,7 @@ export const MODELS: Record<string, ModelDef> = {
           { n: 'active', t: 'BOOLEAN', nn: 1 },
         ],
         ddl: [
-          ['com', '-- 작업장/스테이션 마스터: 설비와 실적의 공정 귀속 기준'],
+          ['com', M.operationStation],
           ['sql', 'CREATE TABLE operation_station ('],
           ['sql', "  station_id         TEXT PRIMARY KEY,  -- 'MD-ELT-01'"],
           ['sql', '  process_code       TEXT NOT NULL REFERENCES process_master(process_code),'],
@@ -457,7 +460,7 @@ export const MODELS: Record<string, ModelDef> = {
           { n: 'installed_at', t: 'DATE' },
         ],
         ddl: [
-          ['com', '-- 자체개발 MES 연동 설비. OPC UA node/tag로 공정 데이터를 수집'],
+          ['com', M.equipment],
           ['sql', 'CREATE TABLE equipment ('],
           ['sql', '  equipment_id   TEXT PRIMARY KEY,'],
           ['sql', '  station_id     TEXT NOT NULL REFERENCES operation_station(station_id),'],
@@ -484,7 +487,7 @@ export const MODELS: Record<string, ModelDef> = {
           { n: 'active', t: 'BOOLEAN', nn: 1 },
         ],
         ddl: [
-          ['com', '-- 작업자 마스터: 실적·검사·재작업 기록의 책임 주체'],
+          ['com', M.operator],
           ['sql', 'CREATE TABLE operator ('],
           ['sql', '  operator_id   TEXT PRIMARY KEY,'],
           ['sql', '  operator_name TEXT NOT NULL,'],
@@ -508,7 +511,7 @@ export const MODELS: Record<string, ModelDef> = {
           { n: 'active', t: 'BOOLEAN', nn: 1 },
         ],
         ddl: [
-          ['com', '-- 공급사 마스터: 자재 lot 추적과 불량 리스크 역추적의 기준'],
+          ['com', M.supplier],
           ['sql', 'CREATE TABLE supplier ('],
           ['sql', '  supplier_id   TEXT PRIMARY KEY,'],
           ['sql', '  supplier_name TEXT NOT NULL,'],
@@ -533,7 +536,7 @@ export const MODELS: Record<string, ModelDef> = {
           { n: 'supplier_id', t: 'TEXT', fk: 'supplier' },
         ],
         ddl: [
-          ['com', '-- 자재 마스터: BOM component_no와 구매/재고 속성을 분리'],
+          ['com', M.materialMaster],
           ['sql', 'CREATE TABLE material_master ('],
           ['sql', '  material_no   TEXT PRIMARY KEY,'],
           ['sql', '  material_name TEXT NOT NULL,'],
@@ -562,7 +565,7 @@ export const MODELS: Record<string, ModelDef> = {
           { n: 'expire_at', t: 'DATE' },
         ],
         ddl: [
-          ['com', '-- 입고 lot 원장: 자재 불량 발생 시 사용 W/O와 S/N 범위를 역추적'],
+          ['com', M.inventoryLot],
           ['sql', 'CREATE TABLE inventory_lot ('],
           ['sql', '  lot_no        TEXT PRIMARY KEY,'],
           ['sql', '  material_no   TEXT NOT NULL REFERENCES material_master(material_no),'],
@@ -592,7 +595,7 @@ export const MODELS: Record<string, ModelDef> = {
           { n: 'issue_reason', t: 'TEXT', nn: 1 },
         ],
         ddl: [
-          ['com', '-- W/O별 자재 투입. S/N genealogy와 lot 리스크 범위 계산의 연결 테이블'],
+          ['com', M.materialIssue],
           ['sql', 'CREATE TABLE material_issue ('],
           ['sql', '  issue_id     BIGSERIAL PRIMARY KEY,'],
           ['sql', '  wo_no        TEXT NOT NULL REFERENCES work_order(wo_no),'],
@@ -622,7 +625,7 @@ export const MODELS: Record<string, ModelDef> = {
           { n: 'closed_at', t: 'TIMESTAMPTZ' },
         ],
         ddl: [
-          ['com', '-- 계층형 S/N 바코드 원장: Cell → Module → Rack/Pack 추적'],
+          ['com', M.serialUnit],
           ['sql', 'CREATE TABLE serial_unit ('],
           ['sql', '  sn              TEXT PRIMARY KEY,'],
           ['sql', '  wo_no           TEXT NOT NULL REFERENCES work_order(wo_no),'],
@@ -650,7 +653,7 @@ export const MODELS: Record<string, ModelDef> = {
           { n: 'station_id', t: 'TEXT', fk: 'operation_station', nn: 1 },
         ],
         ddl: [
-          ['com', '-- S/N 계보: 완제품에서 하위 모듈·자재 lot까지 내려가는 추적 경로'],
+          ['com', M.serialGenealogy],
           ['sql', 'CREATE TABLE serial_genealogy ('],
           ['sql', '  parent_sn    TEXT NOT NULL REFERENCES serial_unit(sn),'],
           ['sql', '  child_sn     TEXT NOT NULL REFERENCES serial_unit(sn),'],
@@ -681,7 +684,7 @@ export const MODELS: Record<string, ModelDef> = {
           { n: 'judgement', t: 'TEXT', nn: 1 },
         ],
         ddl: [
-          ['com', '-- 검사 측정값: OCV/IR/ELT 등 수치 데이터를 result 헤더에서 분리'],
+          ['com', M.qualityMeasurement],
           ['sql', 'CREATE TABLE quality_measurement ('],
           ['sql', '  measurement_id BIGSERIAL PRIMARY KEY,'],
           ['sql', '  inspection_id  BIGINT NOT NULL REFERENCES inspection_result(id),'],
@@ -712,7 +715,7 @@ export const MODELS: Record<string, ModelDef> = {
           { n: 'result', t: 'TEXT', nn: 1 },
         ],
         ddl: [
-          ['com', '-- 재작업 조치 이력: 불량 발생-조치-재검사 사이클을 별도 엔티티로 관리'],
+          ['com', M.reworkAction],
           ['sql', 'CREATE TABLE rework_action ('],
           ['sql', '  rework_id    BIGSERIAL PRIMARY KEY,'],
           ['sql', '  defect_id    BIGINT NOT NULL REFERENCES defect_history(id),'],
@@ -741,7 +744,7 @@ export const MODELS: Record<string, ModelDef> = {
           { n: 'created_at', t: 'TIMESTAMPTZ', nn: 1 },
         ],
         ddl: [
-          ['com', '-- 출하 헤더: 고객/P.O. 단위 출하 상태 관리'],
+          ['com', M.shipment],
           ['sql', 'CREATE TABLE shipment ('],
           ['sql', '  shipment_id  BIGSERIAL PRIMARY KEY,'],
           ['sql', '  po_no        TEXT NOT NULL REFERENCES purchase_order(po_no),'],
@@ -767,7 +770,7 @@ export const MODELS: Record<string, ModelDef> = {
           { n: 'container_no', t: 'TEXT' },
         ],
         ddl: [
-          ['com', '-- 출하 S/N 라인: 출고 후 필드 클레임에서 제조/자재 이력까지 역추적'],
+          ['com', M.shipmentSerial],
           ['sql', 'CREATE TABLE shipment_serial ('],
           ['sql', '  shipment_id      BIGINT NOT NULL REFERENCES shipment(shipment_id),'],
           ['sql', '  sn               TEXT NOT NULL REFERENCES serial_unit(sn),'],
@@ -826,12 +829,9 @@ export const MODELS: Record<string, ModelDef> = {
   },
 
   ebom: {
-    label: 'EBOM→MBOM 변환 엔진 스키마',
-    desc: 'PostgreSQL CTE · BOM 다단계 전개 · Make/Buy 분류',
-    engine: 'PostgreSQL · BOM 정규화 스키마',
+    label: COPY.models.ebom.label,
+    engine: COPY.models.ebom.engine,
     enginePill: 'PostgreSQL engine',
-    caption:
-      'PostgreSQL `WITH RECURSIVE`로 구현한 EBOM→MBOM 변환 모델. {tableCount}개 테이블로 제품·BOM 헤더·계층 라인·부품 마스터·변환 이력을 분리하고, 다단계 BOM 전개 `levels(n) = levels(n-1) × qty`, Make/Buy 분류(E / EP / SC), UNIQUE·partial index로 무결성 확보.',
     tables: [
       {
         name: 'product_master',
@@ -847,7 +847,7 @@ export const MODELS: Record<string, ModelDef> = {
           { n: 'version', t: 'INT', nn: 1 },
         ],
         ddl: [
-          ['com', '-- 제품 마스터 (EBOM 변환 대상 제품 목록)'],
+          ['com', E.productMaster],
           ['sql', 'CREATE TABLE product_master ('],
           ['sql', "  product_key  TEXT PRIMARY KEY,   -- 'MM001'~'MM010'..."],
           ['sql', '  product_no   TEXT NOT NULL UNIQUE,'],
@@ -871,7 +871,7 @@ export const MODELS: Record<string, ModelDef> = {
           { n: 'created_at', t: 'DATE', nn: 1 },
         ],
         ddl: [
-          ['com', '-- BOM 헤더 (EBOM/MBOM 분리 버전 관리)'],
+          ['com', E.bomHeader],
           ['sql', 'CREATE TABLE bom_header ('],
           ['sql', '  bom_id      BIGSERIAL PRIMARY KEY,'],
           ['sql', '  product_key TEXT NOT NULL REFERENCES product_master(product_key),'],
@@ -896,9 +896,9 @@ export const MODELS: Record<string, ModelDef> = {
           { n: 'make_buy', t: 'TEXT', nn: 1 },
         ],
         ddl: [
-          ['com', '-- BOM 라인 (자기참조 계층 구조)'],
-          ['com', '-- 전개 공식: expanded_qty(n) = expanded_qty(n-1) × qty_per'],
-          ['com', '-- make_buy: E=Engineering(설계), EP=Purchased(구매), SC=Sub-Contract'],
+          ['com', E.bomLine.head],
+          ['com', E.bomLine.formula],
+          ['com', E.bomLine.makeBuy],
           ['sql', 'CREATE TABLE bom_line ('],
           ['sql', '  id             BIGSERIAL PRIMARY KEY,'],
           ['sql', '  bom_id         BIGINT  NOT NULL REFERENCES bom_header(bom_id),'],
@@ -909,7 +909,7 @@ export const MODELS: Record<string, ModelDef> = {
           ['sql', '  make_buy       TEXT    NOT NULL'],
           ['sql', "               CHECK (make_buy IN ('E','EP','SC'))"],
           ['sql', ');'],
-          ['com', '-- WITH RECURSIVE BOM 다단계 전개'],
+          ['com', E.bomLine.rec],
           ['sql', 'WITH RECURSIVE BomExpand AS ('],
           ['sql', '  SELECT id, component_no, qty_per AS expanded_qty, 0 AS depth'],
           ['sql', '  FROM   bom_line WHERE parent_id IS NULL AND bom_id = :bid'],
@@ -936,8 +936,8 @@ export const MODELS: Record<string, ModelDef> = {
           { n: 'spec_json', t: 'TEXT' },
         ],
         ddl: [
-          ['com', '-- 부품 마스터 (3NF: bom_line에서 부품 속성 분리)'],
-          ['com', '-- spec_json: 전압·용량·규격 등 가변 속성'],
+          ['com', E.componentMaster.head],
+          ['com', E.componentMaster.spec],
           ['sql', 'CREATE TABLE component_master ('],
           ['sql', '  component_no   TEXT PRIMARY KEY,'],
           ['sql', '  component_name TEXT NOT NULL,'],
@@ -962,17 +962,17 @@ export const MODELS: Record<string, ModelDef> = {
           { n: 'note', t: 'TEXT' },
         ],
         ddl: [
-          ['com', '-- EBOM→MBOM 변환 이력 로그 (PostgreSQL 변환 함수 실행 기록)'],
+          ['com', E.conversionLog.head],
           ['sql', 'CREATE TABLE bom_conversion_log ('],
           ['sql', '  id           BIGSERIAL PRIMARY KEY,'],
           ['sql', '  src_bom_id   BIGINT NOT NULL REFERENCES bom_header(bom_id),  -- EBOM'],
           ['sql', '  dst_bom_id   BIGINT NOT NULL REFERENCES bom_header(bom_id),  -- MBOM'],
           ['sql', '  converted_at DATE   NOT NULL DEFAULT CURRENT_DATE,'],
-          ['sql', '  converted_by TEXT   NOT NULL,  -- 실행자'],
+          ['sql', E.conversionLog.by],
           ['sql', '  note         TEXT'],
           ['sql', ');'],
-          ['com', '-- 변환 알고리즘: expanded_qty = levels(n-1) * qty_per'],
-          ['com', '-- 중복 방지: UNIQUE(src_bom_id, dst_bom_id, component_no)로 차단'],
+          ['com', E.conversionLog.algo],
+          ['com', E.conversionLog.dup],
         ],
       },
       {
@@ -987,7 +987,7 @@ export const MODELS: Record<string, ModelDef> = {
           { n: 'duplicate_flag', t: 'BOOLEAN', nn: 1 },
         ],
         ddl: [
-          ['com', '-- 중복 부품 검증 테이블 (UNIQUE 제약 위반 후보를 검토 큐로 적재)'],
+          ['com', E.duplicateCheck.head],
           ['com', '-- PostgreSQL: GROUP BY component_no HAVING COUNT(*) > 1'],
           ['sql', 'CREATE TABLE bom_duplicate_check ('],
           ['sql', '  id             BIGSERIAL PRIMARY KEY,'],
@@ -995,7 +995,7 @@ export const MODELS: Record<string, ModelDef> = {
           ['sql', '  component_no   TEXT    NOT NULL,'],
           ['sql', '  duplicate_flag BOOLEAN NOT NULL DEFAULT FALSE'],
           ['sql', ');'],
-          ['com', '-- 중복 조회 partial index'],
+          ['com', E.duplicateCheck.idx],
           ['sql', 'CREATE INDEX idx_dup_flag ON bom_duplicate_check(bom_id)'],
           ['sql', '  WHERE duplicate_flag = TRUE;'],
         ],
@@ -1017,14 +1017,14 @@ export const MODELS: Record<string, ModelDef> = {
 /* ============================================================
    SAMPLE CHANGE EVENT STREAM
    ============================================================ */
-export type CdcEvent = [string, string, string] // [type, table, msg]
+export type CdcEvent = [string, string, string | L] // [type, table, msg]
 
 export const CDC_EVENTS_MES: CdcEvent[] = [
   ['ins', 'work_order', 'INSERT work_order wo_no=<val>23P30027KMDA1</val> status=<val>OPEN</val> plan_qty=280'],
   ['ins', 'serial_unit', 'INSERT serial_unit sn=<val>KMD-MOD-0042</val> serial_level=MODULE current_status=<val>WIP</val>'],
   ['ins', 'material_issue', 'INSERT material_issue wo_no=23P30027KMDA1 lot_no=<val>CELL-L230911</val> issued_qty=46'],
   ['ins', 'serial_genealogy', 'INSERT serial_genealogy parent_sn=<val>KMD-MOD-0042</val> child_sn=KMD-CELL-0042-01'],
-  ['ins', 'production_result', 'INSERT production_result wo_no=23P30027KMDA1 process=<val>Cell검사</val> prod_qty=615 input_mh=590'],
+  ['ins', 'production_result', COPY.cdc.prodResult],
   ['upd', 'work_order', 'UPDATE work_order SET cum_prod_qty=cum_prod_qty+615 WHERE wo_no=23P30027KMDA1'],
   ['ins', 'equipment', 'INSERT equipment equipment_id=<val>MD-ELT-01</val> station_id=MD-ELT status=RUN opcua_node=<val>ns=2;s=MD.ELT01</val>'],
   ['ins', 'inspection_result', 'INSERT inspection_result sn=<val>KMD-0042</val> process=OCV/IR result=<val>PASS</val>'],
@@ -1049,9 +1049,9 @@ export const CDC_EVENTS_EBOM: CdcEvent[] = [
   ['cdc', 'PostgreSQL', 'WITH RECURSIVE: levels(2) = levels(1) × qty_per = 46 × 2 = 92'],
   ['upd', 'bom_header', 'UPDATE bom_header SET version=<val>2</val> bom_type=MBOM WHERE product_key=MM001'],
   ['ins', 'bom_duplicate_check', 'INSERT bom_duplicate_check component_no=BUSBAR-001 duplicate_flag=<val>FALSE</val>'],
-  ['cdc', 'PostgreSQL', 'UNIQUE 검증: component_no=BUSBAR-001 count=1 → OK'],
+  ['cdc', 'PostgreSQL', COPY.cdc.unique],
   ['ins', 'bom_conversion_log', 'INSERT bom_conversion_log src_bom_id=3 dst_bom_id=4 converted_by=mes_job'],
-  ['upd', 'product_master', 'UPDATE product_master SET version=<val>2</val> WHERE product_key=MM001 -- 음성 Cell'],
+  ['upd', 'product_master', COPY.cdc.version],
 ]
 
 /* ============================================================
@@ -1062,21 +1062,20 @@ export interface FlowNode {
   cls: string
   x: number
   y: number
-  t: string
-  s: string
+  t: string | L
+  s: string | L
   ic: string
-  pill?: string
+  pill?: string | L
 }
 export const FLOW_NODES: FlowNode[] = [
-  { id: 'app', cls: 'src', x: 0.07, y: 0.42, t: 'MES 입력 화면', s: '생산실적·불량·공수 입력', ic: '&#9881;' },
-  { id: 'biz', cls: 'src', x: 0.07, y: 0.14, t: '원천 DB 테이블', s: 'work_order, production_result ...', ic: '&#9636;', pill: '정규화 저장' },
-  { id: 'outbox', cls: 'outbox', x: 0.28, y: 0.42, t: 'PostgreSQL', s: '트랜잭션·제약·S/N 계보 저장', ic: '&#10548;', pill: 'ACID' },
-  { id: 'cdc', cls: 'cdc', x: 0.49, y: 0.42, t: 'OPC UA / ETL', s: '설비 태그 수집·정규화 변환', ic: '&#10236;', pill: 'ETL' },
-  { id: 'kafka', cls: 'kafka', x: 0.67, y: 0.42, t: 'Power BI 데이터셋', s: '집계·KPI 모델', ic: '&#8803;', pill: 'SSOT' },
-  { id: 'redis', cls: 'proj', x: 0.88, y: 0.12, t: '생산현황 뷰', s: 'W/O별 실적 대시보드', ic: '&#9670;' },
-  { id: 'es', cls: 'proj', x: 0.88, y: 0.42, t: '불량현황 뷰', s: '공정별 불량·S/N 추적', ic: '&#9670;' },
-  { id: 'bq', cls: 'proj', x: 0.88, y: 0.72, t: 'KPI 뷰', s: '공수·OEE·생산성 분석', ic: '&#9670;' },
-  { id: 'bad', cls: 'bad', x: 0.28, y: 0.8, t: 'x 엑셀 파편화', s: '파일별 분산 관리 - 집계 오류·중복', ic: '&#10007;' },
+  { id: 'app', cls: 'src', x: 0.07, y: 0.42, t: F.app.t, s: F.app.s, ic: '\u2699' },
+  { id: 'biz', cls: 'src', x: 0.07, y: 0.14, t: F.biz.t, s: 'work_order, production_result ...', ic: '\u25A4', pill: F.biz.pill },
+  { id: 'outbox', cls: 'outbox', x: 0.28, y: 0.42, t: 'PostgreSQL', s: F.outbox.s, ic: '\u2934', pill: 'ACID' },
+  { id: 'cdc', cls: 'cdc', x: 0.49, y: 0.42, t: 'OPC UA / ETL', s: F.cdc.s, ic: '\u27FC', pill: 'ETL' },
+  { id: 'kafka', cls: 'kafka', x: 0.67, y: 0.42, t: F.kafka.t, s: F.kafka.s, ic: '\u2263' },
+  { id: 'redis', cls: 'proj', x: 0.88, y: 0.12, t: F.redis.t, s: F.redis.s, ic: '\u25C6' },
+  { id: 'es', cls: 'proj', x: 0.88, y: 0.42, t: F.es.t, s: F.es.s, ic: '\u25C6' },
+  { id: 'bq', cls: 'proj', x: 0.88, y: 0.72, t: F.bq.t, s: F.bq.s, ic: '\u25C6' },
 ]
 export const FLOW_EDGES: [string, string][] = [
   ['app', 'outbox'],
@@ -1107,14 +1106,14 @@ export const SM_STATES: SmState[] = [
 ]
 export const SM_W = 130
 export const SM_H = 46
-export const SM_EDGES: [string, string, string][] = [
-  ['OPEN', 'IN_PROGRESS', '생산 시작'],
-  ['IN_PROGRESS', 'COMPLETED', '목표 달성'],
-  ['COMPLETED', 'CLOSED', '최종 확정'],
-  ['OPEN', 'HOLD', '자재 부족'],
-  ['IN_PROGRESS', 'CANCELLED', 'W/O 취소'],
-  ['HOLD', 'OPEN', '자재 입고&#8634;'],
-  ['CANCELLED', 'OPEN', '재개&#8634;'],
+export const SM_EDGES: [string, string, L][] = [
+  ['OPEN', 'IN_PROGRESS', SE.start],
+  ['IN_PROGRESS', 'COMPLETED', SE.done],
+  ['COMPLETED', 'CLOSED', SE.close],
+  ['OPEN', 'HOLD', SE.short],
+  ['IN_PROGRESS', 'CANCELLED', SE.cancel],
+  ['HOLD', 'OPEN', SE.restock],
+  ['CANCELLED', 'OPEN', SE.resume],
 ]
 export const SM_ORDER = ['OPEN', 'IN_PROGRESS', 'COMPLETED', 'CLOSED']
 
@@ -1122,8 +1121,8 @@ export const SM_ORDER = ['OPEN', 'IN_PROGRESS', 'COMPLETED', 'CLOSED']
    VIEW 3b: RECURSIVE CTE TREE
    ============================================================ */
 export const RECSQL: DdlRow[] = [
-  ['com', '-- BOM 다단계 전개: anchor(루트 부품) + 재귀 멤버'],
-  ['com', '-- 알고리즘: expanded_qty(n) = expanded_qty(n-1) × qty_per'],
+  ['com', COPY.rec.sql.head],
+  ['com', COPY.rec.sql.algo],
   ['sql', 'WITH RECURSIVE BomExpand AS ('],
   ['sql', '  SELECT id, component_no, qty_per AS expanded_qty, 0 AS depth'],
   ['sql', '  FROM   bom_line'],

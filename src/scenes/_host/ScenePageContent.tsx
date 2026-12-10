@@ -1,7 +1,7 @@
 'use client'
 
 import { SITE } from '@content/site'
-import { sceneForLocale } from '@content/i18n/scene-en'
+import { sceneForLocale } from '@/scenes/catalog'
 import { useLocale } from '@/components/LocaleProvider'
 import { hasLabPage, type SceneEntry } from '../catalog'
 import { SceneMount } from './SceneMount'

@@ -21,19 +21,18 @@ import {
   makeKit,
   setOpacity,
 } from './build'
-import { COLOR, CORE, LEGACY, LEGACY_DEF, LINE, PICK_X, PROTO_COLOR, ROLL, STACK, STACKER, STATIONS, SUB, T, type LabelId } from './data'
+import { COLOR, CORE, LEGACY, LEGACY_DEF, LINE, PICK_X, PROTO_COLOR, ROLL, STACKER, STATIONS, SUB, T, type LabelId } from './data'
 import { buildClient, buildDash } from './holo'
 
 /** DOM HUD 핸들 — Scene.tsx 가 ref 콜백으로 채운다. */
 export interface Hud {
   labels: Partial<Record<LabelId, HTMLElement | null>>
-  chips: (HTMLElement | null)[]
   ledger: HTMLElement | null
   mesRow: HTMLElement | null
   head: HTMLElement | null
 }
 
-export const emptyHud = (): Hud => ({ labels: {}, chips: [], ledger: null, mesRow: null, head: null })
+export const emptyHud = (): Hud => ({ labels: {}, ledger: null, mesRow: null, head: null })
 
 const smooth = (x: number) => x * x * (3 - 2 * x)
 const clamp01 = (x: number) => (x < 0 ? 0 : x > 1 ? 1 : x)
@@ -514,10 +513,6 @@ export async function setupMesLine(ctx: ThreeContext, hudRef: { current: Hud }):
       setStyle(hud.mesRow, '--flick', built ? '1' : fl.toFixed(2))
       setStyle(hud.mesRow, '--stamp', easeOutCubic(seg(t, T.built, T.built + 0.35)).toFixed(3))
     }
-    hud.chips.forEach((el, i) => {
-      if (!el) return
-      setData(el, 'on', t >= STACK[i].on ? '1' : '0')
-    })
     if (hud.head) {
       const h = easeOutCubic(seg(t, T.headline[0], T.headline[1]))
       setStyle(hud.head, 'opacity', h.toFixed(3))

@@ -2,16 +2,18 @@
 
 import type React from 'react'
 import { SceneHost } from '../_host/SceneHost'
-import type { PanelState, PidRuntimeRefs } from './types'
+import type { PanelState, PidCopy, PidRuntimeRefs } from './types'
 import s from './scene.module.css'
 
 export interface PidSchemeViewProps extends PidRuntimeRefs {
+  t: PidCopy
   panel: PanelState
   closePanel: () => void
   handleClick: (e: React.MouseEvent<SVGElement | HTMLElement>) => void
 }
 
 export function PidSchemeView({
+  t,
   panel,
   closePanel,
   handleClick,
@@ -48,8 +50,7 @@ export function PidSchemeView({
           <div className={s.content}>
             <header className={s.titlebar}>
               <div className={s.titleMain}>
-                <h1>P&amp;ID 시스템 토폴로지 — 소프트웨어 아키텍처 도면</h1>
-                <div className="sub">PIPING &amp; INSTRUMENTATION DIAGRAM · ISA-5.1 · SYSTEM TOPOLOGY</div>
+                <h1>{t.title}</h1>
               </div>
               <div className={s.titleMeta}>
                 <div>DWG NO. <b>SYS-001</b> · REV. <b>D</b> · SHEET <b>1 of 1</b></div>
@@ -58,7 +59,7 @@ export function PidSchemeView({
 
             {/* ── readouts ── */}
             <div className={s.readouts}>
-              <div className={s.ro}><div className="lab">START STATE</div><div className="val">단일 EC2</div></div>
+              <div className={s.ro}><div className="lab">START STATE</div><div className="val">{t.startState}</div></div>
               <div className={s.ro}><div className="lab">RUNTIME</div><div className="val good">ECS SVC</div></div>
               <div className={s.ro}><div className="lab">TRAFFIC GATE</div><div className="val good">ALB TG</div></div>
               <div className={s.ro}><div className="lab">INFRA AS CODE</div><div className="val good">Terraform</div></div>
@@ -96,12 +97,9 @@ export function PidSchemeView({
               <rect className="train-band" x="14" y="30" width="1512" height="270" />
               <rect className="train-band" x="14" y="320" width="1512" height="270" />
               <rect className="train-band" x="14" y="610" width="1512" height="300" />
-              <text className="train-label" x="26" y="52">TRAIN A · RUNTIME CUTOVER — 단일 EC2 → ECS Service + ALB Target Group 이중화</text>
-              <text className="train-sub" x="26" y="66">수동 복구가 필요했던 단일 EC2 운영면을 ALB health check · ECS desired count · rolling deploy 흐름으로 전환</text>
-              <text className="train-label" x="26" y="342">TRAIN B · TERRAFORM IAC MODULE — 인프라 코드화 / 배포 표준화</text>
-              <text className="train-sub" x="26" y="356">Terraform plan → state lock → apply → AWS resource convergence · ALB/ECS/CloudWatch 모듈 기준선</text>
-              <text className="train-label" x="26" y="632">TRAIN C · OBSERVABILITY FILL-IN — CloudWatch · Sentry 관측 표면</text>
-              <text className="train-sub" x="26" y="646">비어 있던 관제 자리(에러 추적 없음 · 비용 가시성 없음 · 수동 복구)를 메트릭 · 로그 · 트레이스 · 알람으로 채움</text>
+              <text className="train-label" x="26" y="52">TRAIN A · RUNTIME · ECS SERVICE + ALB TARGET GROUP</text>
+              <text className="train-label" x="26" y="342">TRAIN B · TERRAFORM IAC MODULE</text>
+              <text className="train-label" x="26" y="632">TRAIN C · OBSERVABILITY · CLOUDWATCH + SENTRY</text>
 
               {/* ── TRAIN A ── */}
               <g className="clickable" data-id="client" onClick={handleClick} style={{ cursor: 'pointer' }}>
@@ -110,9 +108,9 @@ export function PidSchemeView({
                 <path d="M55,160 a45,12 0 0 0 90,0" fill="none" className="sym" />
                 <line x1="55" y1="160" x2="55" y2="135" className="sym" /><line x1="145" y1="160" x2="145" y2="135" className="sym" />
                 <path d="M55,135 a45,12 0 0 1 90,0" fill="none" className="sym" />
-                <text className="tag" x="100" y="200">단일 EC2</text>
+                <text className="tag" x="100" y="200">{t.ec2}</text>
                 <text className="tagnum" x="100" y="215">START-A01</text>
-                <text className="lbl-sm" x="100" y="240" textAnchor="middle">수동 복구 운영면</text>
+                <text className="lbl-sm" x="100" y="240" textAnchor="middle">{t.manualRecovery}</text>
               </g>
 
               <g className="clickable" data-id="gateway" onClick={handleClick} style={{ cursor: 'pointer' }}>
@@ -232,7 +230,7 @@ export function PidSchemeView({
                 <circle cx="300" cy="480" r="30" fill="none" className="sym" strokeDasharray="4 3" />
                 <path d="M282,466 H318 M282,480 H318 M282,494 H308" fill="none" stroke="var(--amber)" strokeWidth="2.4" />
                 <text className="tag" x="300" y="552">TERRAFORM PLAN</text>
-                <text className="tagnum" x="300" y="424" textAnchor="middle">diff 검토 / blast radius</text>
+                <text className="tagnum" x="300" y="424" textAnchor="middle">{t.planNote}</text>
               </g>
 
               <g className="clickable" data-id="idempkey" onClick={handleClick} style={{ cursor: 'pointer' }}>
@@ -247,7 +245,7 @@ export function PidSchemeView({
               {/* Terraform apply control loop */}
               <g id="applyLoop">
                 <rect className="ctrl-loop-box" x="615" y="395" width="330" height="185" rx="6" />
-                <text className="train-sub" x="625" y="412" fill="var(--amber)" style={{ fontWeight: 800 }}>TERRAFORM APPLY 제어루프 · SP=SERVICE STABLE</text>
+                <text className="train-sub" x="625" y="412" fill="var(--amber)" style={{ fontWeight: 800 }}>{t.applyLoop}</text>
 
                 <g className="clickable" data-id="tfapply" onClick={handleClick} style={{ cursor: 'pointer' }}>
                   <rect className="hit" x="630" y="430" width="120" height="120" fill="transparent" />
@@ -303,8 +301,8 @@ export function PidSchemeView({
                 <rect className="sym-fill" x="1245" y="440" width="100" height="80" rx="3" strokeDasharray="5 3" />
                 <text className="tagnum" x="1295" y="462" textAnchor="middle">Drift</text>
                 <text className="tagnum" x="1295" y="478" textAnchor="middle">Review</text>
-                <text className="tagnum" x="1295" y="493" textAnchor="middle">수동 변경 격리</text>
-                <text className="tagnum" x="1295" y="508" textAnchor="middle">plan 재검토</text>
+                <text className="tagnum" x="1295" y="493" textAnchor="middle">{t.drift[0]}</text>
+                <text className="tagnum" x="1295" y="508" textAnchor="middle">{t.drift[1]}</text>
                 <text className="tag" x="1295" y="538">DRIFT-B19</text>
               </g>
 
@@ -344,10 +342,10 @@ export function PidSchemeView({
                 <rect className="ghost-box" x="55" y="715" width="115" height="30" rx="2" />
                 <rect className="ghost-box" x="55" y="755" width="115" height="30" rx="2" />
                 <rect className="ghost-box" x="55" y="795" width="115" height="30" rx="2" />
-                <text className="ghost-text" x="112" y="734">에러 추적 없음</text>
-                <text className="ghost-text" x="112" y="774">비용 가시성 없음</text>
-                <text className="ghost-text" x="112" y="814">수동 복구</text>
-                <text className="tag" x="112" y="858">EMPTY TOOL SEATS</text>
+                <text className="ghost-text" x="112" y="734">{t.ghosts[0]}</text>
+                <text className="ghost-text" x="112" y="774">{t.ghosts[1]}</text>
+                <text className="ghost-text" x="112" y="814">{t.ghosts[2]}</text>
+                <text className="tag" x="112" y="858">GHOST-C20</text>
               </g>
 
               <g className="clickable" data-id="aggregator" onClick={handleClick} style={{ cursor: 'pointer' }}>
@@ -382,7 +380,7 @@ export function PidSchemeView({
               <g className="clickable" data-id="humangate" onClick={handleClick} style={{ cursor: 'pointer' }}>
                 <rect className="hit" x="940" y="690" width="430" height="190" fill="transparent" />
                 <rect className="ctrl-loop-box" x="950" y="700" width="410" height="170" rx="6" stroke="var(--accent3)" />
-                <text className="train-sub" x="962" y="718" fill="var(--accent3)" style={{ fontWeight: 800 }}>ALARM + RUNBOOK · 수동 복구를 절차화</text>
+                <text className="train-sub" x="962" y="718" fill="var(--accent3)" style={{ fontWeight: 800 }}>ALARM + RUNBOOK · RUN-C24</text>
                 <g id="gateNodes">
                   <rect className="filled-box" x="962" y="735" width="64" height="36" rx="2" /><text className="tagnum" x="994" y="757" textAnchor="middle">alarm</text>
                   <rect className="filled-box" x="1040" y="735" width="64" height="36" rx="2" /><text className="tagnum" x="1072" y="757" textAnchor="middle">triage</text>
@@ -459,7 +457,7 @@ export function PidSchemeView({
                   textAnchor="middle"
                   style={{ fontSize: '18px', fontWeight: 800, fill: 'var(--trip)' }}
                 >BLOCK</text>
-                <text className="tagnum" x="1300" y="223" textAnchor="middle">healthy target 비율</text>
+                <text className="tagnum" x="1300" y="223" textAnchor="middle">{t.interlock.ratio}</text>
                 <text
                   ref={ilStatusRef}
                   id="ilStatus"
@@ -467,56 +465,39 @@ export function PidSchemeView({
                   textAnchor="middle"
                   style={{ fontSize: '13px', fontWeight: 800, fill: 'var(--trip)' }}
                 >WAITING</text>
-                <text className="tagnum" x="1430" y="225" textAnchor="middle">클릭=검증</text>
-                <text className="lbl-sm" x="1365" y="258" textAnchor="middle">ALB health check 통과 후 ECS rolling deploy 허용</text>
+                <text className="tagnum" x="1430" y="225" textAnchor="middle">{t.interlock.click}</text>
+                <text className="lbl-sm" x="1365" y="258" textAnchor="middle">{t.interlock.permissive}</text>
               </g>
             </svg>
-
-            {/* ── tool sequence ── */}
-            <div className={s.toolSequence} aria-label="비어 있던 관제 도구가 CloudWatch와 Sentry로 채워지는 순서">
-              <div className={s.toolCol}>
-                <div className={s.toolHead}>Before · 없는 도구의 음영</div>
-                <div className={s.toolRow}><div className={s.toolGhost}>에러 추적 없음</div><div className={s.toolArrow}>→</div><div className={s.toolFill}>Sentry issue + trace</div></div>
-                <div className={s.toolRow}><div className={s.toolGhost}>비용 가시성 없음</div><div className={s.toolArrow}>→</div><div className={s.toolFill}>CloudWatch metrics/log retention</div></div>
-                <div className={s.toolRow}><div className={s.toolGhost}>수동 복구</div><div className={s.toolArrow}>→</div><div className={s.toolFill}>Alarm + runbook + rollback check</div></div>
-              </div>
-              <div className={s.toolCol}>
-                <div className={s.toolHead}>Built · 인프라·관제</div>
-                <div className={s.toolRow}><div className={s.toolGhost}>단일 EC2</div><div className={s.toolArrow}>→</div><div className={s.toolFill}>ECS Service + ALB Target Group</div></div>
-                <div className={s.toolRow}><div className={s.toolGhost}>콘솔 수동 변경</div><div className={s.toolArrow}>→</div><div className={s.toolFill}>Terraform IaC module</div></div>
-                <div className={s.toolRow}><div className={s.toolGhost}>배포 중 다운타임</div><div className={s.toolArrow}>→</div><div className={s.toolFill}>ECS rolling deploy health gate</div></div>
-              </div>
-            </div>
 
             {/* ── footer ── */}
             <div className={s.footgrid}>
               <div className={s.legend}>
                 <h3>RANGE · LEGEND (ISA-5.1)</h3>
                 <div className={s.legrow}>
-                  <div className={s.legitem}><svg viewBox="0 0 38 14"><line x1="0" y1="7" x2="38" y2="7" stroke="var(--line)" strokeWidth="3" /></svg> 프로세스 데이터 흐름</div>
-                  <div className={s.legitem}><svg viewBox="0 0 38 14"><line x1="0" y1="7" x2="38" y2="7" stroke="var(--accent2)" strokeWidth="1.6" strokeDasharray="7 5" /></svg> 신호/계측 링크</div>
-                  <div className={s.legitem}><svg viewBox="0 0 38 14"><line x1="0" y1="7" x2="38" y2="7" stroke="var(--accent3)" strokeWidth="1.6" strokeDasharray="2 4" /></svg> 소프트웨어 링크</div>
-                  <div className={s.legitem}><svg viewBox="0 0 38 14"><circle cx="19" cy="7" r="6" fill="none" stroke="var(--line)" strokeWidth="2" /></svg> 현장 계측기(field)</div>
-                  <div className={s.legitem}><svg viewBox="0 0 38 14"><circle cx="19" cy="7" r="6" fill="none" stroke="var(--line)" strokeWidth="2" /><line x1="13" y1="7" x2="25" y2="7" stroke="var(--line)" /></svg> 패널/SW 계측기</div>
-                  <div className={s.legitem}><svg viewBox="0 0 38 14"><circle cx="19" cy="7" r="6" fill="none" stroke="var(--line)" strokeWidth="2" /><path d="M22,4 L26,7 L22,10Z" fill="var(--line)" /></svg> ECS 서비스/프로세서</div>
-                  <div className={s.legitem}><svg viewBox="0 0 38 14"><path d="M11,3 L25,11 L11,11 L25,3 Z" fill="none" stroke="var(--line)" strokeWidth="1.6" /></svg> 헬스체크/배포 게이트</div>
-                  <div className={s.legitem}><svg viewBox="0 0 38 14"><rect x="11" y="2" width="16" height="10" rx="2" fill="none" stroke="var(--line)" strokeWidth="1.6" /></svg> 데이터스토어/베셀</div>
-                  <div className={s.legitem}><svg viewBox="0 0 38 14"><rect x="8" y="2" width="22" height="10" rx="2" fill="none" stroke="var(--txt-faint)" strokeWidth="1.6" strokeDasharray="4 3" /></svg> 없는 도구의 음영</div>
+                  <div className={s.legitem}><svg viewBox="0 0 38 14"><line x1="0" y1="7" x2="38" y2="7" stroke="var(--line)" strokeWidth="3" /></svg> {t.legend[0]}</div>
+                  <div className={s.legitem}><svg viewBox="0 0 38 14"><line x1="0" y1="7" x2="38" y2="7" stroke="var(--accent2)" strokeWidth="1.6" strokeDasharray="7 5" /></svg> {t.legend[1]}</div>
+                  <div className={s.legitem}><svg viewBox="0 0 38 14"><line x1="0" y1="7" x2="38" y2="7" stroke="var(--accent3)" strokeWidth="1.6" strokeDasharray="2 4" /></svg> {t.legend[2]}</div>
+                  <div className={s.legitem}><svg viewBox="0 0 38 14"><circle cx="19" cy="7" r="6" fill="none" stroke="var(--line)" strokeWidth="2" /></svg> {t.legend[3]}</div>
+                  <div className={s.legitem}><svg viewBox="0 0 38 14"><circle cx="19" cy="7" r="6" fill="none" stroke="var(--line)" strokeWidth="2" /><line x1="13" y1="7" x2="25" y2="7" stroke="var(--line)" /></svg> {t.legend[4]}</div>
+                  <div className={s.legitem}><svg viewBox="0 0 38 14"><circle cx="19" cy="7" r="6" fill="none" stroke="var(--line)" strokeWidth="2" /><path d="M22,4 L26,7 L22,10Z" fill="var(--line)" /></svg> {t.legend[5]}</div>
+                  <div className={s.legitem}><svg viewBox="0 0 38 14"><path d="M11,3 L25,11 L11,11 L25,3 Z" fill="none" stroke="var(--line)" strokeWidth="1.6" /></svg> {t.legend[6]}</div>
+                  <div className={s.legitem}><svg viewBox="0 0 38 14"><rect x="11" y="2" width="16" height="10" rx="2" fill="none" stroke="var(--line)" strokeWidth="1.6" /></svg> {t.legend[7]}</div>
+                  <div className={s.legitem}><svg viewBox="0 0 38 14"><rect x="8" y="2" width="22" height="10" rx="2" fill="none" stroke="var(--txt-faint)" strokeWidth="1.6" strokeDasharray="4 3" /></svg> {t.legend[8]}</div>
                 </div>
               </div>
               <div className={s.titleblock}>
                 <h3>TITLE BLOCK</h3>
                 <div className={s.tbGrid}>
-                  <div className={s.tbCell}><div className="k">도면명 / TITLE</div><div className="v">ECS/Terraform 관제 토폴로지</div></div>
+                  <div className={s.tbCell}><div className="k">{t.tb.titleK}</div><div className="v">{t.tb.titleV}</div></div>
                   <div className={s.tbCell}><div className="k">DWG NO.</div><div className="v">SYS-001</div></div>
                   <div className={s.tbCell}><div className="k">REV.</div><div className="v">D</div></div>
-                  <div className={s.tbCell}><div className="k">날짜 / DATE</div><div className="v">2026-06-15</div></div>
-                  <div className={s.tbCell}><div className="k">설계 / DESIGNED</div><div className="v">SYS ARCH</div></div>
+                  <div className={s.tbCell}><div className="k">{t.tb.dateK}</div><div className="v">2026-06-15</div></div>
+                  <div className={s.tbCell}><div className="k">{t.tb.designedK}</div><div className="v">SYS ARCH</div></div>
                   <div className={s.tbCell}><div className="k">SCALE</div><div className="v">N.T.S.</div></div>
                 </div>
               </div>
             </div>
-            <p className={s.hint}>&#9655; 계측기(bubble) · 서비스 · 베셀을 클릭하면 인프라 상세가 열립니다. · DEPLOY HEALTH INTERLOCK을 클릭하면 ALB 헬스체크 → ECS rolling deploy 허용 시퀀스가 작동합니다.</p>
           </div>
         </div>
 
@@ -524,24 +505,30 @@ export function PidSchemeView({
         <div className={`${s.panel}${panel.open ? ' ' + s.open : ''}`} role="dialog" aria-modal="true">
           <button className={s.pclose} onClick={closePanel} aria-label="close">&#10005;</button>
           <div className={s.panelHead}>
-            <div className="ptag">{panel.tag}</div>
-            <h2>{panel.title}</h2>
-            <div className="ptype">{panel.type}</div>
+            <div className="ptag">{panel.data?.tag}</div>
+            <h2>{panel.data?.title}</h2>
+            <div className="ptype">{panel.data?.type}</div>
           </div>
-          <div
-            className={s.panelBody}
-            dangerouslySetInnerHTML={{ __html: panel.body }}
-          />
+          <div className={s.panelBody}>
+            {panel.data?.secs.map((sec, i) => (
+              <div className="sec" key={i}>
+                <h4>{sec.h}</h4>
+                {sec.p && <p>{sec.p}</p>}
+                {sec.li && <ul>{sec.li.map((x) => <li key={x}>{x}</li>)}</ul>}
+                {sec.chips?.map((c) => <span className="chip" key={c}>{c}</span>)}
+              </div>
+            ))}
+          </div>
         </div>
       </div>
 
       {/* SVG global styles — inline so they're scoped to this scene's DOM */}
+      {/* DM Mono 는 400/500 만 로드 — 굵은 SVG 텍스트는 JetBrains Mono(동일 0.6em 폭)로 렌더해 OS별 가짜 볼드를 피한다 */}
       <style>{`
         #scheme .train-band{fill:rgba(74,168,255,0.025);stroke:#1a2030;stroke-width:1;stroke-dasharray:4 3;}
         #scheme .train-label{font-size:13px;font-weight:800;fill:#4aa8ff;letter-spacing:0.02em;font-family:'JetBrains Mono', 'Pretendard Variable', monospace;}
         #scheme .train-sub{font-size:9.5px;fill:#5a6a82;font-family:'DM Mono', 'Pretendard Variable', monospace;}
         #scheme text{font-family:'DM Mono', 'Pretendard Variable', monospace;}
-        /* DM Mono 는 400/500 만 로드 — 굵은 SVG 텍스트는 JetBrains Mono(동일 0.6em 폭)로 렌더해 OS별 가짜 볼드를 피한다 */
         #scheme text[style*='font-weight']{font-family:'JetBrains Mono', 'Pretendard Variable', monospace;}
         #scheme .pipe{fill:none;stroke:#3a4860;stroke-width:3;}
         #scheme .pipe-flow{fill:none;stroke:#36d9d9;stroke-width:2.4;stroke-dasharray:9 11;animation:pid-flow 1.4s linear infinite;}
@@ -566,7 +553,6 @@ export function PidSchemeView({
         .${s.ro} .lab{font-size:9.5px;color:#5a6a82;letter-spacing:.3px;text-transform:uppercase;}
         .${s.ro} .val{font-size:17px;font-weight:800;font-family:'JetBrains Mono', 'Pretendard Variable', monospace;color:#ff5f57;margin-top:2px;font-variant-numeric:tabular-nums;}
         .${s.ro} .val.good{color:#37e88a;}
-        .${s.titleMain} .sub{font-size:13px;color:#4aa8ff;font-weight:700;font-family:'JetBrains Mono', 'Pretendard Variable', monospace;margin-top:3px;letter-spacing:.5px;}
         .${s.tbCell} .k{font-size:8.5px;color:#5a6a82;text-transform:uppercase;letter-spacing:0.02em;}
         .${s.tbCell} .v{font-size:12px;font-weight:700;font-family:'JetBrains Mono', 'Pretendard Variable', monospace;color:#c8d4e8;margin-top:1px;}
       `}</style>

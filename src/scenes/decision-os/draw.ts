@@ -5,7 +5,6 @@ import {
   NODES,
   HIDDEN_EDGES,
   LEDGER,
-  PRESERVED,
   CTX,
   rawScore,
   capScore,
@@ -15,9 +14,8 @@ import {
   type RankRow,
 } from './data'
 import { SVGNS, NODE_W, NODE_H, GAP_Y, COL_X } from './constants'
-import type { SceneCtx, SceneState } from './types'
+import type { DecisionCopy, SceneCtx, SceneState } from './types'
 import type { Locale } from '@/i18n/content'
-import { localizeSceneText } from '../_host/localize'
 
 /* ── Color palette per node state ── */
 export function gColor(n: NodeT): { stroke: string; txt: string; fill: string } {
@@ -48,7 +46,7 @@ export function rankPositions(ranking: { rows: RankRow[] }): Record<string, { x:
 /* ── Live ledger entry templates ── */
 export type LiveEntry = { kind: string; node: string; msg: string }
 
-export const LIVE_TEMPLATES: (() => LiveEntry)[] = [
+export const liveTemplates = (t: DecisionCopy): (() => LiveEntry)[] => [
   () => {
     const n = NODES[Math.floor(Math.random() * NODES.length)]
     return { kind: 'decided', node: n.id, msg: `Gate PASS · ${n.id} scored ${rawScore(n).toFixed(1)} (cap=${n.axes.irr >= CAP_THRESHOLD ? 'YES' : 'NO'})` }
@@ -65,22 +63,24 @@ export const LIVE_TEMPLATES: (() => LiveEntry)[] = [
     const n = NODES.filter((x) => x.state === 'decided')[Math.floor(Math.random() * 5)]
     return { kind: 'decided', node: n.id, msg: `Gate→Score→Cap pipeline: ${n.id} irr=${n.axes.irr} ev=${n.axes.ev}` }
   },
-  () => ({ kind: 'proposed', node: 'D-08', msg: 'Value displacement POSITIVE logged: 트레이드오프 명시 완료' }),
+  () => ({ kind: 'proposed', node: 'D-08', msg: t.live.vdPos }),
   () => ({ kind: 'proposed', node: 'D-06', msg: 'Deferred ≠ pruned — defer trigger set, assumptions preserved' }),
   () => ({ kind: 'decided', node: 'D-03', msg: 'Append-only state: Proposed→Decided (L-new) written to ledger' }),
   () => ({ kind: 'decided', node: 'D-05', msg: 'Pruning BLOCKED: evidence_readiness<85 — engine enforced' }),
   () => ({ kind: 'proposed', node: 'D-07', msg: 'Reconcile check: Last Edited At > Last Agent Sync At — PROTECT' }),
   () => ({ kind: 'decided', node: 'D-04', msg: 'Topo sort stable: dependency-first ordering confirmed' }),
   () => ({ kind: 'decided', node: 'D-01', msg: 'Context lock: COMPLICATED · Pre-mortem flagged as HOT' }),
-  () => ({ kind: 'proposed', node: 'D-08', msg: 'Value displacement NEGATIVE logged: 변위 추정 편향 가능성 기록' }),
+  () => ({ kind: 'proposed', node: 'D-08', msg: t.live.vdNeg }),
   () => {
     const n = NODES[Math.floor(Math.random() * NODES.length)]
-    const vd = n.pos[Math.floor(Math.random() * n.pos.length)]
+    const pos = t.nodes[n.id].pos
+    const vd = pos[Math.floor(Math.random() * pos.length)]
     return { kind: 'decided', node: n.id, msg: `VD+ ${n.id}: ${vd.slice(0, 42)}` }
   },
   () => {
     const n = NODES[Math.floor(Math.random() * NODES.length)]
-    const vd = n.neg[Math.floor(Math.random() * n.neg.length)]
+    const neg = t.nodes[n.id].neg
+    const vd = neg[Math.floor(Math.random() * neg.length)]
     return { kind: 'proposed', node: n.id, msg: `VD- ${n.id}: ${vd.slice(0, 42)}` }
   },
 ]
@@ -90,7 +90,7 @@ export function wrapTitle(title: string, locale: Locale = 'ko'): { line1: string
   if (locale === 'en') {
     // English: wrap on word boundaries (~24 chars per line at the node width).
     const max = 24
-    const words = localizeSceneText(title, 'en').split(' ')
+    const words = title.split(' ')
     let line1 = ''
     let i = 0
     while (i < words.length && (line1 ? line1.length + 1 + words[i].length : words[i].length) <= max) line1 += (line1 ? ' ' : '') + words[i++]
@@ -102,6 +102,24 @@ export function wrapTitle(title: string, locale: Locale = 'ko'): { line1: string
   const line1 = title.length > 20 ? title.slice(0, 20) : title
   const line2 = title.length > 20 ? title.slice(20, 40) + (title.length > 40 ? '…' : '') : ''
   return { line1, line2 }
+}
+
+/* ── Rank-row title: KO truncates at 16 chars, EN is clipped by CSS ── */
+function rankTitle(title: string, locale: Locale): string {
+  if (locale === 'en') return title
+  return title.slice(0, 16) + (title.length > 16 ? '…' : '')
+}
+
+/* ── Replace children with one plain-text element per item ── */
+function fillList(parent: Element, tag: string, items: string[], className?: string) {
+  parent.replaceChildren(
+    ...items.map((x) => {
+      const el = document.createElement(tag)
+      if (className) el.className = className
+      el.textContent = x
+      return el
+    })
+  )
 }
 
 /* ── Node center point ── */
@@ -215,7 +233,7 @@ export function renderDAG(ctx: SceneCtx, state: SceneState, onSelect: (id: strin
     g.appendChild(idt)
 
     // title (wrapped to 2 lines)
-    const { line1, line2 } = wrapTitle(n.title, ctx.locale)
+    const { line1, line2 } = wrapTitle(ctx.t.nodes[n.id].title, ctx.locale)
     const t1 = document.createElementNS(SVGNS, 'text')
     t1.setAttribute('x', '13')
     t1.setAttribute('y', '35')
@@ -266,14 +284,15 @@ export function renderDAG(ctx: SceneCtx, state: SceneState, onSelect: (id: strin
 // Pure DOM write of the node-detail panel. The orchestrator (Scene.tsx) handles
 // selId mutation + re-render + rank highlight; this only paints the panel.
 export function populateDetail(ctx: SceneCtx, id: string, curCtx: string, lastRanking: { rows: RankRow[]; hash: string }) {
-  const { $ } = ctx
+  const { $, t } = ctx
   const n = NODES.find((x) => x.id === id)!
+  const nt = t.nodes[n.id]
   $('#detId')!.innerHTML = `decision · <b>${n.id}</b> · row ${n.row}`
-  $('#detTitle')!.textContent = n.title
+  $('#detTitle')!.textContent = nt.title
   // pills
   const pills = $('#detPills')!
   const typeCls = n.type === 'type1' ? 'type1' : 'type2'
-  const typeLab = n.type === 'type1' ? 'TYPE-1 비가역' : 'TYPE-2 가역'
+  const typeLab = n.type === 'type1' ? t.detail.type1 : t.detail.type2
   const stMap: Record<string, [string, string]> = {
     decided: ['dec', 'DECIDED'],
     deferred: ['def', 'DEFERRED'],
@@ -284,10 +303,10 @@ export function populateDetail(ctx: SceneCtx, id: string, curCtx: string, lastRa
     `<span class="pill ${typeCls}">${typeLab}</span>` +
     `<span class="pill ${sc}">${sl}</span>` +
     `<span class="pill">deps: ${n.deps.length ? n.deps.join(', ') : '—'}</span>`
-  $('#detDesc')!.textContent = n.desc
+  $('#detDesc')!.textContent = nt.desc
   // value displacement
-  $('#vdPos')!.innerHTML = n.pos.map((x) => `<li>${x}</li>`).join('')
-  $('#vdNeg')!.innerHTML = n.neg.map((x) => `<li>${x}</li>`).join('')
+  fillList($('#vdPos')!, 'li', nt.pos)
+  fillList($('#vdNeg')!, 'li', nt.neg)
   // magnitude = scale × reversibility
   const scaleV = Math.round(n.axes.dep * 0.5 + n.axes.info * 0.5) // breadth of impact
   const revV = n.axes.irr // irreversibility magnitude
@@ -303,11 +322,11 @@ export function populateDetail(ctx: SceneCtx, id: string, curCtx: string, lastRa
   $('#magVal')!.textContent = String(magnitude)
   // 5 axes
   const axDefs: [string, string, keyof NodeT['axes'], boolean][] = [
-    ['information_gain', '정보 이득', 'info', false],
-    ['irreversibility_risk', '비가역 위험', 'irr', true],
-    ['dependency_enablement', '의존성 enable', 'dep', false],
-    ['deadline_pressure', '마감 압력', 'ddl', false],
-    ['evidence_readiness', '증거 준비도', 'ev', false],
+    ['information_gain', t.detail.axis.info, 'info', false],
+    ['irreversibility_risk', t.detail.axis.irr, 'irr', true],
+    ['dependency_enablement', t.detail.axis.dep, 'dep', false],
+    ['deadline_pressure', t.detail.axis.ddl, 'ddl', false],
+    ['evidence_readiness', t.detail.axis.ev, 'ev', false],
   ]
   const axEl = $('#axes')!
   axEl.innerHTML = axDefs
@@ -327,10 +346,12 @@ export function populateDetail(ctx: SceneCtx, id: string, curCtx: string, lastRa
     })
   })
   // recommendation (context-driven)
-  const reco = CTX[curCtx].reco(n)
+  const reco = t.contexts[curCtx][n.type]
   $('#recoCtx')!.textContent = CTX[curCtx].label
-  $('#recoTxt')!.innerHTML = reco.t
-  $('#recoSub')!.textContent = reco.s
+  const recoEl = $('#recoTxt')!
+  const act = document.createElement('b')
+  act.textContent = reco.act
+  recoEl.replaceChildren(`${reco.head} → `, act)
   // rank pin
   const r = lastRanking.rows.find((x) => x.n.id === id)
   $('#detRank')!.textContent = r ? `rank #${r.rank}` : 'rank —'
@@ -348,7 +369,7 @@ export function renderRank(ctx: SceneCtx, selId: string, ranking: { rows: RankRo
       const cap = r.cap.capped ? `↓${r.cap.from.toFixed(1)}` : '—'
       return `<div class="rrow ${r.n.id === selId ? 'sel' : ''}" data-id="${r.n.id}">
           <span class="pos">${r.rank}</span>
-          <span class="nm">${r.n.id} · ${ctx.locale === 'en' ? localizeSceneText(r.n.title, 'en') : r.n.title.slice(0, 16) + (r.n.title.length > 16 ? '…' : '')}</span>
+          <span class="nm">${r.n.id} · ${rankTitle(ctx.t.nodes[r.n.id].title, ctx.locale)}</span>
           <span class="gate ${gateCls}">${gateTxt}</span>
           <span class="sc">${scv}</span>
           <span class="cap">${cap}</span>
@@ -365,7 +386,7 @@ export function highlightRank(ctx: SceneCtx, selId: string) {
 
 /* ---------- LEDGER + PRESERVED ---------- */
 export function renderLedger(ctx: SceneCtx) {
-  const { $ } = ctx
+  const { $, t } = ctx
   const list = $('#ledgerList')!
   list.innerHTML = LEDGER.map((e) => {
     const protectedEdit = e.by === 'human' && tsToMin(e.edited) > tsToMin(e.sync)
@@ -374,7 +395,7 @@ export function renderLedger(ctx: SceneCtx) {
             <span class="lid">${e.id}</span>
             <span class="lstate ${e.state}">${e.state}</span>
           </div>
-          <div class="ltxt">${e.txt}</div>
+          <div class="ltxt">${t.ledger[e.id]}</div>
           <div class="lmeta">
             <span><b>node</b> ${e.node}</span>
             <span><b>by</b> ${e.by}</span>
@@ -383,25 +404,24 @@ export function renderLedger(ctx: SceneCtx) {
           </div>
         </div>`
   }).join('')
-  $('#prAssume')!.innerHTML = PRESERVED.assume.map((x) => `<div class="pitem">${x}</div>`).join('')
-  $('#prUnknown')!.innerHTML = PRESERVED.unknown.map((x) => `<div class="pitem">${x}</div>`).join('')
-  $('#prOpen')!.innerHTML = PRESERVED.open.map((x) => `<div class="pitem">${x}</div>`).join('')
+  fillList($('#prAssume')!, 'div', t.preserved.assume, 'pitem')
+  fillList($('#prUnknown')!, 'div', t.preserved.unknown, 'pitem')
+  fillList($('#prOpen')!, 'div', t.preserved.open, 'pitem')
 }
 
 /* ---------- CONTEXT SELECTOR (DOM paint only) ---------- */
 // Paints the context panel for context `c`. The orchestrator owns curCtx and
 // re-selects the node afterward.
 export function renderContext(ctx: SceneCtx, c: string) {
-  const { $, root } = ctx
+  const { $, root, t } = ctx
   const def = CTX[c]
+  const ct = t.contexts[c]
   root.querySelectorAll<HTMLElement>('#cynefinSeg button').forEach((b) => b.classList.toggle('on', b.dataset.c === c))
   $('#ctxPin')!.textContent = def.pin
-  $('#staceyTxt')!.innerHTML = def.stacey
-  $('#ctxDomain')!.innerHTML = def.domains.map((d) => `<div class="ctx-dom ${d.act ? 'act' : ''}"><div class="dn">${d.n}</div><div class="dd">${d.d}</div></div>`).join('')
-  $('#stackFlow')!.innerHTML = def.stack
-    .map((l, i) => {
-      const hot = l === def.hot
-      return `<span class="lyr ${hot ? 'hot' : ''}">${l}</span>` + (i < def.stack.length - 1 ? `<span class="arr">→</span>` : '')
-    })
-    .join('')
+  const zone = document.createElement('b')
+  zone.textContent = ct.zone
+  $('#staceyTxt')!.replaceChildren(`${ct.stacey} → `, zone)
+  $('#ctxDomain')!.innerHTML = def.domains.map((d) => `<div class="ctx-dom ${d.act ? 'act' : ''}"><div class="dn">${d.n}</div><div class="dd"></div></div>`).join('')
+  $('#ctxDomain')!.querySelectorAll('.dd').forEach((el, i) => (el.textContent = ct.domains[i]))
+  $('#stackFlow')!.innerHTML = def.stack.map((l) => `<span class="lyr ${l === def.hot ? 'hot' : ''}">${l}</span>`).join('')
 }

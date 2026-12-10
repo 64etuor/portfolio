@@ -1,6 +1,6 @@
 'use client'
 
-import { useRef } from 'react'
+import { useRef, useState } from 'react'
 import { useSceneCanvas } from '../_host/useSceneCanvas'
 import type { Frame, SceneProps } from '../_host/types'
 import { rgba, mix } from '../_host/color'
@@ -8,22 +8,17 @@ import { clamp, lerp, ease } from '../_host/math'
 import { useSceneReady } from '../_host/useSceneReady'
 import { useSceneClock } from '../_host/sceneClock'
 import { COLD, COLDB, CYCLE, DEV, FIELD, NB, WARM, WARMB } from './constants'
-import { applyHero, devC, drawGears, drawSeam, drawSystem, drawTokens, fieldC, focalBreath, persp, setLabel } from './draw'
+import { applyHero, buildTokens, devC, drawGears, drawSeam, drawSystem, drawTokens, fieldC, focalBreath, persp, setLabel } from './draw'
 import { makeProcNodes, syncLayout, syncSide, unloadAll } from './runtime'
 import type { BucketItem, LayoutState, ProcNode } from './types'
 import { PerspectivesView } from './view'
-import './en'
-// The side panels iframe the static /lab pages of these scenes; their English
-// projections are registered here so the same-origin iframe localizer can use them.
-import '../robot-pendant/en'
-import '../gcode-printer/en'
-import '../pid-scheme/en'
-import '../db-architecture/en'
-import '../ide-coding/en'
-import '../agent-governance/en'
-import '../decision-os/en'
+import { useCopy } from '../_host/copy'
+import { COPY } from './copy'
 
-export default function Scene({ running = true, onReady, locale = 'ko' }: SceneProps) {
+export default function Scene({ running = true, onReady, locale }: SceneProps) {
+  // 언어가 바뀌면 LazyScene 이 새로 마운트한다 — 낱말 배치는 마운트 때 한 번 만든다
+  const copy = useCopy(COPY, locale)
+  const [toks] = useState(() => buildTokens(copy.fieldTokens))
   const fieldHeroRef = useRef<HTMLDivElement | null>(null)
   const devHeroRef = useRef<HTMLDivElement | null>(null)
   const fieldDimRefs = useRef<Array<HTMLSpanElement | null>>([])
@@ -65,7 +60,7 @@ export default function Scene({ running = true, onReady, locale = 'ko' }: SceneP
     g.clearRect(0, 0, W, H)
     drawGears(g, time, fieldVis, layout.gears)
     drawSystem(g, W, H, time, devVis, layout.codeCols, layout.archBox)
-    drawTokens(g, W, H, time, focalX, bucketsRef.current)
+    drawTokens(g, W, H, time, focalX, bucketsRef.current, toks)
     drawSeam(g, W, H, time, sf)
 
     const intro = ease(f / 0.06)
@@ -94,12 +89,12 @@ export default function Scene({ running = true, onReady, locale = 'ko' }: SceneP
       puck.style.background = rgba(mix(WARMB, COLDB, sf), 1)
       puck.style.boxShadow = `0 0 14px ${rgba(pc, 0.7)}`
     }
-    setLabel(vlabelRef.current, p, pc, labelStateRef.current, locale)
+    setLabel(vlabelRef.current, p, pc, labelStateRef.current, copy.view)
   }, { running })
 
   return (
     <PerspectivesView
-      locale={locale}
+      copy={copy}
       canvasRef={ref}
       fieldHeroRef={fieldHeroRef}
       devHeroRef={devHeroRef}

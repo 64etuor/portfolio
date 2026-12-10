@@ -4,14 +4,15 @@ import type { ReactNode } from 'react'
 import { SceneHost } from '../_host/SceneHost'
 import { useThreeScene } from '../_host/three/useThreeScene'
 import type { SceneProps } from '../_host/types'
-import { COLORS, COPY, SOURCES } from './data'
+import { useCopy } from '../_host/copy'
+import { COPY } from './copy'
+import { COLORS, SOURCES } from './data'
 import { setupWorkRadar } from './runtime'
 import s from './scene.module.css'
 
 // Work Radar · 두 레일 — 신호는 자동으로 매트릭스에 모이고, 승격은 사람 게이트만 통과한다.
 export default function Scene({ running = true, onReady, locale = 'ko' }: SceneProps) {
-  const en = locale === 'en'
-  const L = en ? COPY.en : COPY.ko
+  const L = useCopy(COPY, locale)
   const ref = useThreeScene(setupWorkRadar, {
     running,
     onReady,
@@ -23,8 +24,8 @@ export default function Scene({ running = true, onReady, locale = 'ko' }: SceneP
   })
 
   return (
-    <SceneHost bg={COLORS.bg} film={false} label={en ? 'Work Radar · two rails' : 'Work Radar · 두 레일'}>
-      <div className={s.root} data-wr-root="" data-locale={en ? 'en' : 'ko'}>
+    <SceneHost bg={COLORS.bg} film={false} label={L.aria}>
+      <div className={s.root} data-wr-root="" data-locale={locale === 'en' ? 'en' : 'ko'}>
         <div ref={ref} className={s.canvas} />
 
         {/* 3D 앵커 라벨 (runtime 이 transform/opacity 갱신) */}
@@ -34,15 +35,12 @@ export default function Scene({ running = true, onReady, locale = 'ko' }: SceneP
           <Anchor k="important" cls={s.dim}>{L.important}</Anchor>
           <Anchor k="decision" cls={s.white}>
             <b>{L.decision}</b>
-            <i>{L.decisionSub}</i>
           </Anchor>
           <Anchor k="auto" cls={s.amber} below>
             <b>{L.auto}</b>
-            <i>{L.autoSub}</i>
           </Anchor>
           <Anchor k="gate" cls={s.white}>
             <b className={s.big}>{L.gate}</b>
-            <i>{L.gateSub}</i>
           </Anchor>
           <Anchor k="job" cls={s.amber} below>
             <b>{L.job}</b>
@@ -52,7 +50,7 @@ export default function Scene({ running = true, onReady, locale = 'ko' }: SceneP
             </span>
           </Anchor>
           {L.rings.map((r, i) => (
-            <Anchor key={r} k={`ring${i}`} cls={`${i === 2 ? s.amberHi : s.amber} ${s.lead}`}>
+            <Anchor key={i} k={`ring${i}`} cls={`${i === 2 ? s.amberHi : s.amber} ${s.lead}`}>
               {r}
             </Anchor>
           ))}
@@ -63,7 +61,7 @@ export default function Scene({ running = true, onReady, locale = 'ko' }: SceneP
             {L.proposal}
           </Anchor>
           {L.pads.map((p, i) => (
-            <Anchor key={p} k={`pad${i}`} cls={s.white} side>
+            <Anchor key={i} k={`pad${i}`} cls={s.white} side>
               {p}
             </Anchor>
           ))}
@@ -72,37 +70,22 @@ export default function Scene({ running = true, onReady, locale = 'ko' }: SceneP
         {/* 고정 HUD */}
         <div className={s.hudTL}>
           <div className={s.title}>{L.title}</div>
-          <div className={s.sub}>{L.sub}</div>
           <ul className={s.legend}>
-            {SOURCES.map((src) => (
+            {SOURCES.map((src, i) => (
               <li key={src.key}>
                 <span style={{ color: src.color }}>{src.glyph}</span>
-                {en ? src.en : src.ko}
+                {L.sources[i]}
               </li>
             ))}
           </ul>
         </div>
 
-        <div className={s.hudBL}>
-          <div className={s.headline}>
-            <span data-k="h1">{L.h1}</span>
-            <span data-k="h2" className={s.h2} style={{ opacity: 0 }}>
-              <span className={s.dot}>·</span>
-              {L.h2}
-            </span>
-          </div>
-          <div data-k="line2" className={s.line2} style={{ opacity: 0 }}>
-            {L.line2}
-          </div>
-          <div className={s.stack}>{L.stack}</div>
-        </div>
-
         <div className={s.hudBR}>
           <div className={s.logTitle}>{L.logTitle}</div>
-          {L.log.map(([verb, rest], i) => (
+          {L.log.map(({ verb, text }, i) => (
             <div key={verb} data-k={`log${i}`} className={s.logRow} data-v={verb}>
               <span className={s.verb}>{verb}</span>
-              <span>{rest}</span>
+              <span>{text}</span>
             </div>
           ))}
         </div>

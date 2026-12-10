@@ -5,14 +5,8 @@
 import type { RefCallback, RefObject } from 'react'
 import { SceneHost } from '../_host/SceneHost'
 import s from './scene.module.css'
-
-interface PanelRefs {
-  panelRef: RefObject<HTMLDivElement | null>
-  piconRef: RefObject<HTMLDivElement | null>
-  pnameRef: RefObject<HTMLDivElement | null>
-  pmetaRef: RefObject<HTMLDivElement | null>
-  pbodyRef: RefObject<HTMLDivElement | null>
-}
+import type { Resolved } from '../_host/copy'
+import type { DagCopy } from './copy'
 
 interface ViewProps {
   canvasRef: RefCallback<HTMLCanvasElement | null>
@@ -27,7 +21,12 @@ interface ViewProps {
   schemaRef: RefObject<HTMLDivElement | null>
   minimapSvgRef: RefObject<SVGSVGElement | null>
   legendRef: RefObject<HTMLDivElement | null>
-  panel: PanelRefs
+  panelRef: RefObject<HTMLDivElement | null>
+  piconRef: RefObject<HTMLDivElement | null>
+  pnameRef: RefObject<HTMLDivElement | null>
+  pmetaRef: RefObject<HTMLDivElement | null>
+  pbodyRef: RefObject<HTMLDivElement | null>
+  t: Resolved<DagCopy>
   onFit: () => void
   onZoomIn: () => void
   onZoomOut: () => void
@@ -46,7 +45,12 @@ export function PipelineDagView({
   schemaRef,
   minimapSvgRef,
   legendRef,
-  panel,
+  panelRef,
+  piconRef,
+  pnameRef,
+  pmetaRef,
+  pbodyRef,
+  t,
   onFit,
   onZoomIn,
   onZoomOut,
@@ -63,11 +67,10 @@ export function PipelineDagView({
         <div className={s.tbSep} />
         <div className={s.tbMeta}>
           <span><span className="k">project:</span> <span className="v">Notion OS</span></span>
-          <span><span className="k">domain:</span> <span className="v">조직 운영 시스템 · 의사결정 OS</span></span>
           <span><span className="k">schedule:</span> <span className="v">@continuous</span></span>
         </div>
         <div className={s.spacer} />
-        <div className={s.banner}><span className={s.bannerOk} />SSOT: Notion · GitHub · Drive · 운영 중</div>
+        <div className={s.banner}><span className={s.bannerOk} />{t.banner}</div>
         <button ref={runBtnRef} className={`${s.btn} ${s.btnRun}`}>
           <span className={s.btnTri}>&#9654;</span> RUN PIPELINE
         </button>
@@ -97,9 +100,7 @@ export function PipelineDagView({
       <div ref={zlabelRef} className={s.zLabel}>100%</div>
 
       {/* Hint */}
-      <div ref={hintRef} className={s.hint}>
-        드래그로 이동 · 휠로 줌 · 노드 클릭으로 상세 · <span className={s.kbd}>RUN</span> 으로 파이프라인 실행
-      </div>
+      <div ref={hintRef} className={s.hint}>{t.hint}</div>
 
       {/* Schema tooltip */}
       <div ref={schemaRef} className={s.schema} style={{ display: 'none', position: 'fixed' }} />
@@ -121,16 +122,16 @@ export function PipelineDagView({
       </div>
 
       {/* Detail panel — static structure; body filled imperatively */}
-      <aside ref={panel.panelRef} className={s.panel}>
+      <aside ref={panelRef} className={s.panel}>
         <div style={{ display:'flex', alignItems:'flex-start', gap:11, padding:'18px 18px 14px', borderBottom:'1px solid #1f2733' }}>
-          <div ref={panel.piconRef} style={{ width:40, height:40, borderRadius:9, display:'flex', alignItems:'center', justifyContent:'center', fontSize:19, background:'rgba(255,255,255,.04)', border:'1px solid #1f2733', flexShrink:0 }}>&#11041;</div>
+          <div ref={piconRef} style={{ width:40, height:40, borderRadius:9, display:'flex', alignItems:'center', justifyContent:'center', fontSize:19, background:'rgba(255,255,255,.04)', border:'1px solid #1f2733', flexShrink:0 }}>&#11041;</div>
           <div style={{ flex:1, minWidth:0 }}>
-            <div ref={panel.pnameRef} style={{ fontSize:15, fontWeight:700, color:'#fff', lineHeight:1.3 }}>node</div>
-            <div ref={panel.pmetaRef} style={{ fontSize:12, color:'#6b7787', marginTop:4, display:'flex', gap:8, flexWrap:'wrap' }} />
+            <div ref={pnameRef} style={{ fontSize:15, fontWeight:700, color:'#fff', lineHeight:1.3 }}>node</div>
+            <div ref={pmetaRef} style={{ fontSize:12, color:'#6b7787', marginTop:4, display:'flex', gap:8, flexWrap:'wrap' }} />
           </div>
           <div id="pclose" style={{ marginLeft:'auto', cursor:'pointer', color:'#6b7787', fontSize:18, lineHeight:1, width:28, height:28, display:'flex', alignItems:'center', justifyContent:'center', borderRadius:6, flexShrink:0 }}>&#10005;</div>
         </div>
-        <div ref={panel.pbodyRef} style={{ overflowY:'auto', padding:'16px 18px 28px', flex:1 }} />
+        <div ref={pbodyRef} style={{ overflowY:'auto', padding:'16px 18px 28px', flex:1 }} />
       </aside>
     </SceneHost>
   )

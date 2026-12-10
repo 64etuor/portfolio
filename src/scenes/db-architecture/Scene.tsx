@@ -6,7 +6,8 @@ import { useSceneReady } from '../_host/useSceneReady'
 import { useSceneCanvas } from '../_host/useSceneCanvas'
 import type { Frame, SceneProps } from '../_host/types'
 import s from './scene.module.css'
-import './en'
+import { useCopy } from '../_host/copy'
+import { COPY } from './copy'
 import { SceneShell } from './view'
 import { createRuntimeGate, setupRuntime, syncRuntimeGate } from './runtime'
 
@@ -17,7 +18,7 @@ import { createRuntimeGate, setupRuntime, syncRuntimeGate } from './runtime'
    동적 빌드 DOM/SVG·자동 순회·CDC 스트림은 useEffect 안에서 imperative 유지
    (스펙 규칙 6: 복잡한 동적 DOM 은 ref 컨테이너에 imperative 허용).
    하네스 계약상 SceneHost + useSceneCanvas 사용 — 캔버스는 베이스 배경만 칠한다.
-   수치/카피/색/모션 원본과 동일.
+   수치/색/모션 원본과 동일. 화면 글자는 copy.ts (KO/EN).
 
    이 파일은 얇은 오케스트레이터:
    - 정적 셸 JSX → view.tsx (SceneShell)
@@ -25,7 +26,9 @@ import { createRuntimeGate, setupRuntime, syncRuntimeGate } from './runtime'
    - 순수 SVG/HTML 문자열 빌더 → draw.ts · 타입 → types.ts
    ════════════════════════════════════════════════════════════════ */
 
-export default function Scene({ running = true, onReady }: SceneProps) {
+export default function Scene({ locale, running = true, onReady }: SceneProps) {
+  // 언어가 바뀌면 LazyScene 이 새로 마운트한다 — 글자는 마운트 때 한 번 푼다
+  const t = useCopy(COPY, locale)
   const rootRef = useRef<HTMLDivElement | null>(null)
   const gateRef = useRef(createRuntimeGate(running))
 
@@ -44,14 +47,14 @@ export default function Scene({ running = true, onReady }: SceneProps) {
   useEffect(() => {
     const rootEl = rootRef.current
     if (!rootEl) return
-    return setupRuntime(rootEl, gateRef.current)
-  }, [])
+    return setupRuntime(rootEl, gateRef.current, t, locale)
+  }, [t, locale])
 
   return (
     <SceneHost bg="#0a0e14">
       <canvas ref={canvasRef} className={s.bgCanvas} />
       <div ref={rootRef} className={s.root}>
-        <SceneShell />
+        <SceneShell t={t} />
       </div>
     </SceneHost>
   )

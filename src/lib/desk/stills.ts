@@ -18,7 +18,7 @@ export const STILL_SETTLE_MS: Record<string, number> = {
 }
 
 /** 다시 찍으면 올린다(브라우저 캐시 무효화) */
-export const STILL_VERSION = 3
+export const STILL_VERSION = 4
 
 export const stillFile = (key: string, locale: StillLocale) => `${key}.${locale}.webp`
 

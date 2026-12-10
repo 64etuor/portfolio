@@ -3,7 +3,7 @@ import { easeInOutCubic, easeOutCubic, loopT, placeLabel, projectToScreen, seg, 
 import type { ThreeContext, ThreeSetup } from '../_host/three/types'
 import { canvasFont, ensureSceneFonts } from '../_host/fonts'
 import { C, studioScene, buildFloor, buildMachine, buildScanner, buildTray, loadAddons, machineX, materials, shadowTexture } from './build'
-import { CELL_TOP, COLS, HUD_LINES, MACHINES, OK_CELLS, REV_COL, REV_ROW, ROWS, T, TRAY_TOP, cellX, cellZ } from './data'
+import { CELL_TOP, COLS, HUD_LINE_AT, MACHINES, OK_CELLS, REV_COL, REV_ROW, ROWS, T, TRAY_TOP, cellX, cellZ } from './data'
 
 // 타임라인:
 //  0.0–2.8  매크로 클로즈업. 구조광 스캔이 셀 열을 훑고 정상 셀에 teal 브래킷 + "+" 글리프.
@@ -125,7 +125,6 @@ export function createSetup(): ThreeSetup {
     const mcs = qs<HTMLElement>(hudRoot, '[data-hud="mc"]')
     const countEl = hudRoot.querySelector<HTMLElement>('[data-hud="count"]')
     const ngEl = hudRoot.querySelector<HTMLElement>('[data-hud="ng"]')
-    const tagEl = hudRoot.querySelector<HTMLElement>('[data-hud="tag"]')
     const proj = { x: 0, y: 0, visible: false }
     const tmp = new THREE.Vector3()
     const col = new THREE.Color()
@@ -249,8 +248,8 @@ export function createSetup(): ThreeSetup {
 
         // ── HUD ──
         lines.forEach((el, i) => {
-          const at = HUD_LINES[i]?.at ?? 0
-          const p = at === 0 ? 1 : easeOutCubic(seg(t, at, at + 0.55))
+          const at = HUD_LINE_AT[i] ?? 0
+          const p = easeOutCubic(seg(t, at, at + 0.55))
           setStyle(el, 'opacity', p.toFixed(3))
           setStyle(el, 'transform', `translate3d(${((1 - p) * -14).toFixed(1)}px,0,0)`)
         })
@@ -259,7 +258,6 @@ export function createSetup(): ThreeSetup {
           setText(countEl, `${String(count).padStart(2, '0')}/${total}`)
         }
         if (ngEl) setStyle(ngEl, 'opacity', (det * (1 - seg(t, 6.2, 6.8))).toFixed(3))
-        if (tagEl) setStyle(tagEl, 'opacity', seg(t, 5.4, 6.0).toFixed(3))
 
         // "+ OK" 라벨
         const closeFade = 1 - seg(t, 4.4, 5.0)

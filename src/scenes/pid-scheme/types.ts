@@ -1,13 +1,15 @@
 import type React from 'react'
+import type { Resolved } from '../_host/copy'
+import type { COPY } from './copy'
+
+export type PidCopy = Resolved<typeof COPY>
+export type PanelCopy = PidCopy['panels'][string]
 
 export type InterlockPhase = 'blocked' | 'checking' | 'green'
 
 export interface PanelState {
   open: boolean
-  tag: string
-  title: string
-  type: string
-  body: string
+  data: PanelCopy | null
 }
 
 export interface PidRuntimeRefs {

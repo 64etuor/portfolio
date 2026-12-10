@@ -3,6 +3,11 @@
 // and the DOM-query context that builder functions are threaded with.
 
 import type { Locale } from '@/i18n/content'
+import type { Resolved } from '../_host/copy'
+import type { COPY } from './copy'
+
+/** 한 언어로 푼 화면 글자 — 마운트 때 한 번 */
+export type DecisionCopy = Resolved<typeof COPY>
 
 /** Scoped element-query helper bound to the ref container. */
 export type QuerySel = <T extends Element = HTMLElement>(sel: string) => T | null
@@ -11,6 +16,7 @@ export type QuerySel = <T extends Element = HTMLElement>(sel: string) => T | nul
 export interface SceneCtx {
   root: HTMLDivElement
   locale: Locale
+  t: DecisionCopy
   $: QuerySel
   $svg: SVGSVGElement
 }

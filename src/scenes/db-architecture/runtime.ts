@@ -9,6 +9,7 @@ import {
   CDC_EVENTS_EBOM,
   FLOW_NODES,
   FLOW_EDGES,
+  SM_EDGES,
   SM_ORDER,
   RECSQL,
 } from './data'
@@ -27,6 +28,9 @@ import {
   mountRecTree,
 } from './draw'
 import { h, type Child } from '../_host/richText'
+import { resolveCopy, type Resolved } from '../_host/copy'
+import type { Locale } from '@/i18n/content'
+import type { COPY } from './copy'
 import { KEYWORDS, TYPES, CDC_MAX_LINES, ERD_AUTO_INTERVAL, PACKET_SEG_MS } from './constants'
 import type { Packet, RuntimeGate } from './types'
 
@@ -52,8 +56,10 @@ export function syncRuntimeGate(gate: RuntimeGate, running: boolean): void {
  * Returns a cleanup function (clears all timers/rafs/listeners). Behavior is
  * identical to the original inline useEffect; `gate` carries running/resume refs.
  */
-export function setupRuntime(rootEl: HTMLElement, gate: RuntimeGate): () => void {
+export function setupRuntime(rootEl: HTMLElement, gate: RuntimeGate, copy: Resolved<typeof COPY>, locale: Locale | undefined): () => void {
   const { runningRef, resumeRef } = gate
+  // 데이터 속 글자 쌍(DDL 주석 · 로그 줄 · 노드 라벨)은 마운트 때 한 번 푼다 — 언어가 바뀌면 장면이 새로 마운트된다.
+  const D = resolveCopy({ MODELS, CDC_EVENTS_MES, CDC_EVENTS_EBOM, FLOW_NODES, SM_EDGES, RECSQL }, locale)
 
   const $id = <T extends HTMLElement = HTMLElement>(id: string) =>
     rootEl.querySelector<T>('[data-id="' + id + '"]')
@@ -119,18 +125,11 @@ export function setupRuntime(rootEl: HTMLElement, gate: RuntimeGate): () => void
   const erdLagEl = $id('erdLag')
   const tableEls: Record<string, HTMLElement> = {}
 
-  function modelDesc(m: (typeof MODELS)[string]) {
-    return m.tables.length + ' tables · ' + m.desc
-  }
-
   function buildModelSwitch() {
     const ms = $id('modelSwitch')!
     ms.innerHTML = ''
-    Object.entries(MODELS).forEach(([k, m]) => {
-      const b = document.createElement('button')
-      b.className = cls('msBtn') + (k === curModel ? ' ' + s.active : '')
-      b.innerHTML =
-        '<div class="' + s.t + '">' + m.label + '</div><div class="' + s.d + '">' + modelDesc(m) + '</div>'
+    Object.entries(D.MODELS).forEach(([k, m]) => {
+      const b = h('button', cls('msBtn') + (k === curModel ? ' ' + s.active : ''), h('div', s.t, m.label), h('div', s.d, m.tables.length + ' tables'))
       b.onclick = () => {
         curModel = k
         loadModel()
@@ -140,7 +139,7 @@ export function setupRuntime(rootEl: HTMLElement, gate: RuntimeGate): () => void
   }
 
   function loadModel() {
-    const m = MODELS[curModel]
+    const m = D.MODELS[curModel]
     buildModelSwitch()
     $id('engineLbl')!.textContent = m.enginePill
     $id('footEngine')!.textContent = m.engine
@@ -190,17 +189,6 @@ export function setupRuntime(rootEl: HTMLElement, gate: RuntimeGate): () => void
       tableLayer.appendChild(el)
       tableEls[t.name] = el
     })
-    const cap = $id('modelCaption')!
-    if (m.caption) {
-      cap.innerHTML = m.caption
-        .replace('{tableCount}', String(m.tables.length))
-        .replace(/`([^`]+)`/g, '<code>$1</code>')
-        .replace(/\*\*([^*]+)\*\*/g, '<b>$1</b>')
-      cap.classList.add(s.show)
-    } else {
-      cap.classList.remove(s.show)
-      cap.innerHTML = ''
-    }
     const to = setTimeout(() => {
       fitView()
       selectTable(m.defaultTable, false, true)
@@ -212,7 +200,7 @@ export function setupRuntime(rootEl: HTMLElement, gate: RuntimeGate): () => void
     erdCanvas.style.transform = 'translate(' + pan.x + 'px,' + pan.y + 'px) scale(' + pan.k + ')'
   }
   function fitView() {
-    const m = MODELS[curModel]
+    const m = D.MODELS[curModel]
     let maxX = 0,
       maxY = 0,
       minX = 1e9,
@@ -228,12 +216,10 @@ export function setupRuntime(rootEl: HTMLElement, gate: RuntimeGate): () => void
     })
     const cw = canvasWrap.clientWidth,
       ch = canvasWrap.clientHeight
-    const cap = $id('modelCaption')
-    const capShown = cap != null && cap.classList.contains(s.show)
     const PAD_T = 30,
       PAD_L = 50,
       PAD_R = 30
-    const PAD_B = 28 + (capShown ? 110 : 10)
+    const PAD_B = 28 + 30
     const gw = maxX - minX,
       gh = maxY - minY
     const availW = cw - PAD_L - PAD_R,
@@ -249,7 +235,7 @@ export function setupRuntime(rootEl: HTMLElement, gate: RuntimeGate): () => void
   // eslint-disable-next-line @typescript-eslint/no-unused-vars
   function selectTable(name: string, _fromTree?: boolean, _silent?: boolean) {
     curTable = name
-    const m = MODELS[curModel]
+    const m = D.MODELS[curModel]
     const t = m.tables.find((x) => x.name === name)
     if (!t) return
     $$('.' + s.tnode).forEach((n) =>
@@ -299,7 +285,7 @@ export function setupRuntime(rootEl: HTMLElement, gate: RuntimeGate): () => void
   }
   // eslint-disable-next-line @typescript-eslint/no-unused-vars
   function drawRels(selName?: string, _related?: Set<string>) {
-    const m = MODELS[curModel]
+    const m = D.MODELS[curModel]
     let svg = ''
     m.rels.forEach((r) => {
       const ea = tableEls[r[0]],
@@ -375,7 +361,7 @@ export function setupRuntime(rootEl: HTMLElement, gate: RuntimeGate): () => void
   $id<HTMLButtonElement>('zfit')!.onclick = () => fitView()
   const copyBtn = $id<HTMLButtonElement>('copyBtn')!
   copyBtn.onclick = () => {
-    const t = MODELS[curModel].tables.find((x) => x.name === curTable)
+    const t = D.MODELS[curModel].tables.find((x) => x.name === curTable)
     if (!t) return
     const txt = t.ddl.map((r) => r[1]).join('\n')
     if (navigator.clipboard) navigator.clipboard.writeText(txt)
@@ -431,7 +417,7 @@ export function setupRuntime(rootEl: HTMLElement, gate: RuntimeGate): () => void
     erdAutoElapsed += dt
     if (erdAutoElapsed >= ERD_AUTO_INTERVAL) {
       erdAutoElapsed = 0
-      const m = MODELS[curModel]
+      const m = D.MODELS[curModel]
       erdAutoIdx = (erdAutoIdx + 1) % m.tables.length
       selectTable(m.tables[erdAutoIdx].name, false, true)
     }
@@ -486,7 +472,7 @@ export function setupRuntime(rootEl: HTMLElement, gate: RuntimeGate): () => void
     if (type === 'upd') return 'UPDATE'
     return 'CDC'
   }
-  const modelTableNames = Object.values(MODELS).flatMap((m) => m.tables.map((t) => t.name))
+  const modelTableNames = Object.values(D.MODELS).flatMap((m) => m.tables.map((t) => t.name))
   const tableRe = new RegExp('\\b(' + modelTableNames.join('|') + ')\\b', 'g')
   /** Message → nodes: `<val>…</val>` markers become styled spans, known table names are highlighted (text only, never parsed as HTML). */
   function cdcMsgNodes(msg: string): Child[] {
@@ -517,7 +503,7 @@ export function setupRuntime(rootEl: HTMLElement, gate: RuntimeGate): () => void
     rafs.push(requestAnimationFrame(() => (line.style.opacity = '1')))
   }
   function getCdcEvents() {
-    return curModel === 'mes' ? CDC_EVENTS_MES : CDC_EVENTS_EBOM
+    return curModel === 'mes' ? D.CDC_EVENTS_MES : D.CDC_EVENTS_EBOM
   }
   function fireCdcEvent() {
     const evts = getCdcEvents()
@@ -540,7 +526,7 @@ export function setupRuntime(rootEl: HTMLElement, gate: RuntimeGate): () => void
       cdcQpsSampleCount++
       const now = Date.now()
       if (now - cdcQpsLastCheck >= 1000) {
-        if (cdcQpsEl) cdcQpsEl.textContent = '예시 ' + cdcQpsSampleCount + ' evt/s'
+        if (cdcQpsEl) cdcQpsEl.textContent = copy.arch.evtRate.replace('{n}', String(cdcQpsSampleCount))
         cdcQpsSampleCount = 0
         cdcQpsLastCheck = now
       }
@@ -572,17 +558,20 @@ export function setupRuntime(rootEl: HTMLElement, gate: RuntimeGate): () => void
     archStage.querySelectorAll('.' + s.node).forEach((n) => n.remove())
     const W = archStage.clientWidth,
       H = archStage.clientHeight
-    FLOW_NODES.forEach((n) => {
-      const el = document.createElement('div')
-      el.className = cls('node', n.cls)
+    D.FLOW_NODES.forEach((n) => {
+      const el = h(
+        'div',
+        cls('node', n.cls),
+        h('div', s.nh, h('span', s.ic, n.ic), n.t),
+        h('div', s.ns, n.s),
+        n.pill && h('span', s.pill, n.pill)
+      )
       el.style.cssText = 'left:' + n.x * W + 'px;top:' + n.y * H + 'px'
-      el.innerHTML =
-        '<div class="' + s.nh + '"><span class="' + s.ic + '">' + n.ic + '</span>' + n.t + '</div><div class="' + s.ns + '">' + n.s + '</div>' + (n.pill ? '<span class="' + s.pill + '">' + n.pill + '</span>' : '')
       archStage.appendChild(el)
       nodePos[n.id] = { x: n.x * W + 84, y: n.y * H + 30, w: 168, h: 60, el }
     })
     rafs.push(requestAnimationFrame(() => {
-      FLOW_NODES.forEach((n) => {
+      D.FLOW_NODES.forEach((n) => {
         const el = nodePos[n.id].el
         nodePos[n.id] = {
           x: n.x * W + el.offsetWidth / 2,
@@ -742,7 +731,7 @@ export function setupRuntime(rootEl: HTMLElement, gate: RuntimeGate): () => void
     smRetry = 0
 
   function drawSM() {
-    smSvg.innerHTML = drawSmStr(s, smCur)
+    smSvg.innerHTML = drawSmStr(s, smCur, D.SM_EDGES)
   }
   function smUpdateInfo() {
     $id('smState')!.textContent = smCur
@@ -831,7 +820,7 @@ export function setupRuntime(rootEl: HTMLElement, gate: RuntimeGate): () => void
   /* ============================================================
      VIEW 3b: RECURSIVE CTE TREE
      ============================================================ */
-  $id('recSql')!.innerHTML = RECSQL.map(
+  $id('recSql')!.innerHTML = D.RECSQL.map(
     (r, i) => '<span class="' + s.ln + '">' + (i + 1) + '</span>' + hi(r[1])
   ).join('\n')
 

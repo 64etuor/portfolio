@@ -4,7 +4,7 @@ import { createContext, useCallback, useContext, useEffect, useMemo, useRef, use
 import { usePathname } from 'next/navigation'
 import { DEFAULT_LOCALE, type Locale, type LocalizedString, resolveCopy } from '@/i18n/content'
 import { SITE } from '@content/site'
-import { sceneForLocale } from '@content/i18n/scene-en'
+import { sceneForLocale } from '@/scenes/catalog'
 import { catalogEntry } from '@/scenes/catalog'
 
 interface LocaleContextValue {

@@ -1,4 +1,8 @@
+import type { Resolved } from '../_host/copy'
+import type { COPY } from './copy'
 import type { Point } from './data'
+
+export type GcodeCopy = Resolved<typeof COPY>
 
 export type Pos = { x: number; y: number; z: number }
 export type Deposit = { a: Pos; b: Pos; z: number; layer: number; infill?: boolean }

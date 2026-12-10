@@ -10,13 +10,16 @@ import {
   N_MAIN,
   ROWS,
   SHEET_H,
-  SHEET_TABS,
   SHEET_W,
   SLAB_GAP,
   SLAB_Y0,
   SLABS,
 } from './data'
+import type { Resolved } from '../_host/copy'
+import type { COPY } from './copy'
 import { reportText } from './report'
+
+type Copy = Resolved<typeof COPY>
 
 // 색 — 선형 HDR 배수는 bloom 임계(≈0.55) 위로 올릴 것만 >1.
 export const COL = {
@@ -34,15 +37,11 @@ const FONT_KR = FONT_SANS
 // IBM Plex Mono(라틴) 뒤에 Pretendard — 파일명 접미사의 한글('최종', '사본')은 Pretendard 로.
 const FONT_MONO = "'IBM Plex Mono', 'Pretendard Variable', monospace"
 
-const SHEET_SUFFIXES = ['_v3_최종.xlsx', '_0412.xlsx', '_rev2.xlsx', '(사본).xlsx'] as const
-// English sheet names for the EN locale (same slots as SHEET_TABS / SHEET_SUFFIXES).
-const SHEET_TABS_EN = ['Output', 'Labor', 'Defects', 'KPI', 'BOM', 'ST', 'Work orders', 'OPEX'] as const
-const SHEET_SUFFIXES_EN = ['_v3_final.xlsx', '_0412.xlsx', '_rev2.xlsx', '(copy).xlsx'] as const
 const ERR_CELLS = ['#REF!', '#N/A', '#VALUE!'] as const
 
 /** 아틀라스에 구울 모든 글자의 Pretendard 조각 + IBM Plex Mono 500 을 미리 로드. */
-export async function loadFonts() {
-  const text = [...SHEET_TABS, ...SHEET_SUFFIXES, ...ERR_CELLS, '0123456789.', reportText()].join(' ')
+export async function loadFonts(t: Copy) {
+  const text = [...t.sheetTabs, ...t.sheetSuffixes, ...ERR_CELLS, '0123456789.', reportText(t.report)].join(' ')
   const plex =
     typeof document !== 'undefined' && document.fonts
       ? document.fonts.load(`500 20px ${FONT_MONO}`, text).catch(() => undefined)
@@ -68,9 +67,9 @@ function roundRect(g: CanvasRenderingContext2D, x: number, y: number, w: number,
  * 종이 스프레드시트 한 장 — 둥근 모서리 카드, 엑셀 그린 헤더 밴드, 옅은 격자, 절제된 숫자.
  * 밝기는 셰이더가 조명과 함께 조절한다(여기선 '종이 알베도'만).
  */
-function drawSheet(g: CanvasRenderingContext2D, ox: number, oy: number, idx: number, en: boolean) {
+function drawSheet(g: CanvasRenderingContext2D, ox: number, oy: number, idx: number, t: Copy) {
   const rnd = mulberry32(9100 + idx * 77)
-  const tab = (en ? SHEET_TABS_EN : SHEET_TABS)[idx]
+  const tab = t.sheetTabs[idx]
   const M = 6 // 밉맵 번짐 방지 여백
   const W = TW - M * 2
   const H = TH - M * 2
@@ -93,7 +92,7 @@ function drawSheet(g: CanvasRenderingContext2D, ox: number, oy: number, idx: num
   g.fillText(tab, 20, HB / 2 + 1)
   g.font = `500 16px ${FONT_MONO}`
   g.fillStyle = 'rgba(225,240,232,0.72)'
-  const suffix = (en ? SHEET_SUFFIXES_EN : SHEET_SUFFIXES)[idx % 4]
+  const suffix = t.sheetSuffixes[idx % 4]
   const tw = g.measureText(suffix).width
   g.fillText(suffix, W - tw - 18, HB / 2 + 1)
   // 그리드
@@ -166,18 +165,18 @@ function drawSheet(g: CanvasRenderingContext2D, ox: number, oy: number, idx: num
   g.restore()
 }
 
-/** Paints the 8 sheet cards into the atlas canvas in the given language. */
-export function paintAtlas(cv: HTMLCanvasElement, en: boolean) {
+/** 시트 카드 8장을 아틀라스 캔버스에 굽는다. */
+function paintAtlas(cv: HTMLCanvasElement, t: Copy) {
   const g = cv.getContext('2d')!
   g.clearRect(0, 0, cv.width, cv.height)
-  for (let i = 0; i < 8; i++) drawSheet(g, (i % 4) * TW, Math.floor(i / 4) * TH, i, en)
+  for (let i = 0; i < 8; i++) drawSheet(g, (i % 4) * TW, Math.floor(i / 4) * TH, i, t)
 }
 
-export function makeAtlas(THREE: Three, en = false) {
+export function makeAtlas(THREE: Three, t: Copy) {
   const cv = document.createElement('canvas')
   cv.width = TW * 4
   cv.height = TH * 2
-  paintAtlas(cv, en)
+  paintAtlas(cv, t)
   const tex = new THREE.CanvasTexture(cv)
   tex.colorSpace = THREE.SRGBColorSpace
   tex.anisotropy = 4
@@ -258,20 +257,20 @@ float rbox(vec2 p, vec2 b, float r) {
 void main() {
   vec4 tx = texture2D(uMap, vUv);
   vec3 n = gl_FrontFacing ? vN : -vN;
-  // 종이 셰이딩: 램버트 + 넓은 반사광 + 가장자리 프레넬 — 텀블링할 때 빛을 받는다.
+  // paper shading: lambert + broad specular + edge fresnel — catches light while tumbling
   float lam = 0.38 + 0.62 * max(dot(n, uKey), 0.0);
   vec3 h = normalize(uKey + vV);
   float spec = pow(max(dot(n, h), 0.0), 48.0);
   float fres = pow(1.0 - abs(dot(n, vV)), 3.0);
-  // 뒷면: 비쳐 보이는 인쇄(살짝 어둡게) — 빈 회색 카드처럼 보이지 않게.
+  // back face: show-through print (slightly darker) so it never reads as a blank grey card
   vec3 paper = gl_FrontFacing ? tx.rgb : tx.rgb * 0.78;
   vec3 c = paper * vTint * lam * 0.5 + vec3(spec) * 0.1 + vec3(0.55, 0.75, 0.8) * fres * 0.1;
-  // 대기 원근: 먼 장은 어둡고 차갑게
+  // aerial perspective: far sheets darker and cooler
   c *= 0.45 + 0.55 * vFog;
   float a = tx.a;
   float gmask = 0.28 * a;
 
-  // 착지: 종이 → DB 레코드 셀(어두운 유리 + 또렷한 헤어라인 + 필드 바)
+  // landing: paper → DB record cell (dark glass + crisp hairline + field bars)
   float land = smoothstep(0.72, 1.0, vLand);
   if (land > 0.0) {
     vec2 p = (vLocal - 0.5) * vec2(1.0, 0.71);
@@ -279,7 +278,7 @@ void main() {
     float aw = fwidth(d);
     float fill = 1.0 - smoothstep(-aw, aw, d);
     float edge = 1.0 - smoothstep(0.0, aw * 1.6, abs(d + aw * 1.2));
-    // 필드 바 3 개(레코드 컬럼)
+    // 3 field bars (record columns)
     vec2 q = vLocal;
     float bars = 0.0;
     for (int i = 0; i < 3; i++) {

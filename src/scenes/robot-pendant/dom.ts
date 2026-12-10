@@ -1,5 +1,5 @@
 import { HOME, INITIAL_IOST, WAYPOINTS } from './data'
-import type { Runtime } from './types'
+import type { RobotCopy, Runtime } from './types'
 
 export function byRef<T extends HTMLElement = HTMLElement>(rt: Runtime, name: string) {
   return rt.root.querySelector<T>(`[data-ref="${name}"]`)
@@ -30,9 +30,10 @@ export function addListener<K extends keyof HTMLElementEventMap>(
   cleanups.push(() => target.removeEventListener(type, handler as EventListener))
 }
 
-export function createRuntime(root: HTMLDivElement): Runtime {
+export function createRuntime(root: HTMLDivElement, t: RobotCopy): Runtime {
   return {
     root,
+    t,
     progScroll: needRef<HTMLDivElement>(root, 'progScroll'),
     detail: needRef<HTMLDivElement>(root, 'detail'),
     toastEl: needRef<HTMLDivElement>(root, 'toast'),

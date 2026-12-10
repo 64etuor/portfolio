@@ -189,13 +189,6 @@
   font-weight: 800;
   letter-spacing: -0.01em;
 }
-.modtitle .sub {
-  margin-left: auto;
-  color: var(--muted);
-  font-size: 10px;
-  letter-spacing: 0.02em;
-  text-align: right;
-}
 
 /* ===== header ===== */
 .head {
@@ -223,16 +216,6 @@
   font-weight: 800;
   line-height: 1.12;
   letter-spacing: -0.01em;
-}
-.brand .role {
-  margin-top: 4px;
-  color: var(--muted);
-  font-size: 11px;
-  letter-spacing: 0.02em;
-}
-.brand .role b {
-  color: var(--green);
-  font-weight: 700;
 }
 .topmeta {
   display: flex;
@@ -273,24 +256,6 @@
 .pill .dot.warn {
   background: var(--amber);
   box-shadow: 0 0 8px var(--amber);
-}
-
-/* ===== thesis creed ===== */
-.creed {
-  padding: 3px 0 3px 12px;
-  border-left: 2px solid #2c5a48;
-  color: var(--muted);
-  font-size: 11.5px;
-  line-height: 1.65;
-  letter-spacing: 0.01em;
-}
-.creed b {
-  color: var(--green);
-  font-weight: 700;
-}
-.creed .q {
-  color: var(--ink);
-  font-weight: 700;
 }
 
 /* ===== main two-pane ===== */
@@ -475,10 +440,6 @@
   font-size: 10.5px;
   line-height: 1.6;
 }
-.interro .qa b {
-  color: var(--cyan);
-  font-weight: 700;
-}
 .interro .qlev {
   display: inline-block;
   padding: 3px 8px;
@@ -631,14 +592,6 @@
   line-height: 1.55;
   letter-spacing: 0.01em;
   background: #0e1216;
-}
-.illnote .flag {
-  color: var(--amber);
-  font-family: 'JetBrains Mono', 'Pretendard Variable', monospace;
-  font-weight: 700;
-}
-.illnote b {
-  color: var(--green);
 }
 
 /* ===== levers strip ===== */
@@ -922,43 +875,6 @@
   color: var(--green);
 }
 
-/* ===== footer ===== */
-.footu {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 14px;
-  align-items: center;
-}
-.chips {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 7px;
-}
-.chip {
-  padding: 5px 9px;
-  border: 1px solid var(--line2);
-  border-radius: 5px;
-  color: var(--muted);
-  font-family: 'DM Mono', 'Pretendard Variable', monospace;
-  font-size: 10px;
-  letter-spacing: 0.02em;
-  background: #0e1216;
-}
-.chip b {
-  color: var(--green);
-}
-.labelStripFooter {
-  padding: 10px 0 6px;
-  margin-top: 10px;
-  border-top: 1px solid var(--line);
-  color: var(--muted2);
-  font-size: 9px;
-  font-weight: 700;
-  letter-spacing: 0.02em;
-  text-align: center;
-  text-transform: uppercase;
-}
-
 /* ===== CINEMATIC MOTION LAYER ===== */
 .scanbeam {
   position: absolute;
@@ -1194,12 +1110,6 @@
    같은 0.6em 폭의 JetBrains Mono 로 돌려 OS별 가짜 볼드를 피한다. */
 .pill.mono,
 .scopefoot b,
-.gcap b,
-.chip b {
+.gcap b {
   font-family: 'JetBrains Mono', 'Pretendard Variable', monospace;
-}
-
-/* 한글이 섞인 우상단 코너 라벨만 자간을 줄인다(나머지 코너는 라틴 전용) */
-.wfcorner.tr {
-  letter-spacing: 0.02em;
 }

@@ -1,38 +1,19 @@
-// 비전 검사 · 셀 역삽 검출 — 화면 문구/레이아웃 상수.
+// 비전 검사 · 셀 역삽 검출 — 레이아웃 · 타임라인 상수(글자는 copy.ts).
 // 사실 출처: content/projects/idle-equipment.ts, content/profile.ts(idle-equipment-2212), coverLetter.ts
 // (은성에스아이티 배터리팩 라인 역삽 비전 검사 · 이랜텍 유휴 비전 M/C 4대 재활용)
 
-export type Lang = 'ko' | 'en'
-type L = { ko: string; en: string }
-
-export const pick = (l: L, lang: Lang) => (lang === 'en' ? l.en : l.ko)
-
-/** 하단 HUD 4줄 — 등장 시각(초). */
-export const HUD_LINES: Array<{ at: number; text: L; accent?: 'red' | 'teal' | 'amber' }> = [
-  { at: 0, text: { ko: '셀 역삽입 → 쇼트 위험', en: 'Reversed cell → short-circuit risk' }, accent: 'red' },
-  { at: 1.0, text: { ko: '비전 검사 도입', en: 'Vision inspection added' }, accent: 'teal' },
-  { at: 5.3, text: { ko: '유휴 장비 4대 재활용 · 약 400만원 절감', en: '4 idle machines reused · ≈ ₩4M saved' }, accent: 'amber' },
-  { at: 6.1, text: { ko: '필드 불량 0건', en: '0 field defects' }, accent: 'teal' },
-]
-
-export const HEADER: L = { ko: '배터리 모듈 · 셀 극성 비전 검사', en: 'Battery module · cell polarity vision check' }
-
-export const REVERSED_LABEL = {
-  main: { ko: '역삽 검출 · REVERSED', en: 'REVERSED CELL DETECTED' } as L,
-  sub: { ko: '극성 − / + 반전 · NG 배출', en: 'polarity − / + flipped · NG reject' } as L,
-}
+/** 하단 결과 줄 — 등장 시각(초). 글자는 copy.ts lines. */
+export const HUD_LINE_AT = [5.3, 6.1]
 
 export const OK_LABEL = '+ OK'
 
 /** 유휴 비전 M/C 4대 역할 (좌→우). */
-export const MACHINES: Array<{ no: string; role: L; kind: 'kit' | 'insert' | 'battery' | 'spare' }> = [
-  { no: 'M/C 1', role: { ko: '의료키트 조립 설비 · 사급', en: 'Medical-kit assembly · supplied unit' }, kind: 'kit' },
-  { no: 'M/C 2', role: { ko: '사출 인서트·너트 누락 검사', en: 'Molded part insert/nut check' }, kind: 'insert' },
-  { no: 'M/C 3', role: { ko: '배터리 모듈 역삽 검사', en: 'Battery module reverse check' }, kind: 'battery' },
-  { no: 'M/C 4', role: { ko: '예비 보관', en: 'Kept as spare' }, kind: 'spare' },
+export const MACHINES: Array<{ no: string; kind: 'kit' | 'insert' | 'battery' | 'spare' }> = [
+  { no: 'M/C 1', kind: 'kit' },
+  { no: 'M/C 2', kind: 'insert' },
+  { no: 'M/C 3', kind: 'battery' },
+  { no: 'M/C 4', kind: 'spare' },
 ]
-
-export const REUSE_TAG: L = { ko: '유휴 비전 M/C 4대 재활용 · 2022.12–2023.04', en: '4 idle vision M/Cs reused · 2022.12–2023.04' }
 
 // ── 셀 배열 ──
 export const COLS = 9

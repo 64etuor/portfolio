@@ -1,3 +1,5 @@
+import type { Resolved } from '../_host/copy'
+import type { COPY } from './copy'
 import type { MutableRefObject } from 'react'
 
 export type CounterKey = 'ev' | 'tool'
@@ -113,6 +115,9 @@ export type ElementKey =
   | 'auditPin'
   | 'auditFeed'
 
+/** 화면 글자 — 마운트 때의 언어로 풀어 둔 것 */
+export type GovCopy = Resolved<typeof COPY>
+
 /** CSS module 매핑(scene.module.css). */
 export type Styles = Record<string, string>
 
@@ -123,6 +128,7 @@ export type Styles = Record<string, string>
  */
 export type SceneCtx = {
   s: Styles
+  t: GovCopy
   rootRef: MutableRefObject<HTMLDivElement | null>
   elRefs: MutableRefObject<Partial<Record<ElementKey, HTMLElement | null>>>
   prepainted: MutableRefObject<boolean>

@@ -25,90 +25,6 @@
   height: 100%;
 }
 
-.kicker {
-  position: absolute;
-  top: 5.2vh;
-  left: 0;
-  right: 0;
-  z-index: 30;
-  display: flex;
-  justify-content: center;
-  align-items: center;
-  gap: 18px;
-  font-family: var(--mono);
-  font-size: 11px;
-  letter-spacing: 5px;
-  color: var(--phos-dim);
-  text-transform: uppercase;
-}
-
-.dot {
-  width: 7px;
-  height: 7px;
-  border-radius: 50%;
-  background: var(--link);
-  box-shadow: 0 0 10px var(--link);
-  animation: beat 2.4s ease-in-out infinite;
-}
-
-@keyframes beat {
-  0%,
-  100% {
-    opacity: 0.35;
-  }
-  50% {
-    opacity: 1;
-  }
-}
-
-.status {
-  color: var(--link);
-  min-width: 120px;
-  text-align: left;
-  letter-spacing: 3px;
-  text-shadow: 0 0 12px rgba(79, 224, 196, 0.4);
-  transition: color 0.5s;
-}
-
-.sceneId {
-  position: absolute;
-  z-index: 65;
-  left: 5.4%;
-  top: 12.2%;
-  pointer-events: none;
-  font-family: var(--mono);
-  font-size: clamp(10px, 0.82vw, 15px);
-  letter-spacing: 0.42em;
-  color: var(--phos-dim);
-  text-shadow: none;
-}
-
-.sceneId b {
-  color: var(--link);
-  text-shadow: 0 0 8px rgba(79, 224, 196, 0.4);
-  font-weight: 700;
-}
-
-.footer {
-  position: absolute;
-  bottom: 4.6vh;
-  left: 0;
-  right: 0;
-  z-index: 30;
-  display: flex;
-  justify-content: center;
-  gap: 14px;
-  font-family: var(--mono);
-  font-size: 10.5px;
-  letter-spacing: 3px;
-  color: var(--phos-deep);
-}
-
-.footer b {
-  color: var(--phos-dim);
-  font-weight: 500;
-}
-
 .hero {
   position: absolute;
   top: 21%;
@@ -168,8 +84,3 @@
   text-shadow: 0 0 22px rgba(79, 224, 196, 0.55), 0 0 60px rgba(79, 224, 196, 0.25);
 }
 
-/* 한글이 들어가는 요소는 자간 0.02em 이하 — EN 로케일(라틴 전용)은 위의 넓은 자간 유지 */
-.sceneId:lang(ko),
-.status:lang(ko) {
-  letter-spacing: 0.02em;
-}

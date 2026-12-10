@@ -1,14 +1,17 @@
 'use client'
 
-import { useEffect, useRef } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { useSceneCanvas } from '../_host/useSceneCanvas'
 import { useSceneReady } from '../_host/useSceneReady'
 import type { SceneProps } from '../_host/types'
 import { createRuntime, type InstrumentRackRuntime } from './runtime'
-import './en'
+import { useCopy } from '../_host/copy'
+import { COPY } from './copy'
 import { SceneView, type SceneViewRefs } from './view'
 
-export default function Scene({ running = true, onReady }: SceneProps) {
+export default function Scene({ locale, running = true, onReady }: SceneProps) {
+  // 언어가 바뀌면 LazyScene 이 새로 마운트한다 — 글자는 마운트 때 한 번 푼다
+  const t = useCopy(COPY, locale)
   useSceneReady(onReady)
   const rowRefs = useRef<Array<HTMLButtonElement | null>>([])
   const qRef = useRef<HTMLDivElement | null>(null)
@@ -24,9 +27,9 @@ export default function Scene({ running = true, onReady }: SceneProps) {
   const scopeSvgRef = useRef<SVGSVGElement | null>(null)
   const gaugeSvgRef = useRef<SVGSVGElement | null>(null)
 
-  const runtimeRef = useRef<InstrumentRackRuntime | null>(null)
-  if (!runtimeRef.current) {
-    runtimeRef.current = createRuntime({
+  // 런타임은 ref 를 렌더 밖(이펙트 · 프레임 · 클릭)에서만 읽는다 — 묶음은 함수로 넘긴다
+  const [runtime] = useState<InstrumentRackRuntime>(() =>
+    createRuntime(() => ({
       rowRefs,
       qRef,
       aRef,
@@ -40,9 +43,8 @@ export default function Scene({ running = true, onReady }: SceneProps) {
       wfSvgRef,
       scopeSvgRef,
       gaugeSvgRef,
-    })
-  }
-  const runtime = runtimeRef.current
+    }), t),
+  )
 
   useEffect(() => runtime.setupReducedMotion(), [runtime])
   useEffect(() => {
@@ -68,5 +70,5 @@ export default function Scene({ running = true, onReady }: SceneProps) {
     gaugeSvgRef,
   }
 
-  return <SceneView refs={refs} onSelectLedger={runtime.selectLedger} />
+  return <SceneView refs={refs} t={t} onSelectLedger={runtime.selectLedger} />
 }

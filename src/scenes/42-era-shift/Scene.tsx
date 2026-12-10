@@ -7,6 +7,8 @@ import type { Frame, SceneProps } from '../_host/types'
 import { clamp, ease } from '../_host/math'
 import { useSceneReady } from '../_host/useSceneReady'
 import s from './scene.module.css'
+import { useCopy } from '../_host/copy'
+import { COPY } from './copy'
 
 /* ════════════════════════════════════════════════════════════════════════
    SCENE 01 — "시대는 빠르게 변하고 있습니다"  ·  사진 넘기는(montage) 씬.
@@ -99,8 +101,8 @@ function setFrame(img: HTMLDivElement, ph: HTMLDivElement, phn: HTMLSpanElement,
   return ph
 }
 
-export default function Scene({ locale = 'ko', running = true, onReady }: SceneProps) {
-  const english = locale === 'en'
+export default function Scene({ locale, running = true, onReady }: SceneProps) {
+  const copy = useCopy(COPY, locale)
   const slideARef = useRef<HTMLDivElement | null>(null)
   const slideBRef = useRef<HTMLDivElement | null>(null)
   const phARef = useRef<HTMLDivElement | null>(null)
@@ -109,7 +111,6 @@ export default function Scene({ locale = 'ko', running = true, onReady }: SceneP
   const phBnRef = useRef<HTMLSpanElement | null>(null)
   const flashRef = useRef<HTMLDivElement | null>(null)
   const headlineRef = useRef<HTMLDivElement | null>(null)
-  const subRef = useRef<HTMLDivElement | null>(null)
   const lastCut = useRef(-1)
   const flashStart = useRef(-1) // 컷 셔터 플래시 시작 시각(초); draw 에서 시간기반 감쇠
   const front = useRef(0)
@@ -184,7 +185,6 @@ export default function Scene({ locale = 'ko', running = true, onReady }: SceneP
       headline.style.filter = hb > 0.05 ? `blur(${hb.toFixed(2)}px)` : 'none'
       headline.style.transform = `scale(${(1.1 - 0.1 * ease(hv)).toFixed(3)})`
     }
-    if (subRef.current) subRef.current.style.opacity = (appear * 0.9).toFixed(3)
   }, { running })
 
   return (
@@ -217,21 +217,10 @@ export default function Scene({ locale = 'ko', running = true, onReady }: SceneP
       {/* scan·vignette·grain 은 SceneHost overlay prop 으로 통합(공통 오버레이) */}
       <div className={s.flash} ref={flashRef} />
 
-      <div className={s.eyebrow}>
-        <b>SCENE 01</b> · {english ? 'ERA' : '시대'} — THE ACCELERATION
-      </div>
-
       <div className={s.center}>
         <div className={`${s.headline} ${s.kr}`} ref={headlineRef}>
-          {english ? <>The world is <span className={s.fast}>changing fast.</span></> : <>시대는 <span className={s.fast}>빠르게</span> 변하고 있습니다</>}
+          {copy.headline.pre}<span className={s.fast}>{copy.headline.fast}</span>{copy.headline.post}
         </div>
-        <div className={s.sub} ref={subRef}>
-          THE ERA IS CHANGING <b>— FASTER EVERY DAY</b>
-        </div>
-      </div>
-
-      <div className={`${s.rate} ${s.kr}`}>
-        {english ? <>Rate of change · <b>acceleration</b> — RATE OF CHANGE</> : <>변화의 속도 · <b>가속</b> — RATE OF CHANGE</>}
       </div>
     </SceneHost>
   )

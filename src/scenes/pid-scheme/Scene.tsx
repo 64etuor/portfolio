@@ -4,22 +4,18 @@ import { useCallback, useMemo, useRef, useState } from 'react'
 import type React from 'react'
 import { useSceneReady } from '../_host/useSceneReady'
 import type { SceneProps } from '../_host/types'
-import { DATA } from './data'
 import { useEscapeClose, usePidRuntime } from './runtime'
 import type { PanelState, PidRuntimeRefs } from './types'
 import { PidSchemeView } from './view'
 import s from './scene.module.css'
-import './en'
+import { useCopy } from '../_host/copy'
+import { COPY } from './copy'
 
-const INITIAL_PANEL: PanelState = {
-  open: false,
-  tag: '',
-  title: '',
-  type: '',
-  body: '',
-}
+const INITIAL_PANEL: PanelState = { open: false, data: null }
 
-export default function Scene({ running = true, onReady }: SceneProps) {
+export default function Scene({ locale, running = true, onReady }: SceneProps) {
+  // 언어가 바뀌면 LazyScene 이 새로 마운트한다 — 글자는 마운트 때 한 번 푼다
+  const t = useCopy(COPY, locale)
   const [panel, setPanel] = useState<PanelState>(INITIAL_PANEL)
 
   // Terraform Apply Loop
@@ -55,10 +51,10 @@ export default function Scene({ running = true, onReady }: SceneProps) {
   }), [])
 
   const openPanel = useCallback((id: string) => {
-    const d = DATA[id]
+    const d = t.panels[id]
     if (!d) return
-    setPanel({ open: true, tag: d.tag, title: d.title, type: d.type, body: d.body })
-  }, [])
+    setPanel({ open: true, data: d })
+  }, [t])
 
   const closePanel = useCallback(() => {
     setPanel((p) => ({ ...p, open: false }))
@@ -76,5 +72,5 @@ export default function Scene({ running = true, onReady }: SceneProps) {
     [openPanel],
   )
 
-  return <PidSchemeView panel={panel} closePanel={closePanel} handleClick={handleClick} {...runtimeRefs} />
+  return <PidSchemeView t={t} panel={panel} closePanel={closePanel} handleClick={handleClick} {...runtimeRefs} />
 }

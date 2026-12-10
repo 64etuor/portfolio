@@ -8,6 +8,8 @@ import { lerp, smooth01 } from '../_host/math'
 import type { SceneProps } from '../_host/types'
 import s from './scene.module.css'
 import { setStyles } from '../legacy-style'
+import { useCopy } from '../_host/copy'
+import { COPY } from './copy'
 
 /* ════════════════════════════════════════════════════════════════
    SCENE 04 · 소통 — LOST IN TRANSLATION  (29-lost-in-translation.html 이식)
@@ -16,35 +18,15 @@ import { setStyles } from '../legacy-style'
    ════════════════════════════════════════════════════════════════ */
 
 /* ---------- content ---------- */
-const Q = ['왜', '시스템', '구축은', '늘', '어려울까요?']
-const A = [
-  { t: '기술의' },
-  { t: '문제가' },
-  { t: '아니라,' },
-  { t: '소통의', hl: '소통' },
-  { t: '문제일' },
-  { t: '수' },
-  { t: '있습니다.' },
+// 영어 태그 — 한국어 화면은 레이어 이름 옆에 함께 쓴다
+const LAYER_TAGS = [
+  { id: 'L04', en: 'DEPLOY' },
+  { id: 'L03', en: 'BUILD' },
+  { id: 'L02', en: 'DESIGN' },
+  { id: 'L01', en: 'SPEC' },
+  { id: 'L00', en: 'COMMUNICATION' },
 ]
-// English copy (word slots keep the same count as Q so the layout timing holds).
-const Q_EN = ['Why is', 'building', 'systems', 'always', 'so hard?']
-const A_EN: { t: string; hl?: string }[] = [
-  { t: 'It may' },
-  { t: 'not be' },
-  { t: 'a technology' },
-  { t: 'problem,' },
-  { t: 'but a' },
-  { t: 'communication', hl: 'communication' },
-  { t: 'problem.' },
-]
-
-const LAYERS = [
-  { id: 'L04', kr: '배포', en: 'DEPLOY' },
-  { id: 'L03', kr: '구현', en: 'BUILD' },
-  { id: 'L02', kr: '설계', en: 'DESIGN' },
-  { id: 'L01', kr: '요구사항', en: 'SPEC' },
-]
-const BASE = { id: 'L00', kr: '소통', en: 'COMMUNICATION' }
+const BASE_INDEX = LAYER_TAGS.length - 1
 
 /* ---------- mojibake encoder ---------- */
 const CP: Record<number, string> = {
@@ -68,7 +50,8 @@ const bins = (str: string) =>
     .map((b) => b.toString(2).padStart(8, '0'))
     .join(' ')
 
-const TOK = Q.map((w) => ({ moji: moji(w), hex: hexs(w), bin: bins(w) }))
+// 기계 번역 잡음은 언어와 상관없이 한국어 바이트로 만든다(영문은 ASCII 라 깨져 보이지 않는다)
+const TOK = COPY.question.ko.split(' ').map((w) => ({ moji: moji(w), hex: hexs(w), bin: bins(w) }))
 const DRIFT = [-1.0, 1.7, -2.4, 2.9, -3.6]
 
 /* ---------- timeline (ms → seconds for harness) ---------- */
@@ -82,13 +65,6 @@ const BLOCKS = ['▚', '▞', '▒', '▓', '░', '█']
 
 const clamp = (v: number, a = 0, b = 1) => (v < a ? a : v > b ? b : v)
 const smooth = smooth01
-
-const PHASE_TXT = [
-  ['QUESTION', '질문'],
-  ['TRANSLATING…', '번역'],
-  ['DECODING', '해체'],
-  ['COMMUNICATION', '소통'],
-]
 
 /* ---------- gloss renderer ---------- */
 function renderGloss(i: number, mode: number, shimmer: number, time: number): string {
@@ -107,7 +83,9 @@ function renderGloss(i: number, mode: number, shimmer: number, time: number): st
   return str
 }
 
-export default function Scene({ running = true, onReady, locale = 'ko' }: SceneProps) {
+export default function Scene({ running = true, onReady, locale }: SceneProps) {
+  const copy = useCopy(COPY, locale)
+  const en = locale === 'en'
   /* overlay element refs */
   const axisRef = useRef<HTMLDivElement | null>(null)
   const headRef = useRef<HTMLDivElement | null>(null)
@@ -141,7 +119,6 @@ export default function Scene({ running = true, onReady, locale = 'ko' }: SceneP
     const lyrWrap = layersContainerRef.current
     if (!srcEl || !glsEl || !ansEl || !lyrWrap) return
 
-    // Rebuilt on a locale switch: clear the previous language's nodes first.
     srcEl.innerHTML = ''
     glsEl.innerHTML = ''
     ansEl.innerHTML = ''
@@ -150,9 +127,7 @@ export default function Scene({ running = true, onReady, locale = 'ko' }: SceneP
     glsWRef.current = []
     ansWRef.current = []
     lyrElsRef.current = []
-    const en = locale === 'en'
-
-    ;(en ? Q_EN : Q).forEach((w) => {
+    copy.question.split(' ').forEach((w) => {
       const el = document.createElement('span')
       el.className = `${s.srcWord} ${s.kr}`
       el.textContent = w
@@ -167,41 +142,42 @@ export default function Scene({ running = true, onReady, locale = 'ko' }: SceneP
       glsWRef.current.push(el)
     })
 
-    ;(en ? A_EN : A).forEach((a) => {
+    // 강조 낱말은 앞뒤 글자와 붙어 한 낱말이 된다 — 표지(\u0001 \u0002)로 감싸 띄어쓰기로 나눈다
+    const { pre, em, post } = copy.answer
+    ;`${pre}\u0001${em}\u0002${post}`.split(' ').forEach((w) => {
       const el = document.createElement('span')
       el.className = `${s.ansWord} ${s.kr}`
-      if (a.hl) {
-        const i = a.t.indexOf(a.hl)
-        el.innerHTML =
-          a.t.slice(0, i) +
-          `<span class="${s.hl}">` +
-          a.hl +
-          '</span>' +
-          a.t.slice(i + a.hl.length)
+      const i = w.indexOf('\u0001')
+      if (i >= 0) {
+        const j = w.indexOf('\u0002')
+        const hl = document.createElement('span')
+        hl.className = s.hl
+        hl.textContent = w.slice(i + 1, j)
+        el.append(w.slice(0, i), hl, w.slice(j + 1))
       } else {
-        el.textContent = a.t
+        el.textContent = w
       }
       ansEl.appendChild(el)
       ansWRef.current.push(el)
     })
 
-    ;[...LAYERS, BASE].forEach((L) => {
-      if (L === BASE) {
+    LAYER_TAGS.forEach((L, i) => {
+      if (i === BASE_INDEX) {
         const hr = document.createElement('div')
         hr.className = s.divider
         dividerRef.current = hr
         lyrWrap.appendChild(hr)
       }
       const d = document.createElement('div')
-      d.className = s.lyr + (L === BASE ? ' ' + s.lyrBase : '')
+      d.className = s.lyr + (i === BASE_INDEX ? ' ' + s.lyrBase : '')
       d.innerHTML =
         `<span class="${s.lyrId}">${L.id}</span>` +
         // EN shows the English term once (the KO layout pairs it with the Korean word).
-        (en ? `<span class="${s.lyrEn}">${L.en}</span>` : `<span class="${s.lyrKr} ${s.kr}">${L.kr}</span><span class="${s.lyrEn}">${L.en}</span>`)
+        (en ? `<span class="${s.lyrEn}">${L.en}</span>` : `<span class="${s.lyrKr} ${s.kr}">${copy.layers[i]}</span><span class="${s.lyrEn}">${L.en}</span>`)
       lyrWrap.appendChild(d)
       lyrElsRef.current.push(d as HTMLDivElement)
     })
-  }, [locale])
+  }, [copy, en])
 
   /* sizing unit sync */
   useEffect(() => {
@@ -231,18 +207,17 @@ export default function Scene({ running = true, onReady, locale = 'ko' }: SceneP
     /* phase label */
     const phaseIdx = t < T_POSE ? 0 : t < T_TRANS ? 1 : t < T_PEEL ? 2 : 3
     const phaseEl = phaseRef.current
-    const phaseKey = locale + phaseIdx
+    const phaseKey = String(phaseIdx)
     if (phaseEl && phaseEl.dataset['k'] !== phaseKey) {
       phaseEl.dataset['k'] = phaseKey
-      const p = PHASE_TXT[phaseIdx]
-      phaseEl.textContent = locale === 'en' ? p[0] : p[1] + ' / ' + p[0]
+      phaseEl.textContent = copy.phases[phaseIdx]
     }
 
     /* SOURCE words */
     const srcMaster = clamp(pPose) * (1 - smooth(pPeel))
     srcWRef.current.forEach((el, i) => {
       const intro = smooth((pPose - i * 0.1) / 0.5)
-      const wordX = (i + 0.5) / Q.length
+      const wordX = (i + 0.5) / srcWRef.current.length
       const headPos = pTr
       const near = Math.exp(-Math.pow((wordX - headPos) / 0.14, 2))
       const destab = pTr * (1 - pPeel)
@@ -262,7 +237,7 @@ export default function Scene({ running = true, onReady, locale = 'ko' }: SceneP
     glsWRef.current.forEach((el, i) => {
       if (glsMaster <= 0.001) { el.style.opacity = '0'; return }
       const mode = Math.floor(time / 950 + i * 0.6) % 3
-      const wordX = (i + 0.5) / Q.length
+      const wordX = (i + 0.5) / TOK.length
       const near = Math.exp(-Math.pow((wordX - pTr) / 0.16, 2))
       const shimmer = (pTr < 1 ? near : 0) * (1 - pPeel)
       el.innerHTML = renderGloss(i, mode, shimmer, time)
@@ -368,11 +343,8 @@ export default function Scene({ running = true, onReady, locale = 'ko' }: SceneP
           <span className={`${s.tick} ${s.tickBr}`} />
         </div>
 
-        <div className={`${s.eyebrow} ${s.kr}`}>
-          <b>SCENE 04</b> · {locale === 'en' ? 'COMMUNICATION' : '소통'} — LOST IN TRANSLATION
-        </div>
         <div className={`${s.cap} ${s.capTr}`}>
-          STATUS · <span ref={phaseRef} className={`${s.phase} ${s.kr}`}>{locale === 'en' ? 'QUESTION' : '질문 / QUESTION'}</span>
+          STATUS · <span ref={phaseRef} className={`${s.phase} ${s.kr}`}>{copy.phases[0]}</span>
         </div>
 
         <div ref={axisRef} className={s.axis} />
@@ -388,7 +360,7 @@ export default function Scene({ running = true, onReady, locale = 'ko' }: SceneP
 
         <div className={s.gauge}>
           <div className={`${s.gaugeLab} ${s.kr}`}>
-            {locale === 'en' ? null : '신호 정합 · '}<b>SIGNAL ALIGN</b>
+            <b>SIGNAL ALIGN</b>
           </div>
           <div className={s.bar}>
             <div ref={fillRef} className={s.fill} />

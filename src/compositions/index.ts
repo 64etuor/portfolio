@@ -2,52 +2,53 @@
 // 관점(프로젝트+경력 / 제조×데이터 / 스킬 / 지식관리) 위에서 owner 시안 위주로 구성.
 
 import { SCENE_CATALOG } from '@/scenes/catalog'
+import { l, type L } from '@/scenes/_host/copy'
 
 // scene id = registry 시안 번호("01" 등). catalog 의 id 만 허용 — sceneById 로 해석된다.
 type SceneId = NonNullable<Extract<(typeof SCENE_CATALOG)[number], { id: string }>['id']>
 
 export interface Composition {
   slug: string
-  title: string
-  audience: string
-  blurb: string // 한 문장 결론(메시지 아크)
+  title: L
+  audience: L
+  blurb: L // 한 줄 — 무엇을 묶었는지
   scenes: SceneId[] // scene id 순서
 }
 
 export const COMPOSITIONS: Composition[] = [
   {
     slug: 'overview',
-    title: '전체 투어 (4관점)',
-    audience: '처음 보는 사람',
-    blurb: '프로젝트 → 제조 현장 → 데이터·시스템 → 지식관리. 한 사람을 보는 네 각도.',
+    title: l('전체 둘러보기', 'Overview'),
+    audience: l('처음 보는 사람', 'First-time visitors'),
+    blurb: l('프로젝트 · 제조 현장 · 데이터 · 지식관리에서 하나씩.', 'One each from projects, the shop floor, data, and knowledge management.'),
     scenes: ['13', '18', '01', '26'],
   },
   {
     slug: 'project-career',
-    title: '프로젝트 + 경력',
-    audience: '채용·리더',
-    blurb: '스타트업/개인 제품과 제조 3社 경력 — 실제로 성과를 낸 것.',
+    title: l('프로젝트 · 경력', 'Projects · Career'),
+    audience: l('채용 담당 · 리더', 'Hiring managers · leads'),
+    blurb: l('스타트업 · 개인 프로젝트와 제조 3社에서 성과를 낸 작업.', 'Work that delivered results at a startup, on my own, and at three manufacturers.'),
     scenes: ['03', '13', '06', '20', '18', '10', '15', '17'],
   },
   {
     slug: 'skill',
-    title: '스킬',
-    audience: '기술 면접',
-    blurb: '공정기술부터 데이터 모델링까지 — 어떻게 만드는가.',
+    title: l('스킬', 'Skills'),
+    audience: l('기술 면접', 'Technical interviews'),
+    blurb: l('용접 · 로봇 티칭 · 아키텍처 · DB 모델링.', 'Welding, robot teaching, architecture, DB modeling.'),
     scenes: ['11', '16', '19', '22'],
   },
   {
     slug: 'manufacturing-data',
-    title: '제조 × 데이터',
-    audience: '제조·DX 조직',
-    blurb: '현장 문제를 데이터와 시스템으로 — 엑셀→DB·추적성·비전 검사·MES.',
+    title: l('제조 × 데이터', 'Manufacturing × Data'),
+    audience: l('제조 · DX 조직', 'Manufacturing and DX teams'),
+    blurb: l('엑셀 → DB · S/N 추적 · 비전 검사 · MES.', 'Excel → DB, S/N tracing, vision inspection, MES.'),
     scenes: ['08', '04', '12', '01'],
   },
   {
     slug: 'knowledge',
-    title: '지식관리',
-    audience: 'AI·플랫폼',
-    blurb: '지식을 운영 시스템으로 — 거버넌스·결정·검색.',
+    title: l('지식관리', 'Knowledge management'),
+    audience: l('AI · 플랫폼', 'AI · platform'),
+    blurb: l('에이전트 거버넌스 · Decision OS · KIP(RAG).', 'Agent governance, Decision OS, KIP (RAG).'),
     scenes: ['23', '25', '26'],
   },
 ]

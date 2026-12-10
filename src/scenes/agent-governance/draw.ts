@@ -165,7 +165,7 @@ export function drawPipe(ctx: SceneCtx, g: CanvasRenderingContext2D, fr: Frame):
   g.fillStyle = C.ink3
   g.font = '600 9px "JetBrains Mono", "Pretendard Variable", monospace'
   g.textAlign = 'left'
-  g.fillText('event flow → readiness gate → next stage', 6, 16)
+  g.fillText('event flow', 6, 16)
 
   runlines(ctx, now)
   wikiFlow(ctx, now)

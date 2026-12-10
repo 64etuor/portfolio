@@ -13,4 +13,4 @@ export const ZOOM_MIN = 0.5
 export const ZOOM_MAX = 2.2
 
 // Canvas HUD copy (tree mode default — restored on view reset)
-export const HUD_TREE = 'DAG = SSOT · tree = projection<br>drag=pan · scroll=zoom'
+export const HUD_TREE = 'TREE<br>drag=pan · scroll=zoom'

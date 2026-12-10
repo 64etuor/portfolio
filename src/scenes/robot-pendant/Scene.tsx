@@ -1,6 +1,7 @@
 'use client'
 
 import { useEffect, useRef } from 'react'
+import { useCopy } from '../_host/copy'
 import { useSceneCanvas } from '../_host/useSceneCanvas'
 import { useSceneReady } from '../_host/useSceneReady'
 import type { Frame, SceneProps } from '../_host/types'
@@ -9,10 +10,12 @@ import { drawRuntime } from './draw'
 import { initRuntime, wireEvents } from './runtime'
 import type { Runtime } from './types'
 import { useFitDevice } from './useFitDevice'
-import './en'
+import { COPY } from './copy'
 import { DeviceView } from './view'
 
-export default function Scene({ running = true, onReady }: SceneProps) {
+export default function Scene({ locale, running = true, onReady }: SceneProps) {
+  // 언어가 바뀌면 LazyScene 이 새로 마운트한다 — 글자는 마운트 때 한 번 푼다
+  const t = useCopy(COPY, locale)
   const rootRef = useRef<HTMLDivElement | null>(null)
   const runtimeRef = useRef<Runtime | null>(null)
 
@@ -23,7 +26,7 @@ export default function Scene({ running = true, onReady }: SceneProps) {
   useEffect(() => {
     const root = rootRef.current
     if (!root) return
-    const rt = createRuntime(root)
+    const rt = createRuntime(root, t)
     runtimeRef.current = rt
     const cleanups = wireEvents(rt)
     initRuntime(rt)
@@ -34,7 +37,7 @@ export default function Scene({ running = true, onReady }: SceneProps) {
       if (rt.toastT !== null) window.clearTimeout(rt.toastT)
       runtimeRef.current = null
     }
-  }, [])
+  }, [t])
 
   const canvasRef = useSceneCanvas((g: CanvasRenderingContext2D, fr: Frame) => {
     const rt = runtimeRef.current
@@ -45,5 +48,5 @@ export default function Scene({ running = true, onReady }: SceneProps) {
     drawRuntime(g, fr, rt)
   }, { running })
 
-  return <DeviceView rootRef={rootRef} canvasRef={canvasRef} />
+  return <DeviceView rootRef={rootRef} canvasRef={canvasRef} t={t} />
 }

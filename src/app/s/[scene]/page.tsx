@@ -1,7 +1,9 @@
 import type { Metadata } from 'next'
 import { pageMetadata } from '../../seo'
 import { notFound } from 'next/navigation'
-import { SCENE_CATALOG, catalogEntry } from '@/scenes/catalog'
+import { SCENE_CATALOG, catalogEntry, sceneForLocale } from '@/scenes/catalog'
+
+const SITE_OWNER = '박양하 포트폴리오'
 import { ScenePageContent } from '@/scenes/_host/ScenePageContent'
 
 export async function generateMetadata({
@@ -12,10 +14,9 @@ export async function generateMetadata({
   const { scene } = await params
   const s = catalogEntry(scene)
   if (!s) return {}
-  const description = s.domain
-    ? `${s.title} · ${s.domain}. 박양하 포트폴리오.`
-    : `${s.title} · 박양하 포트폴리오.`
-  return pageMetadata({ title: `${s.title} · Scene`, description, path: `/s/${s.slug}` })
+  const { title, domain } = sceneForLocale(s, 'ko')
+  const description = domain ? `${title} · ${domain}. ${SITE_OWNER}.` : `${title} · ${SITE_OWNER}.`
+  return pageMetadata({ title: `${title} · Scene`, description, path: `/s/${s.slug}` })
 }
 
 // catalog 전체(필름 비트 포함)가 단독 라우트를 가진다 — 갤러리 필름 비트 카드의

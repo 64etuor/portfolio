@@ -7,6 +7,8 @@ import { useSceneReady } from '../_host/useSceneReady'
 import { clamp, lerp, smooth01 as smooth } from '../_host/math'
 import type { Frame, SceneProps } from '../_host/types'
 import s from './scene.module.css'
+import { useCopy } from '../_host/copy'
+import { COPY } from './copy'
 
 /* ════════════════════════════════════════════════════════════════
    SCENE 03 · 현실 — THE DIVERGENCE  (28-gap-reality.html 이식 / 레퍼런스 포팅)
@@ -76,12 +78,10 @@ function drawDot(g: CanvasRenderingContext2D, x: number, y: number, color: strin
   g.fill()
 }
 
-export default function Scene({ locale = 'ko', running = true, onReady }: SceneProps) {
-  const english = locale === 'en'
+export default function Scene({ locale, running = true, onReady }: SceneProps) {
+  const copy = useCopy(COPY, locale)
   const s1Ref = useRef<HTMLHeadingElement | null>(null)
   const s2Ref = useRef<HTMLHeadingElement | null>(null)
-  const eyebrowRef = useRef<HTMLDivElement | null>(null)
-  const legendRef = useRef<HTMLDivElement | null>(null)
   const tickScroll = useRef(0)
   const gridScroll = useRef(0)
 
@@ -243,10 +243,7 @@ export default function Scene({ locale = 'ko', running = true, onReady }: SceneP
       g.fillStyle = rgba(GAPC, (0.5 + 0.4 * gv) * dv)
       g.textAlign = 'left'
       g.textBaseline = 'middle'
-      g.fillText('격차', bx + 11, my - 8)
-      g.font = "700 9px 'JetBrains Mono', 'Pretendard Variable', monospace"
-      g.fillStyle = rgba(GAPC, 0.42 * dv)
-      g.fillText('GAP', bx + 11, my + 6)
+      g.fillText(copy.gap, bx + 11, my)
     }
 
     drawDot(g, exDx, exDy, PHOS, pulse, dv)
@@ -254,43 +251,35 @@ export default function Scene({ locale = 'ko', running = true, onReady }: SceneP
     g.textAlign = 'left'
     g.textBaseline = 'middle'
     g.fillStyle = rgba(PHOS, 0.95 * dv)
-    g.fillText('기대', exDx + 14, exDy - 2)
-    g.font = "700 9px 'JetBrains Mono', 'Pretendard Variable', monospace"
-    g.fillStyle = rgba(DIM, 0.8 * dv)
-    g.fillText('EXPECTATION', exDx + 14, exDy + 13)
+    g.fillText(copy.expected, exDx + 14, exDy - 2)
 
     drawDot(g, rlDx, rlDy, GAPC, pulse, dv)
     g.font = "700 17px 'Pretendard Variable', sans-serif"
     g.fillStyle = rgba(GAPC, 0.98 * dv)
-    g.fillText('성과', rlDx + 14, rlDy + (rlDy > exDy ? 2 : -2))
-    g.font = "700 9px 'JetBrains Mono', 'Pretendard Variable', monospace"
-    g.fillStyle = rgba(GAPC, 0.6 * dv)
-    g.fillText('REALITY', rlDx + 14, rlDy + 17)
+    g.fillText(copy.actual, rlDx + 14, rlDy + (rlDy > exDy ? 2 : -2))
 
     /* 7) 하단 축 캡션 */
     g.font = "10px 'JetBrains Mono', 'Pretendard Variable', monospace"
     g.fillStyle = rgba(DIM, 0.55 * dv)
     g.textAlign = 'right'
     g.textBaseline = 'alphabetic'
-    g.fillText('투자 누적 · 시간  →', q.Rx, q.yBot + H * 0.052)
+    g.fillText(copy.axisX, q.Rx, q.yBot + H * 0.052)
     g.textAlign = 'left'
     g.save()
     g.translate(q.Lx - 22, (q.yTop + q.yBot) / 2)
     g.rotate(-Math.PI / 2)
     g.fillStyle = rgba(DIM, 0.5 * dv)
-    g.fillText('성과  ↑', 0, 0)
+    g.fillText(copy.axisY, 0, 0)
     g.restore()
 
     /* 8) 타이포/레전드 밝기·등장 동기화 */
     const s1op = smooth((f - 0.0) / 0.08) * (f < 0.86 ? 1 : lerp(1, 0.35, smooth((f - 0.86) / 0.14)))
     const s2op = smooth((f - 0.3) / 0.16) * (f < 0.8 ? 1 : 1 - smooth((f - 0.8) / 0.1))
-    if (eyebrowRef.current) eyebrowRef.current.style.opacity = (0.9 * dv).toFixed(3)
     if (s1Ref.current) s1Ref.current.style.opacity = (s1op * dv).toFixed(3)
     if (s2Ref.current) {
       s2Ref.current.style.opacity = (clamp(s2op, 0, 1) * dv).toFixed(3)
       s2Ref.current.style.transform = `translateY(${lerp(14, 0, clamp(s2op, 0, 1))}px)`
     }
-    if (legendRef.current) legendRef.current.style.opacity = (0.85 * dv).toFixed(3)
   }, { running })
 
   return (
@@ -298,27 +287,12 @@ export default function Scene({ locale = 'ko', running = true, onReady }: SceneP
       <canvas ref={ref} className={s.c} />
 
       <div className={s.type}>
-        <div className={s.eyebrow} ref={eyebrowRef}>
-          <b>SCENE 03</b> · {english ? 'REALITY' : '현실'} — THE DIVERGENCE
-        </div>
         <h1 className={`${s.s1} ${s.kr}`} ref={s1Ref}>
-          {english ? <>Many companies invest in <em>digital transformation</em>.</> : <>많은 기업들이 <em>디지털 전환</em>에<br />투자합니다.</>}
+          {copy.s1.pre}<em>{copy.s1.em}</em>{copy.s1.post}
         </h1>
         <h2 className={`${s.s2} ${s.kr}`} ref={s2Ref}>
-          {english ? <>But many fail to achieve the <em>outcomes</em> they expected.</> : <>하지만 <em>기대만큼의 <span className={s.void}>성과</span></em>를<br />내지 못하는 경우가 많습니다.</>}
+          {copy.s2.pre}<em>{copy.s2.emPre}<span className={s.void}>{copy.s2.void}</span></em>{copy.s2.post}
         </h2>
-      </div>
-
-      <div className={s.legend} ref={legendRef}>
-        <div className={s.it}>
-          <span className={`${s.dot} ${s.exp}`} />{english ? 'Expectation' : '기대'} <small>EXPECTATION</small>
-        </div>
-        <div className={s.it}>
-          <span className={`${s.dot} ${s.real}`} />{english ? 'Outcome' : '성과'} <small>REALITY</small>
-        </div>
-        <div className={s.it}>
-          <span className={s.bar} />{english ? 'Gap' : '격차'} <small>GAP</small>
-        </div>
       </div>
 
       <div className={s.shell} />

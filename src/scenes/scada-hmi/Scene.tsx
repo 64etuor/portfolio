@@ -11,12 +11,15 @@ import { makeTrendRuntime, renderAlarms } from './draw'
 import { handleAck, tick } from './runtime'
 import type { DomRefs } from './runtime'
 import s from './scene.module.css'
-import './en'
+import { useCopy } from '../_host/copy'
+import { COPY } from './copy'
 import type { AckPhase, MimicState, ProcessState, TrendRuntime } from './types'
 import type { AlarmEvent } from './data'
 import { HmiView } from './view'
 
 export default function Scene({ locale = 'ko', running = true, onReady }: SceneProps) {
+  // 언어가 바뀌면 LazyScene 이 새로 마운트한다 — 글자는 마운트 때 한 번 푼다
+  const t = useCopy(COPY, locale)
   const [activeTab, setActiveTab] = useState<TabId>('overview')
   const [ackPhase, setAckPhase] = useState<AckPhase>('active')
   const ackPhaseRef = useRef<AckPhase>('active')
@@ -39,7 +42,7 @@ export default function Scene({ locale = 'ko', running = true, onReady }: SceneP
     phase2: 1.0,
   })
   const trendsRef = useRef<TrendRuntime>(makeTrendRuntime())
-  const eventLogRef = useRef<AlarmEvent[]>([...ALM_POOL].reverse().map((a) => ({ ...a, age: 0 })))
+  const eventLogRef = useRef<AlarmEvent[]>(ALM_POOL.map((a, i) => ({ ...a, desc: t.alarms[i], age: 0 })).reverse())
   const eventTimerRef = useRef(0)
   const ackRampRef = useRef<{ start: number | null; d0: number; eventInserted: boolean } | null>(null)
   const invPhaseAccRef = useRef(0)
@@ -77,6 +80,7 @@ export default function Scene({ locale = 'ko', running = true, onReady }: SceneP
       ackPhase: ackPhaseRef,
       setAckPhase,
       dom: domRef.current,
+      copy: { match: t.mimic.match, ackEvent: t.ackEvent },
     })
   }, { running })
 
@@ -84,7 +88,7 @@ export default function Scene({ locale = 'ko', running = true, onReady }: SceneP
     <SceneHost className={s.root} bg="#0c1014">
       <canvas ref={canvasRef} className={s.c} />
       <HmiView
-        english={locale === 'en'}
+        t={t}
         activeTab={activeTab}
         ackPhase={ackPhase}
         onTabChange={setActiveTab}

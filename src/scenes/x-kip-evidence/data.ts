@@ -31,8 +31,6 @@ export const PALETTE = {
   amber: '#d98a3d',
 }
 
-type L = { ko: string; en: string }
-
 export interface SourceDoc {
   id: 'A' | 'B' | 'C'
   type: DocType
@@ -46,7 +44,6 @@ export interface SourceDoc {
   block: [number, number, number, number]
   /** 표 승격 여부와 셀 격자 */
   table: { rows: number; cols: number } | null
-  locator: L
   /** 로케이터 라벨 앵커(페이지 정규화 u,v) — 라벨은 오른쪽 정렬, up=true 면 앵커 위로 */
   label: { uv: [number, number]; up: boolean; left?: boolean }
   color: string
@@ -62,10 +59,6 @@ export const SOURCES: SourceDoc[] = [
     height: 3.0,
     block: [0.1, 0.42, 0.9, 0.72],
     table: { rows: 5, cols: 4 },
-    locator: {
-      ko: 'WPS_weld_rev3.hwpx · p.3 · 표 2',
-      en: 'WPS_weld_rev3.hwpx · p.3 · table 2',
-    },
     label: { uv: [1.0, 1.02], up: false },
     color: PALETTE.teal,
   },
@@ -78,10 +71,6 @@ export const SOURCES: SourceDoc[] = [
     height: 3.0,
     block: [0.1, 0.5, 0.9, 0.64],
     table: null,
-    locator: {
-      ko: 'ECN_0417.pdf · p.12 · block 4',
-      en: 'ECN_0417.pdf · p.12 · block 4',
-    },
     label: { uv: [1.0, 1.02], up: false },
     color: PALETTE.blue,
   },
@@ -94,10 +83,6 @@ export const SOURCES: SourceDoc[] = [
     height: 2.3,
     block: [0.08, 0.36, 0.92, 0.8],
     table: { rows: 5, cols: 6 },
-    locator: {
-      ko: 'weld_cond_log.xlsx · Sheet2 · A14:F18',
-      en: 'weld_cond_log.xlsx · Sheet2 · A14:F18',
-    },
     label: { uv: [0.0, -0.03], up: true, left: true },
     color: PALETTE.amber,
   },
@@ -111,35 +96,25 @@ export const CARD = {
   claimV: [0.45, 0.65, 0.85],
 }
 
-export const CLAIMS: L[] = [
-  { ko: '용착 조건표 rev.3 개정', en: 'weld condition table revised (rev.3)' },
-  { ko: '공정 변경 통보 승인', en: 'process change notice approved' },
-  { ko: '변경 이력 시트 기록', en: 'change logged in history sheet' },
-]
-
 export const SERVICE_CORE: [number, number, number] = [-5.4, -0.7, 1.2]
 
 export const SURFACES: {
   key: string
-  label: L
   from: [number, number, number]
   mid: [number, number, number]
 }[] = [
   {
     key: 'cli',
-    label: { ko: 'CLI · 버전 고정 JSON', en: 'CLI · versioned JSON' },
     from: [-12.5, 3.6, -1.5],
     mid: [-8.6, 2.6, 0.4],
   },
   {
     key: 'rest',
-    label: { ko: 'REST · OpenAPI', en: 'REST · OpenAPI' },
     from: [-13.2, -0.4, 2.6],
     mid: [-8.8, -0.6, 1.8],
   },
   {
     key: 'mcp',
-    label: { ko: 'MCP · agent', en: 'MCP · agent' },
     from: [-12.5, -4.6, -0.6],
     mid: [-8.6, -3.6, 0.8],
   },
@@ -166,77 +141,31 @@ export const HUD_ZONES: [number, number, number, number][] = [
 /** 질의 빔 끝(라이브러리 깊은 곳). */
 export const BEAM_END: [number, number, number] = [3.0, 0.6, -30]
 
-export const TEXT = {
-  kicker: {
-    ko: 'KIP · 출처를 붙이는 RAG',
-    en: 'KIP · RAG that cites its sources',
-  },
-  sub: {
-    ko: 'HWP · PDF · PPTX · XLSX → 하나의 색인',
-    en: 'HWP · PDF · PPTX · XLSX → one index',
-  },
-  queryLabel: { ko: '질의', en: 'query' },
-  query: { ko: '용착 조건 변경 이력', en: '용착 조건 변경 이력' },
-  queryGloss: { ko: '', en: 'weld condition change history' },
-  core: { ko: 'retrieval service', en: 'retrieval service' },
-  coreSub: { ko: '같은 검색 의미론', en: 'same search semantics' },
-  tableTag: { ko: '표 → 별도 단위', en: 'table → own unit' },
-  cardHead: { ko: '답변', en: 'answer' },
-  cardMeta: {
-    ko: '근거 3 · locator 동반',
-    en: '3 sources · locators attached',
-  },
-  captions: [
-    {
-      ko: 'CLI · REST · MCP → 같은 retrieval service',
-      en: 'CLI · REST · MCP → one retrieval service',
-    },
-    {
-      ko: '표는 문단으로 뭉개지 않고 별도 단위로',
-      en: 'tables kept as units, not flattened into text',
-    },
-    {
-      ko: '답변 문장마다 원문 위치(file · page · block)',
-      en: 'every answer line → file · page · block',
-    },
-  ] as L[],
-}
-
 export interface Metric {
-  label: L
   value: number
   digits: number
   prefix?: string
-  note: L
   headline?: boolean
 }
 
 export const METRICS: Metric[] = [
   {
-    label: { ko: 'lexical Recall@10', en: 'lexical Recall@10' },
     value: 1,
     digits: 4,
-    note: { ko: '', en: '' },
     headline: true,
   },
   {
-    label: { ko: 'MRR', en: 'MRR' },
     value: 0.9861,
     digits: 4,
-    note: { ko: '', en: '' },
   },
   {
-    label: { ko: 'ACL 유출', en: 'ACL leaks' },
     value: 0,
     digits: 0,
-    note: { ko: '건', en: '' },
   },
   {
-    label: { ko: 'raw 파싱', en: 'raw parsing' },
     value: 19.2,
     digits: 1,
     prefix: '×',
-    note: { ko: 'public PDF 6종', en: '6 public PDFs' },
   },
 ]
 
@@ -261,5 +190,3 @@ export const TL = {
   heroEnd: 7.2,
   loop: 6,
 }
-
-export const pick = (l: L, en: boolean) => (en ? l.en : l.ko)

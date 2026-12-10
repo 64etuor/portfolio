@@ -3,9 +3,10 @@
 import type React from 'react'
 import { SceneHost } from '../_host/SceneHost'
 import { cx } from '../_host/dom-util'
-import { CAREER, METRICS, SKILLS, TOTAL_LAYERS } from './data'
+import { CONFIG_RANGES, TOTAL_LAYERS } from './data'
 import { cssVarStyle } from './draw'
 import s from './scene.module.css'
+import type { GcodeCopy } from './types'
 
 function metricToneClass(cls: string) {
   if (cls === 'up') return s.up
@@ -15,6 +16,7 @@ function metricToneClass(cls: string) {
 
 export interface GcodePrinterViewProps {
   canvasRef: React.Ref<HTMLCanvasElement>
+  t: GcodeCopy
   tNozRef: React.MutableRefObject<HTMLElement | null>
   tBedRef: React.MutableRefObject<HTMLElement | null>
   statetagRef: React.MutableRefObject<HTMLDivElement | null>
@@ -51,6 +53,7 @@ export interface GcodePrinterViewProps {
 
 export function GcodePrinterView({
   canvasRef,
+  t,
   tNozRef,
   tBedRef,
   statetagRef,
@@ -91,25 +94,24 @@ export function GcodePrinterView({
           <div className={s.brand}>
             <div className={s.logo} aria-hidden="true" />
             <div className={s.metaBlock}>
-              <b>적층제조 치공구 빌드</b>
-              <span>FDM 파라미터 시뮬레이션</span>
+              <b>{t.brand}</b>
             </div>
           </div>
           <div className={s.mid}>
             <div className={cx(s.chip, s.hot)}>
-              <span className={s.dot} />노즐 <b ref={tNozRef}>215°C</b>
+              <span className={s.dot} />{t.chips.nozzle} <b ref={tNozRef}>215°C</b>
             </div>
             <div className={cx(s.chip, s.bedc)}>
-              <span className={s.dot} />베드 <b ref={tBedRef}>60°C</b>
+              <span className={s.dot} />{t.chips.bed} <b ref={tBedRef}>60°C</b>
             </div>
             <div className={s.chip}>
-              레이어 높이 <b>0.2mm</b>
+              {t.chips.layerH} <b>0.2mm</b>
             </div>
             <div className={s.chip}>
-              인필 <b>35%</b>
+              {t.chips.infill} <b>35%</b>
             </div>
             <div className={s.chip}>
-              속도 <b>60mm/s</b>
+              {t.chips.speed} <b>60mm/s</b>
             </div>
           </div>
           <div className={s.statetag} ref={statetagRef}>
@@ -122,7 +124,7 @@ export function GcodePrinterView({
           <div className={s.panel}>
             <div className={s.head}>
               <div className={s.title}>
-                <span className={s.key} />FDM 빌드 챔버 · 적층 제조 시뮬레이션
+                <span className={s.key} />{t.chamber}
               </div>
               <div className={s.headMeta}>
                 part: <b className={s.filamentText}>cartridge_press_insert_jig.stl</b> · 0.2mm · PETG-CF
@@ -131,9 +133,7 @@ export function GcodePrinterView({
             <div className={s.viewport}>
               <canvas ref={canvasRef} className={s.print} />
               <div className={s.vpOverlay}>
-                <div className={s.vpBadge}>
-                  슬라이싱: <b>{TOTAL_LAYERS}</b> 레이어 · 인필 35% · 리트랙션 ON
-                </div>
+                <div className={s.vpBadge}>{t.sliced.replace('{n}', String(TOTAL_LAYERS))}</div>
                 <div className={s.vpLayer}>
                   <div className={s.big}>
                     <span ref={layerRef}>0</span> / <span>{TOTAL_LAYERS}</span>
@@ -175,7 +175,7 @@ export function GcodePrinterView({
             <div className={s.progress}>
               <div className={s.row}>
                 <span>
-                  PRINT PROGRESS · <b ref={etaRef}>남은 시간 계산 중…</b>
+                  PRINT PROGRESS · <b ref={etaRef}>{t.eta.calc}</b>
                 </span>
                 <span className={s.pct} ref={pctRef}>
                   0%
@@ -200,7 +200,7 @@ export function GcodePrinterView({
               <div className={s.gcode} ref={gcodeRef} />
             </div>
             <div className={s.spools}>
-              {SKILLS.slice(0, 16).map(([name, color]) => (
+              {t.spools.map(({ name, color }) => (
                 <div className={s.spool} key={name}>
                   <span className={s.spoolSwatch} style={cssVarStyle('--spool-color', color)} />
                   {name}
@@ -214,36 +214,25 @@ export function GcodePrinterView({
           <div className={cx(s.panel, s.career)}>
             <div className={s.head}>
               <div className={s.title}>
-                <span className={s.key} />슬라이싱 파라미터 · SLICER CONFIG
+                <span className={s.key} />{t.slicer}
               </div>
-              <div className={s.headMeta}>빌드 진행에 따라 파라미터 블록 순서 고정</div>
+              <div className={s.headMeta}>PETG-CF · 0.4mm</div>
             </div>
             <div>
-              {CAREER.map((c, i) => (
+              {t.config.map((c, i) => (
                 <div
                   className={s.layerItem}
                   data-ci={i}
-                  key={c.layerNo}
+                  key={CONFIG_RANGES[i]}
                   ref={(el) => {
                     careerRefs.current[i] = el
                   }}
                 >
                   <div className={s.liTop}>
-                    <div>
-                      <span className={s.liOrg}>{c.org}</span>
-                      <span className={s.liRole}>{c.role}</span>
-                    </div>
-                    <span className={s.liDate}>{c.date}</span>
+                    <span className={s.liOrg}>{c.name}</span>
+                    <span className={s.liDate}>{CONFIG_RANGES[i]}</span>
                   </div>
                   <div className={s.liBody}>{c.body}</div>
-                  <div className={s.liTags}>
-                    {c.tags.map(([tag, hi]) => (
-                      <span className={cx(s.liTag, hi ? s.hi : false)} key={tag}>
-                        {tag}
-                      </span>
-                    ))}
-                  </div>
-                  <div className={s.liLayerno}>▢ {c.layerNo}</div>
                 </div>
               ))}
             </div>
@@ -252,12 +241,11 @@ export function GcodePrinterView({
           <div className={cx(s.panel, s.metrics)}>
             <div className={s.head}>
               <div className={s.title}>
-                <span className={cx(s.key, s.solidKey)} />프린트 품질 리포트 · QC
+                <span className={cx(s.key, s.solidKey)} />{t.qc}
               </div>
-              <div className={s.headMeta}>치수/표면 측정값</div>
             </div>
             <div className={s.metricList}>
-              {METRICS.map((m, i) => (
+              {t.metrics.map((m, i) => (
                 <div
                   className={s.metric}
                   data-mi={i}
@@ -285,7 +273,7 @@ export function GcodePrinterView({
               <div className={s.defectHead}>
                 <span className={s.defectLabel}>
                   <span className={s.dot} />
-                  <span ref={defectLabelRef}>PROCESS NOTE · 코너 비드 관찰</span>
+                  <span ref={defectLabelRef}>{t.note.label}</span>
                 </span>
                 <span className={s.defectTag} ref={defectTagRef}>
                   layer 042
@@ -296,10 +284,10 @@ export function GcodePrinterView({
                   <svg ref={defectSvgRef} className={s.defectCv} viewBox="0 0 480 46" preserveAspectRatio="none" aria-hidden="true" />
                 </div>
                 <div className={s.dtxt} ref={defectTextRef}>
-                  <b>공정 메모:</b> layer 042 카트리지 누름면 코너에서 비드 끊김 경향 확인. 코너 감속과 외벽 순서를 조정해 재슬라이싱.
+                  {t.note.text}
                 </div>
                 <button className={s.reprint} type="button" ref={reprintBtnRef} onClick={startReprint}>
-                  ▶ APPLY PARAMETER NOTE — 코너 감속 / 외벽 우선
+                  {t.note.apply}
                 </button>
               </div>
             </div>
@@ -309,14 +297,14 @@ export function GcodePrinterView({
         <section className={s.skillstrip}>
           <div className={s.head}>
             <div className={s.title}>
-              <span className={s.key} />재료 / 공정 스풀 · MATERIAL LIBRARY
+              <span className={s.key} />{t.spoolsTitle}
             </div>
             <div className={s.headMeta} ref={matMetaRef}>
-              로드된 스풀 0 / 15
+              {t.spoolsLoaded.replace('{n}', '0').replace('{t}', String(t.spools.length))}
             </div>
           </div>
           <div className={s.skillwrap}>
-            {SKILLS.map(([name, color], i) => (
+            {t.spools.map(({ name, color }, i) => (
               <div
                 className={s.matspool}
                 data-si={i}
@@ -338,8 +326,8 @@ export function GcodePrinterView({
             <div className={s.cl}>
               <div className={s.stamp}>BUILD LOGGED</div>
               <div className={s.ci}>
-                <b>치공구 빌드 완료 · 88 레이어</b>
-                <span>PETG-CF · 노즐 215°C · 베드 60°C · 인필 35% Gyroid</span>
+                <b>{t.complete.title}</b>
+                <span>{t.complete.meta}</span>
               </div>
             </div>
             <div className={s.cc}>
@@ -349,8 +337,6 @@ export function GcodePrinterView({
             </div>
           </div>
         </section>
-
-        <div className={s.foot}>적층제조 치공구 시안 · 노즐 모션은 G-code 스트림과 동기화됩니다 · FDM 파라미터 실시간 반영</div>
       </div>
     </SceneHost>
   )

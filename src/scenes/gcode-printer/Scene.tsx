@@ -4,13 +4,15 @@ import { useEffect, useRef } from 'react'
 import { useSceneCanvas } from '../_host/useSceneCanvas'
 import { useSceneReady } from '../_host/useSceneReady'
 import type { Frame, SceneProps } from '../_host/types'
-import { METRICS, SKILLS } from './data'
 import { createGcodeRuntime, createInitialState } from './runtime'
-import './en'
 import { GcodePrinterView } from './view'
 import type { DefectAnim, Deposit, SimState } from './types'
+import { useCopy } from '../_host/copy'
+import { COPY } from './copy'
 
-export default function Scene({ running = true, onReady }: SceneProps) {
+export default function Scene({ locale, running = true, onReady }: SceneProps) {
+  // 언어가 바뀌면 LazyScene 이 새로 마운트한다 — 글자는 마운트 때 한 번 푼다
+  const t = useCopy(COPY, locale)
   useSceneReady(onReady)
   const state = useRef<SimState>(createInitialState())
   const deposited = useRef<Deposit[]>([])
@@ -19,8 +21,8 @@ export default function Scene({ running = true, onReady }: SceneProps) {
   const tHist = useRef<number[]>([])
   const tempTick = useRef(0)
   const careerSolid = useRef([false, false, false, false])
-  const metricSolid = useRef(METRICS.map(() => false))
-  const skillSolid = useRef(SKILLS.map(() => false))
+  const metricSolid = useRef(t.metrics.map(() => false))
+  const skillSolid = useRef(t.spools.map(() => false))
   const defectShown = useRef(false)
   const defectAnim = useRef<DefectAnim>({ t: 0, fixing: false, fixed: false, fixStart: 0 })
 
@@ -56,56 +58,61 @@ export default function Scene({ running = true, onReady }: SceneProps) {
   const metricBarRefs = useRef<Array<HTMLElement | null>>([])
   const skillRefs = useRef<Array<HTMLDivElement | null>>([])
 
+  const runtimeRef = useRef<ReturnType<typeof createGcodeRuntime> | null>(null)
 
-  const runtime = createGcodeRuntime({
-    state: state,
-    deposited: deposited,
-    movesDone: movesDone,
-    gLines: gLines,
-    tHist: tHist,
-    tempTick: tempTick,
-    careerSolid: careerSolid,
-    metricSolid: metricSolid,
-    skillSolid: skillSolid,
-    defectShown: defectShown,
-    defectAnim: defectAnim,
-    tNozRef: tNozRef,
-    tBedRef: tBedRef,
-    statetagRef: statetagRef,
-    statetxtRef: statetxtRef,
-    layerRef: layerRef,
-    zRef: zRef,
-    xRef: xRef,
-    yRef: yRef,
-    eRef: eRef,
-    tempRef: tempRef,
-    etaRef: etaRef,
-    pctRef: pctRef,
-    fillRef: fillRef,
-    gcodeRef: gcodeRef,
-    gLnRef: gLnRef,
-    matMetaRef: matMetaRef,
-    completeRef: completeRef,
-    defectRef: defectRef,
-    defectLabelRef: defectLabelRef,
-    defectTagRef: defectTagRef,
-    defectTextRef: defectTextRef,
-    reprintBtnRef: reprintBtnRef,
-    tempTargetRef: tempTargetRef,
-    tempPathRef: tempPathRef,
-    tempAreaRef: tempAreaRef,
-    defectSvgRef: defectSvgRef,
-    careerRefs: careerRefs,
-    metricRefs: metricRefs,
-    metricBarRefs: metricBarRefs,
-    skillRefs: skillRefs
-  })
-
+  // 런타임은 마운트 때 한 번 만든다
   useEffect(() => {
+    const runtime = createGcodeRuntime({
+      t,
+      state: state,
+      deposited: deposited,
+      movesDone: movesDone,
+      gLines: gLines,
+      tHist: tHist,
+      tempTick: tempTick,
+      careerSolid: careerSolid,
+      metricSolid: metricSolid,
+      skillSolid: skillSolid,
+      defectShown: defectShown,
+      defectAnim: defectAnim,
+      tNozRef: tNozRef,
+      tBedRef: tBedRef,
+      statetagRef: statetagRef,
+      statetxtRef: statetxtRef,
+      layerRef: layerRef,
+      zRef: zRef,
+      xRef: xRef,
+      yRef: yRef,
+      eRef: eRef,
+      tempRef: tempRef,
+      etaRef: etaRef,
+      pctRef: pctRef,
+      fillRef: fillRef,
+      gcodeRef: gcodeRef,
+      gLnRef: gLnRef,
+      matMetaRef: matMetaRef,
+      completeRef: completeRef,
+      defectRef: defectRef,
+      defectLabelRef: defectLabelRef,
+      defectTagRef: defectTagRef,
+      defectTextRef: defectTextRef,
+      reprintBtnRef: reprintBtnRef,
+      tempTargetRef: tempTargetRef,
+      tempPathRef: tempPathRef,
+      tempAreaRef: tempAreaRef,
+      defectSvgRef: defectSvgRef,
+      careerRefs: careerRefs,
+      metricRefs: metricRefs,
+      metricBarRefs: metricBarRefs,
+      skillRefs: skillRefs
+    })
+    runtimeRef.current = runtime
     runtime.resetSimulation()
-  }, [])
+  }, [t])
 
   const ref = useSceneCanvas((g: CanvasRenderingContext2D, fr: Frame) => {
+    const runtime = runtimeRef.current
+    if (!runtime) return
     runtime.advance(fr.dt, fr.t)
     runtime.drawMain(g, fr.w, fr.h)
     runtime.drawDefect()
@@ -119,6 +126,7 @@ export default function Scene({ running = true, onReady }: SceneProps) {
   return (
     <GcodePrinterView
       canvasRef={ref}
+      t={t}
       tNozRef={tNozRef}
       tBedRef={tBedRef}
       statetagRef={statetagRef}
@@ -149,8 +157,8 @@ export default function Scene({ running = true, onReady }: SceneProps) {
       metricRefs={metricRefs}
       metricBarRefs={metricBarRefs}
       skillRefs={skillRefs}
-      startReprint={runtime.startReprint}
-      resetSimulation={runtime.resetSimulation}
+      startReprint={() => runtimeRef.current?.startReprint()}
+      resetSimulation={() => runtimeRef.current?.resetSimulation()}
     />
   )
 }

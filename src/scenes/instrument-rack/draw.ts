@@ -20,7 +20,8 @@ export function yOfWaterfall(v: number) {
   return padT + plotH * (1 - v / 100)
 }
 
-export function buildWaterfallSvg(svg: SVGSVGElement, wfBarsRef: MutableRefObject<WfBar[]>) {
+/** barLabels — 막대 아래 짧은 이름(STEPS 와 같은 순서) */
+export function buildWaterfallSvg(svg: SVGSVGElement, wfBarsRef: MutableRefObject<WfBar[]>, barLabels: readonly string[]) {
   svg.replaceChildren()
   const W = 520
   const H = 300
@@ -159,14 +160,7 @@ export function buildWaterfallSvg(svg: SVGSVGElement, wfBarsRef: MutableRefObjec
       class: s.wfcap,
     })
     cap2.setAttribute('fill', '#5a665f')
-    cap2.textContent =
-      step.kind === 'baseline'
-        ? '기준'
-        : step.kind === 'final'
-          ? '−85%'
-          : step.nm.length > 7
-            ? `${step.nm.slice(0, 6)}…`
-            : step.nm
+    cap2.textContent = barLabels[i] ?? ''
     svg.appendChild(cap2)
   })
 

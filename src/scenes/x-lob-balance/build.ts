@@ -185,7 +185,7 @@ void main() {
   float ndv = abs(dot(N, V));
   float fres = pow(clamp(1.0 - ndv, 0.0, 1.0), 3.0);
   float y = vWorld.y;
-  // 전면 눈금: 0.25 단위 소눈금, 1.0 단위 대눈금(왼쪽 가장자리)
+  // front ticks: minor every 0.25, major every 1.0 (left edge)
   float front = smoothstep(0.6, 0.9, N.z);
   float lx = vLocal.x + uHalf;
   float minor = tick(y, 0.25) * step(0.07, lx) * step(lx, 0.15);
@@ -415,7 +415,7 @@ float grid(vec2 p, float s, float w) {
   vec2 fw = fwidth(q);
   vec2 g = abs(fract(q - 0.5) - 0.5) / max(fw * w, vec2(1e-4));
   float l = 1.0 - min(min(g.x, g.y), 1.0);
-  // 멀어져 격자가 촘촘해지면 페이드(모아레 방지)
+  // fade as the grid gets dense with distance (anti-moire)
   return l * (1.0 - smoothstep(0.08, 0.3, max(fw.x, fw.y)));
 }
 void main() {

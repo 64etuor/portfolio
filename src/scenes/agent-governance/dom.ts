@@ -100,13 +100,13 @@ export function syncLamps(ctx: SceneCtx): void {
   if (state.autonomyClosed) {
     if (ew) ew.className = ledClass(ctx, 'amber')
     if (ep) ep.className = ledClass(ctx, 'amber')
-    setText(ctx, 'envWriteTail', '사람 게이트')
-    setText(ctx, 'envPrioTail', '사람 게이트')
+    setText(ctx, 'envWriteTail', ctx.t.envelope.gated)
+    setText(ctx, 'envPrioTail', ctx.t.envelope.gated)
   } else {
     if (ew) ew.className = ledClass(ctx, 'ok')
     if (ep) ep.className = ledClass(ctx, 'ok')
-    setText(ctx, 'envWriteTail', '개방됨 (승인)')
-    setText(ctx, 'envPrioTail', '개방됨 (승인)')
+    setText(ctx, 'envWriteTail', ctx.t.envelope.opened)
+    setText(ctx, 'envPrioTail', ctx.t.envelope.opened)
   }
 }
 

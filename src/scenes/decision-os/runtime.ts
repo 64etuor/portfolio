@@ -7,7 +7,7 @@
 import { ZOOM_MIN, ZOOM_MAX } from './constants'
 import { HIDDEN_EDGES, LEDGER, NODES, computeRanking } from './data'
 import {
-  LIVE_TEMPLATES,
+  liveTemplates,
   highlightRank,
   populateDetail,
   rankPositions,
@@ -18,8 +18,7 @@ import {
   treePositions,
 } from './draw'
 import type { Locale } from '@/i18n/content'
-import type { SceneState } from './types'
-import type { SceneCtx } from './types'
+import type { DecisionCopy, SceneCtx, SceneState } from './types'
 import { HUD_TREE, MAX_LIVE_ENTRIES } from './constants'
 
 /* ── Tracked timer/rAF registry ── */
@@ -138,11 +137,12 @@ export function createPanZoom(root: HTMLDivElement, shell: HTMLElement, state: S
   return { onMouseDown, onMouseMove, onMouseUp, onWheel }
 }
 
-export function createRuntime(root: HTMLDivElement, locale: Locale = 'ko'): () => void {
+export function createRuntime(root: HTMLDivElement, t: DecisionCopy, locale: Locale = 'ko'): () => void {
   const $ = <T extends Element = HTMLElement>(sel: string) => root.querySelector(sel) as T | null
   const $svg = $<SVGSVGElement>('#dagSvg')!
   const shell = $('#canvasShell')!
-  const ctx: SceneCtx = { root, locale, $, $svg }
+  const ctx: SceneCtx = { root, locale, t, $, $svg }
+  const LIVE_TEMPLATES = liveTemplates(t)
 
   const state: SceneState = {
     viewMode: 'tree',
@@ -190,7 +190,7 @@ export function createRuntime(root: HTMLDivElement, locale: Locale = 'ko'): () =
     state.scale = 1
     renderDAG(ctx, state, selectNode)
     $('#rankFlag')!.classList.add('show')
-    $('#dagHud')!.innerHTML = `RANK projection · det_hash <b>${lastRanking.hash}</b><br>run twice = identical`
+    $('#dagHud')!.innerHTML = `RANK · det_hash <b>${lastRanking.hash}</b>`
     root.querySelectorAll<HTMLElement>('#rankBody .sc').forEach((scEl) => {
       const v = parseFloat(scEl.textContent || '')
       if (!isNaN(v)) {
@@ -199,7 +199,7 @@ export function createRuntime(root: HTMLDivElement, locale: Locale = 'ko'): () =
     })
     const r = lastRanking.rows.find((x) => x.n.id === state.selId)
     if (r) $('#detRank')!.textContent = `rank #${r.rank}`
-    toast(`RUN 완료 · 결정론적 해시 ${lastRanking.hash}`, '같은 입력 = 같은 출력. 다시 RUN 해도 해시가 동일합니다.', true)
+    toast(`${t.toast.runDone} ${lastRanking.hash}`, '', true)
     runningRun = false
     btn.removeAttribute('disabled')
   }
@@ -308,19 +308,11 @@ export function createRuntime(root: HTMLDivElement, locale: Locale = 'ko'): () =
   function attemptPrune() {
     const n = NODES.find((x) => x.id === state.selId)!
     if (n.axes.ev < 85 || n.state === 'deferred') {
-      toast(
-        `⛔ PRUNE BLOCKED · ${n.id}`,
-        `추정 기반 pruning 금지 — evidence_readiness=${n.axes.ev} (<85) ${n.state === 'deferred' ? '· 노드가 deferred 상태' : ''}. Pruning은 확인된 사실로만 허용됩니다. Deferred ≠ pruned: 보류 후 재방문 트리거를 거세요.`,
-        false
-      )
+      toast(`PRUNE BLOCKED · ${n.id}`, `evidence_readiness=${n.axes.ev} < 85${n.state === 'deferred' ? ` · ${t.toast.deferred}` : ''}`, false)
       flashStage('st0')
       return
     }
-    toast(
-      `PRUNE 허용됨 · ${n.id}`,
-      `evidence_readiness=${n.axes.ev} (≥85) — 확인된 사실 기준 충족. 단, 비가역 손실이므로 ledger에 Superseded로 추적됩니다.`,
-      true
-    )
+    toast(`${t.toast.pruneOk} · ${n.id}`, `evidence_readiness=${n.axes.ev} ≥ 85 · ${t.toast.superseded}`, true)
   }
   function flashStage(id: string) {
     const el = $('#' + id)!
@@ -346,12 +338,21 @@ export function createRuntime(root: HTMLDivElement, locale: Locale = 'ko'): () =
 
   let toastTimer: ReturnType<typeof setTimeout> | null = null
   function toast(title: string, sub: string, ok: boolean) {
-    const t = $('#toast')!
-    t.style.borderLeftColor = ok ? 'var(--signal)' : 'var(--rust)'
-    t.innerHTML = `<b style="color:${ok ? 'var(--signal)' : 'var(--rust)'}">${title}</b>${sub ? `<div class="tsub">${sub}</div>` : ''}`
-    t.classList.add('show')
+    const el = $('#toast')!
+    el.style.borderLeftColor = ok ? 'var(--signal)' : 'var(--rust)'
+    const head = document.createElement('b')
+    head.style.color = ok ? 'var(--signal)' : 'var(--rust)'
+    head.textContent = title
+    el.replaceChildren(head)
+    if (sub) {
+      const subEl = document.createElement('div')
+      subEl.className = 'tsub'
+      subEl.textContent = sub
+      el.appendChild(subEl)
+    }
+    el.classList.add('show')
     if (toastTimer) clearTimeout(toastTimer)
-    toastTimer = reg.tset(() => t.classList.remove('show'), 5200)
+    toastTimer = reg.tset(() => el.classList.remove('show'), 5200)
   }
 
   function tick() {

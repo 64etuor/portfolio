@@ -108,12 +108,6 @@
   color: var(--signal);
   font-weight: 680;
 }
-.root :global(.brand .sub) {
-  font: 500 10.5px/1.2 var(--mono);
-  color: var(--ink3);
-  letter-spacing: 0.4px;
-  margin-top: 3px;
-}
 .root :global(.topbar .spacer) {
   flex: 1;
 }
@@ -163,35 +157,6 @@
   text-align: center;
 }
 
-/* ===== TENET BAR ===== */
-.root :global(.tenet) {
-  margin-top: 12px;
-  display: flex;
-  align-items: center;
-  gap: 16px;
-  padding: 11px 18px;
-  border: 1px solid var(--line);
-  border-left: 3px solid var(--signal);
-  border-radius: 12px;
-  background: linear-gradient(90deg, rgba(79, 214, 200, 0.06), rgba(12, 17, 25, 0) 55%);
-}
-.root :global(.tenet .q) {
-  font-size: 13.5px;
-  font-weight: 600;
-  letter-spacing: 0.1px;
-  color: var(--ink);
-}
-.root :global(.tenet .q em) {
-  color: var(--signal);
-  font-style: normal;
-}
-.root :global(.tenet .by) {
-  margin-left: auto;
-  font: 500 10.5px/1.4 var(--mono);
-  color: var(--ink3);
-  text-align: right;
-  flex: 0 0 auto;
-}
 
 /* ===== GRID LAYOUT ===== */
 .root :global(.grid) {
@@ -265,16 +230,6 @@
   grid-area: ctx;
   display: flex;
   flex-direction: column;
-}
-.root :global(.ctx-lead) {
-  font-size: 11.5px;
-  color: var(--ink2);
-  line-height: 1.5;
-  margin-bottom: 11px;
-}
-.root :global(.ctx-lead b) {
-  color: var(--signal);
-  font-weight: 650;
 }
 .root :global(.seg) {
   display: flex;
@@ -387,10 +342,6 @@
   border-color: var(--signal-dim);
   color: var(--signal);
   background: rgba(79, 214, 200, 0.08);
-}
-.root :global(.stack-flow .arr) {
-  color: var(--ink4);
-  font: 600 10px/1 var(--mono);
 }
 
 /* ===== DAG CANVAS ===== */
@@ -525,20 +476,6 @@
   grid-area: pipe;
   display: flex;
   flex-direction: column;
-}
-.root :global(.pl-lead) {
-  font-size: 11px;
-  color: var(--ink2);
-  line-height: 1.5;
-  margin-bottom: 10px;
-}
-.root :global(.pl-lead code) {
-  font: 600 10.5px/1 var(--mono);
-  color: var(--signal);
-  background: rgba(79, 214, 200, 0.07);
-  border: 1px solid var(--signal-deep);
-  padding: 2px 5px;
-  border-radius: 4px;
 }
 .root :global(.pl-stages) {
   display: flex;
@@ -694,21 +631,6 @@
   display: flex;
   flex-direction: column;
 }
-.root :global(.ledg-head) {
-  display: flex;
-  gap: 7px;
-  margin-bottom: 9px;
-}
-.root :global(.ledg-head .lt) {
-  font: 600 9.5px/1 var(--mono);
-  color: var(--ink3);
-  border: 1px solid var(--line2);
-  border-radius: 6px;
-  padding: 6px 9px;
-}
-.root :global(.ledg-head .lt b) {
-  color: var(--signal);
-}
 .root :global(.ledg-cols) {
   display: grid;
   grid-template-columns: 1.5fr 1fr;
@@ -830,18 +752,6 @@
   position: absolute;
   left: 0;
   color: var(--ink4);
-}
-.root :global(.ledg-banner) {
-  margin-top: 9px;
-  font: 500 9.5px/1.5 var(--mono);
-  color: var(--ink3);
-  border-top: 1px dashed var(--line2);
-  padding-top: 9px;
-  display: flex;
-  gap: 8px;
-}
-.root :global(.ledg-banner b) {
-  color: var(--signal);
 }
 
 /* ===== DETAIL ===== */
@@ -1140,11 +1050,6 @@
   color: var(--signal);
   font-weight: 680;
 }
-.root :global(.reco .rsub) {
-  font: 500 10px/1.45 var(--mono);
-  color: var(--ink3);
-  margin-top: 7px;
-}
 
 /* ===== FOOTER ===== */
 .root :global(.footer) {
@@ -1161,11 +1066,6 @@
 .root :global(.footer .fid) {
   font-size: 13px;
   font-weight: 680;
-}
-.root :global(.footer .frole) {
-  font: 500 10.5px/1.4 var(--mono);
-  color: var(--ink3);
-  margin-top: 3px;
 }
 .root :global(.footer .fcontact) {
   margin-left: auto;

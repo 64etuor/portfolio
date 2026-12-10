@@ -13,26 +13,12 @@
   left: 44px;
   top: 38px;
 }
-.kicker {
-  font-size: 11px;
-  letter-spacing: 0.22em;
-  font-variant-numeric: tabular-nums;
-  color: var(--scene-phos-dim, #8d8d8d);
-}
 .title {
-  margin-top: 8px;
   font-family: var(--font-sans);
   font-size: 22px;
   letter-spacing: var(--track-heading);
   line-height: var(--lh-tight);
   font-weight: 600;
-}
-.stack {
-  margin-top: 8px;
-  font-size: 10.5px;
-  letter-spacing: 0.04em;
-  color: #4ab3cc;
-  opacity: 0.85;
 }
 
 /* 3D 앵커 — transform 으로 투영 좌표에 배치(좌상단 = 앵커점). */
@@ -162,40 +148,13 @@
 }
 .steps li {
   opacity: 0;
-  padding-left: 14px;
-  position: relative;
   will-change: transform, opacity;
 }
-.steps li::before {
-  content: '';
-  position: absolute;
-  left: 0;
-  top: 0.5em;
-  width: 6px;
-  height: 6px;
-  background: currentColor;
-}
-.step0 {
-  color: #e8a35c;
-}
-.step1 {
-  color: #4fe0c4;
-}
-.step2 {
-  color: #ff7a6c;
-}
 .award {
-  margin-top: 10px;
   color: #ececec;
   display: flex;
   flex-direction: column;
   gap: 4px;
-}
-.steps .award::before {
-  display: none;
-}
-.steps .award {
-  padding-left: 0;
 }
 .award span {
   font-size: 26px;
@@ -250,29 +209,19 @@
 /* 갤러리 카드(작은 컨테이너): 타이틀 + 수상 라인만 */
 @container (max-width: 699px) {
   .anchor,
-  .box,
-  .stack,
-  .steps li:not(.award) {
+  .box {
     display: none;
   }
   .head {
     left: 16px;
     top: 14px;
   }
-  .kicker {
-    font-size: 9px;
-    letter-spacing: 0.16em;
-  }
   .title {
-    margin-top: 5px;
     font-size: 18px;
   }
   .steps {
     left: 16px;
     bottom: 14px;
-  }
-  .award {
-    margin-top: 0;
   }
   .award span {
     font-size: 18px;

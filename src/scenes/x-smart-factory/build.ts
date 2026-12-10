@@ -855,7 +855,7 @@ export function buildWorld(TH: Three, scene: THREE.Scene, addons: Addons): World
         float front = r*(1.-r)*4.;
         float minor = gridLine(p, 0.5, 1.0);
         float major = gridLine(p, 2.5, 1.5);
-        // 모서리 브래킷 강조
+        // corner bracket accent
         vec2 cq = smoothstep(0.9, 0.93, q);
         float corner = cq.x*cq.y*border;
         float vis = 0.18 + 0.82*r;

@@ -143,54 +143,10 @@
   top: clamp(16px, 4vh, 40px);
 }
 
-.kicker {
-  font-size: 11px;
-  letter-spacing: 0.2em;
-  color: #8d8d8d;
-}
-
 .title {
-  margin-top: 6px;
   font-size: clamp(14px, 1.45vw, 20px);
   letter-spacing: 0.06em;
   color: #e6e6e6;
-}
-
-.beats {
-  list-style: none;
-  margin: 14px 0 0;
-  padding: 0;
-  display: flex;
-  flex-direction: column;
-  gap: 5px;
-  font-size: 12px;
-  letter-spacing: 0.08em;
-}
-
-.beats li {
-  color: #4a4f52;
-  transition: color 0.3s;
-  display: flex;
-  gap: 10px;
-  align-items: center;
-}
-
-.beats li[data-on='done'] {
-  color: #8d8d8d;
-}
-
-.beats li[data-on='1'] {
-  color: #d98a3d;
-}
-
-.beats li[data-on='1'] .beatNo {
-  border-color: #d98a3d;
-}
-
-.beatNo {
-  font-size: 10px;
-  padding: 1px 4px;
-  border: 1px solid #2c3236;
 }
 
 .hero {
@@ -255,11 +211,10 @@
   font-variant-numeric: tabular-nums;
 }
 
-/* KO: 한글이 들어가는 라벨은 자간을 좁히고, 제목·단계·각주 문장은 sans 로 */
+/* KO: 한글이 들어가는 라벨은 자간을 좁히고, 제목·각주는 sans 로 */
 .hud[data-locale='ko'] .name,
 .hud[data-locale='ko'] .jig,
 .hud[data-locale='ko'] .planeAnchor > span,
-.hud[data-locale='ko'] .kicker,
 .hud[data-locale='ko'] .heroLabel,
 .hud[data-locale='ko'] .heroSub {
   letter-spacing: 0.02em;
@@ -269,13 +224,9 @@
   font-weight: 600;
   letter-spacing: var(--track-heading, -0.015em);
 }
-.hud[data-locale='ko'] .beats,
 .hud[data-locale='ko'] .foot {
   font-family: var(--font-sans, 'Pretendard Variable', sans-serif);
   letter-spacing: var(--track-kr, 0);
-}
-.hud[data-locale='ko'] .beatNo {
-  font-family: var(--font-mono, 'JetBrains Mono', 'Pretendard Variable', monospace);
 }
 
 /* 갤러리 카드(~512×288): 제목 + 생산성 수치만 */
@@ -284,8 +235,6 @@
     left: 14px;
     top: 12px;
   }
-  .kicker,
-  .beats,
   .foot,
   .heroSub,
   .anchor,
@@ -294,7 +243,6 @@
     display: none;
   }
   .title {
-    margin-top: 0;
     font-size: 14px;
   }
   .hero {

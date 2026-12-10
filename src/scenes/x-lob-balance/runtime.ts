@@ -1,6 +1,6 @@
 import { ensureSceneFonts } from '../_host/fonts'
 import { roomEnvironment } from '../_host/three/env'
-import { easeInOutCubic, easeOutCubic, loopT, placeLabel, projectToScreen, seg, setData, setStyle } from '../_host/three/helpers'
+import { easeInOutCubic, easeOutCubic, loopT, placeLabel, projectToScreen, seg, setStyle } from '../_host/three/helpers'
 import type { ThreeContext, ThreeSetupResult } from '../_host/three/types'
 import {
   BELT_TOP,
@@ -41,6 +41,8 @@ import {
   TOWER_W,
 } from './data'
 import { buildStations, paintFtScreen, type StationRig } from './machines'
+import type { Resolved } from '../_host/copy'
+import type { COPY } from './copy'
 
 export const BG = '#050607'
 const LINE_LEN = STATIONS * SPACING + 1.2
@@ -66,19 +68,18 @@ function findHud(container: HTMLElement) {
     plane: q('plane'),
     planeHot: q('plane-hot'),
     planeOk: q('plane-ok'),
-    beats: [0, 1, 2].map((k) => q(`beat-${k}`)),
     hero: q('hero'),
     heroNum: q('hero-num'),
   }
 }
 
-export async function setupLob(ctx: ThreeContext): Promise<ThreeSetupResult> {
+export async function setupLob(ctx: ThreeContext, copy: Resolved<typeof COPY>): Promise<ThreeSetupResult> {
   const { THREE, scene, camera, bloom } = ctx
   const [{ RoundedBoxGeometry }, { mergeGeometries }, envRT] = await Promise.all([
     import('three/examples/jsm/geometries/RoundedBoxGeometry.js'),
     import('three/examples/jsm/utils/BufferGeometryUtils.js'),
     roomEnvironment(ctx),
-    ensureSceneFonts('CORE-PACK 기능검사 웨이크업 슬립 포고핀 회로에 전류 지그 없음 셀 장착 대기 2라인'),
+    ensureSceneFonts(Object.values(copy.ftScreen).join(' ')),
   ])
   const kit: Kit = { RoundedBox: RoundedBoxGeometry, merge: (g) => mergeGeometries(g) }
 
@@ -178,7 +179,7 @@ export async function setupLob(ctx: ThreeContext): Promise<ThreeSetupResult> {
   // ── products ──
   const prod = buildProducts(THREE, kit, PRODUCTS)
   scene.add(prod.mesh, prod.strip)
-  const stations: StationRig[] = buildStations(THREE, kit)
+  const stations: StationRig[] = buildStations(THREE, kit, copy.ftScreen)
   for (let i = 0; i < stations.length; i++) {
     stations[i].group.position.x = stationX(i)
     scene.add(stations[i].group)
@@ -652,7 +653,7 @@ export async function setupLob(ctx: ThreeContext): Promise<ThreeSetupResult> {
     ft.lamps.forEach((m, i) => m.color.setHex(lampHex[i]).multiplyScalar(lampLv[i]))
     if (ft.screen && ftMode !== 'off' && ft.screen.mode !== ftMode) {
       ft.screen.mode = ftMode
-      paintFtScreen(ft.screen.cv, ftMode, document.documentElement.lang === 'en')
+      paintFtScreen(ft.screen.cv, ftMode, copy.ftScreen)
       ft.screen.tex.needsUpdate = true
     }
     for (let i = 0; i < PRODUCTS; i++) {
@@ -667,11 +668,7 @@ export async function setupLob(ctx: ThreeContext): Promise<ThreeSetupResult> {
 
     dust.uni.uT.value = t
 
-    // ── HUD: beats / hero ──
-    const beatIdx = t < BOTTLENECKS[0].drop[0] ? 0 : t < T.planeDrop[0] ? 1 : 2
-    h.beats.forEach((el, k) => {
-      if (el) setData(el, 'on', k === beatIdx ? '1' : k < beatIdx ? 'done' : '0')
-    })
+    // ── HUD: hero ──
     const heroP = seg(t, T.hero[0], T.hero[1])
     if (h.hero) setStyle(h.hero, 'opacity', seg(t, T.hero[0] - 0.1, T.hero[0] + 0.5).toFixed(3))
     setText(h.heroNum, 99, `+${Math.round(PRODUCTIVITY_PCT * easeOutCubic(heroP))}`)

@@ -13,38 +13,20 @@ export const DIM: RGB = PALETTE_DIM
 
 
 export const FIELD: Screen[] = [
-  { file: 'x-weld-doe.html', title: '초음파 용착', tag: 'ULTRASONIC' },
-  { file: 'weld-thermal.html', title: 'Nd:YAG 레이저 용접', tag: 'Nd:YAG' },
-  { file: 'robot-pendant.html', title: '스팟 용접 티칭', tag: 'SPOT' },
-  { file: 'gcode-printer.html', title: '적층제조', tag: 'AM' },
-  { file: 'x-vision-reverse.html', title: '비전 검사', tag: 'VISION' },
+  { file: 'x-weld-doe.html', tag: 'ULTRASONIC' },
+  { file: 'weld-thermal.html', tag: 'Nd:YAG' },
+  { file: 'robot-pendant.html', tag: 'SPOT' },
+  { file: 'gcode-printer.html', tag: 'AM' },
+  { file: 'x-vision-reverse.html', tag: 'VISION' },
 ]
 export const DEV: Screen[] = [
-  { file: 'pid-scheme.html', title: '시스템 토폴로지', tag: 'P&ID' },
-  { file: 'db-architecture.html', title: 'DB 모델링', tag: 'SCHEMA' },
-  { file: 'ide-coding.html', title: 'IDE 코딩', tag: 'EDITOR' },
-  { file: 'agent-governance.html', title: '에이전트 거버넌스', tag: 'GOVERN' },
-  { file: 'decision-os.html', title: 'Decision OS', tag: 'DECISION' },
+  { file: 'pid-scheme.html', tag: 'P&ID' },
+  { file: 'db-architecture.html', tag: 'SCHEMA' },
+  { file: 'ide-coding.html', tag: 'EDITOR' },
+  { file: 'agent-governance.html', tag: 'GOVERN' },
+  { file: 'decision-os.html', tag: 'DECISION' },
 ]
 
-export const FIELDTOK = [
-  '공정',
-  '설비',
-  '치수',
-  '공차',
-  '불량',
-  '작업표준',
-  '양산',
-  '셋업',
-  '수율',
-  '가공',
-  '조립',
-  '검사',
-  '치공구',
-  '사이클타임',
-  '설비보전',
-  '라인밸런싱',
-]
 export const SYSTOK = [
   'SELECT *',
   'JOIN … ON',

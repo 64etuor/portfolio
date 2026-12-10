@@ -2,7 +2,7 @@ import { lerp } from '../_host/math'
 import { setText } from '../_host/dom-util'
 import type { Frame } from '../_host/types'
 import { SCM_AREA_MAX } from './constants'
-import { SCM_AREAS, PV_DEFS, type AlarmEvent } from './data'
+import { SCM_AREA_CNT, PV_DEFS, type AlarmEvent } from './data'
 import { drawTrendCanvas, pad, renderAlarms, round2, setAttr } from './draw'
 import type { AckPhase, MimicState, ProcessState, TrendRuntime } from './types'
 
@@ -50,6 +50,7 @@ export function applyAckCleared(
   setAckPhase: (p: AckPhase) => void,
   dom: Pick<DomRefs, 'weldLed' | 'axLed' | 'sbAlm' | 'alarmMini' | 'alarmFull'>,
   eventLog: AlarmEvent[],
+  ackDesc: string,
 ) {
   if (ackRamp.eventInserted) return
   ackRamp.eventInserted = true
@@ -63,7 +64,7 @@ export function applyAckCleared(
   const rtnEntry: AlarmEvent = {
     sev: '#21d07a',
     ts: 'ACK',
-    desc: '개선 적용 확인 -- 재고 정확도 개선·과잉/부족 반복 해소·재고회전율 +17%',
+    desc: ackDesc,
     st: 'RTN',
     age: 0,
   }
@@ -102,6 +103,8 @@ export interface TickRefs {
   ackPhase: React.MutableRefObject<AckPhase>
   setAckPhase: (p: AckPhase) => void
   dom: DomRefs
+  /** 마운트 때 푼 글자 — 정합 라벨 · ACK 이벤트 문구 */
+  copy: { match: string; ackEvent: string }
 }
 
 export function tick(g: CanvasRenderingContext2D, fr: Frame, refs: TickRefs) {
@@ -157,7 +160,7 @@ export function tick(g: CanvasRenderingContext2D, fr: Frame, refs: TickRefs) {
   mimic.weldWidthCur = lerp(mimic.weldWidthCur, weldTarget, 1 - Math.pow(0.1, dtS))
   setAttr(dom.weldBar, 'width', round2(Math.min(mimic.weldWidthCur, 90)))
   setText(dom.weldCt, `${Math.round(82 + Math.sin(mimic.phase1) * 6)}%`)
-  setText(dom.uph, `정합 ${Math.round(88 + Math.sin(mimic.phase1) * 4)}%`)
+  setText(dom.uph, `${refs.copy.match} ${Math.round(88 + Math.sin(mimic.phase1) * 4)}%`)
 
   // PV numbers
   if (fr.t < 1.4) {
@@ -204,6 +207,7 @@ export function tick(g: CanvasRenderingContext2D, fr: Frame, refs: TickRefs) {
         refs.setAckPhase,
         { weldLed: dom.weldLed, axLed: dom.axLed, sbAlm: dom.sbAlm, alarmMini: dom.alarmMini, alarmFull: dom.alarmFull },
         refs.eventLog.current,
+        refs.copy.ackEvent,
       )
     }
   }
@@ -224,7 +228,7 @@ export function tick(g: CanvasRenderingContext2D, fr: Frame, refs: TickRefs) {
   // tank level bars
   dom.tankLevels.forEach((node, i) => {
     if (!node) return
-    const pct = Math.round((SCM_AREAS[i].cnt / SCM_AREA_MAX) * 100)
+    const pct = Math.round((SCM_AREA_CNT[i] / SCM_AREA_MAX) * 100)
     node.style.height = `${pct}%`
   })
 

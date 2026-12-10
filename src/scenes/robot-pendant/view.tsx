@@ -1,13 +1,17 @@
 import type { Ref, RefObject } from 'react'
 import { SceneHost } from '../_host/SceneHost'
 import s from './scene.module.css'
+import type { RobotCopy } from './types'
 
 interface DeviceViewProps {
   rootRef: RefObject<HTMLDivElement | null>
   canvasRef: Ref<HTMLCanvasElement>
+  t: RobotCopy
 }
 
-export function DeviceView({ rootRef, canvasRef }: DeviceViewProps) {
+export function DeviceView({ rootRef, canvasRef, t }: DeviceViewProps) {
+  const b = t.body
+  const k = t.skill
   return (
     <SceneHost className={s.root} bg="#0c0d0e">
       <div className="device" ref={rootRef}>
@@ -18,10 +22,7 @@ export function DeviceView({ rootRef, canvasRef }: DeviceViewProps) {
 
         <div className="harnessOv" data-ref="harnessOv">
           <div className="hx-top">
-            <div className="hx-tt">
-              설비·로봇 티칭 · PLC 시퀀스 제어
-              <small>SPOT WELD TEACH · PLC SEQUENCE CONTROL</small>
-            </div>
+            <div className="hx-tt">{k.title}</div>
             <div className="hx-env">
               <span className="led c miniLed" />
               MODE: <span data-ref="hx-mode">T1</span> · OVR <span data-ref="hx-ovr">100%</span>
@@ -30,139 +31,47 @@ export function DeviceView({ rootRef, canvasRef }: DeviceViewProps) {
           </div>
           <div className="hx-body">
             <div className="hx-left">
-              <div className="hx-paradox">
-                <div className="lbl">핵심 역량 · CORE SKILL</div>
-                <div className="big">
-                  스팟 용접 포인트를 <b>티치펜던트로 직접 교시</b>하고,
-                  <br />
-                  취출·단축 로봇 동작을 <b>PLC 시퀀스</b>로 제어한다.
-                </div>
-              </div>
-
               <div className="hx-sec-h">
-                5대 현장 역량 / 티칭·PLC 시퀀스 <b>waypoint = 설비 역량</b>
+                {k.head} <b>×{k.pillars.length}</b>
               </div>
               <div className="hx-pillars">
-                <div className="hx-pillar on" data-pillar="teach">
-                  <span className="plamp" />
-                  <div className="pmain">
-                    <div className="pname">
-                      스팟 용접 포인트 교시<small>SPOT WELD TEACH</small>
+                {k.pillars.map((p) => (
+                  <div key={p.key} className="hx-pillar on" data-pillar={p.key}>
+                    <span className="plamp" />
+                    <div className="pmain">
+                      <div className="pname">{p.name}</div>
                     </div>
-                    <div className="pdesc">티치펜던트로 스팟 용접 건의 포인트별 위치(P1, P2, …)를 직접 교시한다. 이동 경로·자세(W/P/R)·속도·가압 타이밍을 점 단위로 등록한다.</div>
+                    <div className="pmap">{p.op}</div>
                   </div>
-                  <div className="pmap">
-                    jog → P[ ] 기록
-                    <br />= 용접 포인트 교시
-                  </div>
-                </div>
-                <div className="hx-pillar on" data-pillar="plc">
-                  <span className="plamp" />
-                  <div className="pmain">
-                    <div className="pname">
-                      PLC 시퀀스 제어<small>PLC SEQUENCE</small>
-                    </div>
-                    <div className="pdesc">단축로봇·취출로봇 동작을 PLC 스텝 시퀀스로 제어한다. 취출로봇 31대 개조·개선, 모터 구동 시퀀스 설정, 인터락 조건 설계.</div>
-                  </div>
-                  <div className="pmap">
-                    STEP / 조건 / 출력
-                    <br />= 인터락 시퀀스
-                  </div>
-                </div>
-                <div className="hx-pillar on" data-pillar="extract">
-                  <span className="plamp" />
-                  <div className="pmain">
-                    <div className="pname">
-                      취출 로봇 개조·개선<small>EXTRACTION ROBOT</small>
-                    </div>
-                    <div className="pdesc">취출(取出)로봇 31대 개조 및 동작 개선. Pin Point GATE 취출 동작 중 커팅 시퀀스를 PLC 인터락과 연동해 사출 불량 없이 안정 취출한다.</div>
-                  </div>
-                  <div className="pmap">
-                    GATE 커팅 / EJECT
-                    <br />= 취출 인터락
-                  </div>
-                </div>
-                <div className="hx-pillar on" data-pillar="jig">
-                  <span className="plamp" />
-                  <div className="pmain">
-                    <div className="pname">
-                      엔드밀 사상 JIG 연동<small>JIG INTERLOCK</small>
-                    </div>
-                    <div className="pdesc">엔드밀 사상 JIG와 로봇 동작을 PLC 인터락으로 연동한다. JIG 클램프 완료 신호 확인 후 로봇 진입, 사상 완료 후 자동 후퇴 시퀀스를 구성한다.</div>
-                  </div>
-                  <div className="pmap">
-                    CLAMP CHK / 진입
-                    <br />= JIG 연동 시퀀스
-                  </div>
-                </div>
-                <div className="hx-pillar on" data-pillar="weld-seq">
-                  <span className="plamp" />
-                  <div className="pmain">
-                    <div className="pname">
-                      용접 동작 시퀀스<small>WELD SEQUENCE</small>
-                    </div>
-                    <div className="pdesc">스팟 용접 동작을 가압→통전→유지→해제 4단계로 분리해 각 단계별 시간·전류 조건을 티칭 프로그램 내 I/O로 제어한다.</div>
-                  </div>
-                  <div className="pmap">
-                    가압→통전→유지
-                    <br />= I/O 타이밍 제어
-                  </div>
-                </div>
+                ))}
               </div>
 
               <div className="hx-env-bar">
                 <div className="hx-env-fill" data-ref="hxEnvFill" />
               </div>
               <div className="hx-env-cap">
-                스킬 충족도 <b data-ref="hxEnvPct">100%</b> · 5대 역량 중 <b data-ref="hxEnvN">5</b>개 확인
-              </div>
-
-              <div className="hx-cap">
-                <b>현장에서 완결하는 기술.</b> 스팟 용접 티칭은 좌표 등록이 아니라 <b>가압→통전→유지 시퀀스 전체를 포인트 단위로 설계</b>하는 과정이다 — 이동 경로·자세·속도·I/O 인터락까지. 취출로봇 31대 개조·PLC 시퀀스 설계 경험이 설비 정지 없는 개선을 가능하게 한다. <b>[확인필요: 좌표 수치는 실제 작업 방식을 기반으로 한 예시값임]</b>
+                {k.coverage} <b data-ref="hxEnvPct">100%</b> · <b data-ref="hxEnvN">{k.pillars.length}</b> / {k.pillars.length}
               </div>
             </div>
 
             <div className="hx-right">
-              <div className="hx-sec-h hxSecTight">작업 READOUTS</div>
+              <div className="hx-sec-h hxSecTight">READOUTS</div>
               <div className="hx-read moat">
-                <div className="rt">SPOT WELD TEACH · 스팟 용접 교시</div>
-                <div className="rv">
-                  티치펜던트로 용접 건의 <b>포인트별 위치를 직접 교시</b>. 이동 경로·자세·속도·가압 타이밍을 P[ ] 단위로 등록.
-                </div>
-                <div className="rmono">TEACH P[n] → 가압 → 통전 → 유지</div>
-                <div className="rv hxInlineNote">좌표 수치는 예시값 [확인필요] — 교시 방법과 시퀀스 구조는 실제 작업 기반.</div>
+                <div className="rt">SPOT WELD TEACH</div>
+                <div className="rmono">{k.teachSeq}</div>
               </div>
               <div className="hx-read fail">
-                <div className="rt">PLC SEQUENCE · 취출 로봇 시퀀스</div>
-                <div className="rv">
-                  단축로봇·취출로봇 <b>31대 개조·개선</b>. PLC 스텝 시퀀스로 모터 구동·인터락·Pin Point GATE 커팅 제어.
-                </div>
-                <div className="rv hxInlineNote">
-                  → <b className="hot">취출 동작 중 커팅</b> 시퀀스 + 엔드밀 사상 JIG 인터락 연동 직접 설계.
-                </div>
-              </div>
-              <div className="hx-read">
-                <div className="rt">MAPPING · 펜던트 → 현장 작업</div>
-                <div className="rv hxMonoMap">
-                  T1 교시 모드&nbsp;&nbsp;&nbsp;= 포인트 직접 등록
-                  <br />
-                  jog + 기록&nbsp;&nbsp;&nbsp;&nbsp;= 용접 포인트 위치 확정
-                  <br />
-                  DO/DI 인터락&nbsp;= 가압·통전·유지 타이밍
-                  <br />
-                  PLC STEP&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;= 취출·커팅 시퀀스
-                  <br />
-                  JIG CLAMP CHK = 로봇 진입 조건 인터락
-                </div>
+                <div className="rt">PLC SEQUENCE</div>
+                <div className="rmono">{k.plcScope}</div>
               </div>
               <div className="hx-read hxReadAmber">
-                <div className="rt">LIVE · 현재 운전 상태</div>
+                <div className="rt">LIVE</div>
                 <div className="rv hxLive">
                   MODE&nbsp;<b data-ref="hx-mode2">T1</b> · SPD OVR <b data-ref="hx-ovr2">100%</b>
                   <br />
                   FRAME <b data-ref="hx-frame2">WORLD</b> · SERVO <b data-ref="hx-servo2">ON</b>
                 </div>
-                <div className="rv hxInlineNote">T1(교시) → T2(검증) → AUTO(양산) 단계적 전환으로 안전 확보.</div>
+                <div className="rv hxInlineNote">{k.modes}</div>
               </div>
             </div>
           </div>
@@ -173,8 +82,8 @@ export function DeviceView({ rootRef, canvasRef }: DeviceViewProps) {
             <div className="brand">
               <div className="logo">TP</div>
               <div className="nm">
-                티칭 펜던트 · 스팟 용접 교시
-                <small>PROG[SPOT_WLD] · SPOT WELD TEACH</small>
+                {b.brand}
+                <small>PROG[SPOT_WLD]</small>
               </div>
             </div>
             <div className="lamps">
@@ -210,31 +119,31 @@ export function DeviceView({ rootRef, canvasRef }: DeviceViewProps) {
                 <div className="skey k-sel active" data-soft="SELECT">
                   <span className="ic">SE</span>
                   <span className="lab">
-                    SELECT<small>프로그램 선택</small>
+                    SELECT<small>{b.softSelect}</small>
                   </span>
                 </div>
                 <div className="skey k-edit" data-soft="EDIT">
                   <span className="ic">ED</span>
                   <span className="lab">
-                    EDIT<small>라인 편집</small>
+                    EDIT<small>{b.softEdit}</small>
                   </span>
                 </div>
                 <div className="skey k-data" data-soft="DATA">
                   <span className="ic">DA</span>
                   <span className="lab">
-                    DATA<small>레지스터 R[ ]</small>
+                    DATA<small>{b.softData}</small>
                   </span>
                 </div>
                 <div className="skey k-reset" data-soft="RESET">
                   <span className="ic">RS</span>
                   <span className="lab">
-                    RESET<small>알람 해제</small>
+                    RESET<small>{b.softReset}</small>
                   </span>
                 </div>
                 <div className="skey k-harness" data-soft="HARNESS">
                   <span className="ic">SK</span>
                   <span className="lab">
-                    SKILL<small>스킬 상세</small>
+                    SKILL<small>{b.softSkill}</small>
                   </span>
                 </div>
               </div>
@@ -268,7 +177,7 @@ export function DeviceView({ rootRef, canvasRef }: DeviceViewProps) {
                 </div>
                 <div className="mrow">
                   <span className="k">PAYLOAD</span>
-                  <span className="v">용접 건</span>
+                  <span className="v">{b.payload}</span>
                 </div>
                 <div className="mrow">
                   <span className="k">CYCLE</span>
@@ -276,11 +185,11 @@ export function DeviceView({ rootRef, canvasRef }: DeviceViewProps) {
                 </div>
                 <div className="mrow">
                   <span className="k">ROBOT</span>
-                  <span className="v">스팟용접 로봇</span>
+                  <span className="v">{b.robot}</span>
                 </div>
                 <div className="mrow">
                   <span className="k">PLC</span>
-                  <span className="v">취출로봇 ×31</span>
+                  <span className="v">{b.plc}</span>
                 </div>
                 <div className="mrow skillSetRow">
                   <span className="k">SKILL SET</span>
@@ -320,7 +229,7 @@ export function DeviceView({ rootRef, canvasRef }: DeviceViewProps) {
                 <div className="seg">
                   MOTN <b data-ref="st-motn">FINE</b>
                 </div>
-                <div className="seg grow" data-ref="st-msg">SPOT WELD TEACH · P[4] 포인트 교시 완료</div>
+                <div className="seg grow" data-ref="st-msg">{b.status}</div>
               </div>
             </div>
           </div>
@@ -332,7 +241,7 @@ export function DeviceView({ rootRef, canvasRef }: DeviceViewProps) {
                 <div className="vp-ov">
                   <span className="tl" data-ref="vp-tl">VIEW · WORLD FRAME</span>
                   <span className="tr" data-ref="vp-pt">▸ AT P[1]</span>
-                  <span className="bl" data-ref="vp-st">스팟용접 로봇 · SERVO ON</span>
+                  <span className="bl" data-ref="vp-st">{b.viewport}</span>
                 </div>
               </div>
             </div>
@@ -377,7 +286,7 @@ export function DeviceView({ rootRef, canvasRef }: DeviceViewProps) {
 
             <div className="panel">
               <div className="phead">
-                JOG · 수동 조작 <b data-ref="jog-frame">WORLD</b>
+                {b.jog} <b data-ref="jog-frame">WORLD</b>
               </div>
               <div className="jog">
                 <div className="dpad">
@@ -453,7 +362,7 @@ export function DeviceView({ rootRef, canvasRef }: DeviceViewProps) {
                     T2<small>TEST FULL</small>
                   </div>
                   <div className="mode" data-mode="AUTO">
-                    AUTO<small>운전</small>
+                    AUTO<small>{b.auto}</small>
                   </div>
                 </div>
                 <div className="servo on" data-ref="servoSw">
@@ -473,7 +382,7 @@ export function DeviceView({ rootRef, canvasRef }: DeviceViewProps) {
             </div>
           </div>
         </div>
-        <div className="minitag">티칭펜던트 · SPOT_WLD.TP · 취출로봇 PLC SEQ · v2025.08</div>
+        <div className="minitag">SPOT_WLD.TP · PLC SEQ · v2025.08</div>
         <div className="toast" data-ref="toast" />
       </div>
     </SceneHost>

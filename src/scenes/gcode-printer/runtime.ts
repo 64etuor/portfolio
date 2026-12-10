@@ -3,9 +3,9 @@
 import type React from 'react'
 import { setText, scrollIntoNearestScrollable } from '../_host/dom-util'
 import { FIL_HOT, G_MAX, TOTAL_MOVES } from './constants'
-import { CAREER_REVEAL, LAYER_H, LAYERS, METRICS, PLATE, SKILLS, T_TARGET, TOTAL_LAYERS, type Layer, type Move } from './data'
+import { CAREER_REVEAL, LAYER_H, LAYERS, PLATE, T_TARGET, TOTAL_LAYERS, type Layer, type Move } from './data'
 import { drawFixtureAnnotations, drawNozzle, drawPlate, fmt, project, setupCam } from './draw'
-import type { DefectAnim, Deposit, Pos, SimState } from './types'
+import type { DefectAnim, Deposit, GcodeCopy, Pos, SimState } from './types'
 import s from './scene.module.css'
 
 export function createInitialState(): SimState {
@@ -27,6 +27,8 @@ export function createInitialState(): SimState {
 }
 
 export interface GcodeRuntimeRefs {
+  /** 화면 글자 — 마운트 때의 언어로 풀어 둔 것 */
+  t: GcodeCopy
   state: React.MutableRefObject<SimState>
   deposited: React.MutableRefObject<Deposit[]>
   movesDone: React.MutableRefObject<number>
@@ -72,6 +74,7 @@ export interface GcodeRuntimeRefs {
 
 export function createGcodeRuntime(refs: GcodeRuntimeRefs) {
   const {
+    t,
     state,
     deposited,
     movesDone,
@@ -150,11 +153,11 @@ export function createGcodeRuntime(refs: GcodeRuntimeRefs) {
 
   function emitHeader() {
     pushG(`<span class="${s.cmt}">; cartridge_press_jig.gcode · cartridge_press_insert_jig · PETG-CF</span>`)
-    pushG(`<span class="${s.mc}">M104 S215</span> <span class="${s.cmt}">; 노즐 가열 215°C</span>`)
-    pushG(`<span class="${s.mc}">M140 S60</span> <span class="${s.cmt}">; 베드 가열 60°C</span>`)
+    pushG(`<span class="${s.mc}">M104 S215</span> <span class="${s.cmt}">${t.gcode.heatNozzle}</span>`)
+    pushG(`<span class="${s.mc}">M140 S60</span> <span class="${s.cmt}">${t.gcode.heatBed}</span>`)
     pushG(`<span class="${s.cmd}">G28</span> <span class="${s.cmt}">; home all axes</span>`)
     pushG(`<span class="${s.cmd}">G29</span> <span class="${s.cmt}">; auto bed leveling</span>`)
-    pushG(`<span class="${s.mc}">M109 S215</span> <span class="${s.cmt}">; 노즐 온도 대기</span>`)
+    pushG(`<span class="${s.mc}">M109 S215</span> <span class="${s.cmt}">${t.gcode.waitNozzle}</span>`)
     pushG(`<span class="${s.cmd}">G92</span> <span class="${s.ext}">E0</span> <span class="${s.cmt}">; reset extruder</span>`)
   }
 
@@ -169,8 +172,8 @@ export function createGcodeRuntime(refs: GcodeRuntimeRefs) {
   }
 
   function solidifyMetrics(progress: number) {
-    METRICS.forEach((m, i) => {
-      if (!metricSolid.current[i] && progress >= (((i + 1) / METRICS.length) * 0.92)) {
+    t.metrics.forEach((m, i) => {
+      if (!metricSolid.current[i] && progress >= (((i + 1) / t.metrics.length) * 0.92)) {
         metricSolid.current[i] = true
         metricRefs.current[i]?.classList.add(s.solid)
         if (metricBarRefs.current[i]) metricBarRefs.current[i]!.style.width = `${m.w}%`
@@ -179,16 +182,16 @@ export function createGcodeRuntime(refs: GcodeRuntimeRefs) {
   }
 
   function solidifySkills(progress: number) {
-    const target = Math.floor(progress * SKILLS.length)
+    const target = Math.floor(progress * t.spools.length)
     let loaded = 0
-    SKILLS.forEach((_, i) => {
+    t.spools.forEach((_, i) => {
       if (!skillSolid.current[i] && i < target) {
         skillSolid.current[i] = true
         skillRefs.current[i]?.classList.add(s.solid)
       }
       if (skillSolid.current[i]) loaded++
     })
-    setText(matMetaRef.current, `로드된 스풀 ${loaded} / ${SKILLS.length}`)
+    setText(matMetaRef.current, t.spoolsLoaded.replace('{n}', String(loaded)).replace('{t}', String(t.spools.length)))
   }
 
   function maybeShowDefect() {
@@ -204,9 +207,9 @@ export function createGcodeRuntime(refs: GcodeRuntimeRefs) {
     st.done = true
     st.running = false
     st.doneAt = now
-    pushG(`<span class="${s.mc}">M104 S0</span> <span class="${s.cmt}">; 노즐 히터 OFF</span>`)
-    pushG(`<span class="${s.mc}">M140 S0</span> <span class="${s.cmt}">; 베드 히터 OFF</span>`)
-    pushG(`<span class="${s.mc}">M84</span> <span class="${s.cmt}">; 스텝모터 정지 · build logged</span>`)
+    pushG(`<span class="${s.mc}">M104 S0</span> <span class="${s.cmt}">${t.gcode.nozzleOff}</span>`)
+    pushG(`<span class="${s.mc}">M140 S0</span> <span class="${s.cmt}">${t.gcode.bedOff}</span>`)
+    pushG(`<span class="${s.mc}">M84</span> <span class="${s.cmt}">${t.gcode.motorsOff}</span>`)
     careerSolid.current = careerSolid.current.map(() => true)
     careerRefs.current.forEach((el) => el?.classList.add(s.solid))
     solidifyMetrics(1)
@@ -214,7 +217,7 @@ export function createGcodeRuntime(refs: GcodeRuntimeRefs) {
     completeRef.current?.classList.add(s.done)
     statetagRef.current?.classList.add(s.done)
     setText(statetxtRef.current, 'BUILD LOGGED — cartridge_press_jig.gcode')
-    setText(etaRef.current, '빌드 기록 완료 · 100%')
+    setText(etaRef.current, t.eta.done)
   }
 
   function onLayerComplete(now: number) {
@@ -351,7 +354,7 @@ export function createGcodeRuntime(refs: GcodeRuntimeRefs) {
     if (fillRef.current) fillRef.current.style.width = `${pct}%`
     if (!st.done) {
       const remain = Math.max(0, Math.round((1 - progress) * 42))
-      setText(etaRef.current, `남은 시간 ≈ ${remain}분 · ${movesDone.current}/${st.totalMoves} moves`)
+      setText(etaRef.current, t.eta.left.replace('{m}', String(remain)).replace('{d}', String(movesDone.current)).replace('{t}', String(st.totalMoves)))
     }
 
     const tn = Math.round(st.temp)
@@ -400,7 +403,7 @@ export function createGcodeRuntime(refs: GcodeRuntimeRefs) {
       g.stroke()
     }
 
-    drawFixtureAnnotations(g, cam, st.layer)
+    drawFixtureAnnotations(g, cam, st.layer, t.annot)
 
     if (st.prevPos && !st.done) {
       const a = st.prevPos
@@ -428,12 +431,9 @@ export function createGcodeRuntime(refs: GcodeRuntimeRefs) {
 
   function onDefectFixed() {
     defectRef.current?.classList.add(s.fixed)
-    setText(defectLabelRef.current, 'PARAMETER NOTE · 비드 흐름 안정')
+    setText(defectLabelRef.current, t.note.fixedLabel)
     setText(defectTagRef.current, 'layer 042')
-    if (defectTextRef.current) {
-      defectTextRef.current.innerHTML =
-        '<b>기록:</b> 코너 감속, 외벽 우선, 리트랙션 거리 조정. 카트리지 누름면 외곽 비드가 끊기지 않도록 출력 조건을 보정.'
-    }
+    setText(defectTextRef.current, t.note.fixedText)
     setText(reprintBtnRef.current, 'PARAMETER NOTE APPLIED')
   }
 
@@ -442,8 +442,8 @@ export function createGcodeRuntime(refs: GcodeRuntimeRefs) {
     if (da.fixing || da.fixed) return
     da.fixing = true
     da.fixStart = da.t
-    setText(defectLabelRef.current, 'PARAMETER NOTE · 재슬라이싱 반영 중')
-    setText(reprintBtnRef.current, '… 코너 감속 / 외벽 우선 반영 중')
+    setText(defectLabelRef.current, t.note.applyingLabel)
+    setText(reprintBtnRef.current, t.note.applyingBtn)
   }
 
   function drawDefect() {
@@ -502,8 +502,8 @@ export function createGcodeRuntime(refs: GcodeRuntimeRefs) {
     state.current = createInitialState()
     movesDone.current = 0
     careerSolid.current = [false, false, false, false]
-    metricSolid.current = METRICS.map(() => false)
-    skillSolid.current = SKILLS.map(() => false)
+    metricSolid.current = t.metrics.map(() => false)
+    skillSolid.current = t.spools.map(() => false)
     defectShown.current = false
     defectAnim.current = { t: 0, fixing: false, fixed: false, fixStart: 0 }
     tempTick.current = 0
@@ -518,14 +518,11 @@ export function createGcodeRuntime(refs: GcodeRuntimeRefs) {
     statetagRef.current?.classList.remove(s.done)
     defectRef.current?.classList.remove(s.fixed)
     setText(statetxtRef.current, 'PRINTING — cartridge_press_jig.gcode')
-    setText(defectLabelRef.current, 'PROCESS NOTE · 코너 비드 관찰')
+    setText(defectLabelRef.current, t.note.label)
     setText(defectTagRef.current, 'layer 042')
-    if (defectTextRef.current) {
-      defectTextRef.current.innerHTML =
-        '<b>공정 메모:</b> layer 042 카트리지 누름면 코너에서 비드 끊김 경향 확인. 코너 감속과 외벽 순서를 조정해 재슬라이싱.'
-    }
-    setText(reprintBtnRef.current, '▶ APPLY PARAMETER NOTE — 코너 감속 / 외벽 우선')
-    setText(matMetaRef.current, `로드된 스풀 0 / ${SKILLS.length}`)
+    setText(defectTextRef.current, t.note.text)
+    setText(reprintBtnRef.current, t.note.apply)
+    setText(matMetaRef.current, t.spoolsLoaded.replace('{n}', '0').replace('{t}', String(t.spools.length)))
     emitHeader()
     renderG()
   }

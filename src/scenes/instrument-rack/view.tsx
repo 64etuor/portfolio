@@ -2,7 +2,8 @@
 
 import type { RefObject, RefCallback } from 'react'
 import { SceneHost } from '../_host/SceneHost'
-import { CHIPS, INVENTORY, LEDGER, LEVERS, STEPS } from './data'
+import { INVENTORY_TONES, LEDGER, LEVERS, STEPS } from './data'
+import type { RackCopy } from './types'
 import s from './scene.module.css'
 
 function moduleEars() {
@@ -35,10 +36,11 @@ export interface SceneViewRefs {
 
 interface SceneViewProps {
   refs: SceneViewRefs
+  t: RackCopy
   onSelectLedger: (i: number) => void
 }
 
-export function SceneView({ refs, onSelectLedger }: SceneViewProps) {
+export function SceneView({ refs, t, onSelectLedger }: SceneViewProps) {
   const {
     canvasRef,
     rowRefs,
@@ -67,7 +69,7 @@ export function SceneView({ refs, onSelectLedger }: SceneViewProps) {
             <div className={s.scanbeam} aria-hidden="true" />
             <div className={s.crtflick} aria-hidden="true" />
             <div className={s.rackinner}>
-              <section className={s.u} aria-label="시스템 헤더">
+              <section className={s.u} aria-label={t.aria.header}>
                 {moduleEars()}
                 <div className={s.head}>
                   <div className={s.logo} aria-hidden="true">
@@ -78,17 +80,14 @@ export function SceneView({ refs, onSelectLedger }: SceneViewProps) {
                     </svg>
                   </div>
                   <div className={s.brand}>
-                    <h1>원가 제1원칙 해부 보드</h1>
-                    <div className={s.role}>
-                      <b>운영경비(OPEX) −85%</b> 절감 · 제1원칙 분석
-                    </div>
+                    <h1>{t.title}</h1>
                   </div>
                   <div className={s.topmeta}>
                     <span className={s.pill}>
                       <span className={`${s.dot} ${s.run}`} ref={surgeDotRef} /> OPEX&nbsp;−85%
                     </span>
                     <span className={s.pill}>
-                      <span className={s.dot} /> 0불량
+                      <span className={s.dot} /> {t.pills.defects}
                     </span>
                     <span className={`${s.pill} ${s.mono}`}>
                       <span className={`${s.dot} ${s.warn}`} /> IATF&nbsp;16949
@@ -97,44 +96,27 @@ export function SceneView({ refs, onSelectLedger }: SceneViewProps) {
                 </div>
               </section>
 
-              <section className={s.u} aria-label="제1원칙 선언">
-                {moduleEars()}
-                <div className={s.modtitle}>
-                  <span className={s.uno}>DOCTRINE</span>
-                  <h3>제1원칙 — 모든 원가를 처음부터 다시 본다</h3>
-                  <span className={`${s.sub} ${s.mono}`}>FIRST-PRINCIPLES COST TEARDOWN</span>
-                </div>
-                <div className={s.creed}>
-                  <span className={s.q}>&ldquo;이 비용은 관행이 아니라, 꼭 필요해서 존재하는가?&rdquo;</span>
-                  <br />
-                  운영경비(OPEX)를 결과가 아니라 <b>구조</b>로 본다 — 원가를 숫자로 세우기 위해 항목을 한 줄씩 원장에 펼치고, 각 줄을 심문한다.
-                  답이 &ldquo;관행&rdquo;이면 레버를 건다. 조달단가 재협상 · 라인 운영구조 재설계 · 비전검사 0불량 · 인원·공수·생산계획·재고 개선으로
-                  기준 OPEX를 단계적으로 깎아 <b>−85%</b>까지 내렸다. 1막은 손의 시대에서 정렬을 시작한 시기였다.
-                </div>
-              </section>
-
-              <section className={s.u} aria-label="원가 원장 및 워터폴">
+              <section className={s.u} aria-label={t.aria.board}>
                 {moduleEars()}
                 <div className={s.modtitle}>
                   <span className={s.uno}>LEDGER · WATERFALL</span>
-                  <h3>운영경비 원장 해부 → 단계 절감 워터폴</h3>
-                  <span className={`${s.sub} ${s.mono}`}>왼쪽: 항목별 심문 · 오른쪽: 100 → 15 계단식 하강</span>
+                  <h3>{t.ledgerTitle}</h3>
                 </div>
 
                 <div className={s.board2}>
                   <div>
-                    <div className={s.ledger} role="group" aria-label="원가 원장">
+                    <div className={s.ledger} role="group" aria-label={t.aria.ledger}>
                       <div className={s.ledhead}>
-                        <span>원가 항목 · 심문 대상</span>
-                        <span className={s.r}>기준 비중</span>
-                        <span className={s.r}>절감 후</span>
+                        <span>{t.cols.line}</span>
+                        <span className={s.r}>{t.cols.base}</span>
+                        <span className={s.r}>{t.cols.after}</span>
                       </div>
                       <div>
                         {LEDGER.map((item, i) => (
                           <button
                             className={s.ledrow}
                             type="button"
-                            key={item.nm}
+                            key={i}
                             ref={(node) => {
                               rowRefs.current[i] = node
                             }}
@@ -145,7 +127,7 @@ export function SceneView({ refs, onSelectLedger }: SceneViewProps) {
                             <span className={s.li}>
                               <span className={s.led} />
                               <span className={s.min0}>
-                                <span className={s.nm}>{item.nm}</span>
+                                <span className={s.nm}>{t.ledger[i]?.nm}</span>
                               </span>
                             </span>
                             <span className={s.base}>{item.base}</span>
@@ -154,7 +136,7 @@ export function SceneView({ refs, onSelectLedger }: SceneViewProps) {
                         ))}
                       </div>
                       <div className={s.ledtot} ref={ledTotalRef}>
-                        <span className={s.nm}>운영경비 합계 (지수)</span>
+                        <span className={s.nm}>{t.total}</span>
                         <span className={s.base}>100</span>
                         <span className={s.cut}>15</span>
                       </div>
@@ -162,8 +144,8 @@ export function SceneView({ refs, onSelectLedger }: SceneViewProps) {
 
                     <div className={s.interro} aria-live="polite">
                       <div className={s.qh}>
-                        <span className={s.qt}>원장 메모 · LEDGER NOTE</span>
-                        <span className={s.qn} ref={idxRef}>항목 01 / 06</span>
+                        <span className={s.qt}>{t.note}</span>
+                        <span className={s.qn} ref={idxRef}>{`${t.item} 01 / ${String(LEDGER.length).padStart(2, '0')}`}</span>
                       </div>
                       <div className={s.qq} ref={qRef} />
                       <div className={s.qa} ref={aRef} />
@@ -175,7 +157,7 @@ export function SceneView({ refs, onSelectLedger }: SceneViewProps) {
                     <div className={s.wfchart}>
                       <div className={s.ovl} />
                       <span className={`${s.wfcorner} ${s.tl} ${s.mono}`}>OPEX INDEX</span>
-                      <span className={`${s.wfcorner} ${s.tr} ${s.mono}`}>illustrative [확인필요]</span>
+                      <span className={`${s.wfcorner} ${s.tr} ${s.mono}`}>ILLUSTRATIVE</span>
                       <span className={`${s.wfcorner} ${s.br} ${s.mono}`}>ENDPOINT −85%</span>
                       <svg
                         className={s.wfsvg}
@@ -183,7 +165,7 @@ export function SceneView({ refs, onSelectLedger }: SceneViewProps) {
                         viewBox="0 0 520 300"
                         preserveAspectRatio="xMidYMid meet"
                         role="img"
-                        aria-label="운영경비 워터폴 차트 — 100에서 15까지 단계 하강"
+                        aria-label={t.aria.waterfall}
                       />
                     </div>
 
@@ -191,14 +173,14 @@ export function SceneView({ refs, onSelectLedger }: SceneViewProps) {
                       {STEPS.map((step, i) => (
                         <div
                           className={`${s.wfstep} ${step.kind !== 'step' ? s[step.kind] : ''}`}
-                          key={step.nm}
+                          key={i}
                           ref={step.kind === 'final' ? finalStepRef : undefined}
                           style={{ animationDelay: `${(0.95 + i * 0.14).toFixed(2)}s` }}
                         >
                           <span className={s.si}>{step.si}</span>
                           <span>
-                            <div className={s.sn}>{step.nm}</div>
-                            <div className={s.sd}>{step.sd}</div>
+                            <div className={s.sn}>{t.steps[i]?.nm}</div>
+                            <div className={s.sd}>{t.steps[i]?.sd}</div>
                           </span>
                           <span className={s.sv}>
                             {step.kind === 'step' ? `−${step.drop} → ${step.val}` : step.val}
@@ -207,64 +189,55 @@ export function SceneView({ refs, onSelectLedger }: SceneViewProps) {
                       ))}
                     </div>
 
-                    <div className={s.illnote}>
-                      <span className={s.flag}>[확인필요]</span> 총 <b>운영경비 −85%</b>(지수 100→15)와 레버 항목은 실제 성과·실제 활동.
-                      단, <b>레버별 절감 분해 비율</b>은 정확히 알 수 없어 워터폴 각 단계값은 illustrative(예시) 지수로 표기 — 실제 원화 총액 아님.
-                    </div>
+                    <div className={s.illnote}>{t.footnote}</div>
                   </div>
                 </div>
               </section>
 
-              <section className={s.u} aria-label="절감 레버">
+              <section className={s.u} aria-label={t.aria.levers}>
                 {moduleEars()}
                 <div className={s.modtitle}>
                   <span className={s.uno}>LEVERS</span>
-                  <h3>제1원칙으로 건 4개 레버 — 실제 활동</h3>
-                  <span className={`${s.sub} ${s.mono}`}>분해 비율은 illustrative · 활동 자체는 실제</span>
+                  <h3>{t.leversTitle}</h3>
                 </div>
                 <div className={s.levgrid}>
-                  {LEVERS.map((lever) => (
-                    <div className={s.lev} key={lever.key}>
-                      <div className={s.lk}>{lever.key}</div>
-                      <div className={s.lt}>{lever.title}</div>
-                      <div className={s.ld}>{lever.desc}</div>
+                  {LEVERS.map((key, i) => (
+                    <div className={s.lev} key={key}>
+                      <div className={s.lk}>{key}</div>
+                      <div className={s.lt}>{t.levers[i]?.title}</div>
+                      <div className={s.ld}>{t.levers[i]?.desc}</div>
                     </div>
                   ))}
                 </div>
               </section>
 
-              <section className={s.u} aria-label="계측 패널 — 측정 readout">
+              <section className={s.u} aria-label={t.aria.instruments}>
                 {moduleEars()}
                 <div className={s.modtitle}>
                   <span className={s.uno}>INSTRUMENTS</span>
-                  <h3>계측 패널 — 측정으로 확정한 성과 readout</h3>
-                  <span className={`${s.sub} ${s.mono}`}>DMM 절감률 · 원가 스코프 · OPEX 게이지 · live</span>
+                  <h3>{t.instrumentsTitle}</h3>
                 </div>
                 <div className={s.instgrid}>
                   <div className={s.inst}>
                     <div className={s.insth}>
                       <span className={s.il} />
-                      <span className={s.it}>DMM · 절감률</span>
+                      <span className={s.it}>{t.dmm.title}</span>
                       <span className={s.iu}>PERCENT · DC</span>
                     </div>
                     <div className={s.dmm}>
-                      <div className={s.dlabel}>운영경비(OPEX) 절감률 — 실측</div>
-                      <div className={s.dwin} ref={dmmWinRef} aria-label="OPEX 절감률 마이너스 85 퍼센트">
+                      <div className={s.dlabel}>{t.dmm.label}</div>
+                      <div className={s.dwin} ref={dmmWinRef} aria-label={t.aria.dmm}>
                         <span className={s.sign}>−</span>
-                        <span
-                          className={s.digit}
-                          data-d="8"
-                          ref={(node) => {
-                            digitRefs.current[0] = node
-                          }}
-                        />
-                        <span
-                          className={s.digit}
-                          data-d="5"
-                          ref={(node) => {
-                            digitRefs.current[1] = node
-                          }}
-                        />
+                        {[8, 5].map((d, i) => (
+                          <span
+                            className={s.digit}
+                            data-d={d}
+                            key={i}
+                            ref={(node) => {
+                              digitRefs.current[i] = node
+                            }}
+                          />
+                        ))}
                         <span className={s.unit}>%</span>
                       </div>
                       <div className={s.drange}>
@@ -277,7 +250,7 @@ export function SceneView({ refs, onSelectLedger }: SceneViewProps) {
                   <div className={s.inst}>
                     <div className={s.insth}>
                       <span className={s.il} />
-                      <span className={s.it}>Scope · 원가 트레이스</span>
+                      <span className={s.it}>{t.scopeTitle}</span>
                       <span className={s.iu}>100 → 15</span>
                     </div>
                     <div className={s.scope}>
@@ -287,7 +260,7 @@ export function SceneView({ refs, onSelectLedger }: SceneViewProps) {
                           viewBox="0 0 360 150"
                           preserveAspectRatio="none"
                           role="img"
-                          aria-label="기준 100에서 15까지 원가 하강 트레이스"
+                          aria-label={t.aria.scope}
                         />
                       </div>
                       <div className={s.scopefoot}>
@@ -301,54 +274,39 @@ export function SceneView({ refs, onSelectLedger }: SceneViewProps) {
                   <div className={s.inst}>
                     <div className={s.insth}>
                       <span className={s.il} />
-                      <span className={s.it}>Gauge · 잔여 OPEX</span>
+                      <span className={s.it}>{t.gaugeTitle}</span>
                       <span className={s.iu}>INDEX</span>
                     </div>
                     <div className={s.gauge}>
-                      <svg ref={gaugeSvgRef} viewBox="0 0 200 124" role="img" aria-label="잔여 운영경비 게이지 — 100에서 15로" />
+                      <svg ref={gaugeSvgRef} viewBox="0 0 200 124" role="img" aria-label={t.aria.gauge} />
                       <div className={s.gcap}>
-                        바늘: 기준 100 → <b>잔여 15</b> · 스윕 반복
+                        BASE <b>100</b> · NOW <b>15</b> idx
                       </div>
                     </div>
                   </div>
                 </div>
               </section>
 
-              <section className={s.u} aria-label="품질·시스템 현황">
+              <section className={s.u} aria-label={t.aria.systems}>
                 {moduleEars()}
                 <div className={s.modtitle}>
                   <span className={s.uno}>SYSTEMS</span>
-                  <h3>품질체계 · 운영 시스템 — 절감을 떠받친 기반</h3>
-                  <span className={`${s.sub} ${s.mono}`}>OPEX 절감 · 제1원칙 분석</span>
+                  <h3>{t.systemsTitle}</h3>
                 </div>
                 <div className={s.inv}>
-                  {INVENTORY.map((item) => (
-                    <div className={s.invrow} key={item.nm}>
+                  {t.systems.map((item, i) => (
+                    <div className={s.invrow} key={i}>
                       <div>
                         <div className={s.nm}>{item.nm}</div>
                         <div className={s.cap}>{item.cap}</div>
                       </div>
                       <div className={s.cap}>{item.role}</div>
-                      <div className={`${s.stled} ${s[item.tone]}`}>
+                      <div className={`${s.stled} ${s[INVENTORY_TONES[i] ?? 'ok']}`}>
                         <span className={s.d} /> {item.status}
                       </div>
                     </div>
                   ))}
                 </div>
-              </section>
-
-              <section className={s.u} aria-label="기술 스택 / 연락처">
-                {moduleEars()}
-                <div className={s.footu}>
-                  <div className={s.chips}>
-                    {CHIPS.map((chip) => (
-                      <span className={s.chip} key={chip.text}>
-                        {'strong' in chip && chip.strong ? <b>{chip.text}</b> : chip.text}
-                      </span>
-                    ))}
-                  </div>
-                </div>
-                <div className={s.labelStripFooter}>OPEX −85% · 제1원칙 · 측정 · 심문 · 절감</div>
               </section>
             </div>
           </div>

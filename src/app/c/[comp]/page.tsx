@@ -13,7 +13,7 @@ export async function generateMetadata({
   const { comp } = await params
   const c = compBySlug(comp)
   if (!c) return {}
-  return pageMetadata({ title: `${c.title} · Composition`, description: c.blurb, path: `/c/${comp}` })
+  return pageMetadata({ title: `${c.title.ko} · Composition`, description: c.blurb.ko, path: `/c/${comp}` })
 }
 
 export function generateStaticParams() {

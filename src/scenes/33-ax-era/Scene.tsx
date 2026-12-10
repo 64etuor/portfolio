@@ -10,6 +10,8 @@ import { PALETTE_LIGHT_GRAY, PALETTE_DIM } from '../_host/palette'
 import { ease, smoothstep as ramp, lerp } from '../_host/math'
 import type { Frame, SceneProps } from '../_host/types'
 import s from './scene.module.css'
+import { useCopy } from '../_host/copy'
+import { COPY } from './copy'
 import { setStyles } from '../legacy-style'
 
 /* ════════════════════════════════════════════════════════════════
@@ -138,8 +140,8 @@ function scalars(f: number, time: number): Scalars {
   }
 }
 
-export default function Scene({ locale = 'ko', running = true, onReady }: SceneProps) {
-  const english = locale === 'en'
+export default function Scene({ locale, running = true, onReady }: SceneProps) {
+  const copy = useCopy(COPY, locale)
   // overlay DOM refs — updated imperatively in draw
   const axRef = useRef<HTMLSpanElement | null>(null)
   const dxRef = useRef<HTMLSpanElement | null>(null)
@@ -151,9 +153,7 @@ export default function Scene({ locale = 'ko', running = true, onReady }: SceneP
   const l1w4Ref = useRef<HTMLSpanElement | null>(null) // 의 시대.
   const l2aRef = useRef<HTMLSpanElement | null>(null)
   const l2bRef = useRef<HTMLSpanElement | null>(null)
-  const statusRef = useRef<HTMLSpanElement | null>(null)
 
-  const lastStatusRef = useRef('')
   const geoRef = useRef<SceneGeo | null>(null)
   const lastSizeRef = useRef({ w: 0, h: 0 })
 
@@ -172,19 +172,6 @@ export default function Scene({ locale = 'ko', running = true, onReady }: SceneP
       lastSizeRef.current = { w: W, h: H }
     }
     const geo = geoRef.current
-
-    // ---- status (phase narration) ----
-    let statusTxt = '', statusCol = ''
-    if (f < 0.15)      { statusTxt = english ? 'Declaration — DX' : '선언 — DX';           statusCol = 'rgba(141,141,141,1)' }
-    else if (f < 0.34) { statusTxt = english ? 'Transition — AX' : '전환 — AX로';          statusCol = 'rgba(78,163,240,1)' }
-    else if (f < 0.62) { statusTxt = english ? 'Emergence — data · knowledge' : '부상 — 데이터·지식';   statusCol = 'rgba(78,163,240,1)' }
-    else               { statusTxt = english ? 'A new era — AX' : '새 시대 — AX';          statusCol = 'rgba(141,141,141,1)' }
-
-    if (statusRef.current && statusTxt !== lastStatusRef.current) {
-      lastStatusRef.current = statusTxt
-      statusRef.current.textContent = statusTxt
-      setStyles(statusRef.current, { color: statusCol, textShadow: '0 0 12px ' + statusCol.replace('1)', '0.45)') })
-    }
 
     // ---- TYPOGRAPHY: word refs array parallel to l1words ----
     const l1wordRefs = [l1w0Ref, l1w1Ref, l1w2Ref, l1w3Ref, l1w4Ref]
@@ -241,7 +228,6 @@ export default function Scene({ locale = 'ko', running = true, onReady }: SceneP
     drawThreshold(g, geo, W, H, S)
     drawMotes(g, geo, S)
     drawStratum(g, geo, S)
-    drawLabels(g, W, H, S)
   }, { running })
 
   return (
@@ -263,38 +249,21 @@ export default function Scene({ locale = 'ko', running = true, onReady }: SceneP
     >
       <canvas ref={ref} className={s.c} />
 
-      <div className={`${s.sceneId} ${s.kr}`}>
-        <b>SCENE 02</b> · {english ? 'DECLARATION' : '선언'} — AX ERA
-      </div>
-
-      <div className={s.kicker}>
-        <span className={s.kickerDot} />
-        <span ref={statusRef} className={`${s.status} ${s.kr}`}>{english ? 'Declaration — DX' : '선언 — DX'}</span>
-      </div>
-
       <div className={s.hero}>
         <div className={`${s.l1} ${s.kr}`}>
           <span ref={l1w0Ref} className={`${s.w} ${s.dx}`}>DX</span>
-          <span ref={l1w1Ref} className={`${s.w} ${s.muted}`}>{english ? ' → ' : '를'}</span>
-          <span ref={l1w2Ref} className={`${s.w} ${s.beyond}`}>{english ? '' : '넘어'}</span>
+          {copy.l1.w1 && <span ref={l1w1Ref} className={`${s.w} ${s.muted}`}>{copy.l1.w1}</span>}
+          <span ref={l1w2Ref} className={`${s.w} ${s.beyond}`}>{copy.l1.w2}</span>
           <span ref={l1w3Ref} className={`${s.w} ${s.ax}`}>AX</span>
-          <span ref={l1w4Ref} className={`${s.w} ${s.muted}`}>{english ? ' era.' : '의 시대.'}</span>
+          <span ref={l1w4Ref} className={`${s.w} ${s.muted}`}>{copy.l1.w4}</span>
         </div>
         <div className={`${s.l2} ${s.kr}`}>
-          <span ref={l2aRef} className={s.ln}>{english ? 'Manufacturing advantage now begins with ' : '이제 제조업의 경쟁력은'}</span>
+          <span ref={l2aRef} className={s.ln}>{copy.l2.lead}</span>
           <span ref={l2bRef} className={s.ln}>
-            <span className={`${s.core} ${s.hot}`}>{english ? 'data' : '데이터'}</span>{english ? ' and ' : '와 '}
-            <span className={`${s.core} ${s.hot}`}>{english ? 'knowledge.' : '지식'}</span>{english ? '' : '에서 시작됩니다.'}
+            <span className={`${s.core} ${s.hot}`}>{copy.l2.data}</span>{copy.l2.and}
+            <span className={`${s.core} ${s.hot}`}>{copy.l2.knowledge}</span>{copy.l2.post}
           </span>
         </div>
-      </div>
-
-      <div className={`${s.footer} ${s.kr}`}>
-        <span>
-          <b>{english ? 'Manufacturing · equipment · process' : '제조 · 설비 · 공정'}</b>{' '}
-          <span className={s.footerAr}>↑ AX ↑</span>{' '}
-          <b>{english ? 'Data · knowledge' : '데이터 · 지식'}</b>
-        </span>
       </div>
 
     </SceneHost>
@@ -495,33 +464,4 @@ function drawStratum(
       ctx.shadowBlur = 0
     }
   }
-}
-
-function drawLabels(
-  ctx: CanvasRenderingContext2D,
-  W: number,
-  H: number,
-  S: Scalars,
-) {
-  const seam = S.seam
-  ctx.save()
-  ctx.textAlign = 'left'
-
-  const subA = (0.45 - 0.15 * S.ax) * seam * S.wRev[0]
-  ctx.font = "700 13px 'JetBrains Mono', 'Pretendard Variable', monospace"
-  ctx.fillStyle = rgba(DIMC, subA)
-  ctx.fillText('MANUFACTURING SUBSTRATE', W * 0.115, H * 0.955)
-  ctx.font = "600 11px 'JetBrains Mono', 'Pretendard Variable', monospace"
-  ctx.fillStyle = rgba([90, 90, 90], subA)
-  ctx.fillText('제조 · 설비 · 공정 — 물성(기반)', W * 0.115, H * 0.974)
-
-  const strA = 0.75 * S.data * seam
-  ctx.font = "700 13px 'JetBrains Mono', 'Pretendard Variable', monospace"
-  ctx.fillStyle = rgba(AZ, strA)
-  ctx.fillText('KNOWLEDGE STRATUM', W * 0.115, H * 0.066)
-  ctx.font = "600 11px 'JetBrains Mono', 'Pretendard Variable', monospace"
-  ctx.fillStyle = rgba(mix([90, 90, 90], AZ, S.data), strA * 0.85)
-  ctx.fillText('데이터 · 지식 — 경쟁력(상층)', W * 0.115, H * 0.086)
-
-  ctx.restore()
 }

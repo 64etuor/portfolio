@@ -1,11 +1,12 @@
 import { rgba, mix, type RGB } from '../_host/color'
 import { clamp, lerp, ease } from '../_host/math'
-import { BLUR_MAX, BLUR_STEP, COLD, COLDB, COLDD, CODE_TOK, DIM, FIELDTOK, NB, SYSTOK, WARM, WARMB, hsh } from './constants'
+import { BLUR_MAX, BLUR_STEP, COLD, COLDB, COLDD, CODE_TOK, DIM, NB, SYSTOK, WARM, WARMB, hsh } from './constants'
 import type { ArchBox, BucketItem, CodeCol, Gear, LayoutState, Token } from './types'
 
-function buildTokens() {
+/** 떠다니는 낱말 — 현장 쪽은 장면 언어로, 시스템 쪽은 코드 낱말 그대로 */
+export function buildTokens(fieldTokens: string[]) {
   const toks: Token[] = []
-  FIELDTOK.forEach((t, i) => {
+  fieldTokens.forEach((t, i) => {
     const top = i % 2 === 0
     const xf = lerp(0.05, 0.45, hsh(i, 1))
     const yf = top ? lerp(0.11, 0.3, hsh(i, 2)) : lerp(0.7, 0.905, hsh(i, 3))
@@ -48,8 +49,6 @@ export function panEnv(f: number, c: number) {
 export const fieldC = (i: number) => 0.12 + i * 0.052
 export const devC = (i: number) => 0.54 + i * 0.052
 
-const TOKS = buildTokens()
-
 export function buildLayout(w: number, h: number): LayoutState {
   const pw = Math.min(w * 0.19, 320)
   const ph = pw * 0.5625
@@ -75,10 +74,10 @@ export function buildLayout(w: number, h: number): LayoutState {
   return { w, h, pw, ph, gears, codeCols, archBox }
 }
 
-export function drawTokens(g: CanvasRenderingContext2D, w: number, h: number, time: number, focalX: number, buckets: BucketItem[][]) {
+export function drawTokens(g: CanvasRenderingContext2D, w: number, h: number, time: number, focalX: number, buckets: BucketItem[][], toks: Token[]) {
   const depth = w * 0.165
   for (let b = 0; b < NB; b++) buckets[b].length = 0
-  for (const o of TOKS) {
+  for (const o of toks) {
     const px = o.xf * w + Math.cos(time * 0.42 * o.drift + o.ph) * 3.0
     const py = o.yf * h + Math.sin(time * 0.55 * o.drift + o.ph) * 4.2
     let blur = (Math.abs(px - focalX) / depth - 1) * 4.0
@@ -353,17 +352,14 @@ export function applyHero(
   }
 }
 
-export function setLabel(el: HTMLSpanElement | null, p: number, col: RGB, state: { lab: string; labA: number; side?: boolean }, locale: 'ko' | 'en' = 'ko') {
+export function setLabel(el: HTMLSpanElement | null, p: number, col: RGB, state: { lab: string; labA: number }, labels: { field: string; dev: string }) {
   if (!el) return
   const dist = Math.abs(p - 0.5) * 2
   const focus = ease(clamp((dist - 0.18) / 0.82, 0, 1))
-  const txt = locale === 'en' ? (p < 0.5 ? 'Field-expert perspective' : 'Developer perspective') : p < 0.5 ? '실무자 관점 · FIELD EXPERT' : '개발자 관점 · DEVELOPER'
-  // A language switch on the same side swaps the label at once; a side change
-  // waits until the label is blurred (focus < 0.22) as before.
-  const sameSide = state.side === (p < 0.5)
-  if ((txt !== state.lab && (focus < 0.22 || sameSide)) || state.lab === '') {
+  const txt = p < 0.5 ? labels.field : labels.dev
+  // 쪽이 바뀌면 이름표가 흐려진 뒤(focus < 0.22) 바꾼다
+  if ((txt !== state.lab && focus < 0.22) || state.lab === '') {
     state.lab = txt
-    state.side = p < 0.5
     el.textContent = txt
   }
   const a = 0.32 + 0.68 * focus

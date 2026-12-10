@@ -17,7 +17,9 @@ import {
   runMeasured,
   TEAL,
 } from './build'
-import { COPY, TL } from './data'
+import type { Resolved } from '../_host/copy'
+import type { COPY } from './copy'
+import { TL } from './data'
 import { FLOOR_Y, HS, RUNS, SPAN, START, center, defect, descentPath, surfaceY, type SurfState } from './model'
 
 type Hud = {
@@ -37,8 +39,8 @@ type Hud = {
 
 const lerp = (a: number, b: number, k: number) => a + (b - a) * k
 
-/** HUD 는 캔버스 컨테이너의 형제(data-hud="root"); 로케일은 그 data-locale 에서 읽는다. */
-export async function setupWeldDoe(ctx: ThreeContext): Promise<ThreeSetupResult> {
+/** HUD 는 캔버스 컨테이너의 형제(data-hud="root"); 글자는 마운트 때 푼 copy(c)로 받는다. */
+export async function setupWeldDoe(ctx: ThreeContext, c: Resolved<typeof COPY>): Promise<ThreeSetupResult> {
   const { THREE, scene, camera } = ctx
 
   // 금속 반사용 환경맵(절차적)
@@ -93,13 +95,11 @@ export async function setupWeldDoe(ctx: ThreeContext): Promise<ThreeSetupResult>
 
   // HUD 노드 캐시(지연)
   let hud: Hud | null = null
-  let hudRoot: HTMLElement | null = null
   const q = (root: HTMLElement, k: string) => root.querySelector<HTMLElement>(`[data-hud="${k}"]`)
   const getHud = (): Hud | null => {
     if (hud) return hud
     const root = ctx.container.parentElement?.querySelector<HTMLElement>('[data-hud="root"]')
     if (!root) return null
-    hudRoot = root
     hud = {
       counter: q(root, 'counter'),
       phases: Array.from(root.querySelectorAll<HTMLElement>('[data-phase]')),
@@ -297,12 +297,10 @@ export async function setupWeldDoe(ctx: ThreeContext): Promise<ThreeSetupResult>
     // ── HUD ──
     const h = getHud()
     if (!h) return
-    const loc = hudRoot?.dataset.locale === 'en' ? 'en' : 'ko'
-    const c = COPY[loc]
     const done = md < 1 && dk > 0.98
     const txt = t < TL.descent[0] ? '15.0%' : done ? c.final : `${Math.max(md, 1).toFixed(1)}%`
     const state = t < TL.descent[0] ? 'hot' : done ? 'cool' : 'mid'
-    const ckey = `${loc}|${txt}|${state}`
+    const ckey = `${txt}|${state}`
     if (ckey !== lastCounter && h.counter) {
       lastCounter = ckey
       setText(h.counter, txt)

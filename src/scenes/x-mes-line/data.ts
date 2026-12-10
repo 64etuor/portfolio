@@ -1,11 +1,6 @@
-import type { Locale } from '@/i18n/content'
-
 // x-mes-line — 신제품(글라스울 파우치 · 배터리 화재 방지) 자동화 라인 셋업 · MES 자체 개발 (mes-newline-2410).
-// 화면 문구는 content/profile.ts · projects/mes-console.ts 의 사실만 사용한다. 수치 성과·KPI 는 넣지 않는다.
+// 화면 글자는 copy.ts. 수치 성과·KPI 는 넣지 않는다.
 // 용액은 이름을 특정하지 않는다("용액 주입"만).
-
-export type Copy = { ko: string; en: string }
-export const pick = (c: Copy, locale: Locale | undefined): string => (locale === 'en' ? c.en : c.ko)
 
 export const COLOR = {
   phos: 0xd7d7d7,
@@ -69,8 +64,6 @@ export interface StationDef {
   x: number
   proto: Proto
   on: number
-  label: Copy
-  sub: Copy
   /** 데이터 경로: 출발점(월드), 성장 구간, 코어 진입 높이 */
   path: { from: readonly [number, number, number]; grow: readonly [number, number]; entryY: number }
 }
@@ -90,8 +83,6 @@ export const STATIONS: StationDef[] = [
     x: -8.4,
     proto: 'tcp',
     on: 2.05,
-    label: { ko: '비전 정렬 · 재단', en: 'Vision align · cut' },
-    sub: { ko: '01 · 롤 파우치', en: '01 · roll pouch' },
     path: { from: [-8.4, 2.28, 0], grow: [2.45, 3.4], entryY: 2.55 },
   },
   {
@@ -99,8 +90,6 @@ export const STATIONS: StationDef[] = [
     x: -5.1,
     proto: 'opc',
     on: 2.2,
-    label: { ko: '글라스울 투입', en: 'Glass-wool insert' },
-    sub: { ko: '02 · 자동', en: '02 · auto' },
     path: { from: [-5.1, 2.42, -0.35], grow: [2.6, 3.5], entryY: 2.25 },
   },
   {
@@ -108,8 +97,6 @@ export const STATIONS: StationDef[] = [
     x: -2.25,
     proto: 'opc',
     on: 2.35,
-    label: { ko: '용액 주입 · 밀봉', en: 'Fluid injection · seal' },
-    sub: { ko: '03 · 자동', en: '03 · auto' },
     path: { from: [-2.25, 2.3, 0], grow: [2.75, 3.6], entryY: 1.95 },
   },
   {
@@ -117,8 +104,6 @@ export const STATIONS: StationDef[] = [
     x: 0.9,
     proto: 'opc',
     on: 2.5,
-    label: { ko: '크기 · 무게 측정', en: 'Size · weight check' },
-    sub: { ko: '04 · 자동', en: '04 · auto' },
     path: { from: [0.9, 2.2, 0], grow: [2.9, 3.75], entryY: 1.65 },
   },
   {
@@ -126,8 +111,6 @@ export const STATIONS: StationDef[] = [
     x: 3.65,
     proto: 'tcp',
     on: 2.65,
-    label: { ko: '비전 검사', en: 'Vision inspection' },
-    sub: { ko: '05 · 자동', en: '05 · auto' },
     path: { from: [3.65, 2.45, 0], grow: [3.05, 3.9], entryY: 1.35 },
   },
   {
@@ -135,8 +118,6 @@ export const STATIONS: StationDef[] = [
     x: 7.25,
     proto: 'opc',
     on: 2.8,
-    label: { ko: '적재', en: 'Stacking' },
-    sub: { ko: '06 · 자동', en: '06 · auto' },
     path: { from: [7.25, 2.05, -1.05], grow: [3.2, 4.05], entryY: 1.05 },
   },
 ]
@@ -144,52 +125,8 @@ export const STATIONS: StationDef[] = [
 /** 구형 검사 장비 — 라인 공정이 아닌 별도 데이터 소스. */
 export const LEGACY_DEF = {
   on: 2.4,
-  label: { ko: '구형 검사 장비', en: 'Legacy test rig' },
-  sub: { ko: '별도 데이터 소스', en: 'separate data source' },
   path: { from: [LEGACY.x, 1.62, LEGACY.z] as const, grow: [2.55, 3.45] as const, entryY: 0.75 },
 }
-
-export const COPY = {
-  org: { ko: '솔라엣지테크놀로지스 코리아 · 아산', en: 'SolarEdge Technologies Korea · Asan' },
-  title: { ko: '글라스울 파우치 자동화 라인 셋업', en: 'Glass-wool pouch automation line setup' },
-  product: { ko: '신제품 · 배터리 화재 방지용 글라스울 파우치', en: 'New product · glass-wool pouch for battery fire prevention' },
-  meta: { ko: '2024.10–12 · 약 3개월 · 자체 개발', en: 'Oct–Dec 2024 · ~3 months · built in-house' },
-  ledgerHead: { ko: '설비 예산 점검 · FAT 이후', en: 'Budget check · post-FAT' },
-  ledgerSub: { ko: '해외 설치 예정 라인 → 한국 이관', en: 'Line planned overseas → moved to Korea' },
-  rowEquip: { ko: '자동화 설비 예산', en: 'Automation equipment budget' },
-  rowEquipVal: { ko: '30만불 · 초과', en: '$300K · over' },
-  rowMes: { ko: 'MES 외주 개발비', en: 'MES outsourcing cost' },
-  rowMesMissing: { ko: '누락', en: 'missing' },
-  rowMesBuilt: { ko: '자체 개발', en: 'build in-house' },
-  pOpc: { ko: 'OPC UA', en: 'OPC UA' },
-  pTcp: { ko: 'TCP/IP', en: 'TCP/IP' },
-  pLegacy: { ko: 'MS Access → Python', en: 'MS Access → Python' },
-  core: { ko: 'PostgreSQL', en: 'PostgreSQL' },
-  coreSub: { ko: 'DB 아키텍처', en: 'DB architecture' },
-  api: { ko: 'Django · DRF', en: 'Django · DRF' },
-  apiSub: { ko: 'Backend', en: 'Backend' },
-  dash: { ko: 'Python Dash', en: 'Python Dash' },
-  dashSub: { ko: '실시간 공정 현황', en: 'real-time process status' },
-  client: { ko: 'React · TypeScript · Electron', en: 'React · TypeScript · Electron' },
-  clientSub: { ko: 'MES 클라이언트 · 바코드 스캔 등록 ≤150ms (Wi-Fi)', en: 'MES client · barcode scan registration ≤150ms (Wi-Fi)' },
-  headline: { ko: 'MES 자체 개발', en: 'MES built in-house' },
-  headSub: { ko: '외주 개발비 누락분을 자체 개발로 대체', en: 'Replaced the missing outsourcing budget with an in-house build' },
-}
-
-/** 하단 스택 칩 — 켜지는 시각. */
-export const STACK: { name: string; on: number }[] = [
-  { name: 'OPC UA', on: 2.9 },
-  { name: 'TCP/IP', on: 3.1 },
-  { name: 'Python', on: 3.25 },
-  { name: 'MS Access', on: 3.25 },
-  { name: 'PostgreSQL', on: 3.9 },
-  { name: 'Django', on: 4.4 },
-  { name: 'DRF', on: 4.5 },
-  { name: 'Python Dash', on: 4.9 },
-  { name: 'React', on: 5.1 },
-  { name: 'TypeScript', on: 5.2 },
-  { name: 'Electron', on: 5.3 },
-]
 
 /** 투영 라벨 id. */
 export type LabelId = StationId | 'legacy' | 'p-opc' | 'p-tcp' | 'p-legacy' | 'core' | 'api' | 'dash' | 'client'

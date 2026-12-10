@@ -1,4 +1,4 @@
-import { SCM_AREAS } from './data'
+import { SCM_AREA_CNT } from './data'
 import type { TrendId } from './types'
 
 export const NBUF = 180
@@ -23,4 +23,4 @@ export const TREND_CONFIG: Record<TrendId, Array<{ color: string; start: number 
   ],
 }
 
-export const SCM_AREA_MAX = Math.max(...SCM_AREAS.map((p) => p.cnt))
+export const SCM_AREA_MAX = Math.max(...SCM_AREA_CNT)

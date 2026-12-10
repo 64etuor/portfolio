@@ -331,15 +331,6 @@ export const setupKip: ThreeSetup = async (ctx) => {
       }
     }
 
-    const cap = [seg(t, 0.8, 1.2) * (1 - seg(t, 2.9, 3.2)), seg(t, 3.2, 3.5) * (1 - seg(t, 4.7, 5.0)), seg(t, 5.0, 5.4)]
-    cap.forEach((o, i) => {
-      const el = e[`cap${i}`]
-      if (el) {
-        setStyle(el, 'opacity', o.toFixed(3))
-        setStyle(el, 'transform', `translateY(${((1 - o) * 6).toFixed(1)}px)`)
-      }
-    })
-
     if (e.metrics) setStyle(e.metrics, 'opacity', (0.35 + 0.65 * seg(t, TL.metricA - 0.4, TL.metricA + 0.2)).toFixed(3))
     METRICS.forEach((m, i) => {
       const el = e[`m${i}`]

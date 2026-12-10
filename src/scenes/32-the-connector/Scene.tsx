@@ -11,6 +11,8 @@ import { PALETTE_TEAL, PALETTE_TEAL_HI } from '../_host/palette'
 import { ease, smoothstep as ramp } from '../_host/math'
 import type { Frame, SceneProps } from '../_host/types'
 import s from './scene.module.css'
+import { useCopy } from '../_host/copy'
+import { COPY } from './copy'
 
 const CYCLE = 14.0
 const T_REACH0 = 2.6
@@ -265,7 +267,7 @@ function drawChasm(ctx: CanvasRenderingContext2D, W: number, H: number, time: nu
   ctx.restore()
 }
 
-function drawLabels(ctx: CanvasRenderingContext2D, leftNodes: NodePoint[], rightNodes: NodePoint[], warm: number) {
+function drawLabels(ctx: CanvasRenderingContext2D, leftNodes: NodePoint[], rightNodes: NodePoint[], warm: number, labels: { field: string; tech: string }) {
   const col = mix([120, 120, 120], TEAL, warm)
   ctx.save()
   ctx.font = canvasFont(600, 13, 'mono')
@@ -274,22 +276,16 @@ function drawLabels(ctx: CanvasRenderingContext2D, leftNodes: NodePoint[], right
   const rTop = rightNodes[0]
   ctx.fillStyle = rgba(col, 0.55 + 0.3 * warm)
   ctx.font = "700 15px 'JetBrains Mono', 'Pretendard Variable', monospace"
-  ctx.fillText('현장', lTop.x, lTop.y - 26)
-  ctx.fillText('기술', rTop.x, rTop.y - 26)
-  ctx.font = "500 9.5px 'JetBrains Mono', 'Pretendard Variable', monospace"
-  ctx.fillStyle = rgba(col, 0.4 + 0.25 * warm)
-  ctx.fillText('FIELD · 공정·설비·사람', lTop.x, lTop.y - 12)
-  ctx.fillText('TECH · 데이터·AI·시스템', rTop.x, rTop.y - 12)
+  ctx.fillText(labels.field, lTop.x, lTop.y - 26)
+  ctx.fillText(labels.tech, rTop.x, rTop.y - 26)
   ctx.restore()
 }
 
-export default function Scene({ running = true, locale = 'ko', onReady }: SceneProps) {
-  const english = locale === 'en'
+export default function Scene({ running = true, locale, onReady }: SceneProps) {
+  const copy = useCopy(COPY, locale)
   const line1Ref = useRef<HTMLDivElement | null>(null)
   const line1negRef = useRef<HTMLSpanElement | null>(null)
   const line2Ref = useRef<HTMLDivElement | null>(null)
-  const statusRef = useRef<HTMLSpanElement | null>(null)
-  const lastStatus = useRef('')
 
   useSceneReady(onReady)
 
@@ -310,20 +306,6 @@ export default function Scene({ running = true, locale = 'ko', onReady }: SceneP
       flash = Math.max(0, 1 - (tt - (T_REACH1 - 0.12)) / 0.87)
       flash *= flash
     }
-
-    const setStatus = (txt: string, col: string) => {
-      if (txt === lastStatus.current) return
-      lastStatus.current = txt
-      if (!statusRef.current) return
-      statusRef.current.textContent = txt
-      statusRef.current.style.color = col
-      statusRef.current.style.textShadow = `0 0 12px ${col.replace('1)', '0.45)')}`
-    }
-
-    if (tt < T_REACH0) setStatus('현장 ↔ 기술 · 단절', 'rgba(141,141,141,1)')
-    else if (tt < T_REACH1) setStatus('연결선 전개 중', 'rgba(79,224,196,1)')
-    else if (tt < T_HOLD1) setStatus('연결 — 동기화', 'rgba(79,224,196,1)')
-    else setStatus('연결 유지 · 잔광', 'rgba(141,141,141,1)')
 
     if (line1Ref.current) line1Ref.current.style.opacity = (0.92 - 0.55 * warm).toFixed(3)
     if (line1negRef.current) line1negRef.current.style.setProperty('--strike', (ease(ramp(0.6, 2.4, tt)) * (1 - warm)).toFixed(3))
@@ -386,7 +368,7 @@ export default function Scene({ running = true, locale = 'ko', onReady }: SceneP
 
     drawNodes(ctx, leftNodes, anchorI, time, 0, warm, sync)
     drawNodes(ctx, rightNodes, anchorI, time, Math.PI, warm, sync)
-    drawLabels(ctx, leftNodes, rightNodes, warm)
+    drawLabels(ctx, leftNodes, rightNodes, warm, copy)
   }, { running })
 
   return (
@@ -408,30 +390,13 @@ export default function Scene({ running = true, locale = 'ko', onReady }: SceneP
     >
       <canvas ref={ref} className={s.c} />
 
-      <div className={`${s.sceneId} ${s.kr}`}>
-        <b>SCENE 08</b> · {english ? 'CONNECTION' : '연결'} — THE CONNECTOR
-      </div>
-
-      <div className={s.kicker}>
-        <span className={s.dot} />
-        <span ref={statusRef} className={s.status}>
-          현장 ↔ 기술 · 단절
-        </span>
-      </div>
-
       <div className={s.hero}>
         <div className={`${s.line1} ${s.kr}`} ref={line1Ref}>
-          {english ? <>The key to successful DX and AX is <span className={s.neg} ref={line1negRef}>not technology.</span></> : <>성공적인 DX·AX의 핵심은 기술이 <span className={s.neg} ref={line1negRef}>아닙니다.</span></>}
+          {copy.line1.pre}<span className={s.neg} ref={line1negRef}>{copy.line1.neg}</span>
         </div>
         <div className={`${s.line2} ${s.kr}`} ref={line2Ref}>
-          {english ? <>It is the person who <span className={s.acc}>connects</span> <span className={s.acc}>the field and technology.</span></> : <>현장과 기술을 <span className={s.acc}>연결</span>하는 <span className={s.acc}>사람</span>입니다.</>}
+          {copy.line2.a}<span className={s.acc}>{copy.line2.acc1}</span>{copy.line2.b}<span className={s.acc}>{copy.line2.acc2}</span>{copy.line2.c}
         </div>
-      </div>
-
-      <div className={s.footer}>
-        <span>
-          <b>FIELD</b> ⟶ ⟵ <b>TECH</b>
-        </span>
       </div>
 
     </SceneHost>

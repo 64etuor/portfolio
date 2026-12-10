@@ -106,26 +106,6 @@
   mix-blend-mode: screen;
 }
 
-.eyebrow {
-  position: absolute;
-  top: 7vh;
-  left: 5.4%;
-  z-index: 40;
-  font-family: var(--mono);
-  font-size: clamp(10px, 0.82vw, 15px);
-  letter-spacing: 0.42em;
-  text-transform: uppercase;
-  color: var(--phos-dim);
-  text-shadow: 0 0 8px rgba(0, 0, 0, 0.6);
-  pointer-events: none;
-}
-
-.eyebrow b {
-  color: var(--accent);
-  font-weight: 700;
-  text-shadow: 0 0 10px rgba(111, 182, 255, 0.4);
-}
-
 .center {
   position: absolute;
   inset: 0;
@@ -158,47 +138,9 @@
   text-shadow: 0 0 26px rgba(111, 182, 255, 0.55);
 }
 
-.sub {
-  margin-top: calc(var(--s) * 1.6);
-  font-family: var(--mono);
-  font-size: calc(var(--s) * 1.15);
-  letter-spacing: 0.34em;
-  text-transform: uppercase;
-  color: var(--phos-dim);
-  will-change: opacity;
-  opacity: 0;
-}
-
-.sub b {
-  color: var(--accent);
-  font-weight: 700;
-}
-
-.rate {
-  position: absolute;
-  left: 5.4%;
-  bottom: 7vh;
-  z-index: 36;
-  font-family: var(--mono);
-  font-size: calc(var(--s) * 0.78);
-  letter-spacing: 0.26em;
-  color: var(--phos-deep);
-  text-transform: uppercase;
-}
-
-.rate b {
-  color: var(--phos-dim);
-  font-weight: 400;
-}
-
 @media (prefers-reduced-motion: reduce) {
   .grain {
     animation: none;
   }
 }
 
-/* 한글이 들어가는 요소는 자간 0.02em 이하 — EN 로케일(라틴 전용)은 위의 넓은 자간 유지 */
-.eyebrow:lang(ko),
-.rate:lang(ko) {
-  letter-spacing: 0.02em;
-}

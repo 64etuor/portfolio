@@ -1,23 +1,5 @@
 export type Point = [number, number]
 
-export interface CareerEntry {
-  org: string
-  role: string
-  date: string
-  layerNo: string
-  body: string
-  tags: Array<[string, 0 | 1]>
-}
-
-export interface MetricEntry {
-  label: string
-  val: string
-  cls: 'good' | 'up' | 'zero'
-  w: number
-}
-
-export type SkillEntry = [string, string]
-
 interface TravelMove {
   type: 'travel'
   x: number
@@ -43,93 +25,8 @@ export interface Layer {
   moves: Move[]
 }
 
-export const CAREER: CareerEntry[] = [
-  {
-    org: '인필 / 팬 / 재료',
-    role: 'INFILL · FAN · MATERIAL',
-    date: 'LAYER 067–088 · top solid',
-    layerNo: 'LAYER 067–088 · top solid',
-    body: '인필 밀도 35% · Gyroid 패턴 / 솔리드 레이어 상단 4 / 하단 4 · 완전 밀폐 / 팬 속도 60% · 초기 3레이어 OFF / 재료: PETG-CF 1.75mm · 노즐 0.4mm(강화형) / ABS·Nylon 혼용 가능',
-    tags: [
-      ['인필 35%', 1],
-      ['Gyroid', 1],
-      ['팬 60%', 0],
-      ['PETG-CF', 1],
-      ['ABS/Nylon', 0],
-    ],
-  },
-  {
-    org: '속도 / 리트랙션',
-    role: 'SPEED · RETRACTION · TRAVEL',
-    date: 'LAYER 045–066',
-    layerNo: 'LAYER 045–066',
-    body: '출력 속도 60mm/s · 외벽 45mm/s / 이동 속도(travel) 180mm/s · 오징 최소화 / 리트랙션 거리 1.0mm(직결) · 4–5mm(Bowden) / 리트랙션 속도 45mm/s · 코너 감속 활성화',
-    tags: [
-      ['60mm/s', 1],
-      ['travel 180', 0],
-      ['리트랙션 1.0mm', 1],
-      ['코너 감속', 1],
-      ['외벽 우선', 0],
-    ],
-  },
-  {
-    org: '레이어 / 압출',
-    role: 'LAYER · EXTRUSION · WALLS',
-    date: 'LAYER 023–044',
-    layerNo: 'LAYER 023–044',
-    body: '레이어 높이 0.20mm · 초기 레이어 0.30mm(베드 접착 강화) / 벽 두께(perimeters) 3겹 1.2mm · 외벽 우선 출력 / 플로우율(flow) 97% · PETG 오버 압출 보정 / 상단·하단 솔리드 4레이어씩',
-    tags: [
-      ['0.20mm', 1],
-      ['초기 0.30mm', 0],
-      ['3겹 벽', 1],
-      ['flow 97%', 1],
-      ['솔리드 4L', 0],
-    ],
-  },
-  {
-    org: '온도 설정',
-    role: 'TEMPERATURE · HEATING',
-    date: 'LAYER 001–022 · base',
-    layerNo: 'LAYER 001–022 · base',
-    body: '노즐 온도 215°C · PETG-CF 권장 범위 / 베드 온도 60°C · PEI 코팅 베드 최적 / 챔버 온도 35°C · 열수축 방지 / 히팅 대기 M109(노즐) + M190(베드) 동시 예열 / PLA 195–220°C · ABS 240–260°C',
-    tags: [
-      ['노즐 215°C', 1],
-      ['베드 60°C', 1],
-      ['M109/M190', 0],
-      ['PLA 200°C', 0],
-      ['ABS 250°C', 0],
-    ],
-  },
-]
-
-export const METRICS: MetricEntry[] = [
-  { label: '베드 기준면 평탄도', val: '0.08mm', cls: 'good', w: 92 },
-  { label: '카트리지 안착 유격', val: '0.15mm', cls: 'good', w: 78 },
-  { label: '인서트 포켓 반복성', val: '±0.10', cls: 'good', w: 86 },
-  { label: '외벽/홀 순서 검증', val: 'OK', cls: 'good', w: 88 },
-  { label: '인필 밀도', val: '35%', cls: 'up', w: 62 },
-  { label: '체결 보스 보강', val: '4EA', cls: 'up', w: 74 },
-  { label: '시제품 빌드 시간', val: '42분', cls: 'good', w: 60 },
-  { label: '현장 피드백 반영', val: '2회', cls: 'zero', w: 66 },
-]
-
-export const SKILLS: SkillEntry[] = [
-  ['적층제조 FDM', '#ff7a18'],
-  ['치공구 설계', '#ff7a18'],
-  ['기구설계', '#ff7a18'],
-  ['카트리지 JIG', '#ff7a18'],
-  ['인서트 JIG', '#ff7a18'],
-  ['PETG-CF', '#ffb454'],
-  ['PLA', '#ffb454'],
-  ['ABS', '#ffb454'],
-  ['Nylon', '#ffb454'],
-  ['TPU', '#ffb454'],
-  ['노즐 0.4mm', '#9aa2b1'],
-  ['레이어 0.2mm', '#9aa2b1'],
-  ['인필 35%', '#9aa2b1'],
-  ['Cura', '#3ddc97'],
-  ['PrusaSlicer', '#3ddc97'],
-]
+// 슬라이서 설정 블록이 굳는 레이어 구간 — copy.config 와 같은 순서
+export const CONFIG_RANGES = ['LAYER 067–088 · top solid', 'LAYER 045–066', 'LAYER 023–044', 'LAYER 001–022 · base']
 
 export const TOTAL_LAYERS = 88
 export const LAYER_H = 0.2

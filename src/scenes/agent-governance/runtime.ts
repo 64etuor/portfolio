@@ -113,7 +113,7 @@ export function fireLatch(ctx: SceneCtx): void {
   const lt = get(ctx, 'latchTxt')
   if (ll) ll.className = ledClass(ctx, 'amber')
   if (lt) {
-    lt.textContent = 'PINNED · 확인필요'
+    lt.textContent = ctx.t.latchPinned
     lt.style.color = 'var(--amber)'
   }
   ctx.regsRef.current[3].h = 'fired'
@@ -221,13 +221,13 @@ export function handleKillTicker(ctx: SceneCtx): void {
   const note = get(ctx, 'killNote')
   if (!state.tickerOn) {
     if (note) {
-      note.innerHTML = '⏻ 시계 정지 — 권한은 <b style="color:var(--signal)">새지 않음</b> (fail-closed 증명)'
+      note.textContent = ctx.t.pipe.killed
       note.style.color = 'var(--ink2)'
     }
     pushEvent(ctx, 'gate', 'ticker.killed · autonomy STAYS gated', get(ctx, 'evFeed'), 'ev')
   } else {
     if (note) {
-      note.innerHTML = 'ticker·autonomy 분리 → fail-closed 증명'
+      note.textContent = ctx.t.pipe.resumed
       note.style.color = ''
     }
     pushEvent(ctx, 'emit', 'ticker.restart · heartbeat resumed', get(ctx, 'evFeed'), 'ev')
@@ -246,9 +246,10 @@ export function approveACP(ctx: SceneCtx): void {
   setText(ctx, 'acpState', 'APPROVED')
   const q = get(ctx, 'acpQ')
   if (q) {
-    q.innerHTML =
-      `승인됨 — <span class="${s.k}">git push origin main</span> 1회 실행 허용. ` +
-      'autonomy 봉투가 <b style="color:var(--signal)">일시 개방 → fail-closed 복귀</b>.'
+    const cmd = document.createElement('span')
+    cmd.className = s.k
+    cmd.textContent = 'git push origin main'
+    q.replaceChildren(`${ctx.t.acp.approved} `, cmd, document.createElement('br'), ctx.t.acp.approvedNote)
   }
   state.autonomyClosed = false
   syncLamps(ctx)
@@ -282,7 +283,7 @@ export function denyACP(ctx: SceneCtx): void {
     acpState.style.animation = 'none'
   }
   const q = get(ctx, 'acpQ')
-  if (q) q.innerHTML = '거부됨 — 외부 쓰기 차단 유지. autonomy 봉투 <b style="color:var(--signal)">fail-closed</b>.'
+  if (q) q.textContent = ctx.t.acp.denied
   pushEvent(ctx, 'deny', 'acp.denied · external.write blocked', get(ctx, 'evFeed'), 'ev')
 }
 

@@ -1,4 +1,8 @@
+import type { Resolved } from '../_host/copy'
+import type { COPY } from './copy'
 import type { IoKey } from './data'
+
+export type RobotCopy = Resolved<typeof COPY>
 
 export type Mode = 'AUTO_PAUSED' | 'PLAY' | 'PAUSED' | 'FAULT'
 
@@ -33,6 +37,8 @@ export interface Spark {
 
 export interface Runtime {
   root: HTMLDivElement
+  /** 마운트 때 한 번 푼 화면 글자 */
+  t: RobotCopy
   progScroll: HTMLDivElement
   detail: HTMLDivElement
   toastEl: HTMLDivElement

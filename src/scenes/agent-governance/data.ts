@@ -78,7 +78,7 @@ export const SEED_TOOLS = [
   ['tool', 'graphrag.query · multi-hop k=4'],
   ['deny', 'external.write · BLOCKED (envelope)'],
   ['ok', 'decision.ledger · append (non-overwrite)'],
-  ['tool', 'wiki.lint · schema 비대화 check'],
+  ['tool', 'wiki.lint · schema bloat check'],
   ['tool', 'codex.runner · turn advance'],
   ['tool', 'mcp.server · neuro-symbolic eval'],
 ] as const
@@ -100,24 +100,25 @@ export const G_LABELS = [
   'Codex',
 ] as const
 
+// changelog · 감사 로그는 볼트 원문(English-only) 그대로
 export const NZ_PAIRS = [
-  ['changelog 체크 추가: ISO-date strict', '오래된 date-format 경고 제거'],
-  ['lint #34 AUTOGEN drift 추가', '중복 frontmatter rule 제거'],
-  ['tag taxonomy 항목 추가', 'stale class 별칭 제거'],
-  ['wikilink 해석 규칙 강화', '중복 link-check 제거'],
+  ['add changelog check: ISO-date strict', 'remove stale date-format warning'],
+  ['add lint #34 AUTOGEN drift', 'remove duplicate frontmatter rule'],
+  ['add tag taxonomy entry', 'remove stale class alias'],
+  ['tighten wikilink resolution rule', 'remove duplicate link-check'],
 ] as const
 
 export const AUDITS = [
-  ['llm', '규칙 §frontmatter-7 재검토 제안 — 5개월 미참조'],
-  ['auto', 'dead_notes 임계 초과 감지 → 검토 트리거'],
-  ['llm', 'net-zero 위반 후보: [A] 단독 커밋 발견'],
-  ['auto', 'AUTOGEN 블록 드리프트(#34) — append 기록'],
-  ['llm', 'status_aging 규칙 cadence 갱신 제안'],
-  ['auto', 'knowledge_gap 상위 wikilink 끊김 랭킹'],
+  ['llm', 'review rule §frontmatter-7 · unreferenced 5 mo'],
+  ['auto', 'dead_notes over threshold · review queued'],
+  ['llm', 'net-zero candidate violation · [A]-only commit'],
+  ['auto', 'AUTOGEN block drift #34 · appended'],
+  ['llm', 'status_aging · propose cadence update'],
+  ['auto', 'knowledge_gap · top broken wikilinks ranked'],
 ] as const
 
 export const SEED_AUDITS = [
-  ['auto', 'AUTOGEN 블록 드리프트(#34) — append 기록'],
-  ['llm', '규칙 §frontmatter-7 재검토 제안 — 5개월 미참조'],
-  ['auto', 'dead_notes 임계 초과 감지 → 검토 트리거'],
+  ['auto', 'AUTOGEN block drift #34 · appended'],
+  ['llm', 'review rule §frontmatter-7 · unreferenced 5 mo'],
+  ['auto', 'dead_notes over threshold · review queued'],
 ] as const

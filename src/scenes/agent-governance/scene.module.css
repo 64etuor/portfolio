@@ -115,13 +115,6 @@
   letter-spacing: 0.2px;
 }
 
-.sub {
-  margin-top: 2px;
-  color: var(--ink3);
-  font: 500 11px/1.2 var(--mono);
-  letter-spacing: 0.5px;
-}
-
 .spacer {
   flex: 1;
 }
@@ -695,13 +688,6 @@
   font: 650 12px/1.1 var(--sans);
 }
 
-.t small {
-  display: block;
-  margin-top: 2px;
-  color: var(--ink3);
-  font: 500 10px/1.3 var(--mono);
-}
-
 .state {
   padding: 5px 7px;
   margin-left: auto;
@@ -1047,10 +1033,6 @@
   font: 500 11px/1.45 var(--sans);
 }
 
-.gd b {
-  color: var(--ink2);
-}
-
 .meter {
   height: 4px;
   margin-top: 8px;
@@ -1153,10 +1135,6 @@
   color: var(--ink3);
   font: 500 10px/1.5 var(--sans);
   border-top: 1px dashed var(--line2);
-}
-
-.const-note b {
-  color: var(--hue-c);
 }
 
 .gauge-wrap {
@@ -1309,10 +1287,6 @@
   border-top: 1px dashed var(--line2);
 }
 
-.sig-note b {
-  color: var(--signal);
-}
-
 .audit-feed {
   display: flex;
   flex-direction: column;
@@ -1400,10 +1374,6 @@
   border-top: 1px dashed var(--line2);
 }
 
-.cron-foot b {
-  color: var(--signal);
-}
-
 .footer {
   display: flex;
   flex-wrap: wrap;
@@ -1416,22 +1386,10 @@
   border-radius: 13px;
 }
 
-.who {
-  font: 650 13px/1.3 var(--sans);
-}
-
-.who small {
-  display: block;
-  margin-top: 3px;
-  color: var(--ink3);
-  font: 500 11px/1.4 var(--mono);
-}
-
 .impact {
   display: flex;
   flex-wrap: wrap;
   gap: 10px;
-  margin-left: auto;
 }
 
 .imp {

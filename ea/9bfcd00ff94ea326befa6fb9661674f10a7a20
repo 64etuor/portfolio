@@ -1,0 +1,44 @@
+src/lib/desk/previews.ts
+  s_0c18dd2d544339::t_0bb55637180f0e 27
+src/app/skills/page.tsx
+  s_0c18dd2d544339::t_2b020775365005 7
+src/components/skills/SkillsIndex.tsx
+  s_0c18dd2d544339::t_14b2a356387ec6 6,25
+  s_0c18dd2d544339::t_4c5b31458f63e9 4,9-10,13-18,26-38,40-48,50,52-53,55-57,62,65,70-77
+src/components/workspace/textures.ts
+  s_0c18dd2d544339::t_3c2e369ecfe021 334,341-342,346,361-363,366-384,386-391,393-413,415-416,419-433,435-438
+next.config.ts
+  s_0c18dd2d544339::t_2b020775365005 66-67
+src/components/gallery/data.ts
+  s_0c18dd2d544339::t_dcf6fbb534642b 17,49-50,55,60,70-74,85-86,90-92,94,101,104,107-119,128-130,134-135,139-140,142-145
+  s_0c18dd2d544339::t_2b020775365005 57-58
+  s_0c18dd2d544339::t_5311e59eca3cde 122-124
+src/components/skills/SkillArea.tsx
+  s_0c18dd2d544339::t_23d39c1561563f 4,10,13-14,16-18,44-55,58-64,70-71,78-80,85,91-98
+  s_0c18dd2d544339::t_14b2a356387ec6 8,28
+src/components/skills/marks.tsx
+  s_0c18dd2d544339::t_14b2a356387ec6 32-40
+  s_0c18dd2d544339::t_ecff89e90a3e4a 3-4,6-8,23-30
+  s_0c18dd2d544339::t_5d2c65d0ea837c 31
+src/components/skills/skills.module.css
+  s_0c18dd2d544339::t_32f8e2947f637c 15,129-131,168,446
+  s_0c18dd2d544339::t_7b38cf32361fd9 1-2,4-6,9-11,14,17,26-27,39-45,48-50,52,71,76-96,98-100,103-128,132-142,164,166-167,169-176,179-201,206-212,214-228,232,339-372,375,379,387,389,397,404-406,409-410,414,417-419,435-440,442-443,445,448-456,461-462,464-465,467-468,472,477-478,481-483,489,495-497,499-501
+  s_0c18dd2d544339::t_14b2a356387ec6 202-205
+  s_0c18dd2d544339::t_bace8caa76a0c0 165
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.6.19",
+  "base_commit_sha": "ea9bfcd00ff94ea326befa6fb9661674f10a7a20",
+  "prompts": {},
+  "sessions": {
+    "s_0c18dd2d544339": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "231cf9c9-9cc7-4c16-9fd8-73ae938842f8",
+        "model": "claude-opus-5-5"
+      },
+      "human_author": "64etuor <64etuor@gmail.com>"
+    }
+  }
+}

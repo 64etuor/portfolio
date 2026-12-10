@@ -1,0 +1,41 @@
+src/lib/desk/boardArt.ts
+  s_0c18dd2d544339::t_96926ff8ff8fff 123-131
+  s_0c18dd2d544339::t_26b90a9ff31253 1-122,132-343
+  s_0c18dd2d544339::t_9dc37d08b7106c 424
+  s_0c18dd2d544339::t_47c540cc7d5978 422
+  s_0c18dd2d544339::t_33a15fa4c89d3f 344-421,423,425-446
+src/lib/desk/previews.ts
+  s_0c18dd2d544339::t_e3db18f27f1bac 27
+src/components/gallery/corkBoard.module.css
+  s_0c18dd2d544339::t_38810f7b1420e1 1-111
+  s_0c18dd2d544339::t_9ced30bd3bd05c 112-120
+src/app/scenes/page.tsx
+  s_0c18dd2d544339::t_c86963edf6da3e 15
+  s_0c18dd2d544339::t_9ced30bd3bd05c 3,13
+src/components/workspace/board.ts
+  s_0c18dd2d544339::t_96926ff8ff8fff 496-499,501-518,520
+  s_0c18dd2d544339::t_26b90a9ff31253 9
+  s_0c18dd2d544339::t_5e2a7104e821ec 10
+src/components/gallery/CorkBoard.tsx
+  s_0c18dd2d544339::t_c86963edf6da3e 11,135-136,139-140
+  s_0c18dd2d544339::t_1e873563ce4482 1-10,12-99,101-129,144-145
+  s_0c18dd2d544339::t_9ced30bd3bd05c 100,130-134,137-138,141-143
+tests/i18n.spec.ts
+  s_0c18dd2d544339::t_8cdeb738919537 33-34
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.6.19",
+  "base_commit_sha": "a84ede38d624e0025339202f71ac0b03970e5a39",
+  "prompts": {},
+  "sessions": {
+    "s_0c18dd2d544339": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "231cf9c9-9cc7-4c16-9fd8-73ae938842f8",
+        "model": "claude-opus-5-5"
+      },
+      "human_author": "64etuor <64etuor@gmail.com>"
+    }
+  }
+}

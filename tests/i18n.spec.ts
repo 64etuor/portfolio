@@ -60,11 +60,11 @@ test('English locale renders résumé and project source data in English', async
   }
 })
 
-test('film Home control returns to the landing immediately', async ({ page }) => {
+test('film Desk control returns to the workspace immediately', async ({ page }) => {
   await page.addInitScript(() => localStorage.setItem('pf-locale', 'en'))
   await page.goto('/film', { waitUntil: 'domcontentloaded' })
 
-  await page.getByRole('button', { name: 'HOME →' }).click()
+  await page.getByRole('button', { name: '← Desk' }).click()
   await page.waitForURL((url) => url.pathname === '/')
 })
 

@@ -98,6 +98,11 @@ function mesh(geo: THREE.BufferGeometry, mat: THREE.Material | THREE.Material[],
   return m
 }
 
+/** 화면 모서리 반지름 — 유리 테(lip)의 구멍 · 페이지가 켜질 구멍 · iframe 모서리가 모두 이 값을 쓴다(어긋나면 모서리로 뒤가 비친다). */
+export const SCREEN_R = 1.2
+const SCREEN_W = 22.4
+export const SCREEN_R_FRAC = SCREEN_R / SCREEN_W
+
 /** 둥근 사각형 꼴(가운데 원점). */
 function rounded(w: number, h: number, r: number) {
   const s = new THREE.Shape()
@@ -116,9 +121,9 @@ function rounded(w: number, h: number, r: number) {
 }
 
 /** 실제 페이지가 켜질 구멍 — 색 0 · 알파 0 을 그대로 쓴다(앞의 물건은 깊이로 정상적으로 가린다). */
-function holeMesh(w: number, h: number) {
+function holeMesh(w: number, h: number, r = 0) {
   const m = new THREE.Mesh(
-    new THREE.PlaneGeometry(w, h),
+    r > 0 ? new THREE.ShapeGeometry(rounded(w, h, r), 6) : new THREE.PlaneGeometry(w, h),
     new THREE.MeshBasicMaterial({ color: 0x000000, transparent: false, opacity: 0, blending: THREE.NoBlending }),
   )
   m.visible = false
@@ -308,7 +313,7 @@ export function buildRoom(): Room {
   foot.position.y = footH / 2
   computer.add(foot)
   // 화면 둘레의 경사진 베젤(앞으로 솟은 테 — 화면이 케이스 속으로 들어가 보인다)
-  const SW = 22.4
+  const SW = SCREEN_W
   const SH = 16.8
   const scrY = footH + CH - 3.6 - SH / 2
   const front = CD / 2
@@ -323,7 +328,7 @@ export function buildRoom(): Room {
   computer.add(bezel)
   // 화면 우물 안쪽(어두운 입술)
   const lipShape = rounded(SW + 1.2, SH + 1.2, 1.6)
-  lipShape.holes.push(rounded(SW, SH, 1.2) as unknown as THREE.Path)
+  lipShape.holes.push(rounded(SW, SH, SCREEN_R) as unknown as THREE.Path)
   const lip = mesh(new THREE.ShapeGeometry(lipShape, 12), std('#0e0e0f', 0.7), false, false)
   lip.position.set(0, scrY, front + 0.05)
   computer.add(lip)
@@ -356,7 +361,7 @@ export function buildRoom(): Room {
   computer.add(screenAnchor)
   const screenPreview = previewPlane(SW, SH, screenMat, glassGeo)
   screenAnchor.add(screenPreview)
-  const screenHole = holeMesh(SW, SH)
+  const screenHole = holeMesh(SW, SH, SCREEN_R)
   screenAnchor.add(screenHole)
   // 턱: 디스크 드라이브(테 · 틈 · 배출 구멍) · 필름 다이얼 · 표식
   const driveY = footH + 7.6
@@ -380,7 +385,7 @@ export function buildRoom(): Room {
   const knobs = buildKnobs(4.6)
   knobs.root.position.set(-CW / 2 + 8.2, footH + 8.2, front + 0.02)
   computer.add(knobs.root)
-  const badge = mesh(new RoundedBoxGeometry(1.8, 1.8, 0.35, 2, 0.35), std('#b4532f', 0.35, 0, { clearcoat: 0.8 }), false, false)
+  const badge = mesh(new RoundedBoxGeometry(1.3, 1.3, 0.3, 2, 0.28), std('#b4532f', 0.35, 0, { clearcoat: 0.8 }), false, false)
   badge.position.set(driveX + 4.7, driveY + 2.9, front + 0.12)
   computer.add(badge)
   // 옆면 통풍 홈 · 윗면 손잡이 홈
@@ -1271,7 +1276,7 @@ export function buildRoom(): Room {
     steam,
     knobs,
     // 오른쪽 끝 = 벽걸이 깃대에 걸린 성조기(더 긴 기)의 끝
-    overview: new THREE.Box3(new THREE.Vector3(-100, DESK_Y - 4, 0), new THREE.Vector3(250, 205, 72)),
+    overview: new THREE.Box3(new THREE.Vector3(-100, 16, 0), new THREE.Vector3(250, 186, 72)),
     dispose() {
       root.traverse((o) => {
         const m = o as THREE.Mesh

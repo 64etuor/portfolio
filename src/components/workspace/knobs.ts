@@ -1,9 +1,10 @@
 import * as THREE from 'three'
+import { RoundedBoxGeometry } from 'three/examples/jsm/geometries/RoundedBoxGeometry.js'
 
 /**
- * 컴퓨터 턱의 다이얼 — 필름을 다루는 단추는 화면 밖 어디에도 두지 않고 이 세 개만 쓴다.
- *  되감기(누르면 한 바퀴 거꾸로 돈다) · 재생/멈춤(누를 때마다 딸깍 1/4 바퀴) · 소리(켜짐/꺼짐 자리로 돈다).
- * 홈이 파인 다이얼 몸통 + 윗면 표시선, 아래엔 새긴 글자, 옆엔 상태 등(LED).
+ * 컴퓨터 턱의 조작부 — 필름을 다루는 단추는 화면 밖 어디에도 두지 않고 여기에만 둔다.
+ * 테이프 데크처럼: 되감기 · 재생은 누르는 키(재생 키는 도는 동안 눌린 채로 걸려 있다가 멈추면 튀어 오른다),
+ * 소리는 돌리는 다이얼(켜짐/꺼짐 자리로 돈다). 옆엔 상태 등(LED).
  */
 export type KnobId = 'rewind' | 'play' | 'volume'
 export const KNOB_IDS: KnobId[] = ['rewind', 'play', 'volume']
@@ -14,9 +15,9 @@ export interface Knobs {
   pick: THREE.Object3D[]
   /** 필름 상태 — on: 필름이 돌아가는 화면인가 · paused · sound */
   setState(s: { on: boolean; paused: boolean; sound: boolean }): void
-  /** 누름(눌렸다 튀어 오름 + 그 다이얼의 동작) */
+  /** 누름(키는 들어갔다 나오고, 다이얼은 돈다) */
   press(id: KnobId): void
-  /** 포인터 · 키보드 포커스가 올라간 다이얼(살짝 밝아진다) */
+  /** 포인터 · 키보드 포커스가 올라간 것(살짝 밝아진다) */
   setHover(id: KnobId | null): void
   step(dt: number, reduced: boolean): boolean
   dispose(): void
@@ -24,6 +25,10 @@ export interface Knobs {
 
 const R = 1.5
 const H = 1.7
+/** 누르는 키(cm) */
+const KW = 3.4
+const KH = 2.6
+const KD = 1.5
 
 /** 홈이 파인 원기둥 — 둘레를 따라 반지름이 번갈아 바뀐다(손끝이 걸리는 결) */
 function knurledGeometry() {
@@ -56,6 +61,47 @@ function knurledGeometry() {
   return geo
 }
 
+/** 키 윗면의 새긴 기호 */
+function symbolTexture(sym: 'rewind' | 'play') {
+  const s = 128
+  const c = document.createElement('canvas')
+  c.width = s
+  c.height = Math.round((s * KH) / KW)
+  const ctx = c.getContext('2d')!
+  const w = c.width
+  const h = c.height
+  const draw = (fill: string, dy: number) => {
+    ctx.fillStyle = fill
+    ctx.beginPath()
+    const cy = h / 2 + dy
+    const u = h * 0.16
+    if (sym === 'rewind') {
+      for (const ox of [-u * 0.95, u * 0.95]) {
+        ctx.moveTo(w / 2 + ox + u, cy - u)
+        ctx.lineTo(w / 2 + ox - u, cy)
+        ctx.lineTo(w / 2 + ox + u, cy + u)
+        ctx.closePath()
+      }
+      ctx.fill()
+    } else {
+      // ▶❚❚
+      ctx.moveTo(w / 2 - u * 2.1, cy - u)
+      ctx.lineTo(w / 2 - u * 0.4, cy)
+      ctx.lineTo(w / 2 - u * 2.1, cy + u)
+      ctx.closePath()
+      ctx.fill()
+      ctx.fillRect(w / 2 + u * 0.35, cy - u, u * 0.55, u * 2)
+      ctx.fillRect(w / 2 + u * 1.3, cy - u, u * 0.55, u * 2)
+    }
+  }
+  draw('rgba(255,255,255,0.5)', 1.5)
+  draw('rgba(60,54,44,0.9)', 0)
+  const tex = new THREE.CanvasTexture(c)
+  tex.colorSpace = THREE.SRGBColorSpace
+  tex.anisotropy = 8
+  return tex
+}
+
 function labelTexture(labels: string[], spacing: number) {
   const s = 8
   const w = Math.round(spacing * labels.length * 10 * s)
@@ -81,8 +127,50 @@ function labelTexture(labels: string[], spacing: number) {
   return tex
 }
 
-export function buildKnobs(spacing = 5.2): Knobs {
+export function buildKnobs(spacing = 4.6): Knobs {
   const root = new THREE.Group()
+  // ── 누르는 키 두 개(되감기 · 재생) — 턱에 판 홈(어두운 우물) 속에 앉아 있다
+  const keyGeo = new RoundedBoxGeometry(KW, KH, KD, 3, 0.45)
+  keyGeo.translate(0, 0, KD / 2)
+  const keyBase = new THREE.MeshPhysicalMaterial({ color: '#d3cab7', roughness: 0.5, clearcoat: 0.3, clearcoatRoughness: 0.4 })
+  const wellGeo = new RoundedBoxGeometry(spacing + KW + 0.8, KH + 0.7, 0.3, 2, 0.15)
+  const well = new THREE.Mesh(wellGeo, new THREE.MeshStandardMaterial({ color: '#2b2722', roughness: 0.9 }))
+  well.position.set(-spacing / 2, 0, 0)
+  well.raycast = () => {}
+  root.add(well)
+
+  type K = { id: KnobId; move: THREE.Group; body: THREE.Mesh; mat: THREE.MeshPhysicalMaterial; face?: THREE.MeshBasicMaterial; angle: number; goal: number; push: number; pushGoal: number; latch: number }
+  const symbols: THREE.Texture[] = []
+  const keys: K[] = (['rewind', 'play'] as const).map((id, i) => {
+    const move = new THREE.Group()
+    move.position.set((i - 1) * spacing, 0, 0.1)
+    const mat = keyBase.clone()
+    const body = new THREE.Mesh(keyGeo, mat)
+    body.castShadow = true
+    body.userData.knob = id
+    move.add(body)
+    const tex = symbolTexture(id)
+    symbols.push(tex)
+    const faceMat = new THREE.MeshBasicMaterial({ map: tex, transparent: true, depthWrite: false })
+    const face = new THREE.Mesh(new THREE.PlaneGeometry(KW - 0.5, KH - 0.5), faceMat)
+    face.position.z = KD + 0.01
+    face.raycast = () => {}
+    move.add(face)
+    // 재생 키 윗머리의 가는 등 — 걸려 눌려 있는 동안 초록으로 켜진다
+    const lampMat = new THREE.MeshBasicMaterial({ color: '#6fe39a', transparent: true, opacity: 0, depthWrite: false })
+    if (id === 'play') {
+      const lamp = new THREE.Mesh(new THREE.PlaneGeometry(KW - 1.3, 0.2), lampMat)
+      lamp.position.set(0, KH / 2 - 0.42, KD + 0.02)
+      lamp.raycast = () => {}
+      move.add(lamp)
+    }
+    root.add(move)
+    return { id, move, body, mat, face: lampMat, angle: 0, goal: 0, push: 0, pushGoal: 0, latch: 0 }
+  })
+  const KEY_UP = new THREE.Color('#d3cab7')
+  const KEY_DOWN = new THREE.Color('#b9b09d')
+
+  // ── 소리 다이얼
   const geo = knurledGeometry()
   const dial = new THREE.MeshPhysicalMaterial({ color: '#2a2724', roughness: 0.42, metalness: 0.05, clearcoat: 0.5, clearcoatRoughness: 0.35 })
   const capGeo = new THREE.CircleGeometry(R - 0.32, 40)
@@ -91,36 +179,33 @@ export function buildKnobs(spacing = 5.2): Knobs {
   const markMat = new THREE.MeshBasicMaterial({ color: '#efe6d4' })
   const ringGeo = new THREE.RingGeometry(R + 0.35, R + 0.6, 48)
   const ringMat = new THREE.MeshStandardMaterial({ color: '#8f8676', roughness: 0.6, metalness: 0.3 })
+  const dialG = new THREE.Group()
+  dialG.position.x = spacing
+  const ring = new THREE.Mesh(ringGeo, ringMat)
+  ring.position.z = 0.02
+  ring.raycast = () => {}
+  dialG.add(ring)
+  const spin = new THREE.Group()
+  dialG.add(spin)
+  const vMat = dial.clone()
+  const vBody = new THREE.Mesh(geo, vMat)
+  vBody.castShadow = true
+  vBody.userData.knob = 'volume'
+  spin.add(vBody)
+  const cap = new THREE.Mesh(capGeo, capMat)
+  cap.position.z = H + 0.1
+  cap.raycast = () => {}
+  spin.add(cap)
+  const mark = new THREE.Mesh(markGeo, markMat)
+  mark.position.set(0, (R - 0.45) / 2 + 0.2, H + 0.12)
+  mark.raycast = () => {}
+  spin.add(mark)
+  root.add(dialG)
+  const volume: K = { id: 'volume', move: spin, body: vBody, mat: vMat, angle: 0, goal: 0, push: 0, pushGoal: 0, latch: 0 }
+  const all = [...keys, volume]
 
-  type K = { id: KnobId; spin: THREE.Group; body: THREE.Mesh; mat: THREE.MeshPhysicalMaterial; angle: number; goal: number; push: number; pushGoal: number }
-  const knobs: K[] = KNOB_IDS.map((id, i) => {
-    const g = new THREE.Group()
-    g.position.x = (i - 1) * spacing
-    // 다이얼이 앉은 금속 테
-    const ring = new THREE.Mesh(ringGeo, ringMat)
-    ring.position.z = 0.02
-    g.add(ring)
-    const spin = new THREE.Group()
-    g.add(spin)
-    const mat = dial.clone()
-    const body = new THREE.Mesh(geo, mat)
-    body.castShadow = true
-    body.userData.knob = id
-    spin.add(body)
-    const cap = new THREE.Mesh(capGeo, capMat)
-    cap.position.z = H + 0.1
-    cap.raycast = () => {}
-    spin.add(cap)
-    const mark = new THREE.Mesh(markGeo, markMat)
-    mark.position.set(0, (R - 0.45) / 2 + 0.2, H + 0.12)
-    mark.raycast = () => {}
-    spin.add(mark)
-    root.add(g)
-    return { id, spin, body, mat, angle: 0, goal: 0, push: 0, pushGoal: 0 }
-  })
-
-  // 다이얼 아래 새긴 글자
-  const labelTex = labelTexture(['◀◀', '▶ ❚❚', 'VOL'], spacing)
+  // 새긴 글자 — 키 아래 PLAY, 다이얼 아래 VOL
+  const labelTex = labelTexture(['REW', 'PLAY', 'VOL'], spacing)
   const label = new THREE.Mesh(new THREE.PlaneGeometry(spacing * 3, 1.6), new THREE.MeshBasicMaterial({ map: labelTex, transparent: true, depthWrite: false }))
   label.position.set(0, -R - 1.45, 0.03)
   label.raycast = () => {}
@@ -138,66 +223,77 @@ export function buildKnobs(spacing = 5.2): Knobs {
   const LED_PAUSE = new THREE.Color('#ffb648')
   const ledGoal = new THREE.Color('#000000')
   let hover: KnobId | null = null
-  let state = { on: false, paused: false, sound: true }
   const VOL_ON = -0.7
   const VOL_OFF = -2.4
-  knobs[2].angle = knobs[2].goal = VOL_ON
-
-  const byId = (id: KnobId) => knobs.find((k) => k.id === id)!
+  volume.angle = volume.goal = VOL_ON
+  const play = keys[1]
 
   return {
     root,
-    pick: knobs.map((k) => k.body),
+    pick: all.map((k) => k.body),
     setState(s) {
-      const playFlip = s.paused !== state.paused
-      state = { ...s }
-      if (playFlip) byId('play').goal -= Math.PI / 2
-      byId('volume').goal = s.sound ? VOL_ON : VOL_OFF
+      // 재생 키는 필름이 도는 동안 눌린 채 걸려 있다
+      play.latch = s.on && !s.paused ? 1 : 0
+      volume.goal = s.sound ? VOL_ON : VOL_OFF
       if (!s.on) ledGoal.set('#000000')
       else ledGoal.copy(s.paused ? LED_PAUSE : LED_ON)
     },
     press(id) {
-      const k = byId(id)
+      const k = all.find((x) => x.id === id)!
+      if (id === 'volume') return
       k.pushGoal = 1
-      if (id === 'rewind') k.goal += Math.PI * 2
     },
     setHover(id) {
       hover = id
     },
     step(dt, reduced) {
       let moving = false
-      const a = reduced ? 1 : 1 - Math.exp(-dt * 10)
-      for (const k of knobs) {
-        // 누름: 0.12s 들어갔다가 돌아온다
+      const ease = (rate: number) => (reduced ? 1 : 1 - Math.exp(-dt * rate))
+      for (const k of keys) {
+        // 누름: 끝까지 들어갔다가(0.6cm) 걸림 자리(0.35cm) 또는 제자리로
         if (k.pushGoal > 0 && k.push > 0.95) k.pushGoal = 0
         const p0 = k.push
-        k.push += (k.pushGoal - k.push) * (reduced ? 1 : 1 - Math.exp(-dt * 28))
-        const a0 = k.angle
-        k.angle += (k.goal - k.angle) * a
-        if (Math.abs(k.goal - k.angle) < 1e-3) k.angle = k.goal
-        if (Math.abs(k.angle - a0) > 1e-5 || Math.abs(k.push - p0) > 1e-4) moving = true
-        k.spin.rotation.z = k.angle
-        k.spin.position.z = -0.45 * k.push
+        k.push += (k.pushGoal - k.push) * ease(30)
+        const l0 = k.angle
+        k.angle += (k.latch - k.angle) * ease(18)
+        if (Math.abs(k.push - p0) > 1e-4 || Math.abs(k.angle - l0) > 1e-4) moving = true
+        k.move.position.z = 0.1 - Math.max(0.6 * k.push, 0.35 * k.angle)
+        // 걸려 눌린 키는 우물 속 그늘에 들어가 어둡고, 윗머리 등이 켜진다(정면에서도 눌림이 보이게)
+        k.mat.color.copy(KEY_UP).lerp(KEY_DOWN, k.angle)
+        if (k.face) k.face.opacity = k.angle
+      }
+      {
+        const a0 = volume.angle
+        volume.angle += (volume.goal - volume.angle) * ease(10)
+        if (Math.abs(volume.goal - volume.angle) < 1e-3) volume.angle = volume.goal
+        if (Math.abs(volume.angle - a0) > 1e-5) moving = true
+        spin.rotation.z = volume.angle
+      }
+      for (const k of all) {
         const glow = hover === k.id ? 0.09 : 0
         const e = k.mat.emissiveIntensity
         k.mat.emissive.set('#ffd9a0')
-        k.mat.emissiveIntensity += (glow - k.mat.emissiveIntensity) * (reduced ? 1 : 1 - Math.exp(-dt * 12))
+        k.mat.emissiveIntensity += (glow - k.mat.emissiveIntensity) * ease(12)
         if (Math.abs(k.mat.emissiveIntensity - e) > 1e-4) moving = true
       }
       const before = ledMat.emissive.getHex()
-      ledMat.emissive.lerp(ledGoal, reduced ? 1 : 1 - Math.exp(-dt * 8))
+      ledMat.emissive.lerp(ledGoal, ease(8))
       ledMat.emissiveIntensity = 2.2
       if (ledMat.emissive.getHex() !== before) moving = true
       return moving
     },
     dispose() {
       geo.dispose()
+      keyGeo.dispose()
+      wellGeo.dispose()
       capGeo.dispose()
       markGeo.dispose()
       ringGeo.dispose()
       labelTex.dispose()
+      symbols.forEach((t) => t.dispose())
       dial.dispose()
-      for (const k of knobs) k.mat.dispose()
+      keyBase.dispose()
+      for (const k of all) k.mat.dispose()
     },
   }
 }

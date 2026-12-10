@@ -290,28 +290,6 @@ html[data-from-film='1'] .lp-enter {
   animation-play-state: paused !important;
 }
 
-/* ===== Film controls — hover language matches .lp-btn (accent border + glow) ===== */
-.film-ctrl {
-  width: 32px;
-  height: 32px;
-  display: grid;
-  place-items: center;
-  color: #fff;
-  background: rgba(0, 0, 0, 0.45);
-  border: 1px solid rgba(255, 255, 255, 0.25);
-  border-radius: 8px;
-  font-size: 13px;
-  cursor: pointer;
-  transition: border-color 160ms ease, background 160ms ease, color 160ms ease, box-shadow 160ms ease, transform 160ms ease;
-}
-.film-ctrl:hover {
-  border-color: color-mix(in srgb, var(--accent) 60%, transparent);
-  background: rgba(255, 255, 255, 0.1);
-  box-shadow: 0 0 14px color-mix(in srgb, var(--accent) 25%, transparent);
-}
-.film-ctrl:active {
-  transform: scale(0.94);
-}
 .film-skip {
   color: #fff;
   background: rgba(0, 0, 0, 0.45);
@@ -328,6 +306,218 @@ html[data-from-film='1'] .lp-enter {
   border-color: color-mix(in srgb, var(--accent) 60%, transparent);
   background: rgba(255, 255, 255, 0.09);
   box-shadow: 0 0 14px color-mix(in srgb, var(--accent) 22%, transparent);
+}
+
+/* ===== 필름 조작판 — 작업실 컴퓨터 턱의 조각: 베이지 판 · 누르는 키 · 소리 다이얼 · 상태 등 ===== */
+.film-deck {
+  --deck-beige: #dcd4c3;
+  --deck-ink: #463e33;
+  position: absolute;
+  right: max(16px, env(safe-area-inset-right));
+  bottom: max(16px, env(safe-area-inset-bottom));
+  z-index: 50;
+  display: flex;
+  align-items: flex-start;
+  gap: 14px;
+  padding: 10px 14px 22px;
+  border-radius: 12px;
+  background:
+    linear-gradient(180deg, rgba(255, 255, 255, 0.35), rgba(255, 255, 255, 0) 40%),
+    linear-gradient(180deg, #e3dccd, #d2c9b6);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.7),
+    inset 0 -2px 0 rgba(0, 0, 0, 0.08),
+    0 10px 30px -12px rgba(0, 0, 0, 0.7),
+    0 2px 6px rgba(0, 0, 0, 0.35);
+  opacity: 0.94;
+  transition: opacity 0.3s ease;
+}
+.film-deck:hover,
+.film-deck:focus-within {
+  opacity: 1;
+}
+/* 키가 앉은 어두운 우물 */
+.film-deck__well {
+  display: flex;
+  gap: 4px;
+  padding: 4px;
+  border-radius: 7px;
+  background: #2b2722;
+  box-shadow: inset 0 2px 4px rgba(0, 0, 0, 0.6);
+}
+.film-key {
+  position: relative;
+  width: 46px;
+  height: 34px;
+  display: grid;
+  place-items: center;
+  border: 0;
+  border-radius: 5px;
+  color: var(--deck-ink, #463e33);
+  background: linear-gradient(180deg, #ece5d6, #d3cab7);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.85),
+    inset 0 -3px 0 rgba(0, 0, 0, 0.14),
+    0 2px 0 #9c937f;
+  cursor: pointer;
+  transition: transform 90ms ease, box-shadow 90ms ease, background 160ms ease;
+}
+.film-key svg {
+  width: 18px;
+  height: 11px;
+}
+.film-key:hover {
+  background: linear-gradient(180deg, #f3ecdf, #d9d0bd);
+}
+.film-key:active {
+  transform: translateY(2px);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.6),
+    inset 0 -1px 0 rgba(0, 0, 0, 0.14),
+    0 0 0 #9c937f;
+}
+/* 걸려 눌린 재생 키 — 낮게 앉아 그늘지고, 윗머리 등이 켜진다 */
+.film-key[data-latched] {
+  transform: translateY(1.5px);
+  background: linear-gradient(180deg, #ddd5c4, #bfb6a3);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.5),
+    inset 0 -1px 0 rgba(0, 0, 0, 0.16),
+    0 0.5px 0 #9c937f;
+}
+.film-key__lamp {
+  position: absolute;
+  left: 12px;
+  right: 12px;
+  top: 4px;
+  height: 2px;
+  border-radius: 2px;
+  background: rgba(0, 0, 0, 0.12);
+  transition: background 0.2s ease, box-shadow 0.2s ease;
+}
+.film-key[data-latched] .film-key__lamp {
+  background: #6fe39a;
+  box-shadow: 0 0 6px rgba(111, 227, 154, 0.8);
+}
+/* 새긴 이름(REW · PLAY · VOL) */
+.film-key[data-label]::after,
+.film-dial[data-label]::after {
+  content: attr(data-label);
+  position: absolute;
+  left: 50%;
+  top: calc(100% + 9px);
+  translate: -50% 0;
+  font: 600 8.5px/1 var(--font-mono);
+  letter-spacing: 0.14em;
+  color: rgba(70, 62, 50, 0.85);
+  text-shadow: 0 1px 0 rgba(255, 255, 255, 0.55);
+  pointer-events: none;
+}
+.film-key[data-label]::after {
+  top: calc(100% + 13px);
+}
+.film-key[data-latched]::after {
+  translate: -50% -1.5px;
+}
+.film-key--small {
+  width: 30px;
+  height: 22px;
+  font: 600 9.5px/1 var(--font-mono);
+  letter-spacing: 0.06em;
+}
+.film-key--small[aria-pressed='true'] {
+  transform: translateY(1px);
+  background: linear-gradient(180deg, #ddd5c4, #bfb6a3);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.5), 0 0.5px 0 #9c937f;
+}
+.film-key--small[aria-pressed='false'] {
+  color: rgba(70, 62, 50, 0.55);
+}
+.film-deck__lang {
+  display: flex;
+  gap: 3px;
+  align-self: center;
+  margin-top: 6px;
+  padding: 3px;
+  border-radius: 6px;
+  background: #2b2722;
+  box-shadow: inset 0 2px 3px rgba(0, 0, 0, 0.55);
+}
+/* 소리 다이얼 — 홈 파인 몸통(원뿔 그라데이션 결), 금속 테, 표시선이 켜짐/꺼짐 자리로 돈다 */
+.film-dial {
+  --a: -40deg;
+  position: relative;
+  width: 40px;
+  height: 40px;
+  border: 0;
+  border-radius: 50%;
+  background:
+    radial-gradient(circle at 50% 50%, transparent 15px, rgba(0, 0, 0, 0) 15px),
+    repeating-conic-gradient(from 0deg, #2f2b27 0 5deg, #1d1a17 5deg 10deg);
+  box-shadow:
+    0 0 0 3px #a39a88,
+    0 0 0 4px #7d7564,
+    0 3px 6px 2px rgba(0, 0, 0, 0.35);
+  cursor: pointer;
+  transition: transform 90ms ease;
+}
+.film-dial__cap {
+  position: absolute;
+  inset: 5px;
+  border-radius: 50%;
+  background: radial-gradient(circle at 35% 30%, #57514a, #2c2824 70%);
+  box-shadow: inset 0 1px 1px rgba(255, 255, 255, 0.18);
+  rotate: var(--a);
+  transition: rotate 0.45s cubic-bezier(0.3, 1.4, 0.5, 1);
+}
+.film-dial__cap::before {
+  content: '';
+  position: absolute;
+  left: 50%;
+  top: 3px;
+  width: 2px;
+  height: 11px;
+  margin-left: -1px;
+  border-radius: 1px;
+  background: #efe6d4;
+}
+.film-dial[data-state='off'] .film-dial__cap,
+.film-dial[data-state='blocked'] .film-dial__cap {
+  --a: -140deg;
+}
+.film-dial:active {
+  transform: scale(0.96);
+}
+.film-dial:focus-visible,
+.film-key:focus-visible {
+  outline: 2px solid #b4532f;
+  outline-offset: 3px;
+}
+/* 상태 등 */
+.film-deck__led {
+  align-self: center;
+  margin-top: -6px;
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: #3a3630;
+  box-shadow: inset 0 1px 1px rgba(0, 0, 0, 0.5);
+  transition: background 0.25s ease, box-shadow 0.25s ease;
+}
+.film-deck__led[data-state='on'] {
+  background: #58e08a;
+  box-shadow: 0 0 8px rgba(88, 224, 138, 0.85);
+}
+.film-deck__led[data-state='pause'] {
+  background: #ffb648;
+  box-shadow: 0 0 8px rgba(255, 182, 72, 0.85);
+}
+@media (prefers-reduced-motion: reduce) {
+  .film-key,
+  .film-dial,
+  .film-dial__cap {
+    transition: none;
+  }
 }
 
 /* ===== Landing navigation transition — glitch slash + bloom on button press ===== */

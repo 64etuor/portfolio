@@ -10,7 +10,7 @@ import { CSS3DObject, CSS3DRenderer } from 'three/examples/jsm/renderers/CSS3DRe
 import { RoomEnvironment } from 'three/examples/jsm/environments/RoomEnvironment.js'
 import { TV_FRAME_NAME } from '@/lib/tv-embed'
 import { PREVIEW_FRAMES, previewUrl, type PreviewQuality } from '@/lib/desk/previews'
-import { buildRoom, type Surface, type ZoneId } from './room'
+import { buildRoom, SCREEN_R_FRAC, type Surface, type ZoneId } from './room'
 import type { FlagId } from './flag'
 import type { KnobId } from './knobs'
 import { drawChecklist, drawGantt, drawResume, drawScreen } from './textures'
@@ -327,7 +327,7 @@ export async function createWorkspace(canvas: HTMLCanvasElement, cssHost: HTMLEl
       overflow: 'hidden',
       background: zone === 'computer' ? '#000' : '#fbfaf6',
       pointerEvents: 'none',
-      borderRadius: zone === 'computer' ? `${Math.round(fw * 0.028)}px` : '0',
+      borderRadius: zone === 'computer' ? `${(fw * SCREEN_R_FRAC).toFixed(1)}px` : '0',
     })
     const iframe = document.createElement('iframe')
     iframe.name = TV_FRAME_NAME

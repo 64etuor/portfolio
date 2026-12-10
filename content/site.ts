@@ -104,7 +104,7 @@ export const SITE = {
     previous: copy('이전', 'Previous'),
     play: copy('재생', 'Play'),
     pause: copy('일시정지', 'Pause'),
-    skip: copy('HOME →', 'HOME →'),
+    skip: copy('← 작업실', '← Desk'),
     soundMute: copy('사운드 끄기 (M)', 'Mute sound (M)'),
     soundUnmute: copy('사운드 켜기 (M)', 'Unmute sound (M)'),
     soundEnable: copy('사운드 켜기 (M)', 'Enable sound (M)'),

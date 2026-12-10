@@ -141,11 +141,13 @@ export function Film() {
       else if (data.cmd === 'rewind') rewindBeat()
     }
     window.addEventListener('message', onMessage)
-    return () => {
-      window.removeEventListener('message', onMessage)
-      postTvState({ transport: false })
-    }
+    return () => window.removeEventListener('message', onMessage)
   }, [rewindBeat])
+  // 테이프를 뺐다는 알림은 정말 내려갈 때만 — 위 구독은 rewindBeat가 바뀔 때마다 다시 걸리므로 거기 두면 재생 중에도 '꺼짐'이 올라간다
+  useEffect(() => {
+    if (!isInTv()) return
+    return () => postTvState({ transport: false })
+  }, [])
 
   if (!ready) return <div style={{ position: 'fixed', inset: 0, background: '#050505' }} />
 

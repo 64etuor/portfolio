@@ -1,0 +1,28 @@
+src/components/desk/pageCurl.ts
+  s_0c18dd2d544339::t_b010f01f985a6f 38-48
+src/components/desk/PaperPages.tsx
+  s_0c18dd2d544339::t_5480c42ebe52c3 376-377
+  s_0c18dd2d544339::t_3bb9c839fb423b 486,489,492,536-538
+  s_0c18dd2d544339::t_ce5f0b76dd389d 252,263,550-551
+  s_0c18dd2d544339::t_5c4e1bc8d6c4eb 192-201,203,317,366-375,378-387,389,392,394-399,463-464,484-485,487-488,513-514,535,539-549,553-560,625-626,632-633
+  s_0c18dd2d544339::t_a53f42070dab41 202
+src/components/desk/desk.css
+  s_0c18dd2d544339::t_5c4e1bc8d6c4eb 578,587-589
+  s_0c18dd2d544339::t_d6a7395c8999b6 590
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.6.19",
+  "base_commit_sha": "32651053c96a42ca2d5b71d6a6cbd635a55910b2",
+  "prompts": {},
+  "sessions": {
+    "s_0c18dd2d544339": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "231cf9c9-9cc7-4c16-9fd8-73ae938842f8",
+        "model": "claude-opus-5-5"
+      },
+      "human_author": "64etuor <64etuor@gmail.com>"
+    }
+  }
+}

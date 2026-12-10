@@ -8,7 +8,7 @@ import { SceneHost } from '../_host/SceneHost'
 import { DUR, usePresence } from '@/lib/motion'
 import s from './scene.module.css'
 import { careerStats, crisp, estW, fitLabel, fmtYM, groupRows, keyMetrics, layoutGroups, months, shortLabel, sideLabel, span, type GroupBox } from './draw'
-import { COLORS, rewindPath, T0, T1, TODAY, type Row } from './data'
+import { barEnd, COLORS, rewindPath, T0, T1, TODAY, type Row } from './data'
 import { GANTT_UI, ganttData } from './data-en'
 
 const COPY = {
@@ -88,6 +88,11 @@ export function GanttView({ locale, rootRef, plotRef, width, availH, selected, o
   const years: number[] = []
   for (let y = T0.getFullYear() + 1; y <= T1.getFullYear(); y++) years.push(y)
   const today = x(TODAY)
+  // 「오늘」 글자 — 오른쪽 끝에 붙으면 선 왼쪽에 쓴다. 그 자리와 겹치는 연도 글자는 쉰다
+  const todayW = estW(c.today, 11) + 6
+  const todayLeft = today + 5 + todayW > x1
+  const todaySpan = todayLeft ? [today - 5 - todayW, today] : [today, today + 5 + todayW]
+  const clearsToday = (yx: number) => yx + 34 < todaySpan[0] || yx > todaySpan[1]
   const firstYearLabel = x(new Date(T0.getFullYear() + 1, 0, 1)) - x0 > 40
   // 한 해 폭이 좁으면(폰) 두 자리 연도로 — 글자끼리 겹치지 않게
   const yearText = (y: number) => (x(new Date(y + 1, 0, 1)) - x(new Date(y, 0, 1)) < 44 ? `'${String(y).slice(2)}` : String(y))
@@ -95,7 +100,7 @@ export function GanttView({ locale, rootRef, plotRef, width, availH, selected, o
   const period = (t: Row) => `${fmtYM(t.start)} – ${t.ongoing ? L.present : fmtYM(t.end)}`
   const barOf = (t: Row) => {
     const bx = x(t.start)
-    return { bx, bx2: Math.max(x(t.end), bx + BAR_H) }
+    return { bx, bx2: Math.max(x(barEnd(t)), bx + BAR_H) }
   }
 
   const onRowKey = (e: KeyboardEvent, id: string) => {
@@ -246,11 +251,13 @@ export function GanttView({ locale, rootRef, plotRef, width, availH, selected, o
                   {yearText(T0.getFullYear())}
                 </text>
               )}
-              {years.map((y) => (
-                <text key={y} className={s.year} x={x(new Date(y, 0, 1)) + 5} y={AXIS_Y - 9}>
-                  {yearText(y)}
-                </text>
-              ))}
+              {years.map((y) =>
+                compact || clearsToday(x(new Date(y, 0, 1)) + 5) ? (
+                  <text key={y} className={s.year} x={x(new Date(y, 0, 1)) + 5} y={AXIS_Y - 9}>
+                    {yearText(y)}
+                  </text>
+                ) : null,
+              )}
             </g>
 
             {boxes.map(renderGroup)}
@@ -258,7 +265,7 @@ export function GanttView({ locale, rootRef, plotRef, width, availH, selected, o
             <g className={s.today} aria-hidden>
               <line x1={crisp(today)} x2={crisp(today)} y1={AXIS_Y} y2={H} />
               {!compact && (
-                <text x={today + 5} y={AXIS_Y - 9}>
+                <text x={todayLeft ? today - 5 : today + 5} y={AXIS_Y - 9} textAnchor={todayLeft ? 'end' : undefined}>
                   {c.today}
                 </text>
               )}

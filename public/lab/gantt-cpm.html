@@ -468,14 +468,15 @@ footer .r a:hover{color:var(--crit)}
 <script>
 /* ============================================================
    DATA — real career, modeled as a CPM project plan
-   time axis: 2020-07 .. 2026-07
+   time axis: 2020-07 .. (오늘 · 진행 중 막대 끝) + 두 달
 ============================================================ */
 const COLORS = {
   eun:'#e0704e', elen:'#3fa8c0', sol:'#5588e8', mir:'#9470e0', bridge:'#8fa0b4', self:'#46c79a'
 };
 const T0 = new Date(2020,6,1);   // 2020-07
-const T1 = new Date(2026,8,1);   // 2026-09 (headroom for ongoing)
-const TODAY = new Date(2026,5,15); // 2026-06-15
+// 오늘 = 보는 날(자정 기준). 축 끝(T1)은 데이터를 읽은 뒤 정한다(아래 ROWS 다음).
+const TODAY = (()=>{ const n=new Date(); return new Date(n.getFullYear(),n.getMonth(),n.getDate()); })();
+let T1 = new Date(2026,8,1);
 
 function ym(y,m){return new Date(y,m-1,1);}
 
@@ -805,6 +806,10 @@ COMPANIES.forEach(c=>{
 });
 
 // MILESTONES (diamonds) — anchored on company rows
+// 진행 중인 줄은 오늘까지 막대를 늘이고, 축 끝은 가장 늦은 끝의 두 달 뒤 달 첫날로
+ROWS.forEach(r=>{ if(r.ongoing && r.end<TODAY) r.end=TODAY; });
+T1 = (()=>{ const d=new Date(Math.max(TODAY.getTime(), ...ROWS.map(r=>r.end.getTime()))); return new Date(d.getFullYear(), d.getMonth()+3, 1); })();
+
 const MILES = [
   { at:ym(2022,11), label:'IATF16949 · 운영경비 −85%', row:'eun' },
   { at:ym(2023,9),  label:'생산성 +24% · C/T −49%', row:'elen' },

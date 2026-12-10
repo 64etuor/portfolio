@@ -11,8 +11,13 @@ export const COLORS = {
 } as const
 
 export const T0 = new Date(2020, 6, 1) // 2020-07
-export const T1 = new Date(2026, 8, 1) // 2026-09 (headroom for ongoing)
-export const TODAY = new Date(2026, 5, 15) // 2026-06-15
+
+/**
+ * 오늘 — 고정 날짜가 아니라 보는 날의 날짜(자정 기준). 장면은 브라우저에서만 그려지므로 모듈을 읽는 순간의 날짜를 쓴다.
+ * 진행 중인 줄의 막대 · 기간(개월)과 「오늘」 선, 축 끝(T1)이 모두 이 값을 따른다.
+ */
+const now = new Date()
+export const TODAY = new Date(now.getFullYear(), now.getMonth(), now.getDate())
 
 function ym(y: number, m: number) {
   return new Date(y, m - 1, 1)
@@ -776,6 +781,16 @@ export const ROWS: Row[] = (() => {
     for (const p of PROJECTS) if (p.parent === c.id) out.push(p)
   })
   return out
+})()
+
+/** 막대가 끝나는 날 — 진행 중인 줄은 적힌 끝(예정)과 오늘 중 늦은 쪽까지 */
+export const barEnd = (t: Row) => (t.ongoing && t.end < TODAY ? TODAY : t.end)
+
+/** 축 끝 — 가장 늦은 막대 끝(오늘 포함)의 다음 달부터 두 달 여유, 달 첫날로 */
+export const T1 = (() => {
+  const last = Math.max(TODAY.getTime(), ...ROWS.map((r) => barEnd(r).getTime()))
+  const d = new Date(last)
+  return new Date(d.getFullYear(), d.getMonth() + 3, 1)
 })()
 
 // MILESTONES (diamonds) — anchored on company rows

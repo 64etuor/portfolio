@@ -1,0 +1,51 @@
+src/lib/desk/boardArt.ts
+  s_0c18dd2d544339::t_3bc04b8f3174c6 5
+src/components/workspace/textures.ts
+  s_0c18dd2d544339::t_ad3c24148f9e89 5-6,8-15,17
+src/components/workspace/knobs.ts
+  s_0c18dd2d544339::t_b44f17369f1034 262
+  s_0c18dd2d544339::t_08923a170bfd36 3
+src/components/workspace/anim.ts
+  s_0c18dd2d544339::t_b44f17369f1034 7-9,11
+src/components/workspace/flag.ts
+  s_0c18dd2d544339::t_e1ffacdf3bc497 9,57,77,195-196
+  s_0c18dd2d544339::t_b44f17369f1034 461
+  s_0c18dd2d544339::t_08923a170bfd36 10
+src/components/workspace/keys/materials.ts
+  s_0c18dd2d544339::t_f5eb0676d93a77 47,53,114-116,119
+src/components/workspace/keys/draw.ts
+  s_0c18dd2d544339::t_ad3c24148f9e89 3
+src/components/workspace/engine.ts
+  s_0c18dd2d544339::t_08923a170bfd36 18
+  s_0c18dd2d544339::t_f5eb0676d93a77 13
+  s_0c18dd2d544339::t_4b18d6412ff79e 701,706,779,781
+  s_0c18dd2d544339::t_b44f17369f1034 960,968,973
+src/components/workspace/room.ts
+  s_0c18dd2d544339::t_e1ffacdf3bc497 11-12,1007,1068
+src/lib/desk/canvas.ts
+  s_0c18dd2d544339::t_ad3c24148f9e89 1-23
+src/lib/desk/zones.ts
+  s_0c18dd2d544339::t_4b18d6412ff79e 80-84
+src/components/workspace/Workspace.tsx
+  s_0c18dd2d544339::t_4b18d6412ff79e 14,399
+src/components/gallery/CorkBoard.tsx
+  s_0c18dd2d544339::t_e1ffacdf3bc497 6-7
+src/components/workspace/board.ts
+  s_0c18dd2d544339::t_e1ffacdf3bc497 9-11,38
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.6.19",
+  "base_commit_sha": "c9c6c5fe2f4983e55278b61fd975368c5f1f9666",
+  "prompts": {},
+  "sessions": {
+    "s_0c18dd2d544339": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "231cf9c9-9cc7-4c16-9fd8-73ae938842f8",
+        "model": "claude-opus-5-5"
+      },
+      "human_author": "64etuor <64etuor@gmail.com>"
+    }
+  }
+}

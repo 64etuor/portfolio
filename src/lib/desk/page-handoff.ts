@@ -53,3 +53,50 @@ export function releaseHandoff(): HandoffKind | null {
   Promise.race([document.fonts?.ready, new Promise((r) => window.setTimeout(r, 600))]).then(fade, fade)
   return kind
 }
+
+// ── 종이 없는 책상 — 넘어온 페이지의 바탕 ──────────────────────────
+// 3D 책상과 페이지 바탕은 같은 오크 사진이라도 조명 · 축척 · 색이 달라, 겹쳐 바꾸면 「다른 그림으로 바뀌는」 순간이 보인다.
+// 그래서 넘어가기 직전 종이만 숨긴 3D 화면을 한 장 더 찍어, 그 페이지에 있는 동안 바탕으로 그대로 깐다 — 배경은 한 픽셀도
+// 바뀌지 않고 같은 자리의 종이만 사진 → 실물로 스민다. 다른 길 · 낮밤 · 창 크기가 바뀌면(더는 맞지 않으니) 원래 바탕으로 천천히 돌아간다.
+const BG_ID = 'desk-handoff-bg'
+let bgCleanup: (() => void) | null = null
+
+export function holdBackdrop(node: HTMLElement, pathname: string) {
+  dropBackdrop(true)
+  node.id = BG_ID
+  node.dataset.path = pathname
+  node.setAttribute('aria-hidden', 'true')
+  Object.assign(node.style, { position: 'fixed', inset: '0', width: '100%', height: '100%', zIndex: '-1', pointerEvents: 'none' })
+  document.body.appendChild(node)
+  const w0 = window.innerWidth
+  const h0 = window.innerHeight
+  const onResize = () => {
+    if (Math.abs(window.innerWidth - w0) > 2 || Math.abs(window.innerHeight - h0) > 2) dropBackdrop()
+  }
+  const mo = new MutationObserver(() => dropBackdrop())
+  mo.observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] })
+  window.addEventListener('resize', onResize)
+  bgCleanup = () => {
+    mo.disconnect()
+    window.removeEventListener('resize', onResize)
+  }
+}
+
+export function dropBackdrop(now = false) {
+  bgCleanup?.()
+  bgCleanup = null
+  const el = document.getElementById(BG_ID)
+  if (!el || el.dataset.leaving) return
+  el.dataset.leaving = '1'
+  if (now || matchMedia('(prefers-reduced-motion: reduce)').matches) return el.remove()
+  el.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 900, easing: EASE.standard, fill: 'forwards' }).finished.then(
+    () => el.remove(),
+    () => el.remove(),
+  )
+}
+
+/** 길이 바뀌었다 — 그 바탕을 찍은 페이지가 아니면 걷는다 */
+export function syncBackdrop(pathname: string) {
+  const el = document.getElementById(BG_ID)
+  if (el && el.dataset.path !== pathname) dropBackdrop()
+}

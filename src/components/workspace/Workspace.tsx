@@ -13,7 +13,7 @@ import { LIGHTING } from './theme'
 import { DESK_ZONES, isZoneId } from '@/lib/desk/zones'
 import { setTheme, useDeskTheme } from '@/lib/desk/theme'
 import { takeReturn, type Return } from '@/lib/desk/handoff'
-import { holdHandoff } from '@/lib/desk/page-handoff'
+import { holdBackdrop, holdHandoff } from '@/lib/desk/page-handoff'
 import { useFrameBridge, usePaperBox } from './hooks'
 import styles from './Workspace.module.css'
 
@@ -160,8 +160,11 @@ export function Workspace() {
     if (!engine || leavingRef.current) return
     leavingRef.current = true
     // 3D 종이가 페이지의 종이와 같은 자리 · 같은 크기로 섰다 — 그 화면을 그대로 얹고 넘어가 밑에서 페이지가 떠오르게 한다
+    // 바탕은 종이만 숨긴 같은 화면으로 깔아 두고(배경이 바뀌지 않게), 위엔 종이까지 든 화면을 얹어 종이만 실물로 스미게 한다
+    const path = engine.framePath(z)
+    holdBackdrop(engine.snapshot({ withoutPaper: true }), new URL(path, window.location.origin).pathname)
     holdHandoff(engine.snapshot(), 'shot', veilColor())
-    router.push(engine.framePath(z))
+    router.push(path)
   }
   function openFull(override?: string) {
     const z = latest.current.zone

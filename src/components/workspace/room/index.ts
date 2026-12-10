@@ -80,8 +80,12 @@ export interface Room {
   steam: Steam
   /** 밤이면 종이 더미 밑장도 밤 페이지(어두운 종이) 색으로 — 맨 위 장(사진)과 어긋나지 않게 */
   setPaperNight(k: number): void
+  /** 종이 위 사진의 톤(낮 = 실물 종이 크림 · 밤 = 그대로) */
+  photoTint(out: THREE.Color): THREE.Color
   /** 이력서 프린터 — set(0..1) 로 종이를 뽑아 낸다 */
   printer: { pick: THREE.Object3D[]; readonly k: number; set(k: number): void; rest<T>(fn: () => T): T }
+  /** 책상 위 종이 묶음 — 종이 없는 책상을 찍을 때 잠깐 숨긴다 */
+  paperObjects: THREE.Object3D[]
   /** 컴퓨터 턱의 필름 다이얼(되감기 · 재생 · 소리) */
   /** 처음 둘러볼 때 카메라가 맞출 상자(세계 좌표) */
   overview: THREE.Box3
@@ -135,7 +139,9 @@ export function buildRoom(): Room {
     flag,
     steam,
     printer: paper.printer,
+    paperObjects: paper.paperObjects,
     setPaperNight: paper.setPaperNight,
+    photoTint: paper.photoTint,
     // 오른쪽 끝 = 벽걸이 깃대에 걸린 성조기(더 긴 기)의 끝
     overview: new THREE.Box3(new THREE.Vector3(-100, 16, 0), new THREE.Vector3(250, 186, 72)),
     dispose() {

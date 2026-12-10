@@ -107,7 +107,7 @@ export function createShots(ctx: Ctx, frames: Frames) {
       const m = room.stack.topMat
       m.map = t
       m.userData.photo = true
-      m.color.set('#ffffff')
+      room.photoTint(m.color)
       m.needsUpdate = true
       ctx.dirty = true
       return

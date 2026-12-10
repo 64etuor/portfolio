@@ -102,8 +102,9 @@ export interface WorkspaceEngine {
   framePath(zone: ZoneId): string
   /** 페이지 속으로 파고든다(전체 화면으로 열기 직전) */
   dive(zone: ZoneId): Promise<void>
-  /** 지금 화면을 그대로 떠 둔 2D 캔버스 — 페이지로 넘어가는 동안 위에 얹어 두고 페이지가 그 밑에서 떠오르면 걷는다 */
-  snapshot(): HTMLCanvasElement
+  /** 지금 화면을 그대로 떠 둔 2D 캔버스 — 페이지로 넘어가는 동안 위에 얹어 두고 페이지가 그 밑에서 떠오르면 걷는다.
+   *  withoutPaper: 책상 위 종이를 숨기고 찍는다(그 페이지의 바탕으로 깔아 배경이 바뀌지 않게) */
+  snapshot(opts?: { withoutPaper?: boolean }): HTMLCanvasElement
   dispose(): void
 }
 
@@ -333,9 +334,13 @@ export async function createWorkspace(canvas: HTMLCanvasElement, cssHost: HTMLEl
         cam.flyTo(() => cam.zonePose(z, 1, true), FLY_S.dive, resolve)
       })
     },
-    snapshot() {
+    snapshot(o) {
       // 그린 직후 같은 작업 안에서 복사해야 버퍼가 남아 있다(preserveDrawingBuffer 없이)
+      const hidden = o?.withoutPaper ? room.paperObjects.filter((n) => n.visible) : []
+      for (const n of hidden) n.visible = false
       renderer.render(scene, camera)
+      for (const n of hidden) n.visible = true
+      if (hidden.length) ctx.dirty = true
       const out = document.createElement('canvas')
       out.width = canvas.width
       out.height = canvas.height

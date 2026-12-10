@@ -104,11 +104,11 @@ test('switching language live updates projects and the career gantt without relo
   expect(await page.locator('main').innerText()).not.toMatch(HANGUL)
 
   await page.goto('/s/gantt-cpm', { waitUntil: 'domcontentloaded' })
-  await expect(page.getByText('Career Timeline & Project Impact Board')).toBeVisible()
+  await expect(page.getByRole('heading', { name: 'Career Timeline', exact: true })).toBeVisible()
   await expect(page).toHaveTitle('Career Timeline — Experience + Projects · Scene')
   await expect.poll(async () => (await page.locator('#main svg').first().textContent()) ?? '').toContain('SolarEdge')
   await page.getByRole('button', { name: /^KO/ }).click()
-  await expect(page.getByText('커리어 타임라인 & 프로젝트 임팩트 보드')).toBeVisible()
+  await expect(page.getByRole('heading', { name: '커리어 타임라인', exact: true })).toBeVisible()
   await expect.poll(async () => (await page.locator('#main svg').first().textContent()) ?? '').toContain('솔라엣지')
 })
 

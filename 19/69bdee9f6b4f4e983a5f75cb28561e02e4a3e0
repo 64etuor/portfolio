@@ -1,0 +1,34 @@
+src/components/desk/desk.css
+  s_0c18dd2d544339::t_d909adee43346b 695-697
+  s_0c18dd2d544339::t_207e0b3c2e2949 604-694,698-708
+src/components/workspace/Workspace.tsx
+  s_0c18dd2d544339::t_c6a5fd3b38b9eb 321
+  s_0c18dd2d544339::t_3d774b026e7ad0 8,69-71,190-192,289-292,305-308,318-320,322-331,535-560
+  s_0c18dd2d544339::t_943cb8f0bb2e71 561
+src/components/workspace/Workspace.module.css
+  s_0c18dd2d544339::t_3d774b026e7ad0 477-560
+src/components/desk/PaperPages.tsx
+  s_0c18dd2d544339::t_74daa6257e07ca 612-613,615-619,627-654,656,727-729
+  s_0c18dd2d544339::t_678d5c8cf50d85 560-565
+  s_0c18dd2d544339::t_d909adee43346b 7,396-410
+  s_0c18dd2d544339::t_207e0b3c2e2949 572-578,614,620-626,657-684,687-724
+src/lib/tv-embed.ts
+  s_0c18dd2d544339::t_d909adee43346b 15,17-24
+  s_0c18dd2d544339::t_3d774b026e7ad0 16
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.6.19",
+  "base_commit_sha": "1969bdee9f6b4f4e983a5f75cb28561e02e4a3e0",
+  "prompts": {},
+  "sessions": {
+    "s_0c18dd2d544339": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "231cf9c9-9cc7-4c16-9fd8-73ae938842f8",
+        "model": "claude-opus-5-5"
+      },
+      "human_author": "64etuor <64etuor@gmail.com>"
+    }
+  }
+}

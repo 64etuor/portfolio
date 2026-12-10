@@ -675,11 +675,11 @@ export async function createWorkspace(canvas: HTMLCanvasElement, cssHost: HTMLEl
   function stepBook(dt: number) {
     const pulled = clockT < bookPulledUntil
     const hovered = !zone && hover === 'shelf'
-    // 호버: 아래는 그대로 두고 윗머리만 손가락으로 걸어 당긴 듯 앞으로 젖힌다(앞 · 아래 모서리가 축).
+    // 호버: 윗머리를 손가락으로 걸어 당긴 듯 앞으로 젖히며 몸통도 반쯤 빠져나온다(앞 · 아래 모서리가 축).
     //   0.17rad ≈ 10° — 뒤쪽 윗모서리가 윗칸 판(틈 4cm)에 닿지 않는 만큼.
-    // 누름: 더 젖힌 채로 몸통이 따라 나왔다가 제자리로.
+    // 누름: 더 젖힌 채로 몸통이 더 나왔다가 제자리로.
     bookTilt.target = pulled ? 0.2 : hovered ? 0.17 : 0
-    bookSlide.target = pulled ? 10 : 0
+    bookSlide.target = pulled ? 14 : hovered ? 7 : 0
     const a = bookTilt.step(dt, opts.reducedMotion)
     const b = bookSlide.step(dt, opts.reducedMotion)
     if (!a && !b) return false

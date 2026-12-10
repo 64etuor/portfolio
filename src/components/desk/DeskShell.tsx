@@ -6,6 +6,7 @@ import { zoneForPath } from '@/lib/desk/zones'
 import { DeskBar } from './DeskBar'
 import { PaperPages } from './PaperPages'
 import { releaseHandoff } from '@/lib/desk/page-handoff'
+import { EASE } from '@/lib/motion'
 import './desk.css'
 
 /** 작업실 자체(/)와 컴퓨터 화면을 통째로 쓰는 필름(/film)은 틀 없이 그린다 */
@@ -57,7 +58,7 @@ export function DeskShell({ children }: { children: ReactNode }) {
             { opacity: 0, transform: 'translateY(22px) scale(0.99)' },
             { opacity: 1, transform: 'none' },
           ],
-      { duration: immersive ? 520 : 640, easing: 'cubic-bezier(0.2, 0.8, 0.2, 1)' },
+      { duration: immersive ? 520 : 640, easing: EASE.out },
     )
     return () => anim.cancel()
   }, [pathname, zone, immersive])

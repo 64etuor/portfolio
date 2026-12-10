@@ -225,7 +225,7 @@ export function Film() {
                 // (Outgoing uses a plain opacity transition — a keyframe here would also
                 // play on a never-shown staged slot at load and flash it.)
                 opacity: isVisible ? 1 : 0,
-                animation: isVisible ? 'film-materialize 720ms cubic-bezier(.2,.7,.2,1) both' : 'none',
+                animation: isVisible ? 'film-materialize 720ms var(--ease-out) both' : 'none',
                 transition: 'opacity 380ms ease',
                 zIndex: isVisible ? 2 : 1,
               }}
@@ -270,14 +270,7 @@ export function Film() {
       />
 
       {/* Controls: rewind + play/pause + return-home */}
-      <FilmControls
-        paused={paused}
-        onRewind={rewindBeat}
-        onTogglePause={() => setPaused((p) => !p)}
-        onSkip={skipToHome}
-        beat={beat}
-        filmT={filmT}
-      />
+      <FilmControls paused={paused} onRewind={rewindBeat} onTogglePause={() => setPaused((p) => !p)} onSkip={skipToHome} beat={beat} filmT={filmT} />
 
       {/* Outro iris — at the end, the frame collapses into a point, then routes home */}
       {ended && (

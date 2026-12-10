@@ -57,8 +57,17 @@
   --track-label: 0.14em;
   --track-kr: 0;
   --track-heading: -0.015em;
-  /* 모션·표면 토큰 — 셸 전역(카드 호버·등장·세그먼트)이 같은 곡선과 깊이를 쓴다 */
-  --ease-out: cubic-bezier(0.2, 0.7, 0.2, 1);
+  /* 모션 토큰 — 사이트 전체가 같은 곡선 · 길이를 쓴다. JS 쪽 짝은 src/lib/motion.ts(EASE · DUR) — 바꿀 땐 둘 다 */
+  --ease-out: cubic-bezier(0.2, 0.8, 0.2, 1);
+  --ease-standard: cubic-bezier(0.4, 0, 0.2, 1);
+  --ease-in: cubic-bezier(0.5, 0, 0.75, 0);
+  --ease-expo: cubic-bezier(0.16, 1, 0.3, 1);
+  --ease-spring: cubic-bezier(0.34, 1.56, 0.64, 1);
+  --dur-fast: 160ms;
+  --dur-base: 240ms;
+  --dur-slow: 420ms;
+  --dur-page: 560ms;
+  /* 표면 토큰 */
   --surface-1: rgba(255, 255, 255, 0.022);
   --surface-2: rgba(255, 255, 255, 0.045);
   --shadow-lift: 0 18px 40px -18px rgba(0, 0, 0, 0.75), 0 2px 8px rgba(0, 0, 0, 0.35);
@@ -296,7 +305,7 @@
   z-index: 9000;
   pointer-events: none;
   background: var(--desk-veil, #05070a);
-  animation: rtx-veil 0.7s cubic-bezier(0.4, 0, 0.2, 1) forwards;
+  animation: rtx-veil 0.7s var(--ease-standard) forwards;
 }
 @keyframes rtx-veil {
   0%, 25% { opacity: 1; }

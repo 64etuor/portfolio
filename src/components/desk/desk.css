@@ -9,7 +9,7 @@
 :root {
   --desk-bar-h: 76px;
   --desk-gutter: clamp(10px, 3vw, 40px);
-  --desk-ease: cubic-bezier(0.2, 0.8, 0.2, 1);
+  --desk-ease: var(--ease-out);
   /* 재질 사진 — 작업실(3D)과 같은 것(public/textures). 오크 · 미장벽은 Poly Haven(CC0), 종이 · 코르크는 직접 그린 타일 */
   --desk-tex-oak: url('/textures/oak_h.webp');
   --desk-tex-plaster: url('/textures/plaster_diff.webp');

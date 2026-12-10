@@ -314,8 +314,8 @@ html[data-from-film='1'] .lp-enter {
   pointer-events: none;
   /* 사라질 땐 조금 느긋하게, 나타날 땐 바로(아래 data-shown) */
   transition:
-    opacity 0.5s cubic-bezier(0.4, 0, 0.2, 1),
-    transform 0.5s cubic-bezier(0.4, 0, 0.2, 1);
+    opacity 0.5s var(--ease-standard),
+    transform 0.5s var(--ease-standard);
 }
 .film-osd[data-shown],
 .film-osd:has(:focus-visible) {
@@ -323,8 +323,8 @@ html[data-from-film='1'] .lp-enter {
   transform: translate(-50%, 0);
   pointer-events: auto;
   transition:
-    opacity 0.3s cubic-bezier(0.2, 0.8, 0.2, 1),
-    transform 0.35s cubic-bezier(0.2, 0.8, 0.2, 1);
+    opacity 0.3s var(--ease-out),
+    transform 0.35s var(--ease-out);
 }
 .film-osd__btn {
   position: relative;
@@ -342,7 +342,7 @@ html[data-from-film='1'] .lp-enter {
   transition:
     background-color 0.18s ease,
     color 0.18s ease,
-    scale 0.18s cubic-bezier(0.2, 0.8, 0.2, 1);
+    scale 0.18s var(--ease-out);
 }
 .film-osd__btn svg {
   width: 18px;
@@ -377,7 +377,7 @@ html[data-from-film='1'] .lp-enter {
   height: 20px;
   transition:
     opacity 0.2s ease,
-    scale 0.25s cubic-bezier(0.2, 0.8, 0.2, 1);
+    scale 0.25s var(--ease-out);
 }
 .film-osd__btn--main .film-osd__play,
 .film-osd__btn--main[data-paused] .film-osd__pause {
@@ -461,7 +461,7 @@ html[data-film-idle]:not([data-embed="tv"]) * {
   background: linear-gradient(90deg, transparent, rgba(176, 226, 255, 0.9) 22%, #fff 50%, rgba(176, 226, 255, 0.9) 78%, transparent);
   box-shadow: 0 0 36px 6px rgba(150, 218, 255, 0.6), 0 0 120px 28px rgba(120, 200, 255, 0.3);
 }
-.lp-tx--on .lp-tx-slash { animation: lptx-slash 720ms cubic-bezier(0.4, 0, 0.2, 1) forwards; }
+.lp-tx--on .lp-tx-slash { animation: lptx-slash 720ms var(--ease-standard) forwards; }
 .lp-tx-noise {
   position: absolute; inset: 0; opacity: 0; mix-blend-mode: overlay;
   background: repeating-linear-gradient(0deg, rgba(0, 0, 0, 0) 0 2px, rgba(255, 255, 255, 0.05) 3px);
@@ -520,7 +520,7 @@ html[data-film-idle]:not([data-embed="tv"]) * {
   transform-origin: center;
   background: linear-gradient(90deg, transparent 0%, rgba(176, 226, 255, 0.85) 22%, #ffffff 50%, rgba(176, 226, 255, 0.85) 78%, transparent 100%);
   box-shadow: 0 0 36px 6px rgba(150, 218, 255, 0.65), 0 0 120px 28px rgba(120, 200, 255, 0.3);
-  animation: ftx-slash 560ms cubic-bezier(0.4, 0, 0.2, 1) forwards;
+  animation: ftx-slash 560ms var(--ease-standard) forwards;
 }
 .film-tx-bloom {
   position: absolute;
@@ -563,8 +563,8 @@ html[data-film-idle]:not([data-embed="tv"]) * {
 
 /* 연결/해결/크로스도메인(s8·s9·s10): 봉합 — 따뜻한 좌 + 차가운 우가 중앙에서 만나 빛 봉합선 */
 .film-tx--weave .ftx-wl, .film-tx--weave .ftx-wr { position: absolute; top: 0; bottom: 0; width: 56%; opacity: 0; }
-.film-tx--weave .ftx-wl { left: 0; transform: translateX(-100%); background: linear-gradient(90deg, transparent 0%, rgba(217, 138, 61, 0.12) 55%, rgba(255, 214, 150, 0.85) 100%); animation: ftxw-l 640ms cubic-bezier(0.4, 0, 0.2, 1) forwards; }
-.film-tx--weave .ftx-wr { right: 0; transform: translateX(100%); background: linear-gradient(270deg, transparent 0%, rgba(74, 179, 204, 0.12) 55%, rgba(160, 235, 255, 0.85) 100%); animation: ftxw-r 640ms cubic-bezier(0.4, 0, 0.2, 1) forwards; }
+.film-tx--weave .ftx-wl { left: 0; transform: translateX(-100%); background: linear-gradient(90deg, transparent 0%, rgba(217, 138, 61, 0.12) 55%, rgba(255, 214, 150, 0.85) 100%); animation: ftxw-l 640ms var(--ease-standard) forwards; }
+.film-tx--weave .ftx-wr { right: 0; transform: translateX(100%); background: linear-gradient(270deg, transparent 0%, rgba(74, 179, 204, 0.12) 55%, rgba(160, 235, 255, 0.85) 100%); animation: ftxw-r 640ms var(--ease-standard) forwards; }
 @keyframes ftxw-l { 0% { transform: translateX(-100%); opacity: 0; } 14% { opacity: 1; } 50% { transform: translateX(0); opacity: 1; } 72% { opacity: 0.5; } 100% { transform: translateX(8%); opacity: 0; } }
 @keyframes ftxw-r { 0% { transform: translateX(100%); opacity: 0; } 14% { opacity: 1; } 50% { transform: translateX(0); opacity: 1; } 72% { opacity: 0.5; } 100% { transform: translateX(-8%); opacity: 0; } }
 .film-tx--weave .ftx-merge { position: absolute; left: 50%; top: 0; bottom: 0; width: 3px; transform: translateX(-50%) scaleY(0); background: #fff; box-shadow: 0 0 60px 16px rgba(190, 235, 255, 0.7), 0 0 18px 4px rgba(255, 255, 255, 0.9); opacity: 0; animation: ftxw-merge 640ms ease forwards; }
@@ -597,7 +597,7 @@ html[data-film-idle]:not([data-embed="tv"]) * {
   align-items: center;
   gap: 14px;
   transform: translate(-50%, -50%);
-  animation: film-sound-intro-in 700ms cubic-bezier(.2,.7,.2,1) both;
+  animation: film-sound-intro-in 700ms var(--ease-out) both;
 }
 .film-sound-intro__btn {
   position: relative;

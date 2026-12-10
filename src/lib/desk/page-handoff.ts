@@ -1,6 +1,8 @@
 // 작업실 → 페이지로 넘어가는 이음매. 작업실의 마지막 화면(또는 덮개)을 body 에 얹어 둔 채 길을 바꾸고,
 // 새 페이지가 그 밑에서 다 그려지면(글꼴까지) 얹은 것을 천천히 걷는다 — 단색 화면이 번쩍 끼지 않는다.
 
+import { DUR, EASE } from '@/lib/motion'
+
 const ID = 'desk-handoff'
 /** 'shot' = 작업실 화면 그대로(물건이 같은 자리에 있다) · 'veil' = 덮개 색 */
 export type HandoffKind = 'shot' | 'veil'
@@ -37,8 +39,8 @@ export function releaseHandoff(): HandoffKind | null {
       requestAnimationFrame(() => {
         const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches
         const anim = el.animate([{ opacity: 1 }, { opacity: 0 }], {
-          duration: reduced ? 160 : kind === 'shot' ? 560 : 420,
-          easing: 'cubic-bezier(0.4, 0, 0.2, 1)',
+          duration: reduced ? 160 : kind === 'shot' ? DUR.page : DUR.slow,
+          easing: EASE.standard,
           fill: 'forwards',
         })
         anim.finished.then(

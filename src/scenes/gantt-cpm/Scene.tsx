@@ -10,7 +10,7 @@ import { GanttView } from './view'
 /* ════════════════════════════════════════════════════════════════
    SCENE · 프로젝트 타임라인 — 벽에 걸린 인쇄물 한 장.
    회사 칸 · 프로젝트 이름 · 연도 축 위 막대 · 오늘 선. gantt = career CANON(data.ts).
-   막대를 누르면 조용한 상세 카드 하나(역할 · 기간 · 지표 1–2 · 문서/장면 링크).
+   줄에 마우스를 올리면(누르면 고정) 조용한 상세 카드 하나(역할 · 기간 · 지표 1–2 · 문서/장면 링크).
    ════════════════════════════════════════════════════════════════ */
 
 export default function Scene({ onReady, locale = 'ko' }: SceneProps) {
@@ -20,6 +20,21 @@ export default function Scene({ onReady, locale = 'ko' }: SceneProps) {
   const [selected, setSelected] = useState<string | null>(null)
   const [viaKeyboard, setViaKeyboard] = useState(false)
   const [drawerSlug, setDrawerSlug] = useState<string | null>(null)
+  // 마우스를 올린 줄 — 누른 줄(selected)보다 앞선다. 잠깐 스치는 것엔 열지 않고(의도 지연), 카드로 옮겨 가는 동안엔 닫지 않는다(유예)
+  const [hovered, setHovered] = useState<string | null>(null)
+  const hoverTimer = useRef(0)
+  const HOVER_OPEN_MS = 90
+  const HOVER_CLOSE_MS = 180
+  const hoverRow = (id: string | null) => {
+    window.clearTimeout(hoverTimer.current)
+    if (id) hoverTimer.current = window.setTimeout(() => setHovered(id), hovered ? 0 : HOVER_OPEN_MS)
+    else hoverTimer.current = window.setTimeout(() => setHovered(null), HOVER_CLOSE_MS)
+  }
+  const hoverCard = (on: boolean) => {
+    window.clearTimeout(hoverTimer.current)
+    if (!on) hoverTimer.current = window.setTimeout(() => setHovered(null), HOVER_CLOSE_MS)
+  }
+  useEffect(() => () => window.clearTimeout(hoverTimer.current), [])
   useSceneReady(onReady)
 
   // 차트 폭 · 남은 높이 — 호스트(스테이지) 높이에서 머리글을 뺀 만큼. 1280×720 포스터 화면에 스크롤 없이 들어가게.
@@ -81,7 +96,9 @@ export default function Scene({ onReady, locale = 'ko' }: SceneProps) {
         plotRef={plotRef}
         width={box.w}
         availH={box.h}
-        selected={selected}
+        selected={hovered ?? selected}
+        onHoverRow={hoverRow}
+        onHoverCard={hoverCard}
         onSelect={(id, kbd) => {
           setViaKeyboard(kbd)
           setSelected((cur) => (cur === id ? null : id))
@@ -89,10 +106,11 @@ export default function Scene({ onReady, locale = 'ko' }: SceneProps) {
         onClose={close}
         onOpenDoc={(slug) => {
           setSelected(null)
+          setHovered(null)
           setDrawerSlug(slug)
         }}
       />
-      <ProjectDrawer project={drawerSlug ? projectBySlug(drawerSlug) ?? null : null} onClose={() => setDrawerSlug(null)} />
+      <ProjectDrawer project={drawerSlug ? (projectBySlug(drawerSlug) ?? null) : null} onClose={() => setDrawerSlug(null)} />
     </>
   )
 }

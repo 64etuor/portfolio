@@ -1,6 +1,7 @@
 'use client'
 
 import { useEffect, useLayoutEffect, useRef, useState, type ReactNode } from 'react'
+import { bezier, easeInOutCubic, easeOutCubic, reducedMotion } from '@/lib/motion'
 import { flushSync } from 'react-dom'
 import { useLocale } from '@/components/LocaleProvider'
 import { constrain, curl, polygon, type Pt } from './pageCurl'
@@ -110,25 +111,8 @@ interface Drag {
   samples: { t: number; x: number }[]
 }
 
-const easeOut = (t: number) => 1 - (1 - t) ** 3
-const easeInOut = (t: number) => (t < 0.5 ? 4 * t ** 3 : 1 - (-2 * t + 2) ** 3 / 2)
-/** CSS cubic-bezier 와 같은 곡선(x 로 t 를 풀어 y) */
-const bezier = (x1: number, y1: number, x2: number, y2: number) => {
-  const f = (a: number, b: number, t: number) => 3 * a * t * (1 - t) ** 2 + 3 * b * t * t * (1 - t) + t ** 3
-  return (x: number) => {
-    let lo = 0
-    let hi = 1
-    for (let i = 0; i < 22; i++) {
-      const m = (lo + hi) / 2
-      if (f(x1, x2, m) < x) lo = m
-      else hi = m
-    }
-    return f(y1, y2, (lo + hi) / 2)
-  }
-}
 /** 손으로 넘기는 장 — 귀퉁이를 쥐고 망설임 없이 들어 올렸다가, 넘어가는 쪽으로 길게 흘러 내려앉는다 */
 const easeTurn = bezier(0.42, 0.04, 0.2, 1)
-const reducedMotion = () => matchMedia('(prefers-reduced-motion: reduce)').matches
 
 export function PaperPages({ children }: { children: ReactNode }) {
   const { locale } = useLocale()
@@ -371,7 +355,7 @@ export function PaperPages({ children }: { children: ReactNode }) {
       g.m = rest
       paint()
       settle()
-    } else tween(rest, 300, easeOut, 0, settle)
+    } else tween(rest, 300, easeOutCubic, 0, settle)
   }
   /** 끝까지 넘긴다 */
   const complete = (ms: number, ease: (t: number) => number, lift: number) => {
@@ -418,10 +402,10 @@ export function PaperPages({ children }: { children: ReactNode }) {
     const g: Grip = { dir: 1, c, m: { ...c } }
     grip.current = g
     const s = Math.min(96, Math.max(56, w * 0.09))
-    tween({ x: w - s * 0.9, y: c.y - s * 0.22 }, 560, easeInOut, 0, () => {
+    tween({ x: w - s * 0.9, y: c.y - s * 0.22 }, 560, easeInOutCubic, 0, () => {
       window.setTimeout(() => {
         if (grip.current !== g || hover.current || drag.current) return
-        tween(c, 460, easeInOut, 0, () => {
+        tween(c, 460, easeInOutCubic, 0, () => {
           if (grip.current !== g) return
           grip.current = null
           unpaint()
@@ -608,7 +592,7 @@ export function PaperPages({ children }: { children: ReactNode }) {
     const toward = dt > 0 ? (-(e.clientX - first.x) / dt) * g.dir : 0 // px/ms, 넘기는 쪽이 +
     const progress = ((g.c.x - g.m.x) * g.dir) / w
     if (e.type === 'pointerup' && (toward > 0.5 || (progress > 0.4 && toward > -0.3))) {
-      complete(Math.round(Math.min(620, Math.max(260, (1.6 - progress) * 420))), easeOut, 0)
+      complete(Math.round(Math.min(620, Math.max(260, (1.6 - progress) * 420))), easeOutCubic, 0)
     } else springBack()
   }
 
@@ -621,7 +605,7 @@ export function PaperPages({ children }: { children: ReactNode }) {
     const c = cornerOf(dir, e.currentTarget.dataset.pos !== 'top')
     let g = grip.current
     if (!g || g.dir !== dir || g.c.y !== c.y) g = grip.current = { dir, c, m: { ...c } }
-    tween(liftOf(g), 260, easeOut, 0, () => {})
+    tween(liftOf(g), 260, easeOutCubic, 0, () => {})
   }
   // 가장자리 띠 위에서는 마우스 높이의 가장자리가 들려 따라온다
   const hoverEdge = (e: React.PointerEvent) => {
@@ -642,7 +626,7 @@ export function PaperPages({ children }: { children: ReactNode }) {
       return tween(
         () => liftOf(g1),
         220,
-        easeOut,
+        easeOutCubic,
         0,
         () => {},
       )
@@ -661,7 +645,7 @@ export function PaperPages({ children }: { children: ReactNode }) {
     hover.current = 0
     const g = grip.current
     if (!g || drag.current || turning.current !== null) return
-    tween(g.c, 220, easeOut, 0, () => {
+    tween(g.c, 220, easeOutCubic, 0, () => {
       if (grip.current !== g) return
       grip.current = null
       unpaint()
@@ -690,7 +674,7 @@ export function PaperPages({ children }: { children: ReactNode }) {
     tween(
       () => liftOf(g, Math.min(72, Math.max(40, size().w * 0.07))),
       260,
-      easeOut,
+      easeOutCubic,
       0,
       () => {},
     )

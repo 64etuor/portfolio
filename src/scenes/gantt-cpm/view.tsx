@@ -2,9 +2,10 @@
 // (company column · project names · bars on a year axis · today), and one detail card.
 // Holds no state; Scene.tsx owns it.
 
-import { type CSSProperties, type KeyboardEvent, type MouseEvent, type RefObject } from 'react'
+import { type CSSProperties, type KeyboardEvent, type MouseEvent, type PointerEvent, type RefObject } from 'react'
 import type { Locale } from '@/i18n/content'
 import { SceneHost } from '../_host/SceneHost'
+import { DUR, usePresence } from '@/lib/motion'
 import s from './scene.module.css'
 import { careerStats, crisp, estW, fitLabel, fmtYM, groupRows, keyMetrics, layoutGroups, months, shortLabel, sideLabel, span, type GroupBox } from './draw'
 import { COLORS, rewindPath, T0, T1, TODAY, type Row } from './data'
@@ -58,13 +59,17 @@ export interface GanttViewProps {
   /** 측정된 차트 폭 · 남은 높이(0 이면 아직 측정 전) */
   width: number
   availH: number
+  /** 펼친 줄(누른 것 · 마우스를 올린 것) — 카드 · 강조 */
   selected: string | null
   onSelect: (id: string, viaKeyboard: boolean) => void
+  /** 마우스가 줄 · 카드에 들고 난다(손가락 · 펜은 누르기로만) */
+  onHoverRow: (id: string | null) => void
+  onHoverCard: (on: boolean) => void
   onClose: () => void
   onOpenDoc: (slug: string) => void
 }
 
-export function GanttView({ locale, rootRef, plotRef, width, availH, selected, onSelect, onClose, onOpenDoc }: GanttViewProps) {
+export function GanttView({ locale, rootRef, plotRef, width, availH, selected, onSelect, onHoverRow, onHoverCard, onClose, onOpenDoc }: GanttViewProps) {
   const c = COPY[locale]
   const L = GANTT_UI[locale]
   const { COMPANIES, PROJECTS, ROWS } = ganttData(locale)
@@ -114,6 +119,8 @@ export function GanttView({ locale, rootRef, plotRef, width, availH, selected, o
     'aria-expanded': selected === t.id,
     'aria-controls': selected === t.id ? CARD_ID : undefined,
     onClick: (e: MouseEvent) => onSelect(t.id, e.detail === 0),
+    onPointerEnter: (e: PointerEvent) => e.pointerType === 'mouse' && onHoverRow(t.id),
+    onPointerLeave: (e: PointerEvent) => e.pointerType === 'mouse' && onHoverRow(null),
     onKeyDown: (e: KeyboardEvent) => onRowKey(e, t.id),
   })
 
@@ -196,8 +203,10 @@ export function GanttView({ locale, rootRef, plotRef, width, availH, selected, o
   }
 
   // 카드: 고른 막대(회사면 재직 띠)를 가리지 않는 넉넉한 쪽에. 세로는 줄 높이에서 시작해 차트 바닥에 닿으면 위로 밀린다.
-  const selGroup = boxes.find((g) => g.group.co.id === selected)
-  const selSlot = boxes.flatMap((g) => g.slots).find((sl) => sl.row.id === selected)
+  // 카드는 닫힐 때도 잠깐 남아 사라진다(usePresence) — 줄 강조는 바로 따라간다
+  const { shown: cardId, state: cardState } = usePresence(selected, DUR.base)
+  const selGroup = boxes.find((g) => g.group.co.id === cardId)
+  const selSlot = boxes.flatMap((g) => g.slots).find((sl) => sl.row.id === cardId)
   const selRow = selGroup?.group.co ?? selSlot?.row
   const selTop = selGroup?.top ?? selSlot?.top ?? 0
   let cardLeft = 0
@@ -224,7 +233,7 @@ export function GanttView({ locale, rootRef, plotRef, width, availH, selected, o
         </header>
 
         <div className={s.plot} ref={plotRef}>
-          <svg className={[s.chart, selRow ? s.hasSel : ''].join(' ')} width={W} height={H} viewBox={`0 0 ${W} ${H}`} role="group" aria-label={c.chart}>
+          <svg className={[s.chart, selected ? s.hasSel : ''].join(' ')} width={W} height={H} viewBox={`0 0 ${W} ${H}`} role="group" aria-label={c.chart}>
             <g className={s.grid} aria-hidden>
               <rect className={s.future} x={today} y={AXIS_Y} width={Math.max(0, x1 - today)} height={H - AXIS_Y} />
               {years.map((y) => {
@@ -262,7 +271,10 @@ export function GanttView({ locale, rootRef, plotRef, width, availH, selected, o
                 <div
                   id={CARD_ID}
                   data-card
+                  data-state={cardState}
                   className={[s.card, compact ? s.sheet : ''].join(' ')}
+                  onPointerEnter={(e) => e.pointerType === 'mouse' && onHoverCard(true)}
+                  onPointerLeave={(e) => e.pointerType === 'mouse' && onHoverCard(false)}
                   role="group"
                   aria-label={shortLabel(selRow)}
                   style={{

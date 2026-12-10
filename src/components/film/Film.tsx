@@ -1,8 +1,8 @@
 'use client'
 
-import { useCallback, useEffect, useState, type CSSProperties } from 'react'
+import { useCallback, useEffect, useRef, useState, type CSSProperties } from 'react'
 import { useRouter } from 'next/navigation'
-import { exitTv, isInTv, postTvState, TV_CMD, type TvCommand } from '@/lib/tv-embed'
+import { exitTv, isInTv, postTvState, TV_BOOTED, TV_CMD, type TvCommand } from '@/lib/tv-embed'
 import { ACTS } from './acts'
 import { FILM_SCHEDULE, FILM_TOTAL_MS, firstShotOfAct } from './schedule'
 import { SceneSlot } from './SceneSlot'
@@ -81,6 +81,19 @@ export function Film() {
 
   // Master clock — the only source of truth for "what shot should be on screen".
   const { shotIdx, filmT, rewindToShot, source: clockSource } = useFilmClock({ paused, reduced, ended, ready, onFilmEnd })
+
+  // 홈의 컴퓨터 화면에서 넘어온 길(?from=N): 그 장면부터 이어 튼다 — 부팅은 화면 속에서 이미 봤다
+  useEffect(() => {
+    const from = Number(new URLSearchParams(window.location.search).get('from'))
+    if (Number.isInteger(from) && from > 0) rewindToShot(from)
+  }, [rewindToShot])
+  // 화면 속(TV)에서는 부팅이 끝나면 홈에 알린다 — 홈이 크게 보기로 파고든다(한 번만)
+  const bootPosted = useRef(false)
+  useEffect(() => {
+    if (shotIdx < 1 || bootPosted.current || !isInTv()) return
+    bootPosted.current = true
+    window.parent.postMessage({ type: TV_BOOTED }, window.location.origin)
+  }, [shotIdx])
 
   // Scene-synced sound cues + the background score, driven by the same master clock.
   useFilmSoundCues({ filmT, paused, ended, clock: clockSource })

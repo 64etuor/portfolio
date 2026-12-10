@@ -11,6 +11,10 @@ export type TvExitReason = 'film-end' | 'home'
 // 홈이 명령을 내려보내고(TV_CMD), 페이지는 제 상태를 올려보낸다(TV_STATE). 같은 출처끼리만 주고받는다.
 export const TV_CMD = 'pf:tv-cmd'
 export const TV_STATE = 'pf:tv-state'
+/** 필름 → 홈: 부팅 장면이 끝났다 — 홈은 화면 속에서 부팅까지만 보여 주고, 여기서 크게 보기로 파고든다 */
+export const TV_BOOTED = 'pf:tv-booted'
+/** 크게 보기로 넘어갈 때 필름이 이어 틀 장면(부팅 다음) */
+export const FILM_AFTER_BOOT = 1
 
 export type TvCommand =
   { type: typeof TV_CMD; cmd: 'toggle-pause' | 'rewind' } | { type: typeof TV_CMD; cmd: 'volume'; v: number } | { type: typeof TV_CMD; cmd: 'page'; step: 1 | -1 }

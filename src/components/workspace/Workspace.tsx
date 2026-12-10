@@ -5,7 +5,7 @@ import { useRouter } from 'next/navigation'
 import { SITE } from '@content/site'
 import { PROFILE } from '@content/index'
 import { useLocale } from '../LocaleProvider'
-import { TV_CMD, TV_MESSAGE, TV_PAGES, TV_STATE, type TvCommand, type TvExitReason, type TvPages, type TvState } from '@/lib/tv-embed'
+import { FILM_AFTER_BOOT, TV_BOOTED, TV_CMD, TV_MESSAGE, TV_PAGES, TV_STATE, type TvCommand, type TvExitReason, type TvPages, type TvState } from '@/lib/tv-embed'
 import type { DeckKeySpec, HoverTarget, PreviewLabels, WorkspaceEngine, ZoneId } from './engine'
 import type { KnobId } from './knobs'
 import type { PrintCopy } from '../home3d/draw'
@@ -157,6 +157,7 @@ export function Workspace() {
     deckCopy,
     setLocale,
     onKnob,
+    openFull,
   })
   useLayoutEffect(() => {
     latest.current = {
@@ -171,6 +172,7 @@ export function Workspace() {
       deckCopy,
       setLocale,
       onKnob,
+      openFull,
     }
   })
 
@@ -186,12 +188,12 @@ export function Workspace() {
   function back() {
     engineRef.current?.overview()
   }
-  function openFull() {
+  function openFull(override?: string) {
     const z = latest.current.zone
     const engine = engineRef.current
     if (!z || !engine || leavingRef.current) return
     leavingRef.current = true
-    const path = engine.framePath(z)
+    const path = override ?? engine.framePath(z)
     setVeil('in')
     Promise.race([engine.dive(z), new Promise((r) => window.setTimeout(r, DIVE_MS + 300))]).then(() => router.push(path))
   }
@@ -306,6 +308,10 @@ export function Workspace() {
       if (e.origin !== window.location.origin) return
       const data = e.data as { type?: string; reason?: TvExitReason } | TvState | null
       if (data?.type === TV_MESSAGE) engineRef.current?.overview()
+      // 필름의 부팅이 화면 속에서 끝났다 — 그대로 크게 보기로 파고들어 다음 장면부터 이어 튼다
+      else if (data?.type === TV_BOOTED) {
+        if (latest.current.zone === 'computer') latest.current.openFull(`/film?from=${FILM_AFTER_BOOT}`)
+      }
       else if (data?.type === TV_PAGES) {
         const p = data as TvPages
         setPages({ at: p.at, total: p.total })
@@ -530,7 +536,7 @@ export function Workspace() {
                 ))}
               </div>
             )}
-            <button type="button" className={styles.barBtn} onClick={openFull} tabIndex={zone ? 0 : -1}>
+            <button type="button" className={styles.barBtn} onClick={() => openFull()} tabIndex={zone ? 0 : -1}>
               {ko ? '크게 열기' : 'Open'}
               <svg viewBox="0 0 16 16" width="13" height="13" aria-hidden>
                 <path d="M6.5 3.5h6v6M12.5 3.5 4 12" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" />

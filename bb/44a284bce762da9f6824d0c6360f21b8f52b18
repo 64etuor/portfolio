@@ -1,0 +1,47 @@
+src/components/workspace/room/constants.ts
+  s_0c18dd2d544339::t_73302bc1887a5c 1-14
+src/components/workspace/room/kit.ts
+  s_0c18dd2d544339::t_73302bc1887a5c 1-130
+src/components/workspace/room/computer.ts
+  s_0c18dd2d544339::t_53e44e8cf7bf88 197-210
+  s_0c18dd2d544339::t_73302bc1887a5c 1-196,211-213
+src/components/workspace/room/index.ts
+  s_0c18dd2d544339::t_73302bc1887a5c 1-155
+src/components/workspace/room/clipboard.ts
+  s_0c18dd2d544339::t_73302bc1887a5c 1-45,57-59
+  s_0c18dd2d544339::t_53e44e8cf7bf88 46-56
+src/components/workspace/room/shelf.ts
+  s_0c18dd2d544339::t_73302bc1887a5c 1-2,4-151
+  s_0c18dd2d544339::t_3c72d4fe0d0f59 3
+src/components/workspace/room/wall.ts
+  s_0c18dd2d544339::t_3c72d4fe0d0f59 70,83,96
+  s_0c18dd2d544339::t_53e44e8cf7bf88 71-81,84-94
+  s_0c18dd2d544339::t_73302bc1887a5c 1-69,82,95,97
+src/components/workspace/room/props.ts
+  s_0c18dd2d544339::t_73302bc1887a5c 1-67
+src/components/workspace/room/lamp.ts
+  s_0c18dd2d544339::t_73302bc1887a5c 1-121
+src/components/workspace/room/paper.ts
+  s_0c18dd2d544339::t_73302bc1887a5c 1-247,261-262,268-280
+  s_0c18dd2d544339::t_53e44e8cf7bf88 248-260,263-267
+src/components/workspace/room/shell.ts
+  s_0c18dd2d544339::t_73302bc1887a5c 1-128
+src/components/workspace/room/window.ts
+  s_0c18dd2d544339::t_73302bc1887a5c 1-222
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.6.19",
+  "base_commit_sha": "bb44a284bce762da9f6824d0c6360f21b8f52b18",
+  "prompts": {},
+  "sessions": {
+    "s_0c18dd2d544339": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "231cf9c9-9cc7-4c16-9fd8-73ae938842f8",
+        "model": "claude-opus-5-5"
+      },
+      "human_author": "64etuor <64etuor@gmail.com>"
+    }
+  }
+}

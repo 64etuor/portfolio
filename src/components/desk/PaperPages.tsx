@@ -112,6 +112,22 @@ interface Drag {
 
 const easeOut = (t: number) => 1 - (1 - t) ** 3
 const easeInOut = (t: number) => (t < 0.5 ? 4 * t ** 3 : 1 - (-2 * t + 2) ** 3 / 2)
+/** CSS cubic-bezier 와 같은 곡선(x 로 t 를 풀어 y) */
+const bezier = (x1: number, y1: number, x2: number, y2: number) => {
+  const f = (a: number, b: number, t: number) => 3 * a * t * (1 - t) ** 2 + 3 * b * t * t * (1 - t) + t ** 3
+  return (x: number) => {
+    let lo = 0
+    let hi = 1
+    for (let i = 0; i < 22; i++) {
+      const m = (lo + hi) / 2
+      if (f(x1, x2, m) < x) lo = m
+      else hi = m
+    }
+    return f(y1, y2, (lo + hi) / 2)
+  }
+}
+/** 손으로 넘기는 장 — 귀퉁이를 쥐고 망설임 없이 들어 올렸다가, 넘어가는 쪽으로 길게 흘러 내려앉는다 */
+const easeTurn = bezier(0.42, 0.04, 0.2, 1)
 const reducedMotion = () => matchMedia('(prefers-reduced-motion: reduce)').matches
 
 export function PaperPages({ children }: { children: ReactNode }) {
@@ -224,10 +240,25 @@ export function PaperPages({ children }: { children: ReactNode }) {
       n.style.clipPath = ''
     }
   }
+  /** 뒷면에 비치는 글 — 지금 장을 한 벌 복제해 뒷면에 아주 옅게 깐다(뒤집힌 거울이라 실제 종이처럼 거꾸로 비친다) */
+  const ghostOf = useRef(-1)
+  const fillGhost = () => {
+    const fl = flap.current
+    const src = flow.current
+    const at0 = live.current.at
+    if (!fl || !src || ghostOf.current === at0) return
+    ghostOf.current = at0
+    const copy = src.cloneNode(true) as HTMLElement
+    copy.removeAttribute('tabindex')
+    copy.querySelectorAll('[id]').forEach((n) => n.removeAttribute('id'))
+    copy.className = 'paper-pages__ghost'
+    fl.replaceChildren(copy)
+  }
   const paint = () => {
     const el = host.current
     const g = grip.current
     if (!el || !g || !sheet.current || !flap.current || !flapShadow.current) return
+    fillGhost()
     const { w, h } = size()
     const k = curl(w, h, g.c, g.m)
     if (!k) return unpaint()
@@ -240,10 +271,12 @@ export function PaperPages({ children }: { children: ReactNode }) {
     const clip = polygon(k.flap)
     flap.current.style.transform = mirror
     flap.current.style.clipPath = clip
-    // 뒷면이 지금 장 위에 드리우는 그늘 — 블러 필터 대신 살짝 비낀 같은 모양(매 프레임 필터는 너무 비싸다)
-    const off = Math.min(6, 1 + k.depth * 0.03)
-    flapShadow.current.style.transform = `translate(${(off * 0.6).toFixed(1)}px, ${off.toFixed(1)}px) ${mirror}`
+    // 들린 장이 아래 장 위에 드리우는 부드러운 그늘 — 많이 들릴수록 멀리 · 옅게 번진다
+    const lift = Math.min(1, k.depth / (w * 0.5))
+    const off = 2 + 10 * Math.sin(Math.PI * Math.min(1, lift))
+    flapShadow.current.style.transform = `translate(${(off * 0.5).toFixed(1)}px, ${off.toFixed(1)}px) ${mirror}`
     flapShadow.current.style.clipPath = clip
+    flapShadow.current.style.opacity = (0.75 - 0.35 * lift).toFixed(3)
   }
 
   const stop = () => {
@@ -314,6 +347,7 @@ export function PaperPages({ children }: { children: ReactNode }) {
       setAt(to)
       setUnder(null)
     })
+    ghostOf.current = -1
     unpaint()
     // 넘긴 장은 맨 위부터 — 종이 윗변이 막대 아래로 오게
     const top = host.current?.closest('#main')?.getBoundingClientRect().top ?? 0
@@ -367,7 +401,7 @@ export function PaperPages({ children }: { children: ReactNode }) {
       grip.current = { dir, c, m: { ...c } }
     }
     beginTurn(n)
-    complete(760, easeInOut, size().h * 0.06)
+    complete(880, easeTurn, size().h * 0.1)
   }
   const goBy = (step: number) => {
     finishNow()

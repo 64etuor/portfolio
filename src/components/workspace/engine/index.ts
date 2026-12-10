@@ -78,6 +78,10 @@ export interface WorkspaceOptions {
   onDeck?: (id: string) => void
   /** 카메라가 영역에 다가가기 시작(arrived = false) · 다 섰을 때(true) · 둘러보기로 돌아옴(null) */
   onZone?: (zone: ZoneId | null, arrived: boolean) => void
+  /** 다가가면 그대로 크게 보기(페이지)로 이어지는 영역에 꽉 차게 섰다 — 종이(이력서). 받는 쪽이 페이지로 넘어간다 */
+  onFull?: (zone: ZoneId) => void
+  /** 전체 화면 페이지가 그 물건(종이)을 그릴 자리(px, 왼쪽 위 · 폭) — 카메라가 꼭 그 자리에 서서 이음매 없이 넘어간다 */
+  pageRect?: () => { x: number; y: number; w: number }
   /** 화면에서 비워 둘 자리(px) — 위 막대 · 아래 여백 · 왼쪽 글자 칸 */
   insets: () => { top: number; bottom: number; left: number; right: number; overviewLeft: number; overviewTop: number; overviewBottom: number }
 }
@@ -184,7 +188,13 @@ export async function createWorkspace(canvas: HTMLCanvasElement, cssHost: HTMLEl
   cam.start(lights.powerOn)
 
   const lamp = createLamp(ctx, lights)
-  const print = createPrint(ctx, cam, frames.arrive)
+  /** 종이는 서는 자리가 곧 전체 화면 — 화면을 꽉 덮도록 다가가 서면 페이지로 넘어간다 */
+  const arriveFull = (z: ZoneId) => {
+    if (ctx.zone !== z) return
+    frames.arrive(z)
+    opts.onFull?.(z)
+  }
+  const print = createPrint(ctx, cam, arriveFull)
   const tag = createTag(ctx)
 
   // ── 프레임 ─────────────────────────────────────────────────
@@ -297,6 +307,14 @@ export async function createWorkspace(canvas: HTMLCanvasElement, cssHost: HTMLEl
           cam.flyTo(print.watchPose, FLY_S.printWatch)
           return
         }
+      }
+      if (z === 'paper') {
+        cam.flyTo(
+          () => cam.pagePose(z),
+          FLY_S.focus,
+          () => arriveFull(z),
+        )
+        return
       }
       cam.flyTo(
         () => cam.zonePose(z),

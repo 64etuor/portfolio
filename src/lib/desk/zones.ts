@@ -27,8 +27,6 @@ export interface DeskZone {
   /** 이 물건에 속하는 길(앞부분 일치) — 페이지 위 막대 · 돌아가기가 이 표로 물건을 찾는다 */
   routes: readonly string[]
   label: LocalizedString
-  /** 방 안에서 부르는 이름 */
-  object: LocalizedString
   surface: SurfaceKind
   icon: ZoneIcon
   /** 켜진 유리 키 색 */
@@ -43,12 +41,11 @@ const at = (href: string) => {
 }
 
 export const DESK_ZONES: readonly DeskZone[] = [
-  { id: 'computer', ...at('/film'), routes: ['/film'], object: { ko: '책상 위 컴퓨터', en: 'The computer' }, surface: 'screen', icon: 'film', tone: '#e8714f' },
+  { id: 'computer', ...at('/film'), routes: ['/film'], surface: 'screen', icon: 'film', tone: '#e8714f' },
   {
     id: 'poster',
     ...at('/s/gantt-cpm'),
     routes: ['/s/gantt-cpm', '/projects'],
-    object: { ko: '벽의 간트 차트', en: 'Chart on the wall' },
     surface: 'poster',
     icon: 'gantt',
     tone: '#3d8bff',
@@ -58,19 +55,17 @@ export const DESK_ZONES: readonly DeskZone[] = [
     ...at('/scenes'),
     // 보드에 꽂힌 장면 한 장(/s/…) · 묶음(/c/…)도 보드에서 꺼낸 것이다
     routes: ['/scenes', '/s/', '/c/'],
-    object: { ko: '코르크 보드', en: 'Pinboard' },
     surface: 'cork',
     icon: 'scenes',
     tone: '#8a6cff',
   },
-  { id: 'clipboard', ...at('/skills'), routes: ['/skills'], object: { ko: '클립보드', en: 'Clipboard' }, surface: 'clipboard', icon: 'skills', tone: '#3fae63' },
+  { id: 'clipboard', ...at('/skills'), routes: ['/skills'], surface: 'clipboard', icon: 'skills', tone: '#3fae63' },
   // 프린터가 뽑는 건 한 장 이력서 — 전체 이력서(/resume)는 이미 뽑혀 프린터 옆에 쌓여 있다
   {
     id: 'paper',
     ...at('/resume'),
     href: '/resume/summary',
     routes: ['/resume'],
-    object: { ko: '프린터에서 나온 이력서', en: 'Résumé from the printer' },
     surface: 'paper',
     icon: 'resume',
     tone: '#f0a623',

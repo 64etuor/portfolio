@@ -169,12 +169,6 @@
   font: 500 20px/1 var(--font-display);
   color: var(--desk-ink);
 }
-.desk-bar__object {
-  overflow: hidden;
-  text-overflow: ellipsis;
-  font: 400 11px/1 var(--font-mono);
-  color: var(--desk-muted);
-}
 
 .desk-bar__right {
   display: flex;
@@ -252,11 +246,6 @@ html[data-theme='dark'] .desk-sunmoon__sun {
   border-radius: 999px;
 }
 
-@media (max-width: 1023px) {
-  .desk-bar__object {
-    display: none;
-  }
-}
 @media (max-width: 759px) {
   .desk-bar {
     gap: 10px;
@@ -537,10 +526,13 @@ html[data-theme='dark'] .paper-pages {
   position: absolute;
   inset: 0;
   pointer-events: none;
+  /* 접힌 자리 앞 — 종이가 원통처럼 말려 올라가며 빛을 받았다가 가장자리에서 그늘로 */
   background: linear-gradient(
     var(--curl-a),
-    transparent calc(var(--curl-f) - min(var(--curl-d) * 0.6, 72px)),
-    color-mix(in srgb, var(--curl-shadow) 40%, transparent) var(--curl-f),
+    transparent calc(var(--curl-f) - min(var(--curl-d) * 0.55, 80px)),
+    rgba(255, 255, 255, 0.07) calc(var(--curl-f) - min(var(--curl-d) * 0.22, 30px)),
+    color-mix(in srgb, var(--curl-shadow) 28%, transparent) calc(var(--curl-f) - 2px),
+    color-mix(in srgb, var(--curl-shadow) 45%, transparent) var(--curl-f),
     transparent var(--curl-f)
   );
 }
@@ -548,7 +540,9 @@ html[data-theme='dark'] .paper-pages {
   position: absolute;
   inset: 0;
   transform-origin: 0 0;
-  background: color-mix(in srgb, var(--curl-shadow) 55%, transparent);
+  background: color-mix(in srgb, var(--curl-shadow) 45%, transparent);
+  /* 단단한 복제 그림자가 아니라 번진 그늘 — 크기가 고정이라 한 번만 래스터된다 */
+  filter: blur(7px);
 }
 /* 뒷면 — 같은 종이, 조금 어둡게. 접힌 줄은 그늘 → 둥글게 휜 자리의 빛 → 평평한 끝 */
 .paper-pages__flap {
@@ -556,18 +550,32 @@ html[data-theme='dark'] .paper-pages {
   inset: 0;
   transform-origin: 0 0;
   will-change: transform, clip-path;
+  /* 접힌 자리는 날카로운 주름이 아니라 말린 원통의 등 — 살짝 어두운 둘레 → 빛을 받는 둥근 면 → 평평한 뒷면 */
   background:
     linear-gradient(
       var(--curl-a),
       transparent var(--curl-f),
-      rgba(0, 0, 0, 0.2) var(--curl-f),
-      rgba(255, 255, 255, 0.16) calc(var(--curl-f) + var(--curl-d) * 0.22),
-      rgba(255, 255, 255, 0) calc(var(--curl-f) + var(--curl-d) * 0.62),
-      rgba(0, 0, 0, 0.06) calc(var(--curl-f) + var(--curl-d))
+      rgba(0, 0, 0, 0.1) var(--curl-f),
+      rgba(255, 255, 255, 0.22) calc(var(--curl-f) + min(var(--curl-d) * 0.14, 26px)),
+      rgba(255, 255, 255, 0.05) calc(var(--curl-f) + min(var(--curl-d) * 0.42, 80px)),
+      rgba(0, 0, 0, 0.05) calc(var(--curl-f) + var(--curl-d))
     ),
     var(--desk-tex-paper) 0 0 / 768px 768px repeat,
     color-mix(in oklab, var(--desk-paper) 91%, #000);
   background-blend-mode: normal, var(--desk-paper-blend), normal;
+}
+/* 뒷면에 거꾸로 비치는 글 — 아주 옅게, 종이 결에 먹힌 듯 */
+.paper-pages__ghost {
+  position: absolute;
+  inset: 0 0 auto 0;
+  opacity: 0.075;
+  filter: blur(0.4px);
+  pointer-events: none;
+  mix-blend-mode: multiply;
+}
+html[data-theme='dark'] .paper-pages__ghost {
+  opacity: 0.06;
+  mix-blend-mode: screen;
 }
 html[data-theme='dark'] .paper-pages__flap {
   background-color: color-mix(in oklab, var(--desk-paper) 82%, #000);

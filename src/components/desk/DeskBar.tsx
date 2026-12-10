@@ -45,7 +45,6 @@ export function DeskBar({ zone, pathname }: { zone: DeskZone; pathname: string }
       <p className="desk-bar__where" style={{ ['--zone-tone' as string]: zone.tone }}>
         <span className="desk-bar__index">{zone.index}</span>
         <span className="desk-bar__title">{t(zone.label)}</span>
-        <span className="desk-bar__object">{t(zone.object)}</span>
       </p>
 
       <div className="desk-bar__right">
@@ -59,7 +58,7 @@ export function DeskBar({ zone, pathname }: { zone: DeskZone; pathname: string }
                 className="desk-switch__item"
                 aria-current={current ? 'page' : undefined}
                 aria-label={t(z.label)}
-                title={`${t(z.label)} — ${t(z.object)}`}
+                title={t(z.label)}
                 style={{ ['--zone-tone' as string]: z.tone }}
               >
                 <ZoneGlyph icon={z.icon} />

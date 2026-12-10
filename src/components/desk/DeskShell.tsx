@@ -46,8 +46,14 @@ export function DeskShell({ children }: { children: ReactNode }) {
     if (document.documentElement.dataset.embed === 'tv') return
     const anim = el.animate(
       immersive
-        ? [{ opacity: 0, transform: 'scale(0.985)' }, { opacity: 1, transform: 'none' }]
-        : [{ opacity: 0, transform: 'translateY(22px) scale(0.99)' }, { opacity: 1, transform: 'none' }],
+        ? [
+            { opacity: 0, transform: 'scale(0.985)' },
+            { opacity: 1, transform: 'none' },
+          ]
+        : [
+            { opacity: 0, transform: 'translateY(22px) scale(0.99)' },
+            { opacity: 1, transform: 'none' },
+          ],
       { duration: immersive ? 520 : 640, easing: 'cubic-bezier(0.2, 0.8, 0.2, 1)' },
     )
     return () => anim.cancel()

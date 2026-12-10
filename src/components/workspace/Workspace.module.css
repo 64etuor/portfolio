@@ -139,11 +139,6 @@
     500 clamp(19px, 1.5vw, 23px) / 1.15 'Playfair Display',
     var(--font-serif, serif);
 }
-.menuWhere {
-  font: 400 11px/1.4 var(--font-mono);
-  letter-spacing: 0.04em;
-  color: var(--ws-muted);
-}
 .menuItem:hover,
 .menuItem:focus-visible,
 .menuItem[data-hover='1'] {
@@ -236,10 +231,6 @@
 .barIndex {
   font: 500 11px/1 var(--font-mono);
   letter-spacing: 0.12em;
-  color: var(--ws-muted);
-}
-.barWhere {
-  font: 400 11px/1 var(--font-mono);
   color: var(--ws-muted);
 }
 .barRight {
@@ -453,9 +444,6 @@
   .menuItem[data-hover='1'] {
     padding-left: 16px;
   }
-  .menuWhere {
-    display: none;
-  }
   .menuLabel {
     font-size: 17px;
   }
@@ -470,7 +458,6 @@
     height: 60px;
     gap: 10px;
   }
-  .barWhere,
   .hint {
     display: none;
   }

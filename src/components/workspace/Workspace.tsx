@@ -85,7 +85,6 @@ export function Workspace() {
     zone: z.id,
     label: t(z.label),
     index: z.index,
-    object: t(z.object),
     icon: z.icon,
     tone: z.tone,
   }))
@@ -160,6 +159,7 @@ export function Workspace() {
     setLocale,
     onKnob,
     openFull,
+    enterFull,
     openPage,
   })
   useLayoutEffect(() => {
@@ -176,6 +176,7 @@ export function Workspace() {
       setLocale,
       onKnob,
       openFull,
+      enterFull,
       openPage,
     }
   })
@@ -191,6 +192,14 @@ export function Workspace() {
   }
   function back() {
     engineRef.current?.overview()
+  }
+  /** 이미 화면을 꽉 덮은 채 섰다(종이) — 다시 파고들 것 없이 덮개만 내리고 페이지로 */
+  function enterFull(z: ZoneId) {
+    const engine = engineRef.current
+    if (!engine || leavingRef.current) return
+    leavingRef.current = true
+    setVeil('in')
+    window.setTimeout(() => router.push(engine.framePath(z)), 240)
   }
   function openFull(override?: string) {
     const z = latest.current.zone
@@ -265,6 +274,15 @@ export function Workspace() {
           },
           deck: { nav: cur.deckNav, util: cur.deckUtil, copy: cur.deckCopy },
           deckRects,
+          onFull: (z) => latest.current.enterFull(z),
+          // desk.css 의 종이(.desk-object) 자리와 같은 셈 — 폭 min(화면 − 2·여백, 1000), 위 막대 아래 여백
+          pageRect: () => {
+            const vw = window.innerWidth
+            if (vw < 760) return { x: 10, y: 64, w: vw - 20 }
+            const gutter = Math.min(40, Math.max(10, vw * 0.03))
+            const w = Math.min(vw - 2 * gutter, 1000)
+            return { x: (vw - w) / 2, y: 76 + Math.min(18, Math.max(4, vw * 0.014)), w }
+          },
           onZone: (z, done) => {
             setZone(z)
             setArrived(done)
@@ -426,7 +444,6 @@ export function Workspace() {
                 >
                   <span className={styles.menuIndex}>{item.index}</span>
                   <span className={styles.menuLabel}>{item.label}</span>
-                  <span className={styles.menuWhere}>{item.object}</span>
                 </a>
               </li>
             ))}
@@ -435,7 +452,6 @@ export function Workspace() {
                 <a href={BLOG} target="_blank" rel="noreferrer" className={styles.menuItem} onFocus={() => setLit(null)}>
                   <span className={styles.menuIndex}>↗</span>
                   <span className={styles.menuLabel}>{t(SITE.footer.blog)}</span>
-                  <span className={styles.menuWhere}>{ko ? '책장' : 'Bookshelf'}</span>
                 </a>
               </li>
             )}
@@ -478,7 +494,6 @@ export function Workspace() {
             <p className={styles.barTitle}>
               <span className={styles.barIndex}>{active.index}</span>
               {active.label}
-              <span className={styles.barWhere}>{active.object}</span>
             </p>
           )}
           <div className={styles.barRight}>

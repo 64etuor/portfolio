@@ -39,10 +39,11 @@ export function createPrint(ctx: Ctx, cam: Cam, arrive: (z: ZoneId) => void) {
       // 종이가 더미에 얹히는 순간 화면을 꽉 채우며 도착한다(합쳐짐 · 줌이 한 움직임)
       if (k0 < PRINT_HOLD && room.printer.k >= PRINT_HOLD && ctx.zone === 'paper' && !ctx.arrived) {
         const left = (1 - PRINT_HOLD) * PRINT_S
+        // 전체 화면 페이지가 종이를 그릴 바로 그 자리로 — 얹히는 순간 페이지로 이음매 없이 이어진다
         cam.flyTo(
-          () => cam.zonePose('paper'),
+          () => cam.pagePose('paper'),
           left,
-          () => ctx.zone === 'paper' && arrive('paper'),
+          () => arrive('paper'),
           true,
         )
       }

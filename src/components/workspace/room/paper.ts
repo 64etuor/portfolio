@@ -241,20 +241,14 @@ export function buildPaper(kit: Kit, { beige, beigeDark }: { beige: THREE.MeshPh
     fullStack.add(sh)
     stackPick.push(sh)
   }
-  // 왼쪽 위 집게(바인더 클립)
-  const clipMat = std('#1c1d22', 0.35, 0.6)
-  const clipBody = mesh(new THREE.BoxGeometry(3.4, 0.5, 1.6), clipMat)
-  clipBody.position.set(-PW / 2 + 4, 0.55, -PH / 2 + 0.5)
-  fullStack.add(clipBody)
-  const wireMat = std('#c8c8c8', 0.25, 1)
-  for (const dx of [-1.1, 1.1]) {
-    const w = mesh(new THREE.TorusGeometry(0.9, 0.09, 6, 16, Math.PI), wireMat, false, false)
-    w.rotation.set(-0.5, 0, 0)
-    w.position.set(-PW / 2 + 4 + dx, 0.85, -PH / 2 + 0.1)
-    w.scale.set(0.5, 1, 1)
-    fullStack.add(w)
+  // 왼쪽 가장자리 스테이플 두 개 — 장은 왼쪽을 등으로 넘어가니, 묶는 것도 그 등에(위 집게는 넘길 때 어긋나 보인다)
+  // 맨 위(뽑힌 한 장)까지 꿰어 있어 그보다 살짝 위에 앉는다
+  const stapleMat = std('#b9bcc2', 0.28, 1)
+  for (const dz of [-PH * 0.3, PH * 0.3]) {
+    const st = mesh(new THREE.BoxGeometry(0.09, 0.05, 1.3), stapleMat, false, false)
+    st.position.set(-PW / 2 + 0.85, 0.05 + 4 * 0.06 + 0.42, dz)
+    fullStack.add(st)
   }
-  stackPick.push(clipBody)
   onDesk(fullStack, STACK.x, STACK.z, STACK.ry)
   for (const o of stackPick) o.userData.action = 'stack'
   const sBlob = blob(blobTex, PW + 8, PH + 8, 0.28)

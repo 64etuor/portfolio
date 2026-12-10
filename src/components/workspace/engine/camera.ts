@@ -123,6 +123,37 @@ export function createCamera(ctx: Ctx, frames: Frames, hasDrag: () => boolean) {
     return lookPose(eye, target, up)
   }
 
+  /**
+   * 페이지 자세 — 면을 정면으로, 넘어갈 페이지(전체 화면)가 그 물건을 그릴 바로 그 자리 · 크기에 맞춘다.
+   * 도착해 페이지로 바뀌어도 종이가 한 px 도 움직이지 않는다(위 · 옆이 화면 밖으로 넘쳐도 된다).
+   */
+  function pagePose(zone: ZoneId): Pose {
+    const { vw, vh } = ctx
+    if (zone === 'paper' && room.printer.k < 1) return room.printer.rest(() => pagePose(zone))
+    const r = opts.pageRect?.()
+    if (!r) return zonePose(zone, 1, true)
+    const s = room.surfaces[zone]
+    s.anchor.updateWorldMatrix(true, false)
+    const center = new THREE.Vector3().setFromMatrixPosition(s.anchor.matrixWorld)
+    const q = new THREE.Quaternion().setFromRotationMatrix(new THREE.Matrix4().extractRotation(s.anchor.matrixWorld))
+    const n = new THREE.Vector3(0, 0, 1).applyQuaternion(q)
+    const u = new THREE.Vector3(0, 1, 0).applyQuaternion(q)
+    const right = new THREE.Vector3(1, 0, 0).applyQuaternion(q)
+    const t = Math.tan(THREE.MathUtils.degToRad(FOV / 2))
+    // 종이 폭(세계) ↔ 화면 폭 r.w(px)
+    const d = (s.w / r.w) * (vh / (2 * t))
+    const wpp = (2 * d * t) / vh
+    const hpx = (r.w * s.h) / s.w
+    const dx = r.x + r.w / 2 - vw / 2
+    const dy = r.y + hpx / 2 - vh / 2
+    const eye = center
+      .clone()
+      .addScaledVector(n, d)
+      .addScaledVector(right, -dx * wpp)
+      .addScaledVector(u, dy * wpp)
+    return lookPose(eye, eye.clone().addScaledVector(n, -d), u)
+  }
+
   // ── 카메라 비행 ────────────────────────────────────────────
   const cur: Pose = { pos: new THREE.Vector3(), quat: new THREE.Quaternion() }
   let fly: { from: Pose; to: () => Pose; t: number; dur: number; arc: number; done?: () => void } | null = null
@@ -212,6 +243,7 @@ export function createCamera(ctx: Ctx, frames: Frames, hasDrag: () => boolean) {
     lookPose,
     overviewPose,
     zonePose,
+    pagePose,
     flyTo,
     resize,
     resizeDeck,

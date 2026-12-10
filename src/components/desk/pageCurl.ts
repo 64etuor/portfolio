@@ -35,12 +35,17 @@ const limit = (p: Pt, o: Pt, r: number): Pt => {
 /** 손끝을 종이가 실제로 갈 수 있는 자리로 — 등에 묶인 종이 · 귀퉁이 바깥으로는 접히지 않음 */
 export function constrain(m: Pt, c: Pt, w: number, h: number, dir: 1 | -1): Pt {
   const spineX = dir > 0 ? 0 : w
-  const near = { x: spineX, y: c.y }
-  const far = { x: spineX, y: h - c.y }
-  let p = { x: dir > 0 ? Math.min(m.x, c.x - 0.01) : Math.max(m.x, c.x + 0.01), y: c.y > 0 ? Math.min(m.y, c.y) : Math.max(m.y, c.y) }
-  p = limit(p, near, w)
-  p = limit(p, far, Math.hypot(w, h))
-  return limit(p, near, w)
+  const top = { x: spineX, y: 0 }
+  const bottom = { x: spineX, y: h }
+  // 귀퉁이를 잡았으면 그 귀퉁이 바깥(위·아래)으로는 안 간다 — 가장자리 중간을 잡았으면 위아래 모두 자유
+  const y = c.y >= h - 0.5 ? Math.min(m.y, c.y) : c.y <= 0.5 ? Math.max(m.y, c.y) : m.y
+  let p = { x: dir > 0 ? Math.min(m.x, c.x - 0.01) : Math.max(m.x, c.x + 0.01), y }
+  // 잡은 점은 등의 두 끝에서 처음 거리보다 멀어질 수 없다(종이가 등에서 찢어지지 않게)
+  const rTop = Math.hypot(c.x - spineX, c.y)
+  const rBottom = Math.hypot(c.x - spineX, h - c.y)
+  p = limit(p, top, rTop)
+  p = limit(p, bottom, rBottom)
+  return limit(p, top, rTop)
 }
 
 /** 반평면으로 다각형 자르기(Sutherland–Hodgman 한 번) — sign 쪽을 남긴다 */

@@ -189,10 +189,18 @@ export function PaperPages({ children }: { children: ReactNode }) {
     const { w, h } = size()
     return { x: dir > 0 ? w : 0, y: bottom ? h : 0 }
   }
-  /** 마우스를 귀퉁이에 대면 살짝 들리는 자리 */
-  const liftOf = (g: Grip): Pt => {
-    const s = Math.min(52, Math.max(30, size().w * 0.05))
-    return { x: g.c.x - g.dir * s, y: g.c.y - s * 0.82 }
+  const isCorner = (c: Pt) => c.y <= 0.5 || c.y >= size().h - 0.5
+  /** 가장자리 띠 · 손가락 밀기 — 그 높이의 가장자리를 쥔다 */
+  const edgeAt = (dir: Dir, clientY: number): Pt => {
+    const { w, h } = size()
+    const top = host.current?.getBoundingClientRect().top ?? 0
+    return { x: dir > 0 ? w : 0, y: Math.max(28, Math.min(h - 28, clientY - top)) }
+  }
+  /** 마우스를 대면 살짝 들리는 자리 — 귀퉁이는 모서리가, 가장자리는 그 높이의 띠가 들린다 */
+  const liftOf = (g: Grip, size0?: number): Pt => {
+    const s = size0 ?? Math.min(52, Math.max(30, size().w * 0.05))
+    if (!isCorner(g.c)) return { x: g.c.x - g.dir * s * 0.9, y: g.c.y - s * 0.04 }
+    return { x: g.c.x - g.dir * s, y: g.c.y + (g.c.y > 0 ? -1 : 1) * s * 0.82 }
   }
 
   const unpaint = () => {
@@ -241,7 +249,7 @@ export function PaperPages({ children }: { children: ReactNode }) {
     a.done()
   }
   /** 귀퉁이를 target 으로 옮긴다 — lift 는 가는 길에 종이가 들리는 높이 */
-  const tween = (target: Pt, ms: number, ease: (t: number) => number, lift: number, done: () => void) => {
+  const tween = (to: Pt | (() => Pt), ms: number, ease: (t: number) => number, lift: number, done: () => void) => {
     stop()
     const g = grip.current
     if (!g) return
@@ -252,6 +260,7 @@ export function PaperPages({ children }: { children: ReactNode }) {
       const t = Math.min(1, (now - t0) / ms)
       const e = ease(t)
       const { w, h } = size()
+      const target = typeof to === 'function' ? to() : to
       g.m = constrain({ x: from.x + (target.x - from.x) * e, y: from.y + (target.y - from.y) * e + up * lift * Math.sin(Math.PI * e) }, g.c, w, h, g.dir)
       paint()
       if (t < 1 && anim.current) anim.current.raf = requestAnimationFrame(step)
@@ -305,7 +314,7 @@ export function PaperPages({ children }: { children: ReactNode }) {
   const springBack = () => {
     const g = grip.current
     if (!g) return
-    const rest = hover.current === g.dir && g.c.y > 0 && !reducedMotion() ? liftOf(g) : g.c
+    const rest = hover.current === g.dir && !reducedMotion() ? liftOf(g) : g.c
     const settle = () => {
       turning.current = null
       flushSync(() => setUnder(null))
@@ -354,10 +363,40 @@ export function PaperPages({ children }: { children: ReactNode }) {
     finishNow()
     go(live.current.at + step)
   }
+  /** 처음 펼칠 때 한 번 — 보이는 자리의 오른쪽 가장자리를 살짝 들었다 놓아 넘길 수 있음을 알린다 */
+  const peek = () => {
+    const el = host.current
+    if (!el || grip.current || turning.current !== null || drag.current || live.current.at !== 0 || reducedMotion()) return
+    const { w, h } = size()
+    const visible = Math.min(h, innerHeight - el.getBoundingClientRect().top)
+    if (visible < 200) return
+    const c = { x: w, y: Math.max(80, Math.min(visible - 110, h - 80)) }
+    const g: Grip = { dir: 1, c, m: { ...c } }
+    grip.current = g
+    const s = Math.min(96, Math.max(56, w * 0.09))
+    tween({ x: w - s * 0.9, y: c.y - s * 0.22 }, 560, easeInOut, 0, () => {
+      window.setTimeout(() => {
+        if (grip.current !== g || hover.current || drag.current) return
+        tween(c, 460, easeInOut, 0, () => {
+          if (grip.current !== g) return
+          grip.current = null
+          unpaint()
+        })
+      }, 700)
+    })
+  }
   const goRef = useRef(goBy)
+  const peekRef = useRef(peek)
   useLayoutEffect(() => {
     goRef.current = goBy
+    peekRef.current = peek
   })
+  const turnableNow = paged && pages.length > 1
+  useEffect(() => {
+    if (!turnableNow) return
+    const t = window.setTimeout(() => peekRef.current(), 1200)
+    return () => window.clearTimeout(t)
+  }, [turnableNow])
 
   // ← → · PageUp/PageDown 으로 넘기기(글 입력 중이 아닐 때). PageUp/Down 은 장 끝에 닿았을 때만 — 그 전엔 스크롤
   useEffect(() => {
@@ -421,7 +460,8 @@ export function PaperPages({ children }: { children: ReactNode }) {
   const onPointerMove = (e: React.PointerEvent) => {
     const d = drag.current
     const el = host.current
-    if (!d || d.id !== e.pointerId || !el) return
+    if (!d) return hoverEdge(e)
+    if (d.id !== e.pointerId || !el) return
     const dx = e.clientX - d.x0
     const dy = e.clientY - d.y0
     d.samples.push({ t: e.timeStamp, x: e.clientX })
@@ -441,14 +481,15 @@ export function PaperPages({ children }: { children: ReactNode }) {
         el.setPointerCapture(e.pointerId)
       }
       const { h } = size()
-      const bottom = d.y0 - el.getBoundingClientRect().top > h / 2
-      // 살짝 들린 귀퉁이를 잡았으면 그 모양에서 이어 간다
-      if (!grip.current || grip.current.dir !== dir || !d.zone?.endsWith('corner')) {
-        const c = cornerOf(dir, bottom)
-        grip.current = { dir, c, m: { ...c } }
+      const corner = !!d.zone?.endsWith('corner')
+      // 살짝 들린 자리를 잡았으면 그 모양에서 이어 간다
+      let g0 = grip.current
+      if (!g0 || g0.dir !== dir || !d.zone || isCorner(g0.c) !== corner) {
+        const c = corner ? cornerOf(dir, d.y0 - el.getBoundingClientRect().top > h / 2) : edgeAt(dir, d.y0)
+        g0 = grip.current = { dir, c, m: { ...c } }
       }
       stop()
-      d.m0 = { ...grip.current.m }
+      d.m0 = { ...g0.m }
       d.live = true
       beginTurn(live.current.at + dir)
     }
@@ -469,8 +510,8 @@ export function PaperPages({ children }: { children: ReactNode }) {
     cancelAnimationFrame(frame.current)
     frame.current = 0
     if (!d.live) {
-      // 귀퉁이를 누르기만 했다 — 한 장 넘긴다
-      if (d.zone?.endsWith('corner') && e.type === 'pointerup') goBy(d.zone.startsWith('next') ? 1 : -1)
+      // 귀퉁이 · 가장자리를 누르기만 했다 — 한 장 넘긴다
+      if (d.zone && e.type === 'pointerup') goBy(d.zone.startsWith('next') ? 1 : -1)
       return
     }
     const g = grip.current
@@ -491,11 +532,32 @@ export function PaperPages({ children }: { children: ReactNode }) {
     const dir: Dir = e.currentTarget.dataset.zone === 'prev-corner' ? -1 : 1
     hover.current = dir
     if (drag.current || turning.current !== null || reducedMotion()) return
-    if (!grip.current || grip.current.dir !== dir) {
-      const c = cornerOf(dir)
-      grip.current = { dir, c, m: { ...c } }
+    const c = cornerOf(dir, e.currentTarget.dataset.pos !== 'top')
+    let g = grip.current
+    if (!g || g.dir !== dir || g.c.y !== c.y) g = grip.current = { dir, c, m: { ...c } }
+    tween(liftOf(g), 260, easeOut, 0, () => {})
+  }
+  // 가장자리 띠 위에서는 마우스 높이의 가장자리가 들려 따라온다
+  const hoverEdge = (e: React.PointerEvent) => {
+    if (e.pointerType !== 'mouse' || turning.current !== null || reducedMotion()) return
+    const zone = (e.target as HTMLElement).closest<HTMLElement>('[data-zone]')?.dataset.zone
+    if (!zone?.endsWith('edge')) return
+    const dir: Dir = zone.startsWith('next') ? 1 : -1
+    hover.current = dir
+    const c = edgeAt(dir, e.clientY)
+    const g = grip.current
+    if (!g || g.dir !== dir || isCorner(g.c)) {
+      const g1: Grip = (grip.current = { dir, c, m: { ...c } })
+      return tween(() => liftOf(g1), 220, easeOut, 0, () => {})
     }
-    tween(liftOf(grip.current), 260, easeOut, 0, () => {})
+    g.c = c
+    if (anim.current) return
+    g.m = liftOf(g)
+    if (!frame.current)
+      frame.current = requestAnimationFrame(() => {
+        frame.current = 0
+        paint()
+      })
   }
   const onCornerLeave = (e: React.PointerEvent) => {
     if (e.pointerType !== 'mouse') return
@@ -560,13 +622,15 @@ export function PaperPages({ children }: { children: ReactNode }) {
           {/* 잡는 자리 — 오른쪽은 다음 장, 왼쪽은 앞 장 */}
           {at < total - 1 && (
             <>
-              <div className="paper-pages__edge" data-zone="next-edge" data-side="right" aria-hidden />
+              <div className="paper-pages__edge" data-zone="next-edge" data-side="right" aria-hidden onPointerLeave={onCornerLeave} />
+              <div className="paper-pages__corner" data-zone="next-corner" data-side="right" data-pos="top" aria-hidden onPointerEnter={onCornerEnter} onPointerLeave={onCornerLeave} />
               <div className="paper-pages__corner" data-zone="next-corner" data-side="right" aria-hidden onPointerEnter={onCornerEnter} onPointerLeave={onCornerLeave} />
             </>
           )}
           {at > 0 && (
             <>
-              <div className="paper-pages__edge" data-zone="prev-edge" data-side="left" aria-hidden />
+              <div className="paper-pages__edge" data-zone="prev-edge" data-side="left" aria-hidden onPointerLeave={onCornerLeave} />
+              <div className="paper-pages__corner" data-zone="prev-corner" data-side="left" data-pos="top" aria-hidden onPointerEnter={onCornerEnter} onPointerLeave={onCornerLeave} />
               <div className="paper-pages__corner" data-zone="prev-corner" data-side="left" aria-hidden onPointerEnter={onCornerEnter} onPointerLeave={onCornerLeave} />
             </>
           )}

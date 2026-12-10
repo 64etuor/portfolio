@@ -38,6 +38,8 @@ export interface Surface {
   extras: THREE.Object3D[]
   /** 다가갔을 때 카메라가 비껴 서는 정도(0 = 정면) */
   tilt: number
+  /** 다가갔을 때 비껴 보는 각(라디안) — 가로(yaw, 세상 위축) · 내려다봄(pitch) */
+  view?: { yaw: number; pitch: number }
 }
 
 export interface Room {
@@ -108,10 +110,10 @@ const SCREEN_W = 22.4
 export const SCREEN_R_FRAC = SCREEN_R / SCREEN_W
 
 /** 둥근 사각형 꼴(가운데 원점). */
-function rounded(w: number, h: number, r: number) {
+function rounded(w: number, h: number, r: number, cx = 0, cy = 0) {
   const s = new THREE.Shape()
-  const x = -w / 2
-  const y = -h / 2
+  const x = cx - w / 2
+  const y = cy - h / 2
   s.moveTo(x + r, y)
   s.lineTo(x + w - r, y)
   s.absarc(x + w - r, y + r, r, -Math.PI / 2, 0, false)
@@ -122,6 +124,29 @@ function rounded(w: number, h: number, r: number) {
   s.lineTo(x, y + r)
   s.absarc(x + r, y + r, r, Math.PI, Math.PI * 1.5, false)
   return s
+}
+
+/** 두 둥근 사각형 테두리를 잇는 띠(경사진 우물 벽) — a 는 za, b 는 zb 깊이 */
+function loftRing(a: THREE.Shape, b: THREE.Shape, za: number, zb: number, n = 160) {
+  const pa = a.getSpacedPoints(n)
+  const pb = b.getSpacedPoints(n)
+  const pos: number[] = []
+  const uv: number[] = []
+  for (let i = 0; i <= n; i++) {
+    pos.push(pa[i % n].x, pa[i % n].y, za, pb[i % n].x, pb[i % n].y, zb)
+    uv.push(i / n, 0, i / n, 1)
+  }
+  const idx: number[] = []
+  for (let i = 0; i < n; i++) {
+    const o = i * 2
+    idx.push(o, o + 2, o + 1, o + 1, o + 2, o + 3)
+  }
+  const g = new THREE.BufferGeometry()
+  g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3))
+  g.setAttribute('uv', new THREE.Float32BufferAttribute(uv, 2))
+  g.setIndex(idx)
+  g.computeVertexNormals()
+  return g
 }
 
 /** 실제 페이지가 켜질 구멍 — 색 0 · 알파 0 을 그대로 쓴다(앞의 물건은 깊이로 정상적으로 가린다). */
@@ -304,8 +329,22 @@ export function buildRoom(): Room {
   const footH = 1.4
   // 앞 껍데기(얕고 각진 얼굴) + 뒤 케이스(살짝 작고 둥근) — 둘 사이에 가는 이음매 홈이 생긴다
   const FD = 9
-  const body = mesh(new RoundedBoxGeometry(CW, CH, FD, 6, 1.6), beige)
-  body.position.set(0, footH + CH / 2, CD / 2 - FD / 2)
+  // 화면 자리(앞판 구멍 · 우물)는 아래에서 잰다 — 앞판은 그 구멍이 뚫린 한 장의 판
+  const SW = SCREEN_W
+  const SH = 16.8
+  const scrY = footH + CH - 5 - SH / 2
+  const front = CD / 2
+  const faceY = footH + CH / 2
+  const HOLE_W = SW + 3.8
+  const HOLE_H = SH + 3.8
+  const BV = 0.9
+  const faceShape = rounded(CW - BV * 2, CH - BV * 2, 1.8)
+  faceShape.holes.push(rounded(HOLE_W, HOLE_H, 2.6, 0, scrY - faceY) as unknown as THREE.Path)
+  const body = mesh(
+    new THREE.ExtrudeGeometry(faceShape, { depth: FD - BV * 2, bevelEnabled: true, bevelThickness: BV, bevelSize: BV, bevelSegments: 4, curveSegments: 20 }),
+    beige,
+  )
+  body.position.set(0, faceY, front - FD + BV)
   computer.add(body)
   const rear = mesh(new RoundedBoxGeometry(CW - 1.1, CH - 1.3, CD - FD + 1, 6, 2.6), beige)
   rear.position.set(0, footH + (CH - 1.3) / 2 + 0.15, -FD / 2 + 0.5)
@@ -316,25 +355,18 @@ export function buildRoom(): Room {
   const foot = mesh(new RoundedBoxGeometry(CW - 5, footH + 0.4, CD - 7, 2, 0.5), beigeDark)
   foot.position.y = footH / 2
   computer.add(foot)
-  // 화면 둘레의 경사진 베젤(앞으로 솟은 테 — 화면이 케이스 속으로 들어가 보인다)
-  const SW = SCREEN_W
-  const SH = 16.8
-  const scrY = footH + CH - 3.6 - SH / 2
-  const front = CD / 2
-  // 모따기(bevelSize)는 구멍 안쪽으로도 자라므로 구멍을 그만큼 넓혀 둔다 — 화면 가장자리를 가리지 않게
-  const bezelShape = rounded(SW + 7.2, SH + 7.2, 2.8)
-  bezelShape.holes.push(rounded(SW + 0.6 + 3.2, SH + 0.6 + 3.2, 2.6) as unknown as THREE.Path)
-  const bezel = mesh(
-    new THREE.ExtrudeGeometry(bezelShape, { depth: 0.2, bevelEnabled: true, bevelThickness: 1.4, bevelSize: 1.6, bevelSegments: 4, curveSegments: 16 }),
-    beige,
-  )
-  bezel.position.set(0, scrY, front - 0.4)
+  // 화면 우물: 앞판 구멍 가장자리에서 안쪽으로 비스듬히 내려가 화면에 닿는 벽 — 브라운관이 케이스 속에 앉아 보인다
+  const RECESS = 1.8
+  const wellOuter = rounded(HOLE_W, HOLE_H, 2.6)
+  const wellInner = rounded(SW + 1.4, SH + 1.4, SCREEN_R + 0.7)
+  const bezel = mesh(loftRing(wellOuter, wellInner, 0, -RECESS), std('#d3cab7', 0.7, 0, { side: THREE.DoubleSide }), false, true)
+  bezel.position.set(0, scrY, front + 0.02)
   computer.add(bezel)
-  // 화면 우물 안쪽(어두운 입술)
-  const lipShape = rounded(SW + 1.2, SH + 1.2, 1.6)
+  // 화면 둘레의 어두운 입술(유리를 쥔 고무 테)
+  const lipShape = rounded(SW + 1.4, SH + 1.4, SCREEN_R + 0.7)
   lipShape.holes.push(rounded(SW, SH, SCREEN_R) as unknown as THREE.Path)
-  const lip = mesh(new THREE.ShapeGeometry(lipShape, 12), std('#0e0e0f', 0.7), false, false)
-  lip.position.set(0, scrY, front + 0.05)
+  const lip = mesh(new THREE.ShapeGeometry(lipShape, 12), std('#141312', 0.75), false, false)
+  lip.position.set(0, scrY, front - RECESS + 0.03)
   computer.add(lip)
   // 화면 유리 — 살짝 볼록한 브라운관
   const glassGeo = new THREE.PlaneGeometry(SW, SH, 24, 18)
@@ -361,7 +393,7 @@ export function buildRoom(): Room {
     transparent: true,
   })
   const screenAnchor = new THREE.Object3D()
-  screenAnchor.position.set(0, scrY, front + 0.12)
+  screenAnchor.position.set(0, scrY, front - RECESS + 0.1)
   computer.add(screenAnchor)
   const screenPreview = previewPlane(SW, SH, screenMat, glassGeo)
   screenAnchor.add(screenPreview)
@@ -394,8 +426,9 @@ export function buildRoom(): Room {
   computer.add(badge)
   // 옆면 통풍 홈 · 윗면 손잡이 홈
   for (let i = 0; i < 7; i++) {
-    const v = mesh(new THREE.BoxGeometry(0.5, 0.7, 12), std('#2a2824', 0.8), false, false)
-    v.position.set((CW - 1.1) / 2 + 0.05, footH + CH - 9 - i * 1.8, -4)
+    // 옆면에 파인 홈 — 판 밖으로 내밀지 않고 얕게 박힌다
+    const v = mesh(new RoundedBoxGeometry(0.4, 0.45, 9, 1, 0.18), std('#9d9482', 0.85), false, false)
+    v.position.set((CW - 1.1) / 2 - 0.14, footH + CH - 11 - i * 1.6, -3.5)
     computer.add(v)
   }
   const handle = mesh(new RoundedBoxGeometry(14, 0.6, 2.6, 2, 0.28), std('#2a2824', 0.8), false, false)
@@ -1316,6 +1349,8 @@ export function buildRoom(): Room {
       hole: screenHole,
       pickables: [body, rear, bezel, screenPreview, keyboard, mouse, ...knobs.pick],
       frameBelow: scrY - SH / 2 - (footH + 3.4),
+      // 살짝 오른쪽 위에서 — 옆면 · 베젤의 두께가 읽히게
+      view: { yaw: 0.3, pitch: 0.12 },
       extras: [],
       tilt: 0,
     },

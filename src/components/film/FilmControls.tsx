@@ -46,7 +46,7 @@ function toggleSound() {
  * cues and the score are played by useFilmSoundCues off the master clock (cue sheet: soundCues.ts).
  */
 export function FilmControls({ paused, onRewind, onTogglePause, onSkip, beat, filmT = Infinity }: FilmControlsProps) {
-  const { t, locale, setLocale } = useLocale()
+  const { t } = useLocale()
   const sound = useSyncExternalStore(sfx.subscribe, sfx.getState, serverState)
 
   const ended = beat?.ended ?? false
@@ -110,6 +110,14 @@ export function FilmControls({ paused, onRewind, onTogglePause, onSkip, beat, fi
       {/* 조작판(오른쪽 아래) — 작업실 컴퓨터 턱과 같은 말: 되감기 · 재생은 누르는 키(재생 키는 도는 동안 눌린 채
           걸려 윗머리 등이 켜진다), 소리는 돌리는 다이얼, 옆엔 상태 등. 언어는 작은 키 두 개. */}
       <div data-tv-hide className="film-deck" role="group" aria-label={t(FILM_DECK_LABEL)}>
+        {/* 작업실로 — 화면 위엔 아무 단추도 두지 않는다. 같은 판의 맨 왼쪽 키 */}
+        <div className="film-deck__well">
+          <button type="button" onClick={onSkip} aria-label={t(SITE.film.skip)} className="film-key" data-label="DESK">
+            <svg viewBox="0 0 20 12" aria-hidden>
+              <path d="M7.5 1.5 2.5 6l5 4.5M3 6h14.5" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" />
+            </svg>
+          </button>
+        </div>
         <div className="film-deck__well">
           <button type="button" onClick={onRewind} aria-label={t(SITE.film.previous)} className="film-key" data-label="REW">
             <svg viewBox="0 0 20 12" aria-hidden>
@@ -145,22 +153,6 @@ export function FilmControls({ paused, onRewind, onTogglePause, onSkip, beat, fi
           <span className="film-dial__cap" aria-hidden />
         </button>
         <span className="film-deck__led" data-state={ended ? 'off' : paused ? 'pause' : 'on'} aria-hidden />
-        {/* 언어(KO/EN) — /film 에는 사이트 막대가 없으므로 필름이 제 스위치를 갖는다. 도중에 바꿔도 안전하다
-            (시간은 언어와 무관한 주 시계가 쥐고, 장면은 글자만 다시 그린다). */}
-        <div className="film-deck__lang" role="group" aria-label={t(SITE.locale.label)}>
-          {(['ko', 'en'] as const).map((option) => (
-            <button
-              key={option}
-              type="button"
-              onClick={() => setLocale(option)}
-              aria-pressed={locale === option}
-              aria-label={`${option.toUpperCase()} — ${option === 'ko' ? t(SITE.locale.korean) : t(SITE.locale.english)}`}
-              className="film-key film-key--small"
-            >
-              {option.toUpperCase()}
-            </button>
-          ))}
-        </div>
       </div>
 
       {/* Boot-screen sound intro: a large, centred sound control that — shortly before the
@@ -169,15 +161,6 @@ export function FilmControls({ paused, onRewind, onTogglePause, onSkip, beat, fi
         <SoundIntro filmT={filmT} sound={sound} targetRef={soundBtnRef} onToggle={toggleSound} />
       )}
 
-      {/* 작업실로 바로 돌아가기(왼쪽 위 — 다른 페이지의 「← 작업실」과 같은 자리) */}
-      <button
-        data-tv-hide
-        onClick={onSkip}
-        className="film-skip"
-        style={{ position: 'absolute', top: 'max(16px, env(safe-area-inset-top))', left: 'max(16px, env(safe-area-inset-left))', zIndex: 50 }}
-      >
-        {t(SITE.film.skip)}
-      </button>
     </>
   )
 }

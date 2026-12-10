@@ -518,14 +518,31 @@ export async function createWorkspace(canvas: HTMLCanvasElement, cssHost: HTMLEl
   }
 
   /** 영역: 면을 정면으로, 위 막대 · 여백을 뺀 자리에 꼭 맞게. */
-  function zonePose(zone: ZoneId, scale = 1): Pose {
+  /**
+   * 영역 앞 자세. `cover` = 크게 보기로 파고드는 끝 — 정면에서 면이 화면을 꽉 덮는 거리(위 막대 · 여백 무시).
+   * 면에 `view`(비낀 각)가 있으면 그만큼 옆 · 위에서 본다 — 정면으로 붙으면 겹겹의 판이 납작해 보이므로.
+   */
+  function zonePose(zone: ZoneId, scale = 1, cover = false): Pose {
     // 이력서는 프린터에서 나오는 중일 수 있다 — 다가갈 자리는 종이가 앉을 자리
-    if (zone === 'paper' && room.printer.k < 1) return room.printer.rest(() => zonePose(zone, scale))
+    if (zone === 'paper' && room.printer.k < 1) return room.printer.rest(() => zonePose(zone, scale, cover))
     const s = room.surfaces[zone]
-    const ins = opts.insets()
     s.anchor.updateWorldMatrix(true, false)
     const center = new THREE.Vector3().setFromMatrixPosition(s.anchor.matrixWorld)
     const q = new THREE.Quaternion().setFromRotationMatrix(new THREE.Matrix4().extractRotation(s.anchor.matrixWorld))
+    const t0 = Math.tan(THREE.MathUtils.degToRad(FOV / 2))
+    if (cover) {
+      const n = new THREE.Vector3(0, 0, 1).applyQuaternion(q)
+      const u = new THREE.Vector3(0, 1, 0).applyQuaternion(q)
+      const d = Math.min(s.h / 2 / t0, s.w / 2 / (t0 * (vw / vh))) * 0.97
+      const eye = center.clone().addScaledVector(n, d)
+      return lookPose(eye, center, u)
+    }
+    if (s.view) {
+      // 비낀 각: 면의 위축(세상 위)으로 돌고, 면의 오른축으로 내려다본다
+      const r0 = new THREE.Vector3(1, 0, 0).applyQuaternion(q)
+      q.premultiply(new THREE.Quaternion().setFromAxisAngle(r0, -s.view.pitch)).premultiply(new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(0, 1, 0), s.view.yaw))
+    }
+    const ins = opts.insets()
     const normal = new THREE.Vector3(0, 0, 1).applyQuaternion(q)
     const up = new THREE.Vector3(0, 1, 0).applyQuaternion(q)
     const t = Math.tan(THREE.MathUtils.degToRad(FOV / 2))
@@ -536,7 +553,7 @@ export async function createWorkspace(canvas: HTMLCanvasElement, cssHost: HTMLEl
     center.addScaledVector(up, -below / 2)
     const dH = (s.h + below) / 2 / t / (availH / vh)
     const dW = s.w / 2 / (t * (vw / vh)) / (availW / vw)
-    const d = Math.max(dH, dW) * scale
+    const d = Math.max(dH, dW) * scale * (s.view ? 1.2 : 1)
     const wpp = (2 * d * t) / vh
     const right = new THREE.Vector3(1, 0, 0).applyQuaternion(q)
     // 비운 자리의 가운데에 오도록 카메라를 비낀다(위 막대가 있으면 화면이 조금 아래로)
@@ -1218,8 +1235,9 @@ export async function createWorkspace(canvas: HTMLCanvasElement, cssHost: HTMLEl
       return opts.src[z]
     },
     dive(z) {
+      // 크게 보기로: 비낀 각에서 정면으로 돌아서며 면이 화면을 꽉 덮을 때까지 다가간다(끝에서 검게 덮여 페이지로 이어진다)
       return new Promise<void>((resolve) => {
-        flyTo(() => zonePose(z, 0.45), 0.55, resolve)
+        flyTo(() => zonePose(z, 1, true), 0.85, resolve)
       })
     },
     dispose() {

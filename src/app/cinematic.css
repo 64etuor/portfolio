@@ -290,30 +290,13 @@ html[data-from-film='1'] .lp-enter {
   animation-play-state: paused !important;
 }
 
-.film-skip {
-  color: #fff;
-  background: rgba(0, 0, 0, 0.45);
-  border: 1px solid rgba(255, 255, 255, 0.3);
-  border-radius: 999px;
-  padding: 6px 14px;
-  font-size: var(--fs-sm);
-  font-family: var(--font-mono);
-  letter-spacing: 0.02em;
-  cursor: pointer;
-  transition: border-color 160ms ease, background 160ms ease, color 160ms ease, box-shadow 160ms ease;
-}
-.film-skip:hover {
-  border-color: color-mix(in srgb, var(--accent) 60%, transparent);
-  background: rgba(255, 255, 255, 0.09);
-  box-shadow: 0 0 14px color-mix(in srgb, var(--accent) 22%, transparent);
-}
-
 /* ===== 필름 조작판 — 작업실 컴퓨터 턱의 조각: 베이지 판 · 누르는 키 · 소리 다이얼 · 상태 등 ===== */
 .film-deck {
   --deck-beige: #dcd4c3;
   --deck-ink: #463e33;
   position: absolute;
-  right: max(16px, env(safe-area-inset-right));
+  left: 50%;
+  translate: -50% 0;
   bottom: max(16px, env(safe-area-inset-bottom));
   z-index: 50;
   display: flex;
@@ -418,30 +401,6 @@ html[data-from-film='1'] .lp-enter {
 }
 .film-key[data-latched]::after {
   translate: -50% -1.5px;
-}
-.film-key--small {
-  width: 30px;
-  height: 22px;
-  font: 600 9.5px/1 var(--font-mono);
-  letter-spacing: 0.06em;
-}
-.film-key--small[aria-pressed='true'] {
-  transform: translateY(1px);
-  background: linear-gradient(180deg, #ddd5c4, #bfb6a3);
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.5), 0 0.5px 0 #9c937f;
-}
-.film-key--small[aria-pressed='false'] {
-  color: rgba(70, 62, 50, 0.55);
-}
-.film-deck__lang {
-  display: flex;
-  gap: 3px;
-  align-self: center;
-  margin-top: 6px;
-  padding: 3px;
-  border-radius: 6px;
-  background: #2b2722;
-  box-shadow: inset 0 2px 3px rgba(0, 0, 0, 0.55);
 }
 /* 소리 다이얼 — 홈 파인 몸통(원뿔 그라데이션 결), 금속 테, 표시선이 켜짐/꺼짐 자리로 돈다 */
 .film-dial {

@@ -63,7 +63,7 @@ export function Workspace() {
   const leavingRef = useRef(false)
   const theme = useDeskTheme()
   const [ready, setReady] = useState(false)
-  const [veil, setVeil] = useState<'off' | 'in' | 'film'>('off')
+  const [veil, setVeil] = useState<'off' | 'in' | 'film' | 'dark'>('off')
   const [zone, setZone] = useState<ZoneId | null>(null)
   const [arrived, setArrived] = useState(false)
   const [hover, setHover] = useState<HoverTarget | null>(null)
@@ -194,7 +194,8 @@ export function Workspace() {
     if (!z || !engine || leavingRef.current) return
     leavingRef.current = true
     const path = override ?? engine.framePath(z)
-    setVeil('in')
+    // 필름은 검은 화면으로 이어진다 — 방 색으로 덮였다가 검게 바뀌면 끊겨 보인다
+    setVeil(z === 'computer' ? 'dark' : 'in')
     Promise.race([engine.dive(z), new Promise((r) => window.setTimeout(r, DIVE_MS + 300))]).then(() => router.push(path))
   }
   function openBlog() {

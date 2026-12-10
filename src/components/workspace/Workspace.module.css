@@ -354,6 +354,11 @@
   opacity: 1;
   transition: none;
 }
+.veil[data-state='dark'] {
+  background: #000;
+  opacity: 1;
+  transition: opacity 0.38s cubic-bezier(0.5, 0, 0.75, 0) 0.42s;
+}
 .veil[data-state='off'] {
   transition: opacity 1.1s ease;
 }

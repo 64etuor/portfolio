@@ -79,6 +79,8 @@ export const resinUniforms = {
   uResin: { value: new THREE.Color('#ffffff') },
   /** 유리 윗면에 인쇄된 글자 · 아이콘 색 */
   uGlyph: { value: new THREE.Color('#1d1f23') },
+  /** 낮(1) · 밤(0) — 밝은 방에선 같은 전구도 더 세게 켜야 빛으로 읽힌다 */
+  uDay: { value: 1 },
 }
 
 /** 키 하나의 프레임 값(셰이더 유니폼). */
@@ -122,12 +124,12 @@ export function createResinMaterial(u: KeyUniforms, legend: THREE.Texture | null
         if (objectNormal.z > 0.985) objectNormal = normalize(objectNormal + vec3(position.xy / uHalf, 0.0) * 0.12);`,
       )
     shader.fragmentShader = shader.fragmentShader
-      .replace('#include <common>', `#include <common>\nuniform vec3 uResin, uGlyph, uTone; uniform float uOn;`)
+      .replace('#include <common>', `#include <common>\nuniform vec3 uResin, uGlyph, uTone; uniform float uOn, uDay;`)
       .replace(
         '#include <map_fragment>',
-        `${legend ? 'float lgM = clamp(texture2D(map, vMapUv).r * 2.2, 0.0, 1.0);' : 'float lgM = 0.0;'}
+        `${legend ? 'float lgM = smoothstep(0.06, 0.62, texture2D(map, vMapUv).r);' : 'float lgM = 0.0;'}
          // 켜지면 유리 몸이 제 색으로 물든다 — 투과광에 곱해지는 색이라 맑은 채로 색이 든다
-         vec3 glass = mix(uResin, mix(vec3(1.0, 0.96, 0.9), uTone, 0.22), min(uOn, 1.0));
+         vec3 glass = mix(uResin, mix(vec3(1.0, 0.96, 0.9), uTone, 0.22 + 0.6 * uDay), min(uOn, 1.0));
          // 켜지면 뒤에서 빛이 비치는 글자 — 밤의 밝은 글자도 먹색으로 가라앉아 빛 위에서 읽힌다
          diffuseColor.rgb = mix(glass, mix(uGlyph, vec3(0.09, 0.1, 0.12), min(uOn, 1.0)), lgM);`,
       )
@@ -145,9 +147,10 @@ export function createResinMaterial(u: KeyUniforms, legend: THREE.Texture | null
         {
           float th = 1.0 - clamp(dot(normal, normalize(vViewPosition)), 0.0, 1.0);
           // 전구처럼: 가운데는 뜨거운 필라멘트의 따뜻한 흰빛, 빛이 길게 지나는 가장자리로 갈수록 호박색으로 식는다
-          vec3 core = vec3(1.0, 0.88, 0.66);
+          // 낮엔 밝기를 더 올려도 흰색으로 날아갈 뿐 — 대신 속빛을 호박색으로 짙게 해 빛의 색으로 읽히게
+          vec3 core = mix(vec3(1.0, 0.88, 0.66), uTone, 0.9 * uDay);
           vec3 hot = mix(core, uTone, smoothstep(0.15, 0.85, th));
-          totalEmissiveRadiance += hot * uOn * (0.3 + 0.85 * pow(th, 1.5)) * (1.0 - lgM);
+          totalEmissiveRadiance += hot * uOn * (0.3 + 0.85 * pow(th, 1.5)) * (1.0 + 0.5 * uDay) * (1.0 - lgM);
         }`,
       )
   }

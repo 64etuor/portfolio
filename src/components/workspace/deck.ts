@@ -417,6 +417,7 @@ export function createDeck(renderer: THREE.WebGLRenderer, camera: THREE.Perspect
     const D = THEMES.dark
     mix(resinUniforms.uResin.value, L.resin, D.resin)
     mix(resinUniforms.uGlyph.value, L.glyph, D.glyph)
+    resinUniforms.uDay.value = 1 - smooth(dark)
     const envK = themeNum((t) => t.env)
     for (const p of [nav, util]) {
       if (!p) continue
@@ -653,7 +654,8 @@ export function createDeck(renderer: THREE.WebGLRenderer, camera: THREE.Perspect
           k.u.uOn.value = k.on
           p.steelU.uKeyRect.value[i].set(k.cx, k.cy, k.w / 2, k.h / 2)
           p.steelU.uKeyMeta.value[i].set(k.r, Math.max(0, z) / FLOAT_GAP, k.on, clamp01(intro))
-          p.steelU.uKeyTone.value[i].copy(KEY_LIGHT)
+          // 판에 번지는 빛 — 밝은 낮의 강철 위에선 더 세게 비춰야 보인다
+          p.steelU.uKeyTone.value[i].copy(KEY_LIGHT).multiplyScalar(1 + 1.2 * (1 - smooth(dark)))
         })
       }
       return moving

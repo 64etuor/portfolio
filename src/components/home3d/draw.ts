@@ -258,7 +258,7 @@ const ICONS: Record<Exclude<KeyIcon, 'text'>, IconStroke[]> = {
  * 키 윗면 각인 마스크 — `w` · `h` = 윗면 평면 크기(px). 흰색이 각인.
  * 라벨이 있으면 아이콘은 위로 올라가고 라벨이 아래에 선다.
  */
-export function drawLegend(canvas: HTMLCanvasElement, w: number, h: number, face: KeyFace, scale = 3) {
+export function drawLegend(canvas: HTMLCanvasElement, w: number, h: number, face: KeyFace, scale = 4) {
   canvas.width = Math.round(w * scale)
   canvas.height = Math.round(h * scale)
   const ctx = canvas.getContext('2d')!

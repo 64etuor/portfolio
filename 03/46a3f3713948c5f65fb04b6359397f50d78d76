@@ -1,0 +1,35 @@
+src/lib/desk/boardArt.ts
+  s_0c18dd2d544339::t_21287e32bdad6d 5,27,68
+src/lib/desk/canvas.ts
+  s_0c18dd2d544339::t_21287e32bdad6d 5-7
+src/components/gallery/GalleryGrid.tsx
+  s_0c18dd2d544339::t_21287e32bdad6d 9
+src/components/workspace/board.ts
+  s_0c18dd2d544339::t_21287e32bdad6d 8
+src/components/gallery/CorkBoard.tsx
+  s_0c18dd2d544339::t_21287e32bdad6d 5
+src/lib/desk/previews.ts
+  s_0c18dd2d544339::t_c561983ceda1c4 27
+package.json
+  s_0c18dd2d544339::t_b0bc121e4a7bb4 27
+src/components/gallery/gallery.module.css
+  s_0c18dd2d544339::t_21287e32bdad6d 269-270
+package-lock.json
+  s_0c18dd2d544339::t_87ac37c69114f6 17,1119-1127
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.6.19",
+  "base_commit_sha": "0346a3f3713948c5f65fb04b6359397f50d78d76",
+  "prompts": {},
+  "sessions": {
+    "s_0c18dd2d544339": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "231cf9c9-9cc7-4c16-9fd8-73ae938842f8",
+        "model": "claude-opus-5-5"
+      },
+      "human_author": "64etuor <64etuor@gmail.com>"
+    }
+  }
+}

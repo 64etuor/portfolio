@@ -33,8 +33,8 @@ export const COPY = {
   },
   // FIELD · DEV 패널과 같은 순서
   panels: {
-    field: [l('초음파 용착', 'Ultrasonic welding'), l('Nd:YAG 레이저 용접', 'Nd:YAG laser welding'), l('스팟 용접 티칭', 'Spot-weld teaching'), l('적층제조', 'Additive manufacturing'), l('비전 검사', 'Vision inspection')],
-    dev: [l('시스템 토폴로지', 'System topology'), l('DB 모델링', 'DB modelling'), l('IDE 코딩', 'IDE coding'), l('에이전트 거버넌스', 'Agent governance'), l('Decision OS', 'Decision OS')],
+    field: [l('초음파 용착', 'Ultrasonic welding'), l('라인 밸런싱', 'Line balancing'), l('스팟 용접 티칭', 'Spot-weld teaching'), l('비전 검사', 'Vision inspection'), l('원가 분해', 'Cost breakdown')],
+    dev: [l('MES', 'MES'), l('MRP', 'MRP'), l('DB 모델링', 'DB modelling'), l('에이전트 거버넌스', 'Agent governance'), l('Decision OS', 'Decision OS')],
   },
   rail: { field: l('현장', 'Field'), system: l('시스템', 'System') },
   // 캔버스 — 현장 쪽에 떠다니는 낱말 (시스템 쪽은 원래 코드 낱말)

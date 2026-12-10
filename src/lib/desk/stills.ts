@@ -14,11 +14,10 @@ export const STILL_SETTLE_MS: Record<string, number> = {
   '38-ending-catchphrase': 7000,
   'x-excel-to-db': 10000,
   'x-kip-evidence': 8500,
-  'ide-coding': 9000,
 }
 
 /** 다시 찍으면 올린다(브라우저 캐시 무효화) */
-export const STILL_VERSION = 4
+export const STILL_VERSION = 5
 
 export const stillFile = (key: string, locale: StillLocale) => `${key}.${locale}.webp`
 

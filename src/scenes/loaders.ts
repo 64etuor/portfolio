@@ -17,6 +17,7 @@ const SCENE_LOADERS = {
   'x-sn-trace': () => import('./x-sn-trace/Scene'),
   'x-weld-doe': () => import('./x-weld-doe/Scene'),
   'x-lob-balance': () => import('./x-lob-balance/Scene'),
+  'x-mrp': () => import('./x-mrp/Scene'),
   'x-kip-evidence': () => import('./x-kip-evidence/Scene'),
   'x-work-radar-rails': () => import('./x-work-radar-rails/Scene'),
   '28-gap-reality': () => import('./28-gap-reality/Scene'),
@@ -34,14 +35,10 @@ const SCENE_LOADERS = {
   'db-architecture': () => import('./db-architecture/Scene'),
   'decision-os': () => import('./decision-os/Scene'),
   'gantt-cpm': () => import('./gantt-cpm/Scene'),
-  'gcode-printer': () => import('./gcode-printer/Scene'),
-  'ide-coding': () => import('./ide-coding/Scene'),
   'instrument-rack': () => import('./instrument-rack/Scene'),
-  'pid-scheme': () => import('./pid-scheme/Scene'),
   'pipeline-dag': () => import('./pipeline-dag/Scene'),
   'robot-pendant': () => import('./robot-pendant/Scene'),
   'scada-hmi': () => import('./scada-hmi/Scene'),
-  'weld-thermal': () => import('./weld-thermal/Scene'),
 } satisfies Record<string, SceneLoader>
 
 /** 정본 씬 키 = 로더 키 = 씬 디렉토리명 = public/lab basename(.html 제거). */

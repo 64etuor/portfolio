@@ -182,14 +182,6 @@ test.describe('instrument and scene routes', () => {
     await sceneSnapshot(page, '/s/decision-os', 'scene-decision-os.png');
   });
 
-  test('/s/pid-scheme', async ({ page }) => {
-    await sceneSnapshot(page, '/s/pid-scheme', 'scene-pid-scheme.png');
-  });
-
-  test('/s/weld-thermal', async ({ page }) => {
-    await sceneSnapshot(page, '/s/weld-thermal', 'scene-weld-thermal.png');
-  });
-
   test('/s/work-radar', async ({ page }) => {
     await sceneSnapshot(page, '/s/work-radar', 'scene-work-radar.png');
   });

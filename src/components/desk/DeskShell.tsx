@@ -15,7 +15,7 @@ const BARE = new Set(['/', '/film'])
  * 장면 · 묶음은 모니터 한 대를 꽉 채운다 — 종이처럼 스크롤되는 문서가 아니다.
  * 단 물건 자체가 장면인 경우(벽의 간트 차트 = /s/gantt-cpm)는 그 물건(액자)으로 든다.
  */
-const isImmersive = (p: string, home: string) => (p.startsWith('/s/') || p.startsWith('/c/')) && p !== home
+const isImmersive = (p: string, home: string) => p.startsWith('/s/') && p !== home
 
 /**
  * 사이트의 틀 — 모든 페이지는 작업실의 물건 하나를 가까이 든 모습이다.

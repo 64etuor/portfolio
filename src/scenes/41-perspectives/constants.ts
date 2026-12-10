@@ -14,15 +14,15 @@ export const DIM: RGB = PALETTE_DIM
 
 export const FIELD: Screen[] = [
   { file: 'x-weld-doe.html', tag: 'ULTRASONIC' },
-  { file: 'weld-thermal.html', tag: 'Nd:YAG' },
+  { file: 'x-lob-balance.html', tag: 'LOB' },
   { file: 'robot-pendant.html', tag: 'SPOT' },
-  { file: 'gcode-printer.html', tag: 'AM' },
   { file: 'x-vision-reverse.html', tag: 'VISION' },
+  { file: 'instrument-rack.html', tag: 'COST' },
 ]
 export const DEV: Screen[] = [
-  { file: 'pid-scheme.html', tag: 'P&ID' },
+  { file: 'x-mes-line.html', tag: 'MES' },
+  { file: 'x-mrp.html', tag: 'MRP' },
   { file: 'db-architecture.html', tag: 'SCHEMA' },
-  { file: 'ide-coding.html', tag: 'EDITOR' },
   { file: 'agent-governance.html', tag: 'GOVERN' },
   { file: 'decision-os.html', tag: 'DECISION' },
 ]

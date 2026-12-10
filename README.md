@@ -38,7 +38,6 @@ npm run gen:resume   # content/ → public/resume.json 생성
 | `/scenes` | 필름 서사 갤러리 (12장, 뷰포트 진입 시 재생) |
 | `/skills`, `/skills/[area]` | 영역별 실작업 갤러리 (pm · process · dev · infra · pkm) |
 | `/s/[scene]` | 단독 씬 (전체화면) — 은퇴 씬 슬러그는 `next.config.ts` 에서 리다이렉트 |
-| `/c/[comp]` | 씬 조합 — overview · project-career · skill · manufacturing-data · knowledge |
 | `/projects`, `/projects/[slug]` | 프로젝트 상세 (12건) |
 | `/resume` | 이력서 (`public/resume.json` 렌더, EN 은 `portfolio-en.ts`) |
 
@@ -48,14 +47,14 @@ npm run gen:resume   # content/ → public/resume.json 생성
   `29-lost-in-translation` · `41-perspectives` · `30-collision` · `31-cost-cascade` ·
   `32-the-connector` · `36-bridge-experts` · `37-cross-domain` → `38-ending-catchphrase`.
   SCENE 09 뒤에 `work-radar`·`kip-evidence`, SCENE 10 뒤에 `smart-factory`·`excel-to-db`·`mes-line` 삽입.
-- **three.js 프로젝트 씬(9, `src/scenes/x-*`, `public/lab` 원본 없음)**: smart-factory · mes-line ·
-  excel-to-db · vision-inspection · sn-trace · weld-doe · line-balance · kip-evidence · work-radar.
-- **2D 데모 씬(12)**: gantt-cpm · instrument-rack · scada-hmi · pipeline-dag · weld-thermal ·
-  robot-pendant · pid-scheme · db-architecture · ide-coding · agent-governance · decision-os ·
-  gcode-printer(parked).
+- **React 전용 프로젝트 씬(10, `src/scenes/x-*`, `public/lab` 원본 없음)**: smart-factory · mes-line ·
+  excel-to-db · vision-inspection · sn-trace · weld-doe · line-balance · mrp · kip-evidence · work-radar.
+- **2D 씬(8)**: gantt-cpm · instrument-rack · scada-hmi · pipeline-dag · robot-pendant · db-architecture ·
+  agent-governance · decision-os.
 - 은퇴(→ 대체): radar-sonar→work-radar · graphrag→kip-evidence · mes-console→mes-line ·
   digital-twin→smart-factory · sonar-waterfall→weld-doe · cmm-metrology·oscilloscope→vision-inspection ·
-  ai-latent→sn-trace.
+  ai-latent→sn-trace · weld-thermal→weld-doe · gcode-printer→line-balance · ide-coding→mes-line ·
+  pid-scheme→db-architecture. 관점 묶음(/c/…)은 /scenes 로.
 
 ## SSOT (단일 출처)
 
@@ -87,7 +86,6 @@ src/
     catalog.ts         씬 SSOT · loaders.ts · registry.ts
     _host/             씬 런타임 — useSceneCanvas · SceneHost · localize · three/ 공용 유틸
     <name>/            씬별 Scene.tsx (+ data.ts · en.ts · scene.module.css)
-  compositions/        /c 조합 정의
 content/               콘텐츠 SSOT (profile · projects · i18n · site · resume)
 public/lab/            2D 씬의 원본 자기완결형 HTML (헤더 "단독 보기"로 열림)
 scripts/               gen-resume · ingest-projects · gen-image-dims

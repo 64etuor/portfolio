@@ -1,15 +1,12 @@
 // 씬 메타데이터의 단일 출처(SSOT).
 //
-// 이전엔 씬 정체성/메타데이터가 loaders.ts(로더) · registry.ts(레지스트리) ·
-// gallery/data.ts(갤러리 카드) · film/acts.ts(필름 비트) · compositions(조합)에
-// 흩어져 드리프트했다. 이제 이 catalog 가 정본이며, registry SCENES/sceneById 와
-// 단독 라우트(/s)가 모두 여기서 파생된다.
+// 씬 정체성 · 메타데이터는 여기 하나에만 둔다. 갤러리 카드(gallery/data.ts) · 필름 비트(film/acts.ts) ·
+// 단독 라우트(/s)가 모두 이 표를 읽는다.
 //
 // key = loaders.ts 의 로더 키(= 씬 디렉토리명 = public/lab basename, .html 제거).
 //   → SceneKey 리터럴 유니온으로 타입 안전성을 강제(오타/구식 키는 컴파일 실패).
 //
 // 플래그
-//   registry  : registry.SCENES 로 노출 + 조합(compositions) 후보.
 //   filmBeat  : 필름 내러티브 비트(film/acts.ts).
 //   gallery   : 갤러리 카드로 노출(/scenes · /skills).
 //   route 는 별도 플래그 없이 "catalog 의 모든 씬은 /s 단독 라우트를 가진다"로 통일
@@ -27,11 +24,10 @@ export interface SceneEntry {
   slug: string // 단독 라우트 /s/<slug>
   title: L
   bg: string
-  // --- registry 메타: registry:true 인 씬만 채운다 ---
-  id?: string // "01" 등 시안 번호(조합/레거시 색인 키)
+  // --- 작업 장면 메타 ---
+  id?: string // "01" 등 시안 번호(레거시 색인 키)
   domain?: L
   // --- 위치 플래그 ---
-  registry?: boolean // registry.SCENES + 조합 후보
   filmBeat?: boolean // 필름 내러티브 비트
   gallery?: boolean // 갤러리 카드
 }
@@ -41,8 +37,8 @@ export interface SceneEntry {
 const f = <K extends SceneKey>(key: K): `${K}.html` => `${key}.html`
 
 export const SCENE_CATALOG = [
-  // ── 진입(부팅) — registry + 필름 비트 + 갤러리 ──
-  { key: '05-bios-boot', file: f('05-bios-boot'), slug: 'bios-boot', title: l('BIOS / POST 부팅', 'BIOS / POST Boot'), bg: '#050805', id: '05', domain: l('펌웨어', 'Firmware'), registry: true, filmBeat: true, gallery: true },
+  // ── 진입(부팅) — 필름 비트 + 갤러리 ──
+  { key: '05-bios-boot', file: f('05-bios-boot'), slug: 'bios-boot', title: l('BIOS / POST 부팅', 'BIOS / POST Boot'), bg: '#050805', id: '05', domain: l('펌웨어', 'Firmware'), filmBeat: true, gallery: true },
 
   // ── 필름 비트(내러티브 전용) + 갤러리 ──
   { key: '42-era-shift', file: f('42-era-shift'), slug: 'era-shift', title: l('SCENE 01 · 시대 — THE ACCELERATION', 'SCENE 01 · Era — THE ACCELERATION'), bg: '#0a0b0e', filmBeat: true, gallery: true },
@@ -58,39 +54,30 @@ export const SCENE_CATALOG = [
   { key: '38-ending-catchphrase', file: f('38-ending-catchphrase'), slug: 'ending-catchphrase', title: l('엔딩 · 미래를 만드는 사람', 'Ending · The People Who Make the Future'), bg: '#020202', filmBeat: true, gallery: true },
 
   // ── 프로젝트 + 경력 — 프로젝트(자기주도) ──
-  { key: 'pipeline-dag', file: f('pipeline-dag'), slug: 'pipeline-dag', title: l('Notion OS — 조직 운영 시스템', 'Notion OS — Organizational Operating System'), bg: '#0c0e12', id: '03', domain: l('프로젝트', 'Project'), registry: true, gallery: true },
-  { key: 'x-work-radar-rails', file: f('x-work-radar-rails'), slug: 'work-radar', title: l('Work Radar · 결정 레일과 자동화 레일', 'Work Radar · Decision Rail and Automation Rail'), bg: '#050706', id: '13', domain: l('프로젝트', 'Project'), registry: true, gallery: true },
+  { key: 'pipeline-dag', file: f('pipeline-dag'), slug: 'pipeline-dag', title: l('Notion OS — 조직 운영 시스템', 'Notion OS — Organizational Operating System'), bg: '#0c0e12', id: '03', domain: l('프로젝트', 'Project'), gallery: true },
+  { key: 'x-work-radar-rails', file: f('x-work-radar-rails'), slug: 'work-radar', title: l('Work Radar · 결정 레일과 자동화 레일', 'Work Radar · Decision Rail and Automation Rail'), bg: '#050706', id: '13', domain: l('프로젝트', 'Project'), gallery: true },
 
   // ── 프로젝트 + 경력 — 경력(제조 3社) ──
-  { key: 'instrument-rack', file: f('instrument-rack'), slug: 'instrument-rack', title: l('생산관리 · 원가 제1원칙', 'Production Operations · Cost First Principles'), bg: '#0b0d0f', id: '20', domain: l('제조·원가', 'Manufacturing · Cost'), registry: true, gallery: true },
-  { key: 'x-weld-doe', file: f('x-weld-doe'), slug: 'weld-doe', title: l('초음파 용착 DOE', 'Ultrasonic Welding DOE'), bg: '#060508', id: '18', domain: l('제조·용착', 'Manufacturing · Welding'), registry: true, gallery: true },
-  { key: 'x-lob-balance', file: f('x-lob-balance'), slug: 'line-balance', title: l('LOB 라인 밸런싱', 'LOB Line Balancing'), bg: '#050607', id: '10', domain: l('제조·라인', 'Manufacturing · Line'), registry: true, gallery: true },
-  { key: 'scada-hmi', file: f('scada-hmi'), slug: 'scada-hmi', title: l('SCM · 재고 최적화', 'SCM · Inventory Optimisation'), bg: '#0e1217', id: '15', domain: l('물류·SCM', 'Logistics · SCM'), registry: true, gallery: true },
-  { key: 'gantt-cpm', file: f('gantt-cpm'), slug: 'gantt-cpm', title: l('프로젝트 타임라인 — 회사별 프로젝트', 'Project Timeline — Projects by Company'), bg: '#0c0f14', id: '17', domain: l('경력 종합', 'Career Overview'), registry: true, gallery: true },
-  { key: 'x-mes-line', file: f('x-mes-line'), slug: 'mes-line', title: l('신제품 라인 MES 자체 개발', 'New Line MES, Built In-house'), bg: '#04070a', id: '01', domain: l('제조·MES', 'Manufacturing · MES'), registry: true, gallery: true },
-  { key: 'x-sn-trace', file: f('x-sn-trace'), slug: 'sn-trace', title: l('공정 추적성 · S/N 관리', 'Process Traceability · S/N Tracking'), bg: '#05060a', id: '04', domain: l('품질·추적성', 'Quality · Traceability'), registry: true, gallery: true },
-  { key: 'x-excel-to-db', file: f('x-excel-to-db'), slug: 'excel-to-db', title: l('엑셀 → DB 전환', 'Excel → Database'), bg: '#06070a', id: '08', domain: l('데이터·DB', 'Data · Database'), registry: true, gallery: true },
-  { key: 'x-vision-reverse', file: f('x-vision-reverse'), slug: 'vision-inspection', title: l('비전 검사 · 셀 역삽 검출', 'Vision Inspection · Reversed-cell Detection'), bg: '#040506', id: '12', domain: l('품질·검사', 'Quality · Inspection'), registry: true, gallery: true },
+  { key: 'instrument-rack', file: f('instrument-rack'), slug: 'instrument-rack', title: l('생산관리 · 원가 제1원칙', 'Production Operations · Cost First Principles'), bg: '#0b0d0f', id: '20', domain: l('제조·원가', 'Manufacturing · Cost'), gallery: true },
+  { key: 'x-weld-doe', file: f('x-weld-doe'), slug: 'weld-doe', title: l('초음파 용착 DOE', 'Ultrasonic Welding DOE'), bg: '#060508', id: '18', domain: l('제조·용착', 'Manufacturing · Welding'), gallery: true },
+  { key: 'x-lob-balance', file: f('x-lob-balance'), slug: 'line-balance', title: l('LOB 라인 밸런싱', 'LOB Line Balancing'), bg: '#050607', id: '10', domain: l('제조·라인', 'Manufacturing · Line'), gallery: true },
+  { key: 'scada-hmi', file: f('scada-hmi'), slug: 'scada-hmi', title: l('SCM · 재고 최적화', 'SCM · Inventory Optimisation'), bg: '#0e1217', id: '15', domain: l('물류·SCM', 'Logistics · SCM'), gallery: true },
+  { key: 'gantt-cpm', file: f('gantt-cpm'), slug: 'gantt-cpm', title: l('프로젝트 타임라인 — 회사별 프로젝트', 'Project Timeline — Projects by Company'), bg: '#0c0f14', id: '17', domain: l('경력 종합', 'Career Overview'), gallery: true },
+  { key: 'x-mes-line', file: f('x-mes-line'), slug: 'mes-line', title: l('신제품 라인 MES 자체 개발', 'New Line MES, Built In-house'), bg: '#04070a', id: '01', domain: l('제조·MES', 'Manufacturing · MES'), gallery: true },
+  { key: 'x-sn-trace', file: f('x-sn-trace'), slug: 'sn-trace', title: l('공정 추적성 · S/N 관리', 'Process Traceability · S/N Tracking'), bg: '#05060a', id: '04', domain: l('품질·추적성', 'Quality · Traceability'), gallery: true },
+  { key: 'x-excel-to-db', file: f('x-excel-to-db'), slug: 'excel-to-db', title: l('엑셀 → DB 전환', 'Excel → Database'), bg: '#06070a', id: '08', domain: l('데이터·DB', 'Data · Database'), gallery: true },
+  { key: 'x-vision-reverse', file: f('x-vision-reverse'), slug: 'vision-inspection', title: l('비전 검사 · 셀 역삽 검출', 'Vision Inspection · Reversed-cell Detection'), bg: '#040506', id: '12', domain: l('품질·검사', 'Quality · Inspection'), gallery: true },
+  { key: 'robot-pendant', file: f('robot-pendant'), slug: 'robot-pendant', title: l('설비·로봇 티칭', 'Equipment · Robot Teaching'), bg: '#0c0e12', id: '16', domain: l('설비', 'Equipment'), gallery: true },
+  { key: 'db-architecture', file: f('db-architecture'), slug: 'db-architecture', title: l('DB 모델링', 'Database Modelling'), bg: '#0c0f14', id: '22', domain: l('데이터·DB', 'Data · Database'), gallery: true },
 
-  // ── 스킬 ──
-  { key: 'weld-thermal', file: f('weld-thermal'), slug: 'weld-thermal', title: l('산업 용접 기술', 'Industrial Welding Engineering'), bg: '#0a0410', id: '11', domain: l('공정기술', 'Process Engineering'), registry: true, gallery: true },
-  { key: 'robot-pendant', file: f('robot-pendant'), slug: 'robot-pendant', title: l('설비·로봇 티칭', 'Equipment · Robot Teaching'), bg: '#0c0e12', id: '16', domain: l('설비', 'Equipment'), registry: true, gallery: true },
-  { key: 'pid-scheme', file: f('pid-scheme'), slug: 'pid-scheme', title: l('시스템 토폴로지', 'System Topology'), bg: '#0c0f14', id: '19', domain: l('아키텍처', 'Architecture'), registry: true, gallery: true },
-  { key: 'db-architecture', file: f('db-architecture'), slug: 'db-architecture', title: l('DB 모델링', 'Database Modelling'), bg: '#0c0f14', id: '22', domain: l('데이터·DB', 'Data · Database'), registry: true, gallery: true },
+  // ── 제조 시스템 ──
+  { key: 'x-smart-factory', file: f('x-smart-factory'), slug: 'smart-factory', title: l('스마트 팩토리 도입', 'Smart Factory Adoption'), bg: '#05070a', id: '06', domain: l('제조·스마트팩토리', 'Manufacturing · Smart Factory'), gallery: true },
+  { key: 'x-mrp', file: f('x-mrp'), slug: 'mrp', title: l('MRP · 자재소요계획', 'MRP · Material Requirements Planning'), bg: '#06080a', id: '27', domain: l('제조·생산계획', 'Manufacturing · Planning'), gallery: true },
 
-  // ── 개발(갤러리 dev 영역 전용) ──
-  { key: 'ide-coding', file: f('ide-coding'), slug: 'ide-coding', title: l('IDE 코딩 화면', 'IDE Coding Screen'), bg: '#050608', gallery: true },
-
-  // ── 크로스도메인 ──
-  { key: 'x-smart-factory', file: f('x-smart-factory'), slug: 'smart-factory', title: l('스마트 팩토리 도입', 'Smart Factory Adoption'), bg: '#05070a', id: '06', domain: l('제조·스마트팩토리', 'Manufacturing · Smart Factory'), registry: true, gallery: true },
-
-  // ── 지식관리 ──
-  { key: 'agent-governance', file: f('agent-governance'), slug: 'agent-governance', title: l('Boule 거버넌스', 'Boule Governance'), bg: '#0a0d0f', id: '23', domain: l('AI 거버넌스', 'AI Governance'), registry: true, gallery: true },
-  { key: 'decision-os', file: f('decision-os'), slug: 'decision-os', title: l('Decision OS', 'Decision OS'), bg: '#0a0d12', id: '25', domain: l('의사결정', 'Decision-making'), registry: true, gallery: true },
-  { key: 'x-kip-evidence', file: f('x-kip-evidence'), slug: 'kip-evidence', title: l('KIP · 출처를 붙이는 RAG', 'KIP · RAG That Cites Its Sources'), bg: '#05060a', id: '26', domain: l('지식·RAG', 'Knowledge · RAG'), registry: true, gallery: true },
-
-  // ── 보류(parked) — 홈/릴 제외 ──
-  { key: 'gcode-printer', file: f('gcode-printer'), slug: 'gcode-printer', title: l('G-code 3D 프린터 빌드', 'G-code 3D Printer Build'), bg: '#0e1116', id: '07', domain: l('적층제조', 'Additive Manufacturing'), registry: true, gallery: true },
+  // ── AI · 지식 ──
+  { key: 'agent-governance', file: f('agent-governance'), slug: 'agent-governance', title: l('Boule 거버넌스', 'Boule Governance'), bg: '#0a0d0f', id: '23', domain: l('AI 거버넌스', 'AI Governance'), gallery: true },
+  { key: 'decision-os', file: f('decision-os'), slug: 'decision-os', title: l('Decision OS', 'Decision OS'), bg: '#0a0d12', id: '25', domain: l('의사결정', 'Decision-making'), gallery: true },
+  { key: 'x-kip-evidence', file: f('x-kip-evidence'), slug: 'kip-evidence', title: l('KIP · 출처를 붙이는 RAG', 'KIP · RAG That Cites Its Sources'), bg: '#05060a', id: '26', domain: l('지식·RAG', 'Knowledge · RAG'), gallery: true },
 ] as const satisfies readonly SceneEntry[]
 
 /** 한 언어로 푼 씬 — 화면 · 메타데이터가 쓰는 모양 */

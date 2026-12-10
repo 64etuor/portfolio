@@ -53,8 +53,8 @@ export const DESK_ZONES: readonly DeskZone[] = [
   {
     id: 'board',
     ...at('/scenes'),
-    // 보드에 꽂힌 장면 한 장(/s/…) · 묶음(/c/…)도 보드에서 꺼낸 것이다
-    routes: ['/scenes', '/s/', '/c/'],
+    // 보드에 꽂힌 장면 한 장(/s/…)도 보드에서 꺼낸 것이다
+    routes: ['/scenes', '/s/'],
     surface: 'cork',
     icon: 'scenes',
     tone: '#8a6cff',

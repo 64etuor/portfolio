@@ -1,0 +1,43 @@
+src/components/workspace/Workspace.tsx
+  s_0c18dd2d544339::t_96ea4ff1332ca5 162,179,196-201,203,277
+  s_0c18dd2d544339::t_7e7b1ca42c1190 202,278-285
+src/components/workspace/room/paper.ts
+  s_0c18dd2d544339::t_5414a7792d6fbb 244-250
+src/components/workspace/engine/camera.ts
+  s_0c18dd2d544339::t_56d1317c77b9d2 149-153
+  s_0c18dd2d544339::t_77321d6ae327fb 126-148,154-156,246
+src/components/desk/DeskShell.tsx
+  s_0c18dd2d544339::t_d907c3d925bd89 49-56
+src/components/desk/DeskBar.tsx
+  s_0c18dd2d544339::t_93101b963e30f9 61
+src/components/desk/desk.css
+  s_0c18dd2d544339::t_d907c3d925bd89 529,532-535,543-545,553,558-561,567-579
+src/components/desk/PaperPages.tsx
+  s_0c18dd2d544339::t_d907c3d925bd89 115-130,243-256,261,274-277,279,350,404
+src/lib/desk/zones.ts
+  s_0c18dd2d544339::t_93101b963e30f9 44,62
+src/components/workspace/engine/print.ts
+  s_0c18dd2d544339::t_d907c3d925bd89 46
+  s_0c18dd2d544339::t_7e7b1ca42c1190 42,44
+src/components/workspace/engine/index.ts
+  s_0c18dd2d544339::t_d907c3d925bd89 312,314-316
+  s_0c18dd2d544339::t_56d1317c77b9d2 83-84,313
+  s_0c18dd2d544339::t_29e595c7130f2f 81-82,191-197,311,317
+  s_0c18dd2d544339::t_3428261b9e9dd3 318
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.6.19",
+  "base_commit_sha": "79915d70cb1527b53b0263db17cfc72cfee52579",
+  "prompts": {},
+  "sessions": {
+    "s_0c18dd2d544339": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "231cf9c9-9cc7-4c16-9fd8-73ae938842f8",
+        "model": "claude-opus-5-5"
+      },
+      "human_author": "64etuor <64etuor@gmail.com>"
+    }
+  }
+}

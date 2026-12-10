@@ -210,6 +210,7 @@ export async function createWorkspace(canvas: HTMLCanvasElement, cssHost: HTMLEl
     const e = k * k * (3 - 2 * k)
     // 창 밖이 먼저 저물고(노을), 방 안 불은 조금 늦게 켜진다
     room.sky.uniforms.uT.value = k
+    room.steam.setNight(e)
     blindBase = 0.06 + 0.34 * e
     deck.setDark(e)
     mixC(sun.color, a.sun, b.sun, e)
@@ -537,15 +538,6 @@ export async function createWorkspace(canvas: HTMLCanvasElement, cssHost: HTMLEl
     if ((o as THREE.Mesh).isMesh && o.userData.zone) pickables.push(o)
   })
   for (const o of [...room.windowPick, ...room.shelf.pick, ...room.flag.pick]) o.traverse((x) => (x as THREE.Mesh).isMesh && pickables.push(x))
-  /** 물건 들림(호버) — 물건 묶음의 원래 자리 · 크기와 들리는 방향 */
-  const pop = Object.fromEntries(
-    (Object.keys(room.surfaces) as ZoneId[]).map((z) => {
-      const obj = room.surfaces[z].anchor.parent!
-      const onDesk = z === 'computer' || z === 'paper'
-      const dir = onDesk ? new THREE.Vector3(0, 1, 0) : new THREE.Vector3(0, 0, 1).applyQuaternion(obj.quaternion)
-      return [z, { obj, pos: obj.position.clone(), scale: obj.scale.clone(), dir, lift: onDesk ? 0.8 : 1.4, s: new Spring(0, 260, 0.55) }]
-    }),
-  ) as Record<ZoneId, { obj: THREE.Object3D; pos: THREE.Vector3; scale: THREE.Vector3; dir: THREE.Vector3; lift: number; s: Spring }>
   /** 포인터 아래: 물건(영역) · 창 — 그리고 판 위의 유리 키(따로) */
   let hover: HoverTarget | null = null
   let deckHover: string | null = null
@@ -821,6 +813,7 @@ export async function createWorkspace(canvas: HTMLCanvasElement, cssHost: HTMLEl
     for (const x of s.extras) x.visible = keepExtras && k < 0.5
   }
 
+  let steamAcc = 0
   function frame(now: number) {
     raf = requestAnimationFrame(frame)
     const dt = Math.min(0.05, (now - last) / 1000)
@@ -851,20 +844,20 @@ export async function createWorkspace(canvas: HTMLCanvasElement, cssHost: HTMLEl
     }
     room.setBlind(blindBase + 0.035 * winHover.x)
     if (stepBook(dt)) moving = true
+    // 머그의 김 — 둘러볼 때만, 초당 30장으로(그 밖엔 멈춰 있어 다시 그리지 않는다)
+    if (!zone && !fly && !opts.reducedMotion) {
+      steamAcc += dt
+      if (steamAcc >= 1 / 30) {
+        room.steam.step(steamAcc, camera)
+        steamAcc = 0
+        moving = true
+      }
+    }
     if (room.flag.step(dt, !zone && hover === 'flag', opts.reducedMotion)) {
       moving = true
       shadowsDirty = true
     }
     if (stepLamp(dt)) moving = true
-    for (const z of Object.keys(pop) as ZoneId[]) {
-      const p = pop[z]
-      p.s.target = !zone && (hover === z || highlighted === z) ? 1 : 0
-      if (!p.s.step(dt, opts.reducedMotion)) continue
-      moving = true
-      shadowsDirty = true
-      p.obj.position.copy(p.pos).addScaledVector(p.dir, p.s.x * p.lift)
-      p.obj.scale.copy(p.scale).multiplyScalar(1 + 0.014 * p.s.x)
-    }
 
     if (fly) {
       fly.t += dt

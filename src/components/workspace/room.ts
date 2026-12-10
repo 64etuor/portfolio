@@ -12,6 +12,7 @@ import { drawBlob, drawCityView, drawCork, drawPlanks, drawPlaster, drawPolaroid
 
 import type { ZoneId } from '@/lib/desk/zones'
 import { buildFlagpole, type Flagpole } from './flag'
+import { buildSteam, type Steam } from './steam'
 
 export type { ZoneId }
 
@@ -57,6 +58,8 @@ export interface Room {
   shelf: { pick: THREE.Object3D[]; book: THREE.Object3D; tagAt: THREE.Vector3 }
   /** 벽걸이 국기 꽂이(언어) — 창 오른쪽 벽 */
   flag: Flagpole
+  /** 머그 위 김 */
+  steam: Steam
   /** 처음 둘러볼 때 카메라가 맞출 상자(세계 좌표) */
   overview: THREE.Box3
   /** 실사 재질이 다 들어왔다(실패한 것은 캔버스 결로 남는다) */
@@ -672,6 +675,8 @@ export function buildRoom(): Room {
   handleM.position.set(4, 4.6, 0)
   mug.add(handleM)
   onDesk(mug, 58, 32, -0.6)
+  const steam = buildSteam(new THREE.Vector3(58, DESK_Y + 7.7, 32))
+  root.add(steam.mesh)
   const mgBlob = blob(blobTex, 13, 13, 0.6)
   mgBlob.position.set(58, DESK_Y + 0.06, 32)
   root.add(mgBlob)
@@ -1235,6 +1240,7 @@ export function buildRoom(): Room {
     windowPick: winPick,
     shelf: { pick: shelfPick, book: blogBook, tagAt: new THREE.Vector3(150, SHH + 32, SHD / 2) },
     flag,
+    steam,
     // 오른쪽 끝 = 벽걸이 깃대에 걸린 성조기(더 긴 기)의 끝
     overview: new THREE.Box3(new THREE.Vector3(-100, DESK_Y - 4, 0), new THREE.Vector3(250, 205, 72)),
     dispose() {

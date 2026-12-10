@@ -71,10 +71,6 @@ export const SITE = {
       sub: copy('DX→AX 필름, 순서대로.', 'The DX→AX film, in order.'),
       footer: copy('부팅 · SCENE 01–10 · 엔딩', 'Boot · SCENE 01–10 · Ending'),
     },
-    skills: {
-      footer: copy('작업 {count}종', '{count} pieces'),
-      areaFooter: copy('{area} · {count}종', '{area} · {count} pieces'),
-    },
   },
   footer: {
     eyebrow: copy('Contact', 'Contact'),

@@ -82,38 +82,6 @@
 .actions a:hover { border-color: var(--accent); color: var(--ink); background: color-mix(in oklab, var(--accent) 10%, transparent); }
 .cardFilm .actions a:hover { border-color: var(--film); background: color-mix(in oklab, var(--film) 10%, transparent); }
 
-/* Skills overview — area cards (light, no preview) */
-.areas { display: grid; grid-template-columns: repeat(auto-fit, minmax(232px, 1fr)); gap: 16px; }
-.area {
-  position: relative; display: flex; flex-direction: column;
-  min-height: 196px;
-  border: 1px solid var(--line); border-radius: var(--radius-card);
-  background: linear-gradient(180deg, var(--surface-2), var(--surface-1)), var(--bg-deep);
-  padding: 22px 22px 20px; overflow: hidden;
-  transition: border-color 0.24s var(--ease-out), transform 0.24s var(--ease-out), box-shadow 0.24s var(--ease-out);
-}
-/* 상단 액센트 헤어라인 — 호버에서 왼쪽부터 그어진다 */
-.area::before {
-  content: ""; position: absolute; left: 0; right: 0; top: 0; height: 2px;
-  background: linear-gradient(90deg, var(--accent), transparent 85%);
-  transform: scaleX(0); transform-origin: left;
-  transition: transform 0.4s var(--ease-out);
-}
-.area:hover { border-color: color-mix(in oklab, var(--accent) 45%, var(--line)); transform: translateY(-3px); box-shadow: var(--shadow-lift); }
-.area:hover::before, .area:focus-visible::before { transform: scaleX(1); }
-.ac { position: absolute; top: 24px; right: 22px; font-family: var(--font-mono); font-size: var(--fs-xs); letter-spacing: var(--track-label); font-variant-numeric: tabular-nums; color: var(--accent); }
-.an { padding-right: 34px; font-family: var(--font-display); font-size: var(--fs-xl); font-weight: 600; line-height: var(--lh-tight); letter-spacing: var(--track-heading); color: var(--ink-hi); }
-.ad { margin-top: 10px; color: var(--muted); font-size: var(--fs-sm); line-height: var(--lh-body); }
-.al { margin-top: auto; padding-top: 18px; padding-right: 22px; font-family: var(--font-mono); font-size: var(--fs-xs); line-height: 1.6; letter-spacing: 0.02em; color: var(--muted); } /* ≥4.5:1 on the card */
-.go {
-  position: absolute; right: 20px; bottom: 19px;
-  font-family: var(--font-mono); font-size: var(--fs-sm); color: var(--accent);
-  opacity: 0; transform: translateX(-6px);
-  transition: opacity 0.24s var(--ease-out), transform 0.24s var(--ease-out);
-}
-.area:hover .go, .area:focus-visible .go { opacity: 1; transform: none; }
-@media (hover: none) { .go { opacity: 0.7; transform: none; } }
-@media (max-width: 640px) { .area { min-height: 0; } }
 .footer {
   margin-top: 44px; padding-top: 18px; border-top: 1px solid var(--line);
   font-family: var(--font-mono); color: var(--muted); font-size: var(--fs-xs); letter-spacing: 0.02em; font-variant-numeric: tabular-nums;
@@ -122,7 +90,7 @@
 .tag:lang(ko) { letter-spacing: var(--track-kr); }
 
 /* 들어오는 움직임은 작업실 셸(DeskShell)이 맡는다 — 물건이 손에 들려 올라온다 */
-@media (prefers-reduced-motion: reduce) { .page { animation: none; } .area, .area::before, .go { transition: none; } .area:hover { transform: none; } }
+@media (prefers-reduced-motion: reduce) { .page { animation: none; } }
 
 /* 압정 자리 — 코르크 보드에서만 그린다 */
 .fix { display: none; }

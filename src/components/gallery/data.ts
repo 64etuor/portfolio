@@ -69,8 +69,8 @@ export const SKILL_AREAS: SkillArea[] = [
       card('weld-thermal', 'Nd:YAG 레이저 용접기', 'Nd:YAG Laser Welder', '용접', 'Welding', '1064nm 펄스. 키홀 · 심 · 패턴 용접.', '1064 nm pulses. Keyhole, seam, and pattern welds.'),
       card('robot-pendant', '티칭 펜던트 · 스팟용접', 'Teaching Pendant · Spot Welding', '로보틱스', 'Robotics', 'PROG[SPOT_WLD] 로봇 스팟 용접 교시.', 'PROG[SPOT_WLD] robot spot-weld teaching.'),
       card('gcode-printer', '적층제조 치공구 빌드', 'Additive-manufacturing Jig Build', '적층제조', 'Additive manufacturing', '지그 제작. FDM 빌드와 슬라이싱 파라미터.', 'Jig build. FDM print and slicing parameters.'),
-      card('x-vision-reverse', '비전 검사 · 셀 역삽 검출', 'Vision Inspection · Reversed Cells', '검사', 'Inspection', '배터리 모듈 셀 극성 역삽 비전 검출. 이랜텍 유휴 비전 장비 4대 재활용, 약 400만원 절감.', 'Vision check for reversed cell polarity in battery modules. Four idle vision machines reused at Elentec, ≈ ₩4M saved.'),
-      card('x-smart-factory', '스마트 팩토리 도입', 'Smart Factory Adoption', '스마트팩토리', 'Smart factory', '은성, 2021.08–2022.01. 과제 신청 · PM · 요구사항. Ecount ERP · 바코드 · 태블릿으로 수기 기록 대체.', 'Eunsung, 2021.08–2022.01. Program application, PM, requirements. Ecount ERP, barcodes, and tablets replaced paper logs.'),
+      card('x-vision-reverse', '비전 검사 · 셀 역삽 검출', 'Vision Inspection · Reversed Cells', '검사', 'Inspection', '배터리 모듈 셀 극성 역삽 검출. 유휴 비전 장비 4대 재활용, 약 400만원 절감.', 'Detects reversed cell polarity in battery modules. Four idle vision machines reused, ≈ ₩4M saved.'),
+      card('x-smart-factory', '스마트 팩토리 도입', 'Smart Factory Adoption', '스마트팩토리', 'Smart factory', '은성, 2021.08–2022.01. 과제 신청 · PM · 요구사항. ERP · 바코드 · 태블릿으로 수기 기록 대체.', 'Eunsung, 2021.08–2022.01. Program application, PM, requirements. ERP, barcodes, and tablets replaced paper logs.'),
       card('x-lob-balance', 'LOB 라인 밸런싱', 'LOB Line Balancing', '라인', 'Line', '지그로 병목 두 공정 단축: Neck C/T 16.72 → 12.76초, Function Test 55 → 28초. 라인 생산성 +24%.', 'Jigs cut two bottlenecks: Neck C/T 16.72 → 12.76 s, function test 55 → 28 s. Line productivity +24%.'),
     ],
   },
@@ -81,9 +81,9 @@ export const SKILL_AREAS: SkillArea[] = [
     cards: [
       card('pid-scheme', 'P&ID 시스템 토폴로지', 'P&ID System Topology', '아키텍처', 'Architecture', 'ISA-5.1 P&ID로 그린 소프트웨어 아키텍처.', 'Software architecture drawn as an ISA-5.1 P&ID.'),
       card('db-architecture', 'DB 모델링 / 데이터 아키텍처', 'DB Modeling / Data Architecture', '데이터·DB', 'Data · DB', '엑셀 파편화 → 정규화 관계형 DB(26테이블 ERD).', 'Fragmented spreadsheets → normalized relational DB (26-table ERD).'),
-      card('x-mes-line', '신제품 라인 MES 자체 개발', 'New Line MES, Built In-house', 'MES', 'MES', '배터리 화재 방지용 글라스울 파우치 자동화 라인. 설비 예산에 없던 MES를 자체 개발. PostgreSQL · Django · React, OPC UA 설비 · 비전 연동. 프로토타입 3개월.', 'Automated line for glass-wool pouches (battery fire prevention). MES was missing from the equipment budget, so I built it: PostgreSQL, Django, React, OPC UA equipment and vision data. Prototype in three months.'),
+      card('x-mes-line', '신제품 라인 MES 자체 개발', 'New Line MES, Built In-house', 'MES', 'MES', '글라스울 파우치(배터리 화재 방지) 자동화 라인. 설비 예산에 없던 MES를 자체 개발, 프로토타입 3개월. PostgreSQL · Django · React · OPC UA.', 'Glass-wool pouch line (battery fire prevention). MES was missing from the equipment budget, so I built it; prototype in three months. PostgreSQL, Django, React, OPC UA.'),
       card('x-excel-to-db', '엑셀 → DB 전환', 'Excel → Database', '데이터', 'Data', '담당자별 엑셀 8종을 DB 하나로, Power BI 자동 갱신. 사무 공수 하루 451분 감축.', 'Eight per-owner Excel files into one database, auto-refreshing Power BI. Office work cut by 451 minutes a day.'),
-      card('x-sn-trace', '공정 추적성 · S/N 관리', 'Process Traceability · S/N', '추적성', 'Traceability', '원자재 LOT → 조립 → 출하 S/N 계보 추적. 미등록 제품은 상위 공정 투입 차단. 2024 Core Value Award.', 'Genealogy from raw-material LOT through assembly to shipped S/N; unregistered units are blocked from later stations. 2024 Core Value Award.'),
+      card('x-sn-trace', '공정 추적성 · S/N 관리', 'Process Traceability · S/N', '추적성', 'Traceability', '원자재 LOT → 조립 → 출하 S/N 계보 추적. 미등록 제품은 다음 공정 투입 차단. 2024 Core Value Award.', 'LOT → assembly → shipped S/N genealogy; unregistered units are blocked from later stations. 2024 Core Value Award.'),
       card('ide-coding', 'IDE 코딩 화면', 'IDE Coding Screen', '개발', 'Development', '라이브 타이핑과 터미널 테스트(pnpm test → 6 passed).', 'Live typing and a terminal test run (pnpm test → 6 passed).'),
     ],
   },
@@ -92,7 +92,7 @@ export const SKILL_AREAS: SkillArea[] = [
     label: copy('인프라', 'Infrastructure'),
     blurb: copy('시스템 · 운영', 'Systems and operations'),
     cards: [
-      card('x-work-radar-rails', 'Work Radar · 두 레일', 'Work Radar · Two Rails', '개인 프로젝트', 'Personal project', '일정·PR·백로그 신호는 자동 수집, 승격은 사람이 결정. 자동화(Codex job)는 샌드박스 제안 레일에서만 실행.', 'Calendar, PR, and backlog signals are collected automatically; a person decides what gets promoted. Automation (Codex jobs) runs only in a sandboxed proposal rail.'),
+      card('x-work-radar-rails', 'Work Radar · 두 레일', 'Work Radar · Two Rails', '개인 프로젝트', 'Personal project', '일정·PR·백로그 신호는 자동 수집, 승격은 사람이 결정. 자동화는 샌드박스 제안 레일에서만.', 'Calendar, PR, and backlog signals are collected automatically; a person decides what gets promoted. Automation runs only in a sandboxed proposal rail.'),
       card('agent-governance', 'AI 에이전트 거버넌스', 'AI Agent Governance', '거버넌스', 'Governance', 'Boule Control Room. 에이전트 자율성 · 권한 · 감사.', 'Boule Control Room. Agent autonomy, permissions, audit.'),
     ],
   },
@@ -101,18 +101,20 @@ export const SKILL_AREAS: SkillArea[] = [
     label: copy('PKM', 'PKM'),
     blurb: copy('지식관리', 'Knowledge management'),
     cards: [
-      card('x-kip-evidence', 'KIP · 근거 위치 검색', 'KIP · Search with Source Locations', '지식 검색', 'Knowledge search', 'HWP·PDF·PPTX·XLSX를 한 색인으로. 답변 문장마다 원문 위치(파일·페이지·블록), 표는 별도 단위.', 'HWP, PDF, PPTX, and XLSX in one index. Each answer sentence cites file, page, and block; tables stay separate units.'),
+      card('x-kip-evidence', 'KIP · 근거 위치 검색', 'KIP · Search with Source Locations', '지식 검색', 'Knowledge search', 'HWP·PDF·PPTX·XLSX를 한 색인으로. 답변 문장마다 원문 위치(파일·페이지·블록).', 'HWP, PDF, PPTX, and XLSX in one index. Every answer sentence cites file, page, and block.'),
     ],
   },
 ]
 
-// 허브/스킬 페이지 헤더 (skills.html). label 라인은 .al 텍스트.
+// 클립보드(/skills)의 글자 — 허브(영역 점검표)와 영역 장(작업 목록).
 export const SKILLS_HUB = {
-  title: copy('Skills · 영역별 작업', 'Skills · Work by Area'),
-  sub: copy('PM · 공정 · 개발 · 인프라 · PKM', 'PM · Process · Development · Infrastructure · PKM'),
+  title: copy('영역별 작업', 'Work by area'),
+  works: copy('작업 {count}', '{count} works'),
+  areas: copy('영역', 'Areas'),
+  allAreas: copy('영역 목록', 'All areas'),
 }
 
-// 영역별 헤더 (skills-<area>.html) + 허브 카드 라벨 라인(.al).
+// 영역별 메타(페이지 제목 · 설명) + 허브 줄의 작업 목록(labelLine).
 export const AREA_META: Record<SkillAreaKey, { heading: LocalizedString; sub: LocalizedString; labelLine: LocalizedString }> = {
   pm: {
     heading: copy('PM · 경영 · 관리 · 의사결정', 'PM · Business · Management · Decisions'),

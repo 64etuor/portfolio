@@ -1,0 +1,22 @@
+src/components/workspace/keys/materials.ts
+  s_0c18dd2d544339::t_090384a3f881c5 100-101
+  s_0c18dd2d544339::t_25c0637fc366be 99,102,104-105
+src/components/workspace/keys/theme.ts
+  s_0c18dd2d544339::t_da0ae9b6f6f820 47,69-70
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.6.19",
+  "base_commit_sha": "d557316917768e51f02c997006a86388d8721a16",
+  "prompts": {},
+  "sessions": {
+    "s_0c18dd2d544339": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "231cf9c9-9cc7-4c16-9fd8-73ae938842f8",
+        "model": "unknown"
+      },
+      "human_author": "64etuor <64etuor@gmail.com>"
+    }
+  }
+}

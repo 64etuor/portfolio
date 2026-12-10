@@ -332,9 +332,18 @@
 }
 
 /* 3D 가 없을 때(아직 · 실패): 이름과 메뉴만 있는 차분한 한 장 */
-.root[data-ready='0'] .hint,
-.root[data-ready='0'] .tag {
+.root:not([data-ready='1']) .hint,
+.root:not([data-ready='1']) .tag {
   display: none;
+}
+/* 3D 를 세우는 동안엔 HTML 글자 층을 보이지 않게 둔다 — 2D 화면이 먼저 떴다가 3D 로 바뀌는 깜빡임을 막는다.
+   (읽는 이에겐 그대로 남는다. 실패하면 data-ready='0' 으로 드러난다. JS 가 없으면 noscript 가 되돌린다) */
+.root[data-ready='load'] .brand,
+.root[data-ready='load'] .menu,
+.root[data-ready='load'] .util {
+  opacity: 0;
+  pointer-events: none !important;
+  transition: none;
 }
 
 /* 덮개 — 전체 화면으로 열 때 · 필름에서 넘어올 때 */

@@ -62,7 +62,9 @@ export function Workspace() {
   const engineRef = useRef<WorkspaceEngine | null>(null)
   const leavingRef = useRef(false)
   const theme = useDeskTheme()
-  const [ready, setReady] = useState(false)
+  // load: 3D 를 세우는 중(HTML 글자 층은 숨겨 둔다 — 2D 가 먼저 번쩍이지 않게) · 3d: 섰다 · html: WebGL 실패 → HTML 메뉴가 페이지
+  const [mode, setMode] = useState<'load' | '3d' | 'html'>('load')
+  const ready = mode === '3d'
   const [veil, setVeil] = useState<'off' | 'in' | 'film' | 'dark'>('off')
   const [zone, setZone] = useState<ZoneId | null>(null)
   const [arrived, setArrived] = useState(false)
@@ -290,10 +292,11 @@ export function Workspace() {
         engine.setTheme(latest.current.theme)
         engine.setLabels(latest.current.labels)
         engine.setLocale(latest.current.locale)
-        requestAnimationFrame(() => setReady(true))
+        requestAnimationFrame(() => setMode('3d'))
       } catch (err) {
         // WebGL 이 없거나 실패 — HTML 메뉴가 그대로 페이지다
         console.warn('[workspace] fallback to HTML:', err)
+        if (!disposed) setMode('html')
       }
     })()
     return () => {
@@ -392,7 +395,7 @@ export function Workspace() {
     <main
       className={styles.root}
       data-theme={theme}
-      data-ready={ready ? '1' : '0'}
+      data-ready={mode === '3d' ? '1' : mode === 'load' ? 'load' : '0'}
       data-zone={zone ?? ''}
       data-arrived={arrived ? '1' : '0'}
       style={{
@@ -427,14 +430,18 @@ export function Workspace() {
       </div>
 
       <div className={styles.ui}>
-        <header className={styles.brand}>
+        {/* JS 가 없으면 3D 도 없다 — 숨겨 둔 HTML 글자 층을 되살린다 */}
+        <noscript>
+          <style>{'[data-ws-html]{opacity:1!important;pointer-events:auto!important}'}</style>
+        </noscript>
+        <header className={styles.brand} data-ws-html>
           <p className={styles.eyebrow}>{heroPortfolio}</p>
           <p className={styles.itsMe}>{heroItsMe}</p>
           <h1 className={styles.name}>{heroName}</h1>
           <p className={styles.tagline}>{heroTagline}</p>
         </header>
 
-        <nav className={styles.menu} aria-label={navLabel}>
+        <nav className={styles.menu} aria-label={navLabel} data-ws-html>
           <ol>
             {nav.map((item) => (
               <li key={item.href}>
@@ -472,7 +479,7 @@ export function Workspace() {
           </ol>
         </nav>
 
-        <div className={styles.util}>
+        <div className={styles.util} data-ws-html>
           <button type="button" className={styles.utilBtn} onClick={toggleTheme} aria-label={themeLabel}>
             {theme === 'light' ? (
               <svg viewBox="0 0 16 16" width="15" height="15" aria-hidden>

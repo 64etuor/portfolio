@@ -17,7 +17,8 @@ function splitTitle(title: string): [string | null, string] {
 interface GalleryPageShellProps {
   title: LocalizedString
   sub: LocalizedString
-  footer: LocalizedString
+  /** 없으면 바닥글을 그리지 않는다(코르크 보드는 사진만) */
+  footer?: LocalizedString
   footerValues?: Record<string, string | number>
   children: ReactNode
 }
@@ -29,6 +30,8 @@ export function GalleryPageShell({ title, sub, footer, footerValues, children }:
     // The page's single <main> landmark (root layout deliberately renders none).
     <main className={styles.page}>
       <header className={styles.head}>
+        {/* 코르크 보드에서만 보이는 압정 — 다른 바탕에선 display:none */}
+        <span className={styles.fix} aria-hidden />
         <h1 className={styles.h1}>
           {eyebrow ? (
             <>
@@ -41,7 +44,7 @@ export function GalleryPageShell({ title, sub, footer, footerValues, children }:
         <p className={styles.sub}>{t(sub)}</p>
       </header>
       {children}
-      <footer className={styles.footer}>{footerValues ? formatCopy(footer, locale, footerValues) : t(footer)}</footer>
+      {footer ? <footer className={styles.footer}>{footerValues ? formatCopy(footer, locale, footerValues) : t(footer)}</footer> : null}
     </main>
   )
 }

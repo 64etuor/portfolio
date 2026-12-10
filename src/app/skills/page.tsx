@@ -5,8 +5,7 @@ import { SiteFooter } from '@/components/SiteFooter'
 
 export const metadata = pageMetadata({
   title: SITE.pages.skills.ko,
-  description:
-    'Twenty hands-on portfolio pieces grouped across PM, process, development, infrastructure, and PKM.',
+  description: '21 pieces across PM, process, development, infrastructure, and PKM.',
   path: '/skills',
 })
 

@@ -69,13 +69,13 @@ export function OnePager({ data }: { data: ResumeData }) {
   return (
     <main className={s.desk}>
       <article className={s.sheet} lang={en ? 'en' : 'ko'} aria-label={en ? 'One-page résumé' : '한 장 이력서'}>
+        <header className={s.mast}>
+          <h1 className={s.name}>{en ? (b.nameEn ?? b.name) : (b.nameEn ?? b.name).split(' ').reverse().join(' ')}</h1>
+          {!en && <p className={s.nameKo}>{b.name.split('').join(' ')}</p>}
+          <p className={s.role}>{en ? EN_RESUME.label : b.label}</p>
+        </header>
+
         <aside className={s.side}>
-          {b.image && (
-            <figure className={s.photo}>
-              {/* eslint-disable-next-line @next/next/no-img-element -- 종이 속 사진: 고정 크기 · 정적 파일 */}
-              <img src={b.image} alt={en ? (b.nameEn ?? b.name) : b.name} width={600} height={750} />
-            </figure>
-          )}
 
           <section className={s.block}>
             <h2 className={s.sideHead}>{t.about}</h2>
@@ -148,11 +148,6 @@ export function OnePager({ data }: { data: ResumeData }) {
         </aside>
 
         <div className={s.body}>
-          <header className={s.mast}>
-            <h1 className={s.name}>{en ? (b.nameEn ?? b.name) : (b.nameEn ?? b.name).split(' ').reverse().join(' ')}</h1>
-            {!en && <p className={s.nameKo}>{b.name.split('').join(' ')}</p>}
-            <p className={s.role}>{en ? EN_RESUME.label : b.label}</p>
-          </header>
 
           <section className={s.section}>
             <h2 className={s.head}>{t.experience}</h2>

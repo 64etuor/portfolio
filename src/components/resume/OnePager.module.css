@@ -13,7 +13,9 @@
   aspect-ratio: 210 / 297;
   display: grid;
   grid-template-columns: 31cqw 1fr;
-  gap: 5cqw;
+  grid-template-rows: auto 1fr;
+  column-gap: 5cqw;
+  row-gap: 3.6cqw;
   padding: 5.4cqw 5.6cqw 4.6cqw;
   font: 400 1.3cqw/1.55 var(--font-sans);
   letter-spacing: -0.01em;
@@ -33,31 +35,11 @@
 /* ── 왼쪽 칸: 선으로 두른 판 ── */
 .side {
   border: 0.22cqw solid var(--ink);
-  padding: 0 3cqw 3cqw;
+  padding: 3.6cqw 3cqw 3cqw;
   display: flex;
   flex-direction: column;
-  gap: 2.4cqw;
+  gap: 3.2cqw;
   min-height: 0;
-}
-.photo {
-  margin: -0.22cqw -3cqw 0;
-  aspect-ratio: 4 / 4.3;
-  overflow: hidden;
-  position: relative;
-}
-.photo img {
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-  object-position: 50% 18%;
-  filter: grayscale(1) contrast(1.04);
-  display: block;
-}
-.photo::after {
-  content: '';
-  position: absolute;
-  inset: 55% 0 0;
-  background: linear-gradient(to bottom, transparent, var(--desk-paper, #fbfaf6));
 }
 .block {
   display: flex;
@@ -73,8 +55,8 @@
 }
 .about {
   margin: 0;
-  font-size: 1.22cqw;
-  line-height: 1.7;
+  font-size: 1.3cqw;
+  line-height: 1.75;
 }
 .contact {
   list-style: none;
@@ -107,11 +89,11 @@
 }
 .edu b {
   font-weight: 650;
-  font-size: 1.2cqw;
+  font-size: 1.26cqw;
 }
 .edu span {
   color: var(--dim);
-  font-size: 1.08cqw;
+  font-size: 1.14cqw;
   line-height: 1.5;
 }
 
@@ -119,26 +101,35 @@
 .body {
   display: flex;
   flex-direction: column;
-  gap: 2.6cqw;
+  gap: 3cqw;
   min-width: 0;
   min-height: 0;
 }
 .mast {
-  padding-top: 1.2cqw;
+  grid-column: 1 / -1;
+  display: grid;
+  grid-template-columns: 31cqw 1fr;
+  column-gap: 5cqw;
+  align-items: end;
+  padding-bottom: 3cqw;
+  border-bottom: 0.22cqw solid var(--ink);
+}
+.mast .name {
+  grid-column: 1 / -1;
 }
 .name {
   margin: 0;
-  font: 500 7.4cqw/0.95 var(--font-display);
+  font: 500 8.2cqw/0.95 var(--font-display);
   letter-spacing: -0.02em;
 }
 .nameKo {
-  margin: 1.4cqw 0 0;
+  margin: 1.8cqw 0 0;
   font-size: 1.1cqw;
   letter-spacing: 0.2em;
   color: var(--dim);
 }
 .role {
-  margin: 1.6cqw 0 0;
+  margin: 1.8cqw 0 0;
   font-weight: 650;
   font-size: 1.5cqw;
 }
@@ -177,8 +168,8 @@
   margin: 0;
   padding: 0;
   display: grid;
-  gap: 0.25cqw;
-  font-size: 1.2cqw;
+  gap: 0.3cqw;
+  font-size: 1.26cqw;
 }
 .bullets li {
   position: relative;
@@ -294,4 +285,12 @@
   .more {
     display: none;
   }
+}
+
+/* 머리 줄: 이름은 두 칸에 걸치고, 한글 이름은 왼쪽 칸 · 직함은 오른쪽 칸 */
+.mast .nameKo {
+  grid-column: 1;
+}
+.mast .role {
+  grid-column: 2;
 }

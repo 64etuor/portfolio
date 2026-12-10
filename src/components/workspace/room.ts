@@ -35,6 +35,8 @@ export interface Surface {
   pickables: THREE.Object3D[]
   /** 다가갔을 때 내용 아래로 더 담을 높이(cm) — 컴퓨터는 턱의 다이얼까지 */
   frameBelow?: number
+  /** 면 오른쪽에 함께 담을 폭(이력서 옆의 전체 이력서 더미) */
+  frameRight?: number
   /** 실제 페이지가 켜지면 숨길 것(핀 · 폴라로이드) */
   extras: THREE.Object3D[]
   /** 다가갔을 때 카메라가 비껴 서는 정도(0 = 정면) */
@@ -83,7 +85,9 @@ export interface Room {
 
 const DESK_Y = 74
 /** 머그 자리 — 프린터 옆의 전체 이력서 더미를 피해 앞쪽으로 */
-const MUG = { x: 64, z: 50 }
+/** 전체 이력서 더미 — 한 장 이력서(종이 자리)에서 오른쪽으로 떨어진 거리 */
+const STACK_DX = 24.5
+const MUG = { x: 72, z: 37 }
 /** 뒷벽의 창(구멍) — 가운데 · 크기(cm) */
 const WIN = { x: 148, y: 160, w: 54, h: 82 }
 
@@ -594,8 +598,8 @@ export function buildRoom(): Room {
   const clip = mesh(new THREE.BoxGeometry(4, 0.12, 0.3), std('#c8c8c8', 0.25, 1))
   clip.position.set(-4, 0.5, 0)
   pen.add(clip)
-  pen.position.set(16.8, 0.62, 4)
-  pen.rotation.y = 0.9
+  pen.position.set(-15.5, 0.62, 8)
+  pen.rotation.y = 1.25
   paperStack.add(pen)
   onDesk(paperStack, 30, 50, -0.16)
   // 펜은 처음부터 책상에 — 종이와 따로 둔다(자리는 그대로)
@@ -712,7 +716,7 @@ export function buildRoom(): Room {
   const stackMat = std('#f7f5ef', 0.88, 0, { sheen: 0.3, sheenRoughness: 0.9 })
   const stackCanvas = document.createElement('canvas')
   const stackTex = keep(tex(stackCanvas))
-  const stackTopMat = std('#ffffff', 0.86, 0, { map: stackTex })
+  const stackTopMat = std('#f4f1ea', 0.86, 0, { map: stackTex })
   const fullStack = new THREE.Group()
   const stackPick: THREE.Object3D[] = []
   for (let i = 0; i < 5; i++) {
@@ -738,11 +742,13 @@ export function buildRoom(): Room {
     fullStack.add(w)
   }
   stackPick.push(clipBody)
-  onDesk(fullStack, 63, 17, 0.26)
+  // 뽑혀 나올 한 장 이력서의 바로 오른쪽 — 다가가면 두 장이 나란히 보인다
+  const STACK = { x: 30 + STACK_DX * Math.cos(-0.16), z: 50 - STACK_DX * Math.sin(-0.16) - 1, ry: -0.08 }
+  onDesk(fullStack, STACK.x, STACK.z, STACK.ry)
   for (const o of stackPick) o.userData.action = 'stack'
   const sBlob = blob(blobTex, PW + 8, PH + 8, 0.28)
-  sBlob.position.set(63, DESK_Y + 0.04, 17)
-  sBlob.rotation.z = 0.26
+  sBlob.position.set(STACK.x, DESK_Y + 0.04, STACK.z)
+  sBlob.rotation.z = STACK.ry
   root.add(sBlob)
 
   // ── 클립보드(스킬) — 벽에 기대 세웠다 ───────────────────────
@@ -1406,6 +1412,7 @@ export function buildRoom(): Room {
       anchor: paperAnchor,
       w: PW,
       h: PH,
+      frameRight: STACK_DX + 1,
       preview: paperPreview,
       previewCanvas: paperCanvas,
       previewTex: paperTex,
@@ -1435,7 +1442,7 @@ export function buildRoom(): Room {
     sky,
     setBlind,
     windowPick: winPick,
-    stack: { pick: stackPick, top: stackPick[4], canvas: stackCanvas, tex: stackTex, tagAt: new THREE.Vector3(63, DESK_Y + 6, 17) },
+    stack: { pick: stackPick, top: stackPick[4], canvas: stackCanvas, tex: stackTex, tagAt: new THREE.Vector3(30 + STACK_DX * Math.cos(-0.16), DESK_Y + 6, 50 - STACK_DX * Math.sin(-0.16)) },
     shelf: { pick: shelfPick, book: blogBook, tagAt: new THREE.Vector3(150, SHH + 32, SHD / 2) },
     flag,
     steam,
@@ -1444,7 +1451,7 @@ export function buildRoom(): Room {
       paperMat.color.copy(PAPER_DAY).lerp(PAPER_NIGHT, k)
       ;(prBlank.material as THREE.MeshPhysicalMaterial).color.copy(paperMat.color)
       stackMat.color.copy(paperMat.color)
-      stackTopMat.color.set('#ffffff').lerp(PAPER_NIGHT, k * 0.85)
+      stackTopMat.color.set('#f4f1ea').lerp(PAPER_NIGHT, k * 0.85)
     },
     knobs,
     // 오른쪽 끝 = 벽걸이 깃대에 걸린 성조기(더 긴 기)의 끝

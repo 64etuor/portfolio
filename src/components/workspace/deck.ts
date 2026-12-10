@@ -8,7 +8,7 @@
 // 키를 누르면 엔진이 그 물건으로 다가간다. 다가가 있는 동안 판은 화면 밖으로 내려가 비켜 선다.
 import * as THREE from 'three'
 import { clamp01, damp, smooth, Spring } from './anim'
-import { drawLegend, drawPrint, type KeyFace, type PrintCopy, type PrintLayout } from '../home3d/draw'
+import { drawHeroEngrave, drawLegend, drawPrint, type KeyFace, type PrintCopy, type PrintLayout } from '../home3d/draw'
 import {
   createPaneMaterials,
   createResinMaterial,
@@ -74,6 +74,9 @@ interface Pane {
   print: THREE.Mesh<THREE.PlaneGeometry, THREE.MeshBasicMaterial> | null
   printCanvas: HTMLCanvasElement | null
   printTex: THREE.CanvasTexture | null
+  /** 판 위쪽에 새긴 히어로 — 새기는 동안 이것만 다시 그리도록 따로 둔 얇은 면 */
+  heroCanvas: HTMLCanvasElement | null
+  heroTex: THREE.CanvasTexture | null
   layout: PrintLayout | null
   keys: Key[]
   /** 자리(화면 px 상자) · 기울기 */
@@ -85,17 +88,19 @@ interface Pane {
   away: THREE.Vector2
 }
 
-/** 세로 판: 알약 키가 한 줄씩. 아래 가장자리에 각인 한 줄. */
+/** 세로 판: 위쪽엔 히어로 각인(이름 · 한 줄), 그 아래 알약 키가 한 줄씩. 아래 가장자리에 각인 한 줄. */
+const HERO_H = 318
 function tallLayout(n: number) {
   const pad = 40
   const pw = 440
   const ph = 88
   const gap = 20
   const bottom = 58
+  const head = HERO_H + 26
   const W = pw + pad * 2
-  const H = pad + n * ph + (n - 1) * gap + bottom
-  const rects: Rect[] = Array.from({ length: n }, (_, i) => ({ x: pad, y: pad + i * (ph + gap), w: pw, h: ph }))
-  const layout: PrintLayout = { w: W, h: H, r: 46, pad, engraveY: H - bottom / 2 + 4 }
+  const H = pad + head + n * ph + (n - 1) * gap + bottom
+  const rects: Rect[] = Array.from({ length: n }, (_, i) => ({ x: pad, y: pad + head + i * (ph + gap), w: pw, h: ph }))
+  const layout: PrintLayout = { w: W, h: H, r: 46, pad, engraveY: H - bottom / 2 + 4, hero: { x: pad + 6, y: pad - 2, w: pw - 12, h: HERO_H } }
   return { W, H, r: 46, rects, layout }
 }
 
@@ -247,6 +252,20 @@ export function createDeck(renderer: THREE.WebGLRenderer, camera: THREE.Perspect
       print.raycast = () => {}
       tilt.add(print)
     }
+    let heroCanvas: HTMLCanvasElement | null = null
+    let heroTex: THREE.CanvasTexture | null = null
+    if (layout?.hero) {
+      const hb = layout.hero
+      heroCanvas = document.createElement('canvas')
+      heroTex = new THREE.CanvasTexture(heroCanvas)
+      heroTex.colorSpace = THREE.SRGBColorSpace
+      heroTex.anisotropy = maxAniso
+      const hero = new THREE.Mesh(new THREE.PlaneGeometry(hb.w, hb.h), new THREE.MeshBasicMaterial({ map: heroTex, transparent: true, depthWrite: false, toneMapped: false }))
+      hero.position.set(-w / 2 + hb.x + hb.w / 2, h / 2 - hb.y - hb.h / 2, 0.7)
+      hero.renderOrder = 3
+      hero.raycast = () => {}
+      tilt.add(hero)
+    }
     camera.add(root)
     return {
       root,
@@ -259,6 +278,8 @@ export function createDeck(renderer: THREE.WebGLRenderer, camera: THREE.Perspect
       print,
       printCanvas,
       printTex,
+      heroCanvas,
+      heroTex,
       layout,
       keys: [],
       rect: null,
@@ -278,6 +299,7 @@ export function createDeck(renderer: THREE.WebGLRenderer, camera: THREE.Perspect
       ;(Array.isArray(mat) ? mat : mat ? [mat] : []).forEach((x) => x.dispose())
     })
     p.printTex?.dispose()
+    p.heroTex?.dispose()
     for (const k of p.keys) {
       k.tex.dispose()
       const i = keyMeshes.indexOf(k.body)
@@ -293,6 +315,19 @@ export function createDeck(renderer: THREE.WebGLRenderer, camera: THREE.Perspect
     printDark = dark > 0.5 ? 1 : 0
     drawPrint(nav.printCanvas, nav.layout, copy, { ink: t.ink, muted: t.muted, accent: t.accent, rim: t.rim }, printScale())
     nav.printTex.needsUpdate = true
+    redrawHero()
+  }
+  /** 히어로 각인 — 처음 한 번은 레이저로 새기듯(heroAt 부터), 그 뒤로는 다 새겨진 모습 */
+  let heroAt = -1
+  let heroDone = reduced
+  const heroScale = () => Math.min(window.devicePixelRatio || 1, 2) * 1.5
+  function redrawHero() {
+    if (!nav?.heroCanvas || !nav.heroTex || !nav.layout?.hero || !copy) return true
+    const t = dark > 0.5 ? THEMES.dark : THEMES.light
+    const reveal = heroDone || heroAt < 0 ? (heroDone ? Infinity : 0) : clock - heroAt
+    const done = drawHeroEngrave(nav.heroCanvas, nav.layout.hero, copy, { ink: t.ink, muted: t.muted, accent: t.accent, rim: t.rim }, heroScale(), reveal)
+    nav.heroTex.needsUpdate = true
+    return done
   }
 
   function build() {
@@ -502,6 +537,15 @@ export function createDeck(renderer: THREE.WebGLRenderer, camera: THREE.Perspect
       if (show.step(dt, reduced)) moving = true
       if (tiltX.step(dt, reduced)) moving = true
       if (tiltY.step(dt, reduced)) moving = true
+      // 히어로 새기기 — 판이 처음 보이면 시작, 다 새기면 키가 솟는다
+      if (!heroDone && nav?.layout?.hero && copy) {
+        if (heroAt < 0) {
+          heroAt = clock + 0.35
+          introAt = Math.max(introAt, clock + 1.55)
+        }
+        if (redrawHero()) heroDone = true
+        moving = true
+      }
       const e = show.x
       for (const p of [nav, util]) {
         if (!p || !p.root.userData.home) continue

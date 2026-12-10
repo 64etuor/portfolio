@@ -28,12 +28,13 @@ function deckRects() {
       nav: { x: 12, y: h - 132, w: w - 24, h: 116 },
       util: { x: w - 162, y: 12, w: 150, h: 44 },
     }
+  // 판 위쪽에 이름이 새겨져 있으므로 판이 화면 왼쪽 칸 위에서 아래까지 선다
   const clamp = (v: number, a: number, b: number) => Math.min(b, Math.max(a, v))
-  const top = clamp(h * 0.06, 32, 64) + clamp(w * 0.23, 250, 330)
-  const left = Math.round(Math.min(Math.max(w * 0.3, 360), 560))
+  const top = clamp(h * 0.035, 18, 36)
+  const left = Math.round(Math.min(Math.max(w * 0.3, 380), 560))
   return {
     narrow: false,
-    nav: { x: 36, y: top - 6, w: left - 84, h: Math.max(160, h - top - 34) },
+    nav: { x: 30, y: top, w: left - 60, h: Math.max(300, h - top - 26) },
     util: { x: w - 40 - 110, y: 22, w: 110, h: 76 },
   }
 }

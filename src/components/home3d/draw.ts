@@ -85,6 +85,8 @@ export interface PrintLayout {
   pad: number
   /** 아래 가장자리 각인 줄의 y(판 위에서부터 px) */
   engraveY: number
+  /** 판 위쪽에 히어로를 새길 자리(없으면 키만) */
+  hero?: HeroBox
 }
 
 /**
@@ -109,6 +111,125 @@ export function drawPrint(canvas: HTMLCanvasElement, L: PrintLayout, copy: Print
   ctx.font = `500 9px ${FONT_MONO}`
   tracked(ctx, copy.domain.toUpperCase(), L.w - L.pad - 6, L.engraveY, 2.2, 'right')
   ctx.globalAlpha = 1
+}
+
+/** 판 위의 히어로 자리(판 좌표 px, 왼쪽 위 기준) */
+export type HeroBox = { x: number; y: number; w: number; h: number }
+
+const clamp01 = (v: number) => Math.min(1, Math.max(0, v))
+const mixHex = (a: string, b: string, k: number) => {
+  const pa = parseInt(a.replace('#', ''), 16)
+  const pb = parseInt(b.replace('#', ''), 16)
+  const ch = (sh: number) => Math.round(((pa >> sh) & 255) * (1 - k) + ((pb >> sh) & 255) * k)
+  return `rgb(${ch(16)}, ${ch(8)}, ${ch(0)})`
+}
+/** 레이저가 막 지나간 자리의 빛 */
+const HOT = '#ffb25c'
+
+/** 글자를 넓이에 맞게 줄로 나눈다(낱말 단위) */
+function wrapWords(ctx: CanvasRenderingContext2D, text: string, max: number, track: number) {
+  const words = text.split(' ')
+  const lines: string[] = []
+  let line = ''
+  for (const w of words) {
+    const next = line ? `${line} ${w}` : w
+    if (line && trackedWidth(ctx, next, track) > max) {
+      lines.push(line)
+      line = w
+    } else line = next
+  }
+  if (line) lines.push(line)
+  return lines
+}
+
+/**
+ * 판 위쪽에 새기는 히어로 — PORTFOLIO · It's me. · 이름 · 한 줄.
+ * reveal = 새기기 시작한 뒤 흐른 초(Infinity = 다 새겨진 모습). 글자마다 레이저가 지나가듯 뜨겁게 빛났다가
+ * 식으며 각인으로 남는다. 다 새겨졌으면 true.
+ */
+export function drawHeroEngrave(canvas: HTMLCanvasElement, box: HeroBox, copy: PrintCopy, c: PrintColors, scale: number, reveal = Infinity): boolean {
+  const W = Math.round(box.w * scale)
+  const H = Math.round(box.h * scale)
+  if (canvas.width !== W) canvas.width = W
+  if (canvas.height !== H) canvas.height = H
+  const ctx = canvas.getContext('2d')!
+  ctx.setTransform(scale, 0, 0, scale, 0, 0)
+  ctx.clearRect(0, 0, box.w, box.h)
+  ctx.textBaseline = 'alphabetic'
+  const inkLight = luminance(c.ink) > 0.5
+  const lip = inkLight ? 'rgba(0,0,0,0.5)' : 'rgba(255,255,255,0.6)'
+  const COOL = 0.6
+  let clock = 0.05
+  let done = true
+
+  // 한 줄을 글자마다 — step 초 간격으로 새긴다
+  const line = (text: string, x: number, y: number, font: string, color: string, alpha: number, track: number, step: number) => {
+    ctx.font = font
+    let cx = x
+    for (const ch of [...text]) {
+      const wch = ctx.measureText(ch).width
+      const p = clamp01((reveal - clock) / COOL)
+      clock += step
+      if (p < 1) done = false
+      if (p > 0 && ch !== ' ') {
+        const heat = 1 - p * p * (3 - 2 * p)
+        ctx.globalAlpha = alpha * Math.min(1, p * 5) + (1 - alpha) * heat
+        ctx.fillStyle = heat > 0.01 ? mixHex(color, HOT, heat) : color
+        if (heat > 0.01) {
+          ctx.shadowColor = `rgba(255, 150, 60, ${(0.9 * heat).toFixed(3)})`
+          ctx.shadowBlur = 10 * heat * scale
+          ctx.shadowOffsetY = 0
+        } else {
+          ctx.shadowColor = lip
+          ctx.shadowBlur = 0
+          ctx.shadowOffsetY = 0.9 * scale
+        }
+        ctx.fillText(ch, cx, y)
+      }
+      cx += wch + track
+    }
+    ctx.shadowColor = 'transparent'
+    ctx.globalAlpha = 1
+    return cx - track - x
+  }
+
+  const ink = c.ink.startsWith('#') ? c.ink : '#222222'
+  const muted = c.muted.startsWith('#') ? c.muted : ink
+  const accent = c.accent.startsWith('#') ? c.accent : ink
+  // 캔버스는 상자 자체 — 왼쪽 위가 0,0
+  const x = 0
+  const w = box.w
+  let y = 26
+  // PORTFOLIO ———
+  const ew = line(copy.eyebrow.toUpperCase(), x, y, `600 12px ${FONT_MONO}`, muted, 0.85, 5, 0.025)
+  if (reveal - clock > -0.1) {
+    const k = clamp01((reveal - clock + 0.1) / 0.4)
+    ctx.globalAlpha = 0.55
+    ctx.fillStyle = muted
+    ctx.fillRect(x + ew + 14, y - 4.5, 48 * k, 1.2)
+    ctx.globalAlpha = 1
+  } else done = false
+  clock += 0.12
+  // It's me.
+  y += 52
+  line(copy.itsMe, x, y, `italic 500 40px ${FONT_SERIF}`, accent, 0.95, 0.5, 0.07)
+  clock += 0.1
+  // 이름 — 넓이에 맞게 줄을 나눈다
+  ctx.font = `600 78px ${FONT_SERIF}`
+  const names = wrapWords(ctx, copy.name, w, 0)
+  y += 14
+  for (const n of names) {
+    y += 74
+    line(n, x - 2, y, `600 78px ${FONT_SERIF}`, ink, 0.9, 0, 0.075)
+  }
+  clock += 0.1
+  // 태그라인
+  ctx.font = `500 14px ${FONT_MONO}`
+  wrapWords(ctx, copy.tagline, w, 0).forEach((t, i) => {
+    y += i === 0 ? 40 : 22
+    line(t, x, y, `500 14px ${FONT_MONO}`, muted, 0.85, 0, 0.018)
+  })
+  return done
 }
 
 // 16 칸 상자 위의 선 아이콘(랜딩의 기존 아이콘과 같은 모양)

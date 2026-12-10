@@ -320,6 +320,17 @@
 }
 
 /* 다가가 있는 동안: 이름 · 메뉴는 물러난다 */
+/* 넓은 화면에서 3D 가 서면 이름은 조작판 위쪽에 새겨진다 — HTML 글자는 읽는 이(스크린 리더 · 검색)에게만 남긴다 */
+@media (min-width: 760px) {
+  .root[data-ready='1'] .brand {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+}
 .root[data-zone]:not([data-zone='']) .brand {
   opacity: 0;
   transform: translateX(-16px);

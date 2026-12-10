@@ -85,7 +85,7 @@ export const SCENE_CATALOG = [
   // ── 지식관리 ──
   { key: 'agent-governance', file: f('agent-governance'), slug: 'agent-governance', title: 'Boule 거버넌스', bg: '#0a0d0f', id: '23', domain: 'AI 거버넌스', registry: true, gallery: true },
   { key: 'decision-os', file: f('decision-os'), slug: 'decision-os', title: 'Decision OS', bg: '#0a0d12', id: '25', domain: '의사결정', registry: true, gallery: true },
-  { key: 'x-kip-evidence', file: f('x-kip-evidence'), slug: 'kip-evidence', title: 'KIP · 근거 위치 검색', bg: '#05060a', id: '26', domain: '지식·검색', registry: true, gallery: true },
+  { key: 'x-kip-evidence', file: f('x-kip-evidence'), slug: 'kip-evidence', title: 'KIP · 출처를 붙이는 RAG', bg: '#05060a', id: '26', domain: '지식·RAG', registry: true, gallery: true },
 
   // ── 보류(parked) — 홈/릴 제외 ──
   { key: 'gcode-printer', file: f('gcode-printer'), slug: 'gcode-printer', title: 'G-code 3D 프린터 빌드', bg: '#0e1116', id: '07', domain: '적층제조', registry: true, gallery: true },

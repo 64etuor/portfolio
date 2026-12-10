@@ -89,11 +89,11 @@ export const SKILL_AREAS: SkillArea[] = [
   {
     key: 'ai',
     label: copy('AI · 지식', 'AI · Knowledge'),
-    blurb: copy('에이전트 · 자동화 · 지식 검색', 'Agents, automation, knowledge search'),
+    blurb: copy('에이전트 · 자동화 · RAG', 'Agents, automation, RAG'),
     cards: [
       card('x-work-radar-rails', 'Work Radar · 두 레일', 'Work Radar · Two Rails', 'AI 워크플로우', 'AI workflow', '일정·PR·백로그 신호는 자동 수집, 승격은 사람이 결정. 자동화는 샌드박스 제안 레일에서만.', 'Calendar, PR, and backlog signals are collected automatically; a person decides what gets promoted. Automation runs only in a sandboxed proposal rail.'),
       card('agent-governance', 'AI 에이전트 거버넌스', 'AI Agent Governance', '거버넌스', 'Governance', 'Boule Control Room. 에이전트 자율성 · 권한 · 감사.', 'Boule Control Room. Agent autonomy, permissions, audit.'),
-      card('x-kip-evidence', 'KIP · 근거 위치 검색', 'KIP · Search with Source Locations', '지식 검색', 'Knowledge search', 'HWP·PDF·PPTX·XLSX를 한 색인으로. 답변 문장마다 원문 위치(파일·페이지·블록).', 'HWP, PDF, PPTX, and XLSX in one index. Every answer sentence cites file, page, and block.'),
+      card('x-kip-evidence', 'KIP · 출처를 붙이는 RAG', 'KIP · RAG That Cites Its Sources', 'RAG', 'RAG', '사내 문서(HWP·PDF·PPTX·XLSX)를 한 색인으로 묶은 RAG. 답변 문장마다 원문 위치(파일·페이지·블록)를 붙인다.', 'RAG over internal documents (HWP, PDF, PPTX, XLSX) in one index. Every answer sentence cites file, page, and block.'),
     ],
   },
 ]
@@ -141,7 +141,7 @@ export const AREA_META: Record<SkillAreaKey, { heading: LocalizedString; sub: Lo
   },
   ai: {
     heading: copy('AI · 에이전트 · 지식', 'AI · Agents · Knowledge'),
-    sub: copy('사람이 승격을 정하는 AI 워크플로우, 에이전트 권한 · 감사, 원문 위치를 붙이는 문서 검색.', 'An AI workflow where people decide promotion, agent permissions and audit, document search that cites its sources.'),
-    labelLine: copy('Work Radar · 에이전트 거버넌스 · KIP', 'Work Radar · Agent governance · KIP'),
+    sub: copy('사람이 승격을 정하는 AI 워크플로우, 에이전트 권한 · 감사, 출처를 붙이는 사내 문서 RAG.', 'An AI workflow where people decide promotion, agent permissions and audit, RAG over internal documents that cites its sources.'),
+    labelLine: copy('Work Radar · 에이전트 거버넌스 · KIP(RAG)', 'Work Radar · Agent governance · KIP (RAG)'),
   },
 }

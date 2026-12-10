@@ -36,7 +36,7 @@ export const EN_SCENE_META: Partial<Record<SceneKey, EnglishSceneMeta>> = {
   'x-smart-factory': { title: 'Smart Factory Adoption', domain: 'Manufacturing · Smart Factory' },
   'agent-governance': { title: 'Boule Governance', domain: 'AI Governance' },
   'decision-os': { title: 'Decision OS', domain: 'Decision-making' },
-  'x-kip-evidence': { title: 'KIP · Search with Source Locations', domain: 'Knowledge · Search' },
+  'x-kip-evidence': { title: 'KIP · RAG That Cites Its Sources', domain: 'Knowledge · RAG' },
   'gcode-printer': { title: 'G-code 3D Printer Build', domain: 'Additive Manufacturing' },
 }
 

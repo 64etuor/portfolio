@@ -1,4 +1,4 @@
-// KIP — 근거 우선 지식 패브릭: 씬 사실/라벨/타임라인 상수.
+// KIP — 출처를 붙이는 사내 문서 RAG: 씬 사실/라벨/타임라인 상수.
 // 사실 수치는 content/projects/kip.ts 와 profile.ts(id kip)에 있는 것만 쓴다.
 // 파일명·페이지·블록 번호는 locator 형식을 보여주는 시각 텍스처(성과 주장 아님).
 
@@ -168,8 +168,8 @@ export const BEAM_END: [number, number, number] = [3.0, 0.6, -30]
 
 export const TEXT = {
   kicker: {
-    ko: 'KIP · 근거 우선 지식 검색',
-    en: 'KIP · evidence-first knowledge search',
+    ko: 'KIP · 출처를 붙이는 RAG',
+    en: 'KIP · RAG that cites its sources',
   },
   sub: {
     ko: 'HWP · PDF · PPTX · XLSX → 하나의 색인',

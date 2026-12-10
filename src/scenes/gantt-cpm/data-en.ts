@@ -227,10 +227,10 @@ const ROW_EN: Record<string, RowEn> = {
   },
   'p-kip': {
     co: 'Independent Project',
-    role: 'KIP — Evidence-first Knowledge Fabric Starter Kit',
+    role: 'KIP — Internal Document Search That Cites Its Sources (RAG)',
     problem: 'Knowledge was scattered across NAS shares, HWP files, scanned PDFs, slides, and chat; a RAG answer is useless at work if its source cannot be checked.',
     built: 'One indexing and retrieval service behind CLI (versioned JSON), REST/OpenAPI, and MCP with identical semantics. Every answer carries a source locator; a hybrid PDF backend made parsing 19.2× and sync 3.23× faster while lexical Recall@10 stayed at 1.0000.',
-    desc: 'An agent-first knowledge fabric that always returns the source location behind each answer. Semantic search stays off until evaluation proves it beats lexical search, and goals and implementation status are documented separately to prevent overclaiming.',
+    desc: 'A RAG (retrieval-augmented generation) system that always returns the source location behind each answer. Semantic search stays off until evaluation proves it beats lexical search, and goals and implementation status are documented separately to prevent overclaiming.',
     metrics: [['Entry points', 'CLI · REST · MCP', 'One retrieval service'], ['Parsing', '19.2x', '6 public PDFs · sync 3.23x'], ['Retrieval', 'Recall@10 1.0', 'MRR 0.9861 · zero ACL leaks']],
     stack: ['Python 3.12', 'PostgreSQL 18', 'FastAPI', 'Typer', 'MCP', 'Docker'],
   },

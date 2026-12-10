@@ -101,7 +101,7 @@ test('switching language live updates projects and the project timeline without 
   await page.waitForFunction(() => localStorage.getItem('pf-locale') === 'ko')
   await expect(page.getByRole('heading', { level: 1 })).toContainText('출처까지')
   await page.getByRole('button', { name: /^EN/ }).click()
-  await expect(page.getByRole('heading', { level: 1 })).toContainText('Evidence-first')
+  await expect(page.getByRole('heading', { level: 1 })).toContainText('Cites Its Sources')
   expect(await page.locator('main').innerText()).not.toMatch(HANGUL)
 
   await page.goto('/s/gantt-cpm', { waitUntil: 'domcontentloaded' })

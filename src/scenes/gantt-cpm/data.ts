@@ -743,7 +743,7 @@ export const PROJECTS: Row[] = [
     parent: 'mir',
     co: '개인 프로젝트',
     color: COLORS.self,
-    role: 'KIP — 근거 우선 지식 패브릭 스타터킷',
+    role: 'KIP — 출처까지 함께 답하는 사내 문서 검색 (RAG)',
     start: ym(2026, 8),
     end: ym(2026, 8),
     pct: 40,
@@ -758,7 +758,7 @@ export const PROJECTS: Row[] = [
     rewind: 'epilogue',
     scene: 'kip-evidence',
     desc:
-      '회사 문서를 모아 검색하되 답변의 근거가 된 원문 위치를 항상 함께 제시하는 agent-first 지식 패브릭. semantic search는 lexical 대비 이득을 평가로 입증하기 전까지 비활성으로 두는 등, 목표 문구와 구현 현황을 문서상 분리해 과대 표기를 구조적으로 막았다.',
+      '회사 문서를 모아 검색하되 답변의 근거가 된 원문 위치를 항상 함께 제시하는 RAG(검색 증강 생성) 시스템. semantic search는 lexical 대비 이득을 평가로 입증하기 전까지 비활성으로 두는 등, 목표 문구와 구현 현황을 문서상 분리해 과대 표기를 구조적으로 막았다.',
     metrics: [
       { k: '진입 경로', v: 'CLI·REST·MCP', cls: '', c: '동일 retrieval service' },
       { k: '파싱', v: '19.2x', cls: 'g', c: 'public PDF 6종 · 동기화 3.23x' },

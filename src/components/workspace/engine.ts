@@ -502,6 +502,15 @@ export async function createWorkspace(canvas: HTMLCanvasElement, cssHost: HTMLEl
   let arrived = false
   const parallax = new THREE.Vector2()
   const parallaxGoal = new THREE.Vector2()
+  // 둘러볼 때 배경을 끌면 방을 조금 돌려 본다(가로 · 세로 각, 라디안) — 물건 앞으로 다가가면 제자리로
+  const orbit = new THREE.Vector2()
+  const orbitGoal = new THREE.Vector2()
+  const ORBIT_YAW = 0.32
+  const ORBIT_PITCH = 0.12
+  const orbitPivot = room.overview.getCenter(new THREE.Vector3())
+  const orbitQ = new THREE.Quaternion()
+  const orbitQ2 = new THREE.Quaternion()
+  const Y_AXIS = new THREE.Vector3(0, 1, 0)
 
   function flyTo(to: () => Pose, dur: number, done?: () => void) {
     const from = { pos: cur.pos.clone(), quat: cur.quat.clone() }
@@ -554,6 +563,8 @@ export async function createWorkspace(canvas: HTMLCanvasElement, cssHost: HTMLEl
   let deckHover: string | null = null
   let highlighted: ZoneId | null = null
   let downAt: { x: number; y: number; hit: string | null } | null = null
+  /** 끌기 — 8px 넘게 움직이면 누름이 아니라 방 돌리기 */
+  let drag: { x: number; y: number; ox: number; oy: number; on: boolean } | null = null
   const isZone = (id: string | null): id is ZoneId => !!id && id in room.surfaces
 
   /** 'deck:<id>' · 'window' · 영역 id */
@@ -598,12 +609,34 @@ export async function createWorkspace(canvas: HTMLCanvasElement, cssHost: HTMLEl
   const onMove = (e: PointerEvent) => {
     setNdc(e)
     if (zone) return
+    if (drag) {
+      const dx = e.clientX - drag.x
+      const dy = e.clientY - drag.y
+      if (!drag.on && Math.hypot(dx, dy) > 8) {
+        drag.on = true
+        deck.press(null)
+        setHoverHit(null)
+        try {
+          canvas.setPointerCapture(e.pointerId)
+        } catch {}
+      }
+      if (drag.on) {
+        // 끄는 쪽으로 방이 따라 돈다(손으로 미는 느낌) — 화면 폭 하나를 끌면 가로 끝까지
+        const k = (Math.PI * 0.55) / Math.max(600, vw)
+        orbitGoal.x = THREE.MathUtils.clamp(drag.ox - dx * k, -ORBIT_YAW, ORBIT_YAW)
+        orbitGoal.y = THREE.MathUtils.clamp(drag.oy - dy * k * 0.6, -ORBIT_PITCH, ORBIT_PITCH)
+        canvas.style.cursor = 'grabbing'
+        dirty = true
+        return
+      }
+    }
     setHoverHit(pick())
   }
   const onDown = (e: PointerEvent) => {
     setNdc(e)
     const hit = zone ? null : pick()
     downAt = { x: e.clientX, y: e.clientY, hit }
+    if (!zone && !fly && e.button === 0 && !hit?.startsWith('deck:')) drag = { x: e.clientX, y: e.clientY, ox: orbitGoal.x, oy: orbitGoal.y, on: false }
     if (hit?.startsWith('deck:')) deck.press(hit.slice(5))
   }
   const onUp = (e: PointerEvent) => {
@@ -611,6 +644,15 @@ export async function createWorkspace(canvas: HTMLCanvasElement, cssHost: HTMLEl
     const d = downAt
     downAt = null
     deck.press(null)
+    const dragged = drag?.on
+    drag = null
+    if (dragged) {
+      try {
+        canvas.releasePointerCapture(e.pointerId)
+      } catch {}
+      setHoverHit(zone ? null : pick())
+      return
+    }
     if (!d || !d.hit || zone) return
     if (Math.hypot(e.clientX - d.x, e.clientY - d.y) > 8) return
     if (pick() !== d.hit) return
@@ -626,6 +668,8 @@ export async function createWorkspace(canvas: HTMLCanvasElement, cssHost: HTMLEl
     } else if (isZone(d.hit)) opts.onSelect?.(d.hit)
   }
   const onLeave = () => {
+    if (drag?.on) return
+    drag = null
     ndc.set(9, 9)
     parallaxGoal.set(0, 0)
     deck.setPointer(0, 0)
@@ -925,8 +969,22 @@ export async function createWorkspace(canvas: HTMLCanvasElement, cssHost: HTMLEl
     right.set(1, 0, 0).applyQuaternion(cur.quat)
     upV.set(0, 1, 0).applyQuaternion(cur.quat)
     camPos.copy(cur.pos).addScaledVector(right, parallax.x * 6).addScaledVector(upV, parallax.y * 3)
-    camera.position.copy(camPos)
     camera.quaternion.copy(cur.quat)
+    // 끌어 돌린 각: 방 가운데를 축으로 카메라를 돌린다(가로는 세계 위축, 세로는 카메라 오른축)
+    if (zone && !drag) orbitGoal.set(0, 0)
+    const ox0 = orbit.x
+    const oy0 = orbit.y
+    orbit.x = damp(orbit.x, orbitGoal.x, opts.reducedMotion ? 30 : 7, dt)
+    orbit.y = damp(orbit.y, orbitGoal.y, opts.reducedMotion ? 30 : 7, dt)
+    if (Math.abs(orbit.x - ox0) + Math.abs(orbit.y - oy0) > 1e-5) moving = true
+    if (Math.abs(orbit.x) + Math.abs(orbit.y) > 1e-5) {
+      orbitQ.setFromAxisAngle(Y_AXIS, orbit.x)
+      orbitQ2.setFromAxisAngle(right, orbit.y)
+      orbitQ.multiply(orbitQ2)
+      camPos.sub(orbitPivot).applyQuaternion(orbitQ).add(orbitPivot)
+      camera.quaternion.premultiply(orbitQ)
+    }
+    camera.position.copy(camPos)
     camera.updateMatrixWorld()
 
     // 페이지 켜짐 · 꺼짐

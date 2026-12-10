@@ -5,6 +5,7 @@ import { SITE } from '@content/site'
 import { useLocale } from '../LocaleProvider'
 import { copy } from '@/i18n/content'
 import { sfx, type SfxState } from '@/lib/sfx'
+import { isInTv, TV_CMD, type TvCommand } from '@/lib/tv-embed'
 
 /** Where the film is — drives the sound design. */
 export interface FilmBeat {
@@ -73,6 +74,25 @@ export function FilmControls({ paused, onRewind, onTogglePause, onSkip, beat, fi
     return () => window.removeEventListener('keydown', onKey)
   }, [])
 
+  // Inside the home's TV the volume knob is the sound control: 0 mutes, anything above sets the level.
+  useEffect(() => {
+    if (!isInTv()) return
+    const onMessage = (e: MessageEvent) => {
+      if (e.origin !== window.location.origin || e.source !== window.parent) return
+      const data = e.data as TvCommand | null
+      if (data?.type !== TV_CMD || data.cmd !== 'volume') return
+      if (data.v <= 0.001) {
+        if (sfx.enabled) sfx.setEnabled(false)
+        return
+      }
+      sfx.setVolume(data.v)
+      if (!sfx.enabled) sfx.setEnabled(true)
+      else if (sfx.state === 'blocked') sfx.prime()
+    }
+    window.addEventListener('message', onMessage)
+    return () => window.removeEventListener('message', onMessage)
+  }, [])
+
   // Film pause ↔ audio pause.
   useEffect(() => {
     sfx.setPaused(paused)
@@ -88,7 +108,7 @@ export function FilmControls({ paused, onRewind, onTogglePause, onSkip, beat, fi
   return (
     <>
       {/* Controls (bottom-right): rewind + play/pause + sound */}
-      <div style={{ position: 'absolute', right: 'max(16px, env(safe-area-inset-right))', bottom: 'max(16px, env(safe-area-inset-bottom))', zIndex: 50, display: 'flex', gap: 8 }}>
+      <div data-tv-hide style={{ position: 'absolute', right: 'max(16px, env(safe-area-inset-right))', bottom: 'max(16px, env(safe-area-inset-bottom))', zIndex: 50, display: 'flex', gap: 8 }}>
         <button onClick={onRewind} aria-label={t(SITE.film.previous)} className="film-ctrl">
           ←
         </button>
@@ -134,6 +154,7 @@ export function FilmControls({ paused, onRewind, onTogglePause, onSkip, beat, fi
 
       {/* Return home immediately (top-right) */}
       <button
+        data-tv-hide
         onClick={onSkip}
         className="film-skip"
         style={{ position: 'absolute', top: 'max(16px, env(safe-area-inset-top))', right: 'max(16px, env(safe-area-inset-right))', zIndex: 50 }}
@@ -165,9 +186,9 @@ const INTRO_HOLD_MS = 4500
 const INTRO_FLY_MS = 820
 
 const INTRO_COPY = {
-  on: copy('사운드 켜짐 · 눌러서 끄기 (M)', 'Sound on · click to mute (M)'),
-  off: copy('사운드 꺼짐 · 눌러서 켜기 (M)', 'Sound off · click to unmute (M)'),
-  blocked: copy('눌러서 사운드 켜기', 'Click to enable sound'),
+  on: copy('사운드 끄기 (M)', 'Mute (M)'),
+  off: copy('사운드 켜기 (M)', 'Unmute (M)'),
+  blocked: copy('사운드 켜기', 'Sound on'),
 } as const
 
 /**
@@ -212,7 +233,7 @@ function SoundIntro({
 
   const label = t(INTRO_COPY[sound])
   return (
-    <div className={flying ? 'film-sound-intro is-flying' : 'film-sound-intro'}>
+    <div data-tv-hide className={flying ? 'film-sound-intro is-flying' : 'film-sound-intro'}>
       <button
         ref={btnRef}
         type="button"

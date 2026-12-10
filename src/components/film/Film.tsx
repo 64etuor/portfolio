@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useState, type CSSProperties } from 'react'
 import { useRouter } from 'next/navigation'
+import { exitTv, isInTv, postTvState, TV_CMD, type TvCommand } from '@/lib/tv-embed'
 import { ACTS } from './acts'
 import { FILM_SCHEDULE, FILM_TOTAL_MS, firstShotOfAct } from './schedule'
 import { SceneSlot } from './SceneSlot'
@@ -108,7 +109,7 @@ export function Film() {
 
   // Skip exits the film immediately. The landing is the portfolio's home and
   // avoids making visitors wait through the closing beat before they can leave.
-  const skipToHome = useCallback(() => router.replace('/'), [router])
+  const skipToHome = useCallback(() => (isInTv() ? exitTv('home') : router.replace('/')), [router])
 
   // Keyboard: space = play/pause, ArrowLeft = rewind one beat.
   useEffect(() => {
@@ -123,6 +124,27 @@ export function Film() {
     }
     window.addEventListener('keydown', onKey)
     return () => window.removeEventListener('keydown', onKey)
+  }, [rewindBeat])
+
+  // Inside the home's TV the film's own buttons are hidden — the TV's hardware keys drive it instead.
+  // Report the transport state up, take rewind / play-pause commands down.
+  useEffect(() => {
+    if (isInTv()) postTvState({ transport: true, paused })
+  }, [paused])
+  useEffect(() => {
+    if (!isInTv()) return
+    const onMessage = (e: MessageEvent) => {
+      if (e.origin !== window.location.origin || e.source !== window.parent) return
+      const data = e.data as TvCommand | null
+      if (data?.type !== TV_CMD) return
+      if (data.cmd === 'toggle-pause') setPaused((p) => !p)
+      else if (data.cmd === 'rewind') rewindBeat()
+    }
+    window.addEventListener('message', onMessage)
+    return () => {
+      window.removeEventListener('message', onMessage)
+      postTvState({ transport: false })
+    }
   }, [rewindBeat])
 
   if (!ready) return <div style={{ position: 'fixed', inset: 0, background: '#050505' }} />

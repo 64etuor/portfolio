@@ -1,0 +1,662 @@
+/* 작업실 셸 — 페이지 위 막대 · 바탕 · 물건의 재질.
+ *
+ * 색은 모두 desk-tokens.css 의 --desk-* 에서 온다(낮 · 밤이 여기서 갈리지 않는다).
+ * 어느 재질인지는 DeskShell 이 data-surface 로 정한다:
+ *   바탕 .desk-backdrop[data-surface]  paper · clipboard = 책상 나무 / poster = 벽 / cork = 코르크 / room = 꺼진 방
+ *   물건 #main.desk-object[data-surface] paper = 종이 / clipboard = 클립보드 / poster = 액자 / cork = 핀 보드 / screen = 모니터
+ */
+
+:root {
+  --desk-bar-h: 76px;
+  --desk-gutter: clamp(10px, 3vw, 40px);
+  --desk-ease: cubic-bezier(0.2, 0.8, 0.2, 1);
+  /* 재질 사진 — 작업실(3D)과 같은 것(public/textures). 오크 · 미장벽은 Poly Haven(CC0), 종이 · 코르크는 직접 그린 타일 */
+  --desk-tex-oak: url('/textures/oak_h.webp');
+  --desk-tex-plaster: url('/textures/plaster_diff.webp');
+  --desk-tex-cork: url('/textures/cork.webp');
+  --desk-tex-paper: url('/textures/paper.webp');
+}
+@media (max-width: 759px) {
+  :root {
+    --desk-bar-h: 60px;
+  }
+}
+
+/* ── 바탕 ─────────────────────────────────────────────────── */
+.desk-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  background-color: var(--desk-wall);
+}
+.desk-backdrop::before,
+.desk-backdrop::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+}
+/* 빛: 낮은 창의 햇빛, 밤은 스탠드 한 웅덩이 */
+.desk-backdrop::after {
+  background: var(--desk-light);
+}
+/* 책상 — 오크 무늬목 사진. 밤엔 같은 나무에 빛만 줄인다(곱하기) */
+.desk-backdrop[data-surface='paper'],
+.desk-backdrop[data-surface='clipboard'] {
+  background: var(--desk-tex-oak) center top / 1400px auto repeat, var(--desk-wood-tint);
+  background-blend-mode: multiply, normal;
+}
+/* 벽 — 칠한 미장의 얼룩 · 요철만 얹는다(색은 벽 색 그대로) */
+.desk-backdrop[data-surface='poster']::before,
+.desk-backdrop[data-surface='room']::before {
+  background: var(--desk-tex-plaster) 0 0 / 900px auto repeat;
+  mix-blend-mode: soft-light;
+  opacity: 0.85;
+}
+/* 코르크 보드 — 알갱이 타일 + 테두리 나무 틀의 그림자 */
+.desk-backdrop[data-surface='cork'] {
+  background: var(--desk-tex-cork) 0 0 / 640px 640px repeat, var(--desk-cork-tint);
+  background-blend-mode: multiply, normal;
+}
+.desk-backdrop[data-surface='cork']::before {
+  box-shadow: inset 0 0 0 1px rgba(0, 0, 0, 0.25), inset 0 0 70px rgba(40, 20, 5, 0.4);
+}
+/* 꺼진 방 — 모니터만 밝다 */
+.desk-backdrop[data-surface='room'] {
+  background-color: color-mix(in oklab, var(--desk-wall) 82%, #000);
+}
+
+/* ── 위 막대 ──────────────────────────────────────────────── */
+.desk-bar {
+  position: sticky;
+  top: 0;
+  z-index: 60;
+  display: flex;
+  align-items: center;
+  gap: 18px;
+  height: var(--desk-bar-h);
+  padding: 0 clamp(16px, 3vw, 40px);
+  color: var(--desk-ink);
+  transition:
+    background-color 0.35s ease,
+    box-shadow 0.35s ease,
+    opacity 0.26s ease;
+}
+.desk-bar[data-scrolled] {
+  background: color-mix(in oklab, var(--desk-veil) 72%, transparent);
+  -webkit-backdrop-filter: blur(16px) saturate(1.2);
+  backdrop-filter: blur(16px) saturate(1.2);
+  box-shadow: 0 1px 0 var(--desk-line);
+}
+
+/* 알약 단추 — 작업실 안의 .utilBtn · .barBtn 과 같은 생김새 */
+.desk-pill {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  gap: 8px;
+  height: 38px;
+  padding: 0 14px;
+  border: 1px solid var(--desk-line);
+  border-radius: 999px;
+  background: var(--desk-pill);
+  -webkit-backdrop-filter: blur(10px) saturate(1.2);
+  backdrop-filter: blur(10px) saturate(1.2);
+  color: var(--desk-ink);
+  font: 500 12px/1 var(--font-mono);
+  letter-spacing: 0.06em;
+  cursor: pointer;
+  transition:
+    background-color 0.25s ease,
+    border-color 0.25s ease,
+    color 0.25s ease,
+    transform 0.2s var(--desk-ease);
+}
+.desk-pill:hover {
+  border-color: color-mix(in oklab, var(--desk-ink) 40%, transparent);
+}
+.desk-pill:active {
+  transform: translateY(1px);
+}
+.desk-pill:focus-visible,
+.desk-switch__item:focus-visible {
+  outline: 2px solid var(--desk-accent);
+  outline-offset: 2px;
+}
+.desk-bar__back svg {
+  transition: transform 0.3s var(--desk-ease);
+}
+.desk-bar__back:hover svg {
+  transform: translateX(-3px);
+}
+
+/* 지금 든 물건 */
+.desk-bar__where {
+  display: flex;
+  align-items: baseline;
+  gap: 12px;
+  min-width: 0;
+  margin: 0;
+  white-space: nowrap;
+}
+.desk-bar__index {
+  position: relative;
+  padding-left: 14px;
+  font: 500 11px/1 var(--font-mono);
+  letter-spacing: 0.12em;
+  color: var(--desk-muted);
+}
+/* 켜진 유리 키의 색 한 점 */
+.desk-bar__index::before {
+  content: '';
+  position: absolute;
+  left: 0;
+  top: 50%;
+  width: 7px;
+  height: 7px;
+  margin-top: -4px;
+  border-radius: 50%;
+  background: var(--zone-tone);
+  box-shadow: 0 0 0 3px color-mix(in oklab, var(--zone-tone) 22%, transparent);
+}
+.desk-bar__title {
+  font: 500 20px/1 var(--font-display);
+  color: var(--desk-ink);
+}
+.desk-bar__object {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  font: 400 11px/1 var(--font-mono);
+  color: var(--desk-muted);
+}
+
+.desk-bar__right {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-left: auto;
+}
+
+/* 다른 물건 바로 가기 */
+.desk-switch {
+  display: flex;
+  gap: 2px;
+  padding: 3px;
+  border: 1px solid var(--desk-line);
+  border-radius: 999px;
+  background: var(--desk-pill);
+  -webkit-backdrop-filter: blur(10px) saturate(1.2);
+  backdrop-filter: blur(10px) saturate(1.2);
+}
+.desk-switch__item {
+  display: grid;
+  place-items: center;
+  width: 30px;
+  height: 30px;
+  border-radius: 50%;
+  color: var(--desk-muted);
+  transition:
+    color 0.2s ease,
+    background-color 0.25s ease,
+    transform 0.25s var(--desk-ease);
+}
+.desk-switch__item:hover {
+  color: var(--desk-ink);
+  background: color-mix(in oklab, var(--desk-ink) 7%, transparent);
+  transform: translateY(-1px);
+}
+.desk-switch__item[aria-current='page'] {
+  color: color-mix(in oklab, var(--zone-tone) 70%, var(--desk-ink));
+  background: color-mix(in oklab, var(--zone-tone) 16%, transparent);
+}
+
+/* 낮 · 밤 — 해가 줄어 달이 된다 */
+.desk-sunmoon {
+  overflow: visible;
+}
+.desk-sunmoon__sun,
+.desk-sunmoon__moon {
+  transform-box: fill-box;
+  transform-origin: center;
+  transition:
+    transform 0.7s var(--desk-ease),
+    opacity 0.45s ease;
+}
+html[data-theme='light'] .desk-sunmoon__moon,
+html[data-theme='dark'] .desk-sunmoon__sun {
+  opacity: 0;
+  transform: rotate(-90deg) scale(0.4);
+}
+
+/* 언어 — 단추 히트 영역(46×42, tests/i18n.spec.ts)은 그대로, 보이는 틀만 알약으로 */
+.desk-bar__locale::before {
+  inset: 2px 0;
+  border-color: var(--desk-line);
+  border-radius: 999px;
+  background: var(--desk-pill);
+}
+.desk-bar__locale .locale-sw__opt {
+  color: var(--desk-muted);
+}
+.desk-bar__locale .locale-sw__opt[aria-pressed='true'] {
+  color: var(--desk-ink);
+}
+.desk-bar__locale .locale-sw__opt::before {
+  inset: 7px 4px;
+  border-radius: 999px;
+}
+
+@media (max-width: 1023px) {
+  .desk-bar__object {
+    display: none;
+  }
+}
+@media (max-width: 759px) {
+  .desk-bar {
+    gap: 10px;
+  }
+  .desk-bar .desk-pill__text,
+  .desk-switch,
+  .desk-bar__action {
+    display: none;
+  }
+  .desk-bar__back,
+  .desk-bar__theme {
+    width: 38px;
+    padding: 0;
+    justify-content: center;
+  }
+  .desk-bar__title {
+    font-size: 17px;
+  }
+  .desk-bar__right {
+    gap: 6px;
+  }
+}
+
+/* ── 물건 ─────────────────────────────────────────────────── */
+.desk-object {
+  position: relative;
+  z-index: 1;
+}
+.desk-object:not([data-immersive]) {
+  --obj-w: 1000px;
+  width: min(100% - 2 * var(--desk-gutter), var(--obj-w));
+  margin: clamp(4px, 1.4vw, 18px) auto clamp(48px, 7vw, 96px);
+  color: var(--desk-ink);
+}
+
+/* 종이 한 장 — 책상 위 이력서 */
+.desk-object[data-surface='paper'] {
+  /* 종이 — 섬유 · 얼룩 타일을 곱하고, 창 쪽(왼쪽 위)에서 오는 빛이 종이 위로 아주 약하게 흐른다 */
+  background:
+    linear-gradient(160deg, rgba(255, 255, 255, 0.08), rgba(0, 0, 0, 0.025) 70%),
+    var(--desk-tex-paper) 0 0 / 768px 768px repeat,
+    var(--desk-paper);
+  background-blend-mode: normal, var(--desk-paper-blend), normal;
+  border-radius: 2px;
+  box-shadow: var(--desk-shadow);
+}
+
+/* 클립보드 — 판 위에 끼운 종이, 위에 쇠집게 */
+.desk-object[data-surface='clipboard'] {
+  --obj-w: 1240px;
+  --board: clamp(8px, 1.4vw, 16px);
+  margin-top: clamp(30px, 3.6vw, 44px);
+  border: var(--board) solid var(--desk-board);
+  border-top-width: calc(var(--board) + clamp(24px, 3vw, 40px));
+  border-radius: 18px;
+  background: var(--desk-paper);
+  background-clip: padding-box;
+  box-shadow:
+    inset 0 0 0 1px var(--desk-line),
+    inset 0 10px 18px -12px rgba(40, 24, 10, 0.35),
+    var(--desk-shadow);
+}
+.desk-object[data-surface='clipboard']::before {
+  content: '';
+  position: absolute;
+  left: 50%;
+  top: calc(-1 * clamp(24px, 3vw, 40px) - var(--board) - 14px);
+  width: clamp(120px, 16vw, 180px);
+  height: clamp(36px, 4.4vw, 52px);
+  translate: -50% 0;
+  border-radius: 12px 12px 8px 8px;
+  background:
+    radial-gradient(circle at 50% 30%, var(--desk-board) 0 7px, transparent 8px),
+    linear-gradient(180deg, #eef0f2 0%, #b7bdc4 45%, #8d949c 70%, #b3b9bf 100%);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.8),
+    inset 0 -2px 3px rgba(0, 0, 0, 0.25),
+    0 6px 10px -4px rgba(0, 0, 0, 0.45);
+  pointer-events: none;
+}
+
+/* 액자 — 벽에 걸린 인쇄물. 틀 · 유리 반사 */
+.desk-object[data-surface='poster'] {
+  --obj-w: 1180px;
+  margin-top: clamp(8px, 2vw, 28px);
+  border: clamp(6px, 1vw, 12px) solid var(--desk-frame);
+  background: var(--desk-paper);
+  box-shadow:
+    inset 0 0 0 1px rgba(255, 255, 255, 0.08),
+    inset 0 3px 14px rgba(0, 0, 0, 0.22),
+    0 1px 0 1px rgba(255, 255, 255, 0.06),
+    var(--desk-shadow);
+}
+.desk-object[data-surface='poster']::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: 4;
+  pointer-events: none;
+  background: linear-gradient(115deg, rgba(255, 255, 255, 0.1) 0%, rgba(255, 255, 255, 0) 32%, rgba(255, 255, 255, 0) 70%, rgba(255, 255, 255, 0.05) 100%);
+}
+
+/* 액자에 든 장면(벽의 간트 차트) — 장면 머리띠는 빼고, 액자가 한 화면에 들도록 높이를 맞춘다 */
+.desk-object[data-surface='poster'] {
+  --desk-chrome-h: calc(var(--desk-bar-h) + clamp(8px, 2vw, 28px) + 2 * clamp(6px, 1vw, 12px) + clamp(12px, 2vw, 28px));
+}
+.desk-object[data-surface='poster'] [data-tv-hide] {
+  display: none !important;
+}
+
+/* 핀 보드 — 판은 바탕(코르크)이고, 꽂힌 카드는 gallery.module.css 가 그린다 */
+.desk-object[data-surface='cork'] {
+  --obj-w: 1440px;
+}
+/* 작업실 안 화면(iframe)에선 바탕이 숨으니 판 자체가 코르크를 입는다(종이색으로 덮이지 않게) */
+html[data-embed='tv'] .desk-object[data-surface='cork'] {
+  min-height: 100dvh;
+  background: var(--desk-tex-cork) 0 0 / 640px 640px repeat, var(--desk-cork-tint);
+  background-blend-mode: multiply, normal;
+  box-shadow: inset 0 0 70px rgba(40, 20, 5, 0.4);
+}
+
+/* 모니터 — 장면 · 묶음. 화면 둘레에 베젤 */
+.desk-object[data-immersive] {
+  --desk-gap: clamp(8px, 1.6vw, 20px);
+  --desk-chrome-h: calc(var(--desk-bar-h) + var(--desk-gap));
+  padding: 0 var(--desk-gap) var(--desk-gap);
+}
+.desk-object[data-immersive] > :first-child {
+  border-radius: 12px;
+  overflow: hidden;
+  box-shadow:
+    0 0 0 1px rgba(255, 255, 255, 0.05),
+    0 0 0 clamp(4px, 0.6vw, 8px) #0e0e10,
+    0 0 0 calc(clamp(4px, 0.6vw, 8px) + 1px) rgba(255, 255, 255, 0.1),
+    0 30px 60px -24px rgba(0, 0, 0, 0.6);
+}
+
+/* 작업실로 돌아갈 때 — 물건을 내려놓는다 */
+html[data-desk-leaving] .desk-object {
+  opacity: 0;
+  transform: translateY(16px) scale(0.99);
+  transition:
+    opacity 0.26s ease-in,
+    transform 0.26s ease-in;
+}
+html[data-desk-leaving] .desk-bar {
+  opacity: 0;
+}
+
+/* ── 작업실 안 화면(iframe)으로 띄웠을 때 — 이미 3D 물건 위에 있으니 틀을 다 걷는다 ── */
+html[data-embed='tv'] .desk-backdrop {
+  display: none;
+}
+html[data-embed='tv'] .desk-object {
+  width: auto;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  box-shadow: none;
+  /* 색만 — 종이 섬유 결은 작업실 안에서도 남긴다 */
+  background-color: var(--desk-paper);
+}
+html[data-embed='tv'] .desk-object::before,
+html[data-embed='tv'] .desk-object::after {
+  display: none;
+}
+html[data-embed='tv'] .desk-object[data-immersive] > :first-child {
+  border-radius: 0;
+  box-shadow: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .desk-pill,
+  .desk-switch__item,
+  .desk-sunmoon__sun,
+  .desk-sunmoon__moon,
+  html[data-desk-leaving] .desk-object {
+    transition: none;
+  }
+}
+
+@media print {
+  .desk-bar,
+  .desk-backdrop {
+    display: none !important;
+  }
+  .desk-object {
+    width: auto !important;
+    margin: 0 !important;
+    border: 0 !important;
+    box-shadow: none !important;
+    background: #fff !important;
+  }
+  .desk-object::before,
+  .desk-object::after {
+    display: none !important;
+  }
+}
+
+/* 핀 보드 위의 연락 카드 — 코르크 결 위에 글자를 바로 올리지 않는다 */
+.desk-object[data-surface='cork'] .site-foot {
+  max-width: 1360px;
+  margin: 8px auto 0;
+  border: 0;
+  border-radius: 2px;
+  background: var(--desk-paper);
+  box-shadow: var(--desk-shadow);
+}
+
+/* ── 종이 묶음(PaperPages) — 이력서를 A4 낱장으로 ───────────────── */
+.paper-pages {
+  position: relative;
+  /* 넘김 그늘 — 밤에는 종이가 어두워 더 짙게 */
+  --curl-shadow: rgba(0, 0, 0, 0.2);
+}
+html[data-theme='dark'] .paper-pages {
+  --curl-shadow: rgba(0, 0, 0, 0.55);
+}
+.paper-pages[data-paged] {
+  /* clip — hidden 과 달리 스크롤 상자가 아니어서 아래 touch-action 이 본문까지 이어진다 */
+  overflow: clip;
+  /* 옆으로 미는 손가락은 넘김, 세로는 스크롤 */
+  touch-action: pan-y pinch-zoom;
+}
+/* 본문 안의 스크롤 상자(main 등)가 위 touch-action 을 끊지 않게 — 본문 어디서든 옆으로 밀면 넘긴다 */
+.paper-pages[data-paged] .paper-pages__flow * {
+  touch-action: pan-y pinch-zoom;
+}
+.paper-pages__flow:focus {
+  outline: none;
+}
+.paper-pages[data-paged] .paper-pages__flow {
+  will-change: transform;
+}
+/* 지금 장 — 넘길 때 아래 장을 가리도록 종이 자체(#main 과 같은 결)를 깐다 */
+.paper-pages[data-paged] .paper-pages__sheet {
+  position: absolute;
+  inset: 0;
+  overflow: clip;
+  background:
+    linear-gradient(160deg, rgba(255, 255, 255, 0.08), rgba(0, 0, 0, 0.025) 70%),
+    var(--desk-tex-paper) 0 0 / 768px 768px repeat,
+    var(--desk-paper);
+  background-blend-mode: normal, var(--desk-paper-blend), normal;
+}
+/* 들린 장 아래로 드러나는 장 — 넘기는 동안만 있다 */
+.paper-pages__under {
+  position: absolute;
+  inset: 0;
+  overflow: clip;
+  pointer-events: none;
+}
+/* 아래 장 위에 지는 그늘 · 접힌 줄 앞의 휨 · 뒷면 — 변수는 PaperPages 가 매 프레임 넣는다 */
+.paper-pages__shade,
+.paper-pages__fold {
+  display: none;
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+.paper-pages[data-curl] .paper-pages__shade,
+.paper-pages[data-curl] .paper-pages__fold {
+  display: block;
+}
+.paper-pages__shade {
+  background: linear-gradient(
+    var(--curl-a),
+    transparent var(--curl-f),
+    var(--curl-shadow) var(--curl-f),
+    color-mix(in srgb, var(--curl-shadow) 30%, transparent) calc(var(--curl-f) + min(var(--curl-d) * 0.3, 36px)),
+    transparent calc(var(--curl-f) + min(var(--curl-d) * 0.9, 140px))
+  );
+}
+.paper-pages[data-curl] .paper-pages__sheet::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: linear-gradient(
+    var(--curl-a),
+    transparent calc(var(--curl-f) - min(var(--curl-d) * 0.6, 72px)),
+    color-mix(in srgb, var(--curl-shadow) 40%, transparent) var(--curl-f),
+    transparent var(--curl-f)
+  );
+}
+.paper-pages__flap-shadow {
+  position: absolute;
+  inset: 0;
+  transform-origin: 0 0;
+  background: color-mix(in srgb, var(--curl-shadow) 55%, transparent);
+}
+/* 뒷면 — 같은 종이, 조금 어둡게. 접힌 줄은 그늘 → 둥글게 휜 자리의 빛 → 평평한 끝 */
+.paper-pages__flap {
+  position: absolute;
+  inset: 0;
+  transform-origin: 0 0;
+  will-change: transform, clip-path;
+  background:
+    linear-gradient(
+      var(--curl-a),
+      transparent var(--curl-f),
+      rgba(0, 0, 0, 0.2) var(--curl-f),
+      rgba(255, 255, 255, 0.16) calc(var(--curl-f) + var(--curl-d) * 0.22),
+      rgba(255, 255, 255, 0) calc(var(--curl-f) + var(--curl-d) * 0.62),
+      rgba(0, 0, 0, 0.06) calc(var(--curl-f) + var(--curl-d))
+    ),
+    var(--desk-tex-paper) 0 0 / 768px 768px repeat,
+    color-mix(in oklab, var(--desk-paper) 91%, #000);
+  background-blend-mode: normal, var(--desk-paper-blend), normal;
+}
+html[data-theme='dark'] .paper-pages__flap {
+  background-color: color-mix(in oklab, var(--desk-paper) 82%, #000);
+}
+/* 잡는 자리 — 가장자리 띠와 아래 귀퉁이 */
+.paper-pages__edge,
+.paper-pages__corner {
+  position: absolute;
+  cursor: grab;
+}
+.paper-pages__edge {
+  top: 0;
+  bottom: 0;
+  width: clamp(22px, 3.6%, 40px);
+}
+.paper-pages__corner {
+  bottom: 0;
+  width: clamp(64px, 10%, 104px);
+  aspect-ratio: 1;
+  /* 귀퉁이는 손가락이 닿자마자 종이를 쥔다 */
+  touch-action: none;
+}
+.paper-pages__edge[data-side='right'],
+.paper-pages__corner[data-side='right'] {
+  right: 0;
+}
+.paper-pages__edge[data-side='left'],
+.paper-pages__corner[data-side='left'] {
+  left: 0;
+}
+.paper-pages[data-curl='drag'],
+.paper-pages[data-curl='drag'] * {
+  cursor: grabbing !important;
+  user-select: none;
+}
+/* 아래 깔린 장들 — 남은 장 수만큼 가장자리가 살짝 비껴 보인다 */
+.desk-object[data-paged][data-under='1'] {
+  box-shadow: 3px 4px 0 -1px var(--desk-paper-2), 3px 4px 2px -1px rgba(0, 0, 0, 0.12), var(--desk-shadow);
+}
+.desk-object[data-paged][data-under='2'] {
+  box-shadow:
+    3px 4px 0 -1px var(--desk-paper-2),
+    3px 4px 2px -1px rgba(0, 0, 0, 0.12),
+    -2px 8px 0 -2px var(--desk-paper-2),
+    -2px 8px 2px -2px rgba(0, 0, 0, 0.12),
+    var(--desk-shadow);
+}
+.desk-object[data-paged][data-under='3'] {
+  box-shadow:
+    3px 4px 0 -1px var(--desk-paper-2),
+    3px 4px 2px -1px rgba(0, 0, 0, 0.12),
+    -2px 8px 0 -2px var(--desk-paper-2),
+    -2px 8px 2px -2px rgba(0, 0, 0, 0.12),
+    4px 12px 0 -3px var(--desk-paper-2),
+    4px 12px 2px -3px rgba(0, 0, 0, 0.12),
+    var(--desk-shadow);
+}
+/* 쪽수 — 장 아래 가운데 */
+.paper-pages__folio {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 22px;
+  margin: 0;
+  text-align: center;
+  font: 400 11px/1 var(--font-mono);
+  letter-spacing: 0.18em;
+  color: var(--desk-muted);
+  pointer-events: none;
+}
+@media print {
+  .paper-pages,
+  .paper-pages[data-paged] {
+    height: auto !important;
+    overflow: visible !important;
+  }
+  .paper-pages[data-paged] .paper-pages__sheet {
+    position: static;
+    clip-path: none !important;
+    background: none;
+  }
+  .paper-pages__flow {
+    transform: none !important;
+    clip-path: none !important;
+  }
+  .paper-pages__under,
+  .paper-pages__shade,
+  .paper-pages__fold,
+  .paper-pages__edge,
+  .paper-pages__corner,
+  .paper-pages__folio {
+    display: none !important;
+  }
+}
+/* 작업실 안 종이는 3D 종이 묶음이 이미 그림자 · 겹을 그린다 */
+html[data-embed='tv'] .desk-object[data-paged] {
+  box-shadow: none;
+}

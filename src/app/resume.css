@@ -6,9 +6,9 @@
 .rz-root {
   /* 배경·선·액센트는 globals.css 의 셸 토큰을 참조. 인광(phos) 회색 계열만 이 문서 고유값. */
   --rz-bg: var(--bg-deep);
-  --rz-phos: #d7d7d7;
+  --rz-phos: var(--ink-2);
   --rz-dim: var(--muted);
-  --rz-deep: #3a3a3a;
+  --rz-deep: var(--ink-deep);
   --rz-line: var(--line);
   --rz-acc: var(--accent-cool);
   position: relative;
@@ -29,6 +29,8 @@
   background: repeating-linear-gradient(0deg, rgba(0, 0, 0, 0) 0 2px, rgba(0, 0, 0, 0.14) 3px, rgba(0, 0, 0, 0.14) 4px);
 }
 .rz-vignette {
+  /* 작업실 셸에선 꺼 둔다(--vignette-opacity: 0, desk-tokens.css) — 화면 속(CRT)일 때만의 질감 */
+  opacity: var(--vignette-opacity, 1);
   position: fixed;
   inset: 0;
   z-index: 1;
@@ -99,7 +101,7 @@
 .rz-summary {
   font-size: var(--fs-md);
   line-height: var(--lh-body);
-  color: #c2c6cc;
+  color: var(--ink-2);
   max-width: 62ch;
   margin: 0 0 22px;
 }
@@ -152,7 +154,7 @@
 .rz-cl-body p {
   font-size: var(--fs-md);
   line-height: var(--lh-body);
-  color: #c4c8ce;
+  color: var(--ink-2);
   margin: 0 0 16px;
   word-break: keep-all;
   overflow-wrap: break-word;
@@ -163,7 +165,7 @@
    glyphs and skips ink cleanly; `box-decoration-break: clone` keeps it intact
    when a bold phrase wraps across lines, instead of leaving a dangling rule. */
 .rz-cl-em {
-  color: #eef1f4;
+  color: var(--ink-hi);
   font-weight: 600;
   word-break: keep-all;
   text-decoration: underline;
@@ -186,7 +188,7 @@
 .rz-cl-sign {
   font-family: var(--font-sans);
   font-weight: 600;
-  color: #d8dce1;
+  color: var(--ink-hi);
 }
 
 .rz-section { margin-top: 44px; }
@@ -248,7 +250,7 @@
 }
 .rz-entry:last-child::after { display: none; }
 .rz-entry-head { display: flex; justify-content: space-between; align-items: baseline; gap: 16px; flex-wrap: wrap; }
-.rz-entry-title { font-family: var(--font-sans); font-size: var(--fs-lg); font-weight: 700; line-height: var(--lh-tight); letter-spacing: var(--track-heading); color: #eef1f4; margin: 0; }
+.rz-entry-title { font-family: var(--font-sans); font-size: var(--fs-lg); font-weight: 700; line-height: var(--lh-tight); letter-spacing: var(--track-heading); color: var(--ink-hi); margin: 0; }
 .rz-entry-role { font-size: var(--fs-sm); color: var(--rz-acc); margin: 3px 0 0; }
 .rz-period {
   font-family: var(--font-mono);
@@ -258,17 +260,17 @@
   color: var(--rz-dim);
   white-space: nowrap;
 }
-.rz-entry-sum { font-size: var(--fs-base); line-height: var(--lh-body); color: #b9bdc4; margin: 11px 0 9px; }
+.rz-entry-sum { font-size: var(--fs-base); line-height: var(--lh-body); color: var(--ink-3); margin: 11px 0 9px; }
 .rz-bullets { list-style: none; margin: 8px 0 0; padding: 0; display: flex; flex-direction: column; gap: 6px; }
 .rz-bullets li {
   position: relative;
   padding-left: 16px;
   font-size: var(--fs-base);
   line-height: var(--lh-body);
-  color: #c2c6cc;
+  color: var(--ink-2);
 }
 .rz-bullets li::before { content: "▸"; position: absolute; left: 0; color: var(--rz-deep); font-size: 10px; top: 2px; }
-.rz-bullets-sm li { font-size: var(--fs-sm); color: #b2b6bd; }
+.rz-bullets-sm li { font-size: var(--fs-sm); color: var(--ink-3); }
 
 /* ── projects ── */
 .rz-projects { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
@@ -282,16 +284,16 @@
   gap: 9px;
 }
 .rz-card-head { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; }
-.rz-card-title { font-family: var(--font-sans); font-size: var(--fs-md); font-weight: 700; letter-spacing: var(--track-heading); color: #eaedf0; margin: 0; line-height: var(--lh-tight); }
+.rz-card-title { font-family: var(--font-sans); font-size: var(--fs-md); font-weight: 700; letter-spacing: var(--track-heading); color: var(--ink-hi); margin: 0; line-height: var(--lh-tight); }
 .rz-card-org { font-family: var(--font-mono); font-size: var(--fs-2xs); letter-spacing: 0.02em; color: var(--rz-dim); white-space: nowrap; }
 .rz-card-role { font-size: var(--fs-sm); color: var(--rz-acc); margin: 0; }
-.rz-card-desc { font-size: var(--fs-sm); line-height: var(--lh-body); color: #aeb2b9; margin: 0; }
+.rz-card-desc { font-size: var(--fs-sm); line-height: var(--lh-body); color: var(--ink-3); margin: 0; }
 .rz-chips { list-style: none; display: flex; flex-wrap: wrap; gap: 6px; margin: 4px 0 0; padding: 0; }
 .rz-chips li {
   font-family: var(--font-mono);
   font-size: var(--fs-xs);
   letter-spacing: 0.02em;
-  color: #c8ccd2;
+  color: var(--ink-2);
   border: 1px solid var(--rz-line);
   border-radius: 5px;
   padding: 3px 8px;
@@ -314,7 +316,7 @@
 }
 .rz-inline-link:hover { border-color: var(--rz-acc); }
 .rz-card-title-link {
-  color: #eaedf0;
+  color: var(--ink-hi);
   border-bottom: 1px solid transparent;
   transition: color 0.16s, border-color 0.16s;
 }
@@ -339,7 +341,7 @@
 .rz-two-col { display: grid; grid-template-columns: 1fr 1fr; gap: 28px 44px; }
 .rz-list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 16px; }
 .rz-list-row { display: flex; justify-content: space-between; align-items: baseline; gap: 14px; }
-.rz-list-title { font-family: var(--font-sans); font-size: var(--fs-base); font-weight: 600; line-height: var(--lh-snug); color: #e6e9ec; margin: 0; }
+.rz-list-title { font-family: var(--font-sans); font-size: var(--fs-base); font-weight: 600; line-height: var(--lh-snug); color: var(--ink-hi); margin: 0; }
 .rz-list-sub { font-size: var(--fs-sm); color: var(--rz-dim); margin: 3px 0 0; }
 
 /* ── footer ── */

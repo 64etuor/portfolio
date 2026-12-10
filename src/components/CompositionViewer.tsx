@@ -30,7 +30,7 @@ export function CompositionViewer({
   const atEnd = i === scenes.length - 1
 
   return (
-    <div style={{ height: 'calc(100dvh - 49px)', display: 'flex', flexDirection: 'column', background: s.bg, transition: 'background 0.4s ease' }}>
+    <div style={{ height: 'calc(100dvh - var(--desk-chrome-h, 49px))', display: 'flex', flexDirection: 'column', background: s.bg, transition: 'background 0.4s ease' }}>
       {/* composition control bar */}
       <div className="flex items-center justify-between gap-4 px-6 py-2 md:px-10" style={{ borderBottom: '1px solid var(--line)', background: 'color-mix(in oklab, var(--bg) 70%, transparent)' }}>
         <div className="flex min-w-0 items-center gap-3">

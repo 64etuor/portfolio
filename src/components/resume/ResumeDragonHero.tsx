@@ -10,6 +10,8 @@ import {
   MAX_PARTICLES,
   PHOS,
   PHOS_HI,
+  onThemeChange,
+  syncPalette,
   RUNE_N,
   sans,
   sansMed,
@@ -27,6 +29,9 @@ import {
   updateParticlesAndEmbers,
   updateShake,
 } from './dragonHeroDrawing'
+
+/** 이력서 머리의 용(포인터를 따라다니는 도마뱀) — 지금은 끈다. 이름 글자는 그대로 그린다 */
+const DRAGON = false
 
 /**
  * ResumeDragonHero — the résumé masthead.
@@ -59,7 +64,8 @@ export function ResumeDragonHero({ nameEn, nameKr, title }: { nameEn: string; na
     const ctx = canvas.getContext('2d')
     if (!ctx) return
 
-    const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches
+    // 용이 없으면 움직일 것도 없다 — 이름 글자만 한 번 그린다(크기 · 글꼴 · 낮밤이 바뀌면 다시)
+    const reduced = !DRAGON || window.matchMedia('(prefers-reduced-motion: reduce)').matches
 
     let raf = 0
     let lastTime = performance.now()
@@ -136,22 +142,31 @@ export function ResumeDragonHero({ nameEn, nameKr, title }: { nameEn: string; na
       // Size & place the name relative to the reserved title box (= the sheet's
       // content column), so it stays aligned with the body no matter how wide
       // the full-page canvas is.
-      const big = Math.max(34, Math.min(88, boxW * 0.1))
-      const kr = Math.max(20, big * 0.4)
-      const ts = Math.max(11, Math.min(15, boxW * 0.018))
       const maxW = boxW
-
-      const blocks: Block[] = [
-        { text: nameEn.toUpperCase(), font: sans, size: big, color: PHOS_HI, alpha: 1, gap: big * 0.26 },
-        { text: nameKr, font: sansMed, size: kr, color: PHOS, alpha: 0.92, gap: kr * 0.7 },
-        { text: title, font: sansMed, size: ts * 1.06, color: DIM, alpha: 0.82, gap: 0 },
-      ]
-
-      // Vertical block: measure total height, then center within the box.
-      let total = 0
-      for (const b of blocks) {
-        const { lines } = layoutLines(prepare(b.text, b.font(b.size)), maxW, b.size * 1.18)
-        total += lines.length * b.size * 1.18 + b.gap
+      // 이름 덩어리가 자리(spacer)보다 크면(좁은 폭 · 작업실 안 종이) 통째로 줄여 아래 본문과 겹치지 않게 한다
+      const blocksAt = (k: number): Block[] => {
+        const big = Math.max(26, Math.min(88, boxW * 0.1) * k)
+        const kr = Math.max(16, big * 0.4)
+        const ts = Math.max(10, Math.min(15, boxW * 0.018) * Math.max(0.8, k))
+        return [
+          { text: nameEn.toUpperCase(), font: sans, size: big, color: PHOS_HI, alpha: 1, gap: big * 0.26 },
+          { text: nameKr, font: sansMed, size: kr, color: PHOS, alpha: 0.92, gap: kr * 0.7 },
+          { text: title, font: sansMed, size: ts * 1.06, color: DIM, alpha: 0.82, gap: 0 },
+        ]
+      }
+      const measure = (bs: Block[]) => {
+        let sum = 0
+        for (const b of bs) {
+          const { lines } = layoutLines(prepare(b.text, b.font(b.size)), maxW, b.size * 1.18)
+          sum += lines.length * b.size * 1.18 + b.gap
+        }
+        return sum
+      }
+      let blocks = blocksAt(1)
+      let total = measure(blocks)
+      for (let i = 0; i < 3 && total > boxH; i++) {
+        blocks = blocksAt(Math.max(0.5, (boxH / total) * 0.97) * (blocks[0].size / Math.max(26, Math.min(88, boxW * 0.1))))
+        total = measure(blocks)
       }
       let cy = boxY + Math.max(0, (boxH - total) / 2)
 
@@ -279,6 +294,16 @@ export function ResumeDragonHero({ nameEn, nameKr, title }: { nameEn: string; na
 
     // ── Reduced motion: a single static frame ──
     function staticFrame() {
+      if (!DRAGON) {
+        // 용 없이: 몸통을 화면 밖 멀리 두어 글자가 밀리지 않게 하고 이름만 그린다
+        for (let i = 0; i < chainN; i++) {
+          state.chX[i] = -1e5
+          state.chY[i] = -1e5
+        }
+        ctx!.clearRect(0, 0, state.W, state.H)
+        drawLetters(ctx!, state)
+        return
+      }
       // Coil the chain into a settled S near the title, so the silhouette reads
       // without motion (and stays in the masthead, not the whole tall band).
       const cyc = boxY + boxH * 0.5
@@ -332,6 +357,7 @@ export function ResumeDragonHero({ nameEn, nameKr, title }: { nameEn: string; na
       })
     }
 
+    syncPalette(canvas)
     build()
     if (reduced) {
       staticFrame()
@@ -355,9 +381,15 @@ export function ResumeDragonHero({ nameEn, nameKr, title }: { nameEn: string; na
       })
     }
     window.addEventListener('resize', onResize)
+    // 낮 · 밤이 바뀌면 이름 글자의 잉크(블록에 구워 둔 색)까지 다시 맞춘다
+    const offTheme = onThemeChange(() => {
+      syncPalette(canvas)
+      onResize()
+    })
     io.observe(canvas)
 
     return () => {
+      offTheme()
       io.disconnect()
       cancelAnimationFrame(raf)
       cancelAnimationFrame(resizeRaf)
@@ -375,7 +407,7 @@ export function ResumeDragonHero({ nameEn, nameKr, title }: { nameEn: string; na
       ref={canvasRef}
       className="rz-hero-canvas"
       aria-hidden
-      title="click & hold to breathe fire — move to lead the dragon"
+      title={DRAGON ? 'click & hold to breathe fire — move to lead the dragon' : undefined}
     />
   )
 }

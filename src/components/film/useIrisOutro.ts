@@ -1,5 +1,6 @@
 import { useEffect, useRef } from 'react'
 import { useRouter } from 'next/navigation'
+import { exitTv, isInTv } from '@/lib/tv-embed'
 
 /**
  * useIrisOutro — the ended→iris animation→router.push('/') effect.
@@ -29,7 +30,10 @@ export function useIrisOutro(ended: boolean): React.RefObject<HTMLDivElement | n
         el.style.boxShadow = `0 0 ${(26 * glow).toFixed(1)}px ${(7 * glow).toFixed(1)}px rgba(255,255,255,${(glow * 0.9).toFixed(2)}), 0 0 0 100vmax #000`
       }
       if (k < 1) raf = requestAnimationFrame(tick)
-      else {
+      else if (isInTv()) {
+        // Playing inside the home's TV module: hand back to the home instead of loading it inside itself.
+        exitTv('film-end')
+      } else {
         // Same document: the landing veil reads this and fades in as the iris lands.
         document.documentElement.dataset.fromFilm = '1'
         router.push('/')

@@ -164,6 +164,8 @@ class SfxEngine {
   private spriteShift = 0
   private spriteLoad: Promise<boolean> | null = null
   private tune = 1
+  /** 0..1 level on top of MASTER — the home TV's volume knob. 1 = the mixed level. */
+  private volume = 1
   /** dev/QA hook: called for every voice actually started (hit time on the audio clock) */
   onPlay: ((name: SfxName, hit: number, sampled: boolean) => void) | null = null
 
@@ -286,6 +288,15 @@ class SfxEngine {
     this.emit()
   }
 
+  /** Output level 0..1 (the home TV's volume knob). Mute stays setEnabled's job. */
+  setVolume(v: number): void {
+    this.volume = Math.min(1, Math.max(0, v))
+    const ctx = this.ctx
+    if (!ctx || ctx.state !== 'running' || !this.enabled) return
+    this.master.gain.cancelScheduledValues(ctx.currentTime)
+    this.master.gain.setTargetAtTime(MASTER * this.volume, ctx.currentTime, 0.05)
+  }
+
   /** Film pause: fade everything (incl. reverb tails) out / back in. */
   setPaused(paused: boolean): void {
     if (!this.ctx) return
@@ -351,7 +362,7 @@ class SfxEngine {
     const ctx = this.ctx
     if (!ctx || ctx.state !== 'running' || !this.enabled) return this.emit()
     this.master.gain.cancelScheduledValues(ctx.currentTime)
-    this.master.gain.setTargetAtTime(MASTER, ctx.currentTime, 0.15)
+    this.master.gain.setTargetAtTime(MASTER * this.volume, ctx.currentTime, 0.15)
     this.emit()
   }
 

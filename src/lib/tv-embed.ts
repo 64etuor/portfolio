@@ -1,0 +1,37 @@
+// 홈의 TV 모듈(home3d) 안에서 열린 페이지인지 — iframe 의 window.name 은 그 안에서 페이지를 옮겨 다녀도 남는다.
+// TV 안에서는 사이트 바를 숨기고(layout 의 부트 스크립트가 html[data-embed="tv"] 를 단다), 필름이 끝나거나
+// HOME 으로 나가려 하면 홈(부모)에 알려 판을 다시 앞면으로 뒤집게 한다.
+
+export const TV_FRAME_NAME = 'pf-tv'
+export const TV_MESSAGE = 'pf:tv'
+
+export type TvExitReason = 'film-end' | 'home'
+
+// TV 의 하드웨어 단추(홈 쪽 3D)가 페이지 안 단추를 대신한다 — TV 안에서는 페이지가 제 단추를 숨기고(data-tv-hide),
+// 홈이 명령을 내려보내고(TV_CMD), 페이지는 제 상태를 올려보낸다(TV_STATE). 같은 출처끼리만 주고받는다.
+export const TV_CMD = 'pf:tv-cmd'
+export const TV_STATE = 'pf:tv-state'
+
+export type TvCommand = { type: typeof TV_CMD; cmd: 'toggle-pause' | 'rewind' } | { type: typeof TV_CMD; cmd: 'volume'; v: number }
+
+/** 페이지 → 홈. `transport` = 되감기 · 재생 단추를 쓸 수 있는 페이지인가(필름). */
+export interface TvState {
+  type: typeof TV_STATE
+  transport: boolean
+  paused?: boolean
+}
+
+export function postTvState(state: Omit<TvState, 'type'>) {
+  window.parent.postMessage({ type: TV_STATE, ...state }, window.location.origin)
+}
+
+export function isInTv(): boolean {
+  return typeof window !== 'undefined' && window.name === TV_FRAME_NAME && window.parent !== window
+}
+
+export function exitTv(reason: TvExitReason) {
+  window.parent.postMessage({ type: TV_MESSAGE, reason }, window.location.origin)
+}
+
+/** 첫 페인트 전에 html[data-embed] 를 단다 — TV 안에서 사이트 바가 번쩍이지 않게. */
+export const TV_EMBED_BOOT_SCRIPT = `try{if(window.name==='${TV_FRAME_NAME}'&&window.parent!==window)document.documentElement.dataset.embed='tv'}catch(e){}`

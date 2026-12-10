@@ -17,12 +17,13 @@ export function ScenePageContent({ scene }: { scene: SceneEntry }) {
   return (
     <section
       aria-labelledby={headingId}
-      style={{ height: 'calc(100dvh - 49px)', display: 'flex', flexDirection: 'column', background: localized.bg }}
+      data-tv-fill
+      style={{ height: 'calc(100dvh - var(--desk-chrome-h, 49px))', display: 'flex', flexDirection: 'column', background: localized.bg }}
     >
       <h1 id={headingId} className="sr-only" style={{ position: 'absolute', width: 1, height: 1, padding: 0, margin: -1, overflow: 'hidden', clip: 'rect(0 0 0 0)', whiteSpace: 'nowrap', border: 0 }}>
         {heading}
       </h1>
-      <div className="flex items-center justify-between px-6 py-2 md:px-10" style={{ borderBottom: '1px solid var(--line)', background: 'color-mix(in oklab, var(--bg) 70%, transparent)' }}>
+      <div data-tv-hide className="flex items-center justify-between px-6 py-2 md:px-10" style={{ borderBottom: '1px solid var(--line)', background: 'color-mix(in oklab, var(--bg) 70%, transparent)' }}>
         <div className="flex items-center gap-3" aria-hidden>
           <span className="text-sm font-semibold" style={{ color: 'var(--ink)' }}>{localized.title}</span>
           {localized.domain ? <span className="hidden text-xs md:inline" style={{ color: 'var(--accent)' }}>{localized.domain}</span> : null}

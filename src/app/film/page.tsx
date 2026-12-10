@@ -4,7 +4,7 @@ import { pageMetadata } from '../seo'
 
 export const metadata = pageMetadata({
   title: SITE.film.title.ko,
-  description: 'DX→AX 매니페스토 필름 — 부팅부터 SCENE 01–10, 엔딩까지 자동 재생되는 인터랙티브 포트폴리오.',
+  description: 'DX→AX 필름. 부팅, SCENE 01–10, 엔딩.',
   path: '/film',
 })
 

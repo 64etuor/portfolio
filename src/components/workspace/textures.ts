@@ -1,0 +1,586 @@
+// 작업실의 그림 — 재질(나무결 · 마루 · 회벽 · 코르크)과 물건 위의 「미리보기」(모니터 대기 화면 · 간트 포스터 ·
+// 이력서 · 체크리스트). 미리보기는 실제 페이지가 아니라 그 물건이 무엇인지 알아보게 하는 인쇄물이다 — 다가가면
+// 그 자리에 실제 페이지(iframe)가 켜진다.
+
+export const FONT_MONO = "'JetBrains Mono', 'Pretendard Variable', monospace"
+export const FONT_SERIF = "'Playfair Display', 'Noto Serif KR', 'Pretendard Variable', serif"
+export const FONT_SANS = "'Pretendard Variable', system-ui, sans-serif"
+
+/** 결정적 난수(같은 씨앗 → 같은 그림) */
+export function rng(seed: number) {
+  let s = seed >>> 0 || 1
+  return () => {
+    s ^= s << 13
+    s ^= s >>> 17
+    s ^= s << 5
+    return ((s >>> 0) % 100000) / 100000
+  }
+}
+
+function canvas(w: number, h: number) {
+  const c = document.createElement('canvas')
+  c.width = w
+  c.height = h
+  return c
+}
+
+// ── 재질 ─────────────────────────────────────────────────────
+
+/** 나무결 — 세로로 긴 판재(결은 가로). base · 결 색. */
+export function drawWood(w: number, h: number, base: string, grain: string, seed = 7) {
+  const c = canvas(w, h)
+  const ctx = c.getContext('2d')!
+  const r = rng(seed)
+  ctx.fillStyle = base
+  ctx.fillRect(0, 0, w, h)
+  // 넓은 색 얼룩(심재 · 변재)
+  for (let i = 0; i < 14; i++) {
+    const y = r() * h
+    const g = ctx.createLinearGradient(0, y - 60, 0, y + 60)
+    g.addColorStop(0, 'rgba(0,0,0,0)')
+    g.addColorStop(0.5, r() > 0.5 ? 'rgba(60,30,10,0.08)' : 'rgba(255,230,200,0.07)')
+    g.addColorStop(1, 'rgba(0,0,0,0)')
+    ctx.fillStyle = g
+    ctx.fillRect(0, y - 60, w, 120)
+  }
+  // 결: 느리게 굽이치는 가는 선 수백 줄
+  ctx.lineCap = 'round'
+  for (let i = 0; i < 260; i++) {
+    const y0 = r() * h
+    const amp = 2 + r() * 9
+    const f = 0.002 + r() * 0.006
+    const ph = r() * 10
+    ctx.strokeStyle = grain
+    ctx.globalAlpha = 0.04 + r() * 0.16
+    ctx.lineWidth = 0.6 + r() * 1.8
+    ctx.beginPath()
+    for (let x = 0; x <= w; x += 8) {
+      const y = y0 + Math.sin(x * f + ph) * amp + Math.sin(x * f * 3.1 + ph * 2) * amp * 0.25
+      if (x === 0) ctx.moveTo(x, y)
+      else ctx.lineTo(x, y)
+    }
+    ctx.stroke()
+  }
+  // 옹이 두엇
+  for (let i = 0; i < 2; i++) {
+    const x = r() * w
+    const y = r() * h
+    for (let k = 0; k < 7; k++) {
+      ctx.globalAlpha = 0.08
+      ctx.strokeStyle = grain
+      ctx.lineWidth = 1.2
+      ctx.beginPath()
+      ctx.ellipse(x, y, 6 + k * 5, 2 + k * 1.6, 0, 0, Math.PI * 2)
+      ctx.stroke()
+    }
+  }
+  ctx.globalAlpha = 1
+  return c
+}
+
+/** 마루 — 긴 판재를 엇갈려 깐다. */
+export function drawPlanks(w: number, h: number) {
+  const c = canvas(w, h)
+  const ctx = c.getContext('2d')!
+  const r = rng(31)
+  const rows = 8
+  const ph = h / rows
+  const tones = ['#7a5a3f', '#6f5038', '#84624a', '#755640', '#6a4b34']
+  for (let j = 0; j < rows; j++) {
+    let x = -r() * w * 0.5
+    while (x < w) {
+      const len = w * (0.35 + r() * 0.4)
+      const wood = drawWood(256, 64, tones[Math.floor(r() * tones.length)], '#3b2617', Math.floor(r() * 1000) + 1)
+      ctx.drawImage(wood, x, j * ph, len, ph)
+      ctx.fillStyle = 'rgba(20,12,6,0.55)'
+      ctx.fillRect(x, j * ph, 1.5, ph)
+      x += len
+    }
+    ctx.fillStyle = 'rgba(20,12,6,0.6)'
+    ctx.fillRect(0, j * ph, w, 1.5)
+  }
+  return c
+}
+
+/** 회벽 — 아주 고운 얼룩과 모래알. 거칠기 · 범프 겸용(회색조). */
+export function drawPlaster(size: number) {
+  const c = canvas(size, size)
+  const ctx = c.getContext('2d')!
+  const img = ctx.createImageData(size, size)
+  const r = rng(5)
+  // 저주파 얼룩(값 격자 보간) + 고주파 모래
+  const G = 16
+  const grid = Array.from({ length: (G + 1) * (G + 1) }, () => r())
+  const at = (i: number, j: number) => grid[(j % G) * (G + 1) + (i % G)]
+  for (let y = 0; y < size; y++)
+    for (let x = 0; x < size; x++) {
+      const fx = (x / size) * G
+      const fy = (y / size) * G
+      const i = Math.floor(fx)
+      const j = Math.floor(fy)
+      const tx = fx - i
+      const ty = fy - j
+      const sx = tx * tx * (3 - 2 * tx)
+      const sy = ty * ty * (3 - 2 * ty)
+      const v = at(i, j) * (1 - sx) * (1 - sy) + at(i + 1, j) * sx * (1 - sy) + at(i, j + 1) * (1 - sx) * sy + at(i + 1, j + 1) * sx * sy
+      const n = 226 + v * 14 + (r() - 0.5) * 12
+      const o = (y * size + x) * 4
+      img.data[o] = img.data[o + 1] = img.data[o + 2] = Math.max(0, Math.min(255, n))
+      img.data[o + 3] = 255
+    }
+  ctx.putImageData(img, 0, 0)
+  return c
+}
+
+/** 코르크 — 갈색 알갱이. */
+export function drawCork(w: number, h: number) {
+  const c = canvas(w, h)
+  const ctx = c.getContext('2d')!
+  const r = rng(11)
+  ctx.fillStyle = '#b48558'
+  ctx.fillRect(0, 0, w, h)
+  for (let i = 0; i < (w * h) / 9; i++) {
+    const x = r() * w
+    const y = r() * h
+    const s = 0.6 + r() * 2.4
+    const v = r()
+    ctx.fillStyle = v < 0.45 ? `rgba(92,58,28,${0.25 + r() * 0.4})` : v < 0.8 ? `rgba(214,168,118,${0.2 + r() * 0.4})` : `rgba(60,36,16,${0.3 + r() * 0.4})`
+    ctx.fillRect(x, y, s, s * (0.6 + r()))
+  }
+  return c
+}
+
+/** 물건 밑의 접지 그늘 — 가운데 짙고 둘레로 사라지는 둥근 얼룩(알파). */
+export function drawBlob(size = 128) {
+  const c = canvas(size, size)
+  const ctx = c.getContext('2d')!
+  const g = ctx.createRadialGradient(size / 2, size / 2, 0, size / 2, size / 2, size / 2)
+  g.addColorStop(0, 'rgba(0,0,0,1)')
+  g.addColorStop(0.45, 'rgba(0,0,0,0.55)')
+  g.addColorStop(1, 'rgba(0,0,0,0)')
+  ctx.fillStyle = g
+  ctx.fillRect(0, 0, size, size)
+  return c
+}
+
+// ── 미리보기 인쇄물 ─────────────────────────────────────────
+
+/**
+ * 모니터 대기 화면 — 흑백 시절 데스크톱: 점 무늬 바탕, 위 메뉴 막대, 가운데 창 하나(필름 파일). 4:3.
+ */
+export function drawScreen(c: HTMLCanvasElement, label: string, hint: string) {
+  const w = 1024
+  const h = 768
+  c.width = w
+  c.height = h
+  const ctx = c.getContext('2d')!
+  // 점 무늬 바탕(50% 회색 디더)
+  ctx.fillStyle = '#c9cbc4'
+  ctx.fillRect(0, 0, w, h)
+  ctx.fillStyle = '#8f928a'
+  for (let y = 0; y < h; y += 4) for (let x = (y / 4) % 2 ? 2 : 0; x < w; x += 4) ctx.fillRect(x, y, 2, 2)
+  // 메뉴 막대
+  ctx.fillStyle = '#f4f4ef'
+  ctx.fillRect(0, 0, w, 40)
+  ctx.fillStyle = '#111'
+  ctx.fillRect(0, 40, w, 2)
+  ctx.font = `600 20px ${FONT_MONO}`
+  ctx.textBaseline = 'middle'
+  ctx.fillText('◆', 22, 21)
+  ctx.font = `500 18px ${FONT_MONO}`
+  ;['File', 'Edit', 'View', 'Film'].forEach((t, i) => ctx.fillText(t, 70 + i * 92, 21))
+  ctx.textAlign = 'right'
+  ctx.fillText('YP', w - 24, 21)
+  ctx.textAlign = 'left'
+  // 창
+  const wx = 212
+  const wy = 168
+  const ww = 600
+  const wh = 380
+  ctx.fillStyle = '#111'
+  ctx.fillRect(wx + 8, wy + 8, ww, wh)
+  ctx.fillStyle = '#f4f4ef'
+  ctx.fillRect(wx, wy, ww, wh)
+  ctx.strokeStyle = '#111'
+  ctx.lineWidth = 3
+  ctx.strokeRect(wx, wy, ww, wh)
+  // 제목 막대(가로 줄무늬)
+  for (let i = 0; i < 6; i++) ctx.fillRect(wx + 8, wy + 10 + i * 5, ww - 16, 2)
+  const tl = label.toUpperCase()
+  ctx.font = `600 20px ${FONT_MONO}`
+  const tw = ctx.measureText(tl).width + 28
+  ctx.fillStyle = '#f4f4ef'
+  ctx.fillRect(wx + ww / 2 - tw / 2, wy + 6, tw, 34)
+  ctx.fillStyle = '#111'
+  ctx.textAlign = 'center'
+  ctx.fillText(tl, wx + ww / 2, wy + 24)
+  ctx.fillRect(wx, wy + 44, ww, 3)
+  // 재생 아이콘 + 안내
+  ctx.beginPath()
+  ctx.arc(wx + ww / 2, wy + 190, 62, 0, Math.PI * 2)
+  ctx.lineWidth = 5
+  ctx.stroke()
+  ctx.beginPath()
+  ctx.moveTo(wx + ww / 2 - 20, wy + 160)
+  ctx.lineTo(wx + ww / 2 + 32, wy + 190)
+  ctx.lineTo(wx + ww / 2 - 20, wy + 220)
+  ctx.closePath()
+  ctx.fill()
+  ctx.font = `500 19px ${FONT_MONO}`
+  ctx.fillText(hint, wx + ww / 2, wy + 310)
+  ctx.textAlign = 'left'
+}
+
+/** 벽의 간트 포스터 — 흰 인쇄지, 머리글, 연도 눈금, 색 막대. 16:9. */
+export function drawGantt(c: HTMLCanvasElement, title: string, kicker: string) {
+  const w = 1600
+  const h = 900
+  c.width = w
+  c.height = h
+  const ctx = c.getContext('2d')!
+  ctx.fillStyle = '#f7f5f0'
+  ctx.fillRect(0, 0, w, h)
+  const r = rng(23)
+  ctx.fillStyle = '#8a857c'
+  ctx.font = `500 20px ${FONT_MONO}`
+  ctx.textBaseline = 'alphabetic'
+  ctx.fillText(kicker.toUpperCase().split('').join(' '), 90, 120)
+  ctx.fillStyle = '#16161a'
+  ctx.font = `600 64px ${FONT_SERIF}`
+  ctx.fillText(title, 86, 196)
+  ctx.fillStyle = '#16161a'
+  ctx.fillRect(90, 232, w - 180, 3)
+  // 연도 눈금
+  const x0 = 330
+  const x1 = w - 90
+  const years = 7
+  ctx.font = `500 22px ${FONT_MONO}`
+  for (let i = 0; i <= years; i++) {
+    const x = x0 + ((x1 - x0) * i) / years
+    ctx.fillStyle = '#e4e0d7'
+    ctx.fillRect(x, 260, 2, h - 330)
+    if (i < years) {
+      ctx.fillStyle = '#6d685f'
+      ctx.fillText(String(2020 + i), x + 10, 290)
+    }
+  }
+  // 줄 · 막대
+  const colors = ['#e8714f', '#3d8bff', '#8a6cff', '#3fae63', '#f0a623']
+  const rows = 9
+  for (let j = 0; j < rows; j++) {
+    const y = 330 + j * 56
+    ctx.fillStyle = '#c9c4ba'
+    ctx.fillRect(90, y + 12, 140 + r() * 70, 8)
+    ctx.fillRect(90, y + 28, 70 + r() * 60, 6)
+    const col = colors[j % colors.length]
+    const s = x0 + r() * (x1 - x0) * 0.62
+    const len = 90 + r() * (x1 - s - 90) * 0.7
+    ctx.fillStyle = col
+    ctx.globalAlpha = 0.92
+    ctx.beginPath()
+    ctx.roundRect(s, y + 6, len, 30, 6)
+    ctx.fill()
+    ctx.globalAlpha = 1
+    if (r() > 0.45) {
+      ctx.fillStyle = '#16161a'
+      ctx.save()
+      ctx.translate(s + len + 22, y + 21)
+      ctx.rotate(Math.PI / 4)
+      ctx.fillRect(-7, -7, 14, 14)
+      ctx.restore()
+    }
+  }
+  // 오늘 선
+  const today = x0 + (x1 - x0) * 0.93
+  ctx.strokeStyle = '#3d8bff'
+  ctx.setLineDash([10, 8])
+  ctx.lineWidth = 3
+  ctx.beginPath()
+  ctx.moveTo(today, 250)
+  ctx.lineTo(today, h - 70)
+  ctx.stroke()
+  ctx.setLineDash([])
+}
+
+/** 이력서 한 장 — 이름 머리글 · 구획 · 회색 줄(글자 자리). A4 세로. */
+export function drawResume(c: HTMLCanvasElement, name: string, heading: string) {
+  const w = 1050
+  const h = 1485
+  c.width = w
+  c.height = h
+  const ctx = c.getContext('2d')!
+  ctx.fillStyle = '#fbfaf6'
+  ctx.fillRect(0, 0, w, h)
+  const r = rng(41)
+  const m = 110
+  ctx.fillStyle = '#16161a'
+  ctx.font = `600 66px ${FONT_SERIF}`
+  ctx.textBaseline = 'alphabetic'
+  ctx.fillText(name, m, 200)
+  ctx.fillStyle = '#b4532f'
+  ctx.font = `500 22px ${FONT_MONO}`
+  ctx.fillText(heading.toUpperCase().split('').join(' '), m + 2, 250)
+  ctx.fillStyle = '#16161a'
+  ctx.fillRect(m, 285, w - m * 2, 3)
+  let y = 350
+  for (let sct = 0; sct < 4; sct++) {
+    ctx.fillStyle = '#16161a'
+    ctx.fillRect(m, y, 120 + r() * 60, 12)
+    y += 44
+    const lines = 4 + Math.floor(r() * 4)
+    for (let i = 0; i < lines; i++) {
+      ctx.fillStyle = '#cfcac0'
+      ctx.fillRect(m, y, 160, 8)
+      ctx.fillRect(m + 210, y, (w - m * 2 - 210) * (0.55 + r() * 0.45), 8)
+      y += 30
+    }
+    y += 46
+  }
+}
+
+/** 클립보드의 체크리스트 — 항목 줄과 점 막대. */
+export function drawChecklist(c: HTMLCanvasElement, heading: string) {
+  const w = 900
+  const h = 1200
+  c.width = w
+  c.height = h
+  const ctx = c.getContext('2d')!
+  ctx.fillStyle = '#fbfaf3'
+  ctx.fillRect(0, 0, w, h)
+  // 모눈
+  ctx.strokeStyle = 'rgba(80,120,170,0.14)'
+  ctx.lineWidth = 1.5
+  for (let x = 0; x < w; x += 36) {
+    ctx.beginPath()
+    ctx.moveTo(x, 0)
+    ctx.lineTo(x, h)
+    ctx.stroke()
+  }
+  for (let y = 0; y < h; y += 36) {
+    ctx.beginPath()
+    ctx.moveTo(0, y)
+    ctx.lineTo(w, y)
+    ctx.stroke()
+  }
+  const r = rng(77)
+  ctx.fillStyle = '#16161a'
+  ctx.font = `600 54px ${FONT_SERIF}`
+  ctx.textBaseline = 'alphabetic'
+  ctx.fillText(heading, 90, 190)
+  ctx.fillStyle = '#3fae63'
+  ctx.fillRect(92, 222, 90, 6)
+  let y = 300
+  for (let i = 0; i < 11; i++) {
+    ctx.strokeStyle = '#16161a'
+    ctx.lineWidth = 3
+    ctx.strokeRect(92, y - 22, 26, 26)
+    if (r() > 0.25) {
+      ctx.beginPath()
+      ctx.moveTo(97, y - 9)
+      ctx.lineTo(104, y - 1)
+      ctx.lineTo(122, y - 30)
+      ctx.strokeStyle = '#3fae63'
+      ctx.lineWidth = 5
+      ctx.stroke()
+    }
+    ctx.fillStyle = '#bdb8ad'
+    ctx.fillRect(150, y - 16, 180 + r() * 220, 10)
+    const dots = 5
+    const lit = 2 + Math.floor(r() * 4)
+    for (let d = 0; d < dots; d++) {
+      ctx.beginPath()
+      ctx.arc(w - 240 + d * 34, y - 11, 10, 0, Math.PI * 2)
+      ctx.fillStyle = d < lit ? '#16161a' : '#dcd8cf'
+      ctx.fill()
+    }
+    y += 76
+  }
+}
+
+/** 코르크 보드에 꽂힌 폴라로이드 한 장(사진 자리는 장면 색의 추상화). */
+export function drawPolaroid(c: HTMLCanvasElement, tone: string, seed: number) {
+  const w = 240
+  const h = 290
+  c.width = w
+  c.height = h
+  const ctx = c.getContext('2d')!
+  const r = rng(seed)
+  ctx.fillStyle = '#f6f4ee'
+  ctx.fillRect(0, 0, w, h)
+  const g = ctx.createLinearGradient(0, 0, 0, 200)
+  g.addColorStop(0, '#1a1c22')
+  g.addColorStop(1, '#2a2e38')
+  ctx.fillStyle = g
+  ctx.fillRect(16, 16, w - 32, 200)
+  // 장면 같은 도형 몇 개
+  for (let i = 0; i < 4; i++) {
+    ctx.fillStyle = i === 0 ? tone : `rgba(255,255,255,${0.15 + r() * 0.3})`
+    const x = 30 + r() * 140
+    const y = 30 + r() * 120
+    if (r() > 0.5) ctx.fillRect(x, y, 30 + r() * 70, 10 + r() * 50)
+    else {
+      ctx.beginPath()
+      ctx.arc(x + 20, y + 20, 10 + r() * 26, 0, Math.PI * 2)
+      ctx.fill()
+    }
+  }
+  ctx.fillStyle = '#b9b4aa'
+  ctx.fillRect(28, 240, 90 + r() * 80, 8)
+}
+
+// ── 창 밖 ────────────────────────────────────────────────────
+
+/**
+ * 창 밖 풍경의 층 — 색이 아니라 「모양」만 굽는다(색은 하늘 셰이더가 시간대에 맞춰 입힌다).
+ * 평면 좌표(-160..160 × -110..110, 창 뒤 90cm)를 그대로 픽셀로 옮긴 1280 × 880.
+ *
+ * layers  R 먼 스카이라인(흐린 실루엣) · G 가까운 건물 · B 가까운 건물 면 음영 · A 창(0 없음 · .5 꺼진 유리 · 1 켜진 방)
+ * near    R 바로 앞 나무 수관(초점 밖이라 흐림) · G 먼 건물의 켜진 창 점 · B 잎 덩어리 음영
+ *
+ * 실내에서 창 밖은 초점이 맞지 않는다 — 층마다 다르게 흐려서(먼 것 · 앞 나무는 많이) 깊이가 생긴다.
+ */
+export function drawCityView(seed = 5) {
+  const W = 1280
+  const H = 880
+  const S = W / 320 // 평면 1cm → 픽셀
+  const X = (x: number) => (x + 160) * S
+  const Y = (y: number) => (110 - y) * S
+  const r = rng(seed)
+  const between = (a: number, b: number) => a + (b - a) * r()
+
+  // ── 먼 스카이라인: 좁고 높낮이가 다양한 탑 · 안테나, 흐리게 ──
+  const far = canvas(W, H)
+  const F = far.getContext('2d')!
+  const farDots = canvas(W, H)
+  const FD = farDots.getContext('2d')!
+  F.fillStyle = '#fff'
+  FD.fillStyle = '#fff'
+  for (let x = -170; x < 170; ) {
+    const w = between(4, 14)
+    const tall = r() < 0.12
+    const top = tall ? between(-8, 14) : between(-34, -14)
+    F.fillRect(X(x), Y(top), w * S + 1, H)
+    if (r() < 0.35) F.fillRect(X(x + w * between(0.2, 0.6)), Y(top + between(2, 7)), Math.max(1, S * 0.35), between(2, 7) * S)
+    // 먼 창 불빛 — 점
+    for (let yy = top - 2; yy > -60; yy -= 1.6)
+      for (let xx = x + 0.8; xx < x + w - 0.6; xx += 1.3) if (r() < 0.22) FD.fillRect(X(xx), Y(yy), S * 0.45, S * 0.55)
+    x += w + (r() < 0.25 ? between(1, 4) : 0)
+  }
+
+  // ── 가까운 건물: 넓은 몸체 · 계단식 옥상 · 물탱크 · 실외기 · 창 격자 ──
+  const mid = canvas(W, H)
+  const M = mid.getContext('2d')!
+  const shade = canvas(W, H)
+  const SH = shade.getContext('2d')!
+  const glass = canvas(W, H)
+  const G = glass.getContext('2d')!
+  M.fillStyle = '#fff'
+  for (let x = -175; x < 175; ) {
+    const w = between(18, 42)
+    const top = between(-52, -26)
+    const x0 = X(x)
+    const x1 = X(x + w)
+    // 몸체와 계단식 상부
+    M.fillRect(x0, Y(top), x1 - x0, H)
+    let roof = top
+    if (r() < 0.55) {
+      const inset = w * between(0.15, 0.3)
+      roof = top + between(4, 9)
+      M.fillRect(X(x + inset), Y(roof), (w - inset * 2) * S, (roof - top) * S + 1)
+    }
+    // 옥상 물건
+    if (r() < 0.6) {
+      const tx = x + between(0.15, 0.7) * w
+      const tw = between(2.5, 4.5)
+      M.fillRect(X(tx), Y(roof + 3.2), tw * S, 3.2 * S + 1)
+      M.fillRect(X(tx + 0.3), Y(roof + 4.4), (tw - 0.6) * S, 1.2 * S)
+    }
+    if (r() < 0.5) M.fillRect(X(x + between(0.1, 0.8) * w), Y(roof + 1.6), between(1.5, 3) * S, 1.6 * S + 1)
+    // 면 음영: 해 쪽(왼쪽) 면은 밝고, 모서리를 지나면 어둡다 · 층마다 가는 띠
+    const corner = x + w * between(0.62, 0.82)
+    const base = between(0.42, 0.7)
+    SH.fillStyle = `rgb(${Math.round(base * 255)},${Math.round(base * 255)},${Math.round(base * 255)})`
+    SH.fillRect(x0, Y(roof + 9), X(corner) - x0, H)
+    SH.fillStyle = `rgb(${Math.round(base * 120)},${Math.round(base * 120)},${Math.round(base * 120)})`
+    SH.fillRect(X(corner), Y(roof + 9), x1 - X(corner), H)
+    // 창 격자 — 건물마다 다른 리듬, 층 단위로 켜진다
+    const fh = between(2.6, 3.4)
+    const ww = between(1.1, 2.2)
+    const gap = between(0.7, 1.6)
+    const busy = between(0.18, 0.5)
+    for (let fy = top - 2; fy > -110; fy -= fh) {
+      const floorLit = r() < busy
+      for (let wx = x + 1.2; wx < x + w - ww - 0.8; wx += ww + gap) {
+        const lit = floorLit ? r() < 0.75 : r() < 0.08
+        G.fillStyle = lit ? '#fff' : '#808080'
+        G.fillRect(X(wx), Y(fy), ww * S, fh * 0.55 * S)
+      }
+    }
+    x += w + between(-6, 1)
+  }
+
+  // 흐림(초점 밖) — 한 채널(밝기)만 뽑는다. ctx.filter 를 지원하지 않는 브라우저는 또렷한 채로 둔다.
+  const blurred = (src: HTMLCanvasElement, px: number) => {
+    const tmp = canvas(W, H)
+    const T = tmp.getContext('2d', { willReadFrequently: true })!
+    // 검은 바탕 위에 — 투명 위에서 흐리면 가장자리 밝기가 미리곱셈을 풀면서 255 로 남는다
+    T.fillStyle = '#000'
+    T.fillRect(0, 0, W, H)
+    T.filter = `blur(${px}px)`
+    T.drawImage(src, 0, 0)
+    const d = T.getImageData(0, 0, W, H).data
+    const out = new Uint8Array(W * H)
+    for (let i = 0, j = 0; j < out.length; i += 4, j++) out[j] = d[i]
+    return out
+  }
+  // 가까운 건물의 창은 건물 실루엣 안에서만
+  G.globalCompositeOperation = 'destination-in'
+  G.drawImage(mid, 0, 0)
+  const farA = blurred(far, 3.2)
+  const midA = blurred(mid, 1.1)
+  const shadeA = blurred(shade, 1.4)
+  const glassA = blurred(glass, 0.8)
+
+  // ── 바로 앞 나무: 아래쪽 수관, 크게 흐림 ──
+  const tree = canvas(W, H)
+  const TR = tree.getContext('2d')!
+  const leaf = canvas(W, H)
+  const LF = leaf.getContext('2d')!
+  TR.fillStyle = '#fff'
+  for (let i = 0; i < 70; i++) {
+    const cx = between(-175, 175)
+    const edge = -78 + Math.sin(cx * 0.045 + 1.3) * 10 + Math.sin(cx * 0.13) * 4
+    const cy = between(-112, edge)
+    const rr = between(6, 16)
+    TR.beginPath()
+    TR.arc(X(cx), Y(cy), rr * S, 0, Math.PI * 2)
+    TR.fill()
+    const lv = Math.round(between(0.35, 1) * 255)
+    LF.fillStyle = `rgb(${lv},${lv},${lv})`
+    LF.beginPath()
+    LF.arc(X(cx - rr * 0.25), Y(cy + rr * 0.2), rr * 0.7 * S, 0, Math.PI * 2)
+    LF.fill()
+  }
+  const treeA = blurred(tree, 9)
+  const dotsA = blurred(farDots, 1.6)
+  const leafA = blurred(leaf, 12)
+
+  // 채널 묶기 — 캔버스 알파는 미리곱셈으로 색을 잃으니 바이트 배열로 넘긴다(DataTexture, 아래 행이 먼저)
+  const pack = (a: Uint8Array, b: Uint8Array, c: Uint8Array, d: Uint8Array | null) => {
+    const out = new Uint8Array(W * H * 4)
+    for (let y = 0; y < H; y++) {
+      const src = (H - 1 - y) * W
+      const dst = y * W * 4
+      for (let x = 0; x < W; x++) {
+        const i = src + x
+        const o = dst + x * 4
+        out[o] = a[i]
+        out[o + 1] = b[i]
+        out[o + 2] = c[i]
+        out[o + 3] = d ? d[i] : 255
+      }
+    }
+    return out
+  }
+  return { width: W, height: H, layers: pack(farA, midA, shadeA, glassA), near: pack(treeA, dotsA, leafA, null) }
+}

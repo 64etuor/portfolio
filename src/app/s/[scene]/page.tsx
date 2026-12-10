@@ -13,8 +13,8 @@ export async function generateMetadata({
   const s = catalogEntry(scene)
   if (!s) return {}
   const description = s.domain
-    ? `${s.title} — ${s.domain}. 박양하 포트폴리오 인터랙티브 씬.`
-    : `${s.title} — 박양하 포트폴리오 인터랙티브 씬.`
+    ? `${s.title} · ${s.domain}. 박양하 포트폴리오.`
+    : `${s.title} · 박양하 포트폴리오.`
   return pageMetadata({ title: `${s.title} · Scene`, description, path: `/s/${s.slug}` })
 }
 

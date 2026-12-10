@@ -106,7 +106,7 @@
   }
   ::selection {
     background: var(--accent);
-    color: #000;
+    color: var(--bg);
   }
   a {
     color: inherit;
@@ -189,7 +189,7 @@
   inset: 5px 0;
   border: 1px solid var(--shell-btn-line);
   border-radius: 9px;
-  background: rgba(8, 10, 13, 0.5);
+  background: color-mix(in oklab, var(--bg) 55%, transparent);
   -webkit-backdrop-filter: blur(8px);
   backdrop-filter: blur(8px);
   pointer-events: none;
@@ -221,125 +221,19 @@
     box-shadow var(--shell-btn-transition-duration) var(--shell-btn-transition-easing);
 }
 .locale-sw__opt:hover { color: var(--shell-btn-ink); }
-.locale-sw__opt[aria-pressed='true'] { color: #f4f5f7; }
+.locale-sw__opt[aria-pressed='true'] { color: var(--ink-hi); }
 .locale-sw__opt[aria-pressed='true']::before {
-  background: rgba(255, 255, 255, 0.1);
-  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.14);
+  background: color-mix(in oklab, var(--ink) 10%, transparent);
+  box-shadow: inset 0 0 0 1px color-mix(in oklab, var(--ink) 14%, transparent);
 }
 @media print { .locale-sw { display: none !important; } }
-
-/* ===== Unified site header bar — centered HOME, optional right-end action.
-   Used on /s, /c, /resume and replicated inline on the static lab pages. ===== */
-.site-bar {
-  position: sticky;
-  top: 0;
-  z-index: 50;
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 8px;
-  min-height: 44px;
-  padding: 8px clamp(16px, 4vw, 40px);
-  background: color-mix(in oklab, var(--bg) 72%, transparent);
-  -webkit-backdrop-filter: blur(14px) saturate(140%);
-  backdrop-filter: blur(14px) saturate(140%);
-  border-bottom: 1px solid var(--line);
-}
-/* Brand wordmark (left) — elegant serif */
-.site-bar__brand {
-  font-family: var(--font-display);
-  font-size: clamp(15px, 1.5vw, var(--fs-lg));
-  font-weight: 600;
-  letter-spacing: 0.01em;
-  color: var(--ink);
-  text-decoration: none;
-  white-space: nowrap;
-  transition: opacity 160ms ease;
-}
-.site-bar__brand:hover { opacity: 0.72; }
-/* HOME button sits dead-center regardless of brand / right-end action width */
-.site-bar .home {
-  position: absolute;
-  left: 50%;
-  transform: translateX(-50%);
-}
-/* 우측 액션(PRINT·Open)은 언어 스위처 옆으로 — space-between 이 가운데로 보내 HOME 과 겹치던 문제 */
-.site-bar .home ~ .chrome-btn { margin-left: auto; }
-
-/* 문서 라우트(/projects·/scenes·/skills·/resume)의 섹션 내비 — 랜딩 버튼과 같은 항목·같은 모노 라벨.
-   랜딩을 거치지 않고 섹션 사이를 오간다. 현재 위치는 잉크색 + 액센트 헤어라인. */
-.site-bar__nav {
-  position: absolute;
-  left: 50%;
-  transform: translateX(-50%);
-  display: flex;
-  align-items: center;
-  gap: clamp(14px, 2vw, 26px);
-}
-.site-bar__link {
-  position: relative;
-  padding: 10px 0;
-  font-family: var(--font-mono);
-  font-size: var(--fs-xs);
-  font-weight: 500;
-  letter-spacing: var(--track-label);
-  text-transform: uppercase;
-  white-space: nowrap;
-  color: var(--shell-btn-muted);
-  transition: color var(--shell-btn-transition-duration) var(--shell-btn-transition-easing);
-}
-.site-bar__link::after {
-  content: "";
-  position: absolute;
-  left: 0;
-  right: var(--track-label); /* 마지막 글자 뒤 트래킹만큼 줄여 글자 폭에 맞춘다 */
-  bottom: 4px;
-  height: 1px;
-  background: var(--accent);
-  transform: scaleX(0);
-  transform-origin: left;
-  transition: transform 0.3s var(--ease-out);
-}
-.site-bar__link:hover { color: var(--shell-btn-ink); }
-.site-bar__link:hover::after,
-.site-bar__link[aria-current='page']::after { transform: scaleX(1); }
-.site-bar__link[aria-current='page'] { color: var(--ink-hi); }
-.site-bar__nav ~ .chrome-btn { margin-left: auto; }
-.site-bar__nav ~ .locale-sw { margin-left: 8px; }
-.site-bar__nav + .locale-sw { margin-left: auto; }
-/* 좁은 화면: 내비를 둘째 줄로 내려 전폭으로 */
-@media (max-width: 900px) {
-  .site-bar--nav { flex-wrap: wrap; row-gap: 0; padding-bottom: 0; }
-  .site-bar__nav {
-    position: static;
-    transform: none;
-    order: 9;
-    flex: 0 0 100%;
-    justify-content: space-between;
-    gap: 12px;
-    overflow-x: auto;
-    scrollbar-width: none;
-    border-top: 1px solid var(--line);
-    margin-top: 6px;
-  }
-  .site-bar__nav::-webkit-scrollbar { display: none; }
-  .site-bar__link { letter-spacing: 0.1em; padding: 12px 0; }
-  .site-bar__link::after { right: 0.1em; bottom: 6px; }
-}
-/* 폰 폭: 다섯 항목이 잘리지 않고 한 줄에 들어가게 한 단계 작게 */
-@media (max-width: 430px) {
-  .site-bar__nav { gap: 8px; }
-  .site-bar__link { font-size: var(--fs-2xs); letter-spacing: 0.08em; }
-  .site-bar__link::after { right: 0.08em; }
-}
-@media (prefers-reduced-motion: reduce) { .site-bar__link::after { transition: none; } }
 
 /* ===== 사이트 푸터 — 문서 라우트의 끝. 모노 아이브로 + 세리프 한 줄 + 연락 링크.
    페이지 <main> 바깥의 contentinfo 랜드마크라 자체 배경을 가진다. ===== */
 .site-foot {
   position: relative;
   z-index: 3; /* /projects 의 고정 스캔·비네트 오버레이 위 */
-  background: #000;
+  background: transparent;
   border-top: 1px solid var(--line);
   padding: clamp(40px, 6vw, 72px) clamp(16px, 4vw, 48px) 28px;
   font-family: var(--font-sans);
@@ -389,60 +283,23 @@
   font-family: var(--font-mono);
   font-size: var(--fs-2xs);
   letter-spacing: 0.04em;
-  color: #6f7680;
+  color: var(--muted);
 }
 .site-foot__meta a { transition: color 0.2s var(--ease-out); }
 .site-foot__meta a:hover { color: var(--ink); }
 @media print { .site-foot { display: none !important; } }
-@media print { .site-bar { display: none !important; } }
 
-/* ===== 전역 라우트 전환 (app/template.tsx) — 매 네비게이션마다 재생되는 CRT 컷 ===== */
+/* ===== 작업실로 돌아갈 때의 덮개 (app/template.tsx) — 방 색이 한 번 걷힌다 ===== */
 .route-tx {
   position: fixed;
   inset: 0;
   z-index: 9000;
   pointer-events: none;
-  overflow: hidden;
-}
-/* 다크 베일이 덮였다가 걷히며 새 페이지를 드러냄 */
-.route-tx-veil {
-  position: absolute;
-  inset: 0;
-  background: #05070a;
-  animation: rtx-veil 0.52s cubic-bezier(0.4, 0, 0.2, 1) forwards;
-}
-/* 스캔 스윕 */
-.route-tx-scan {
-  position: absolute;
-  left: 0;
-  right: 0;
-  height: 40%;
-  background: linear-gradient(180deg, transparent, rgba(150, 205, 255, 0.12), transparent);
-  mix-blend-mode: screen;
-  animation: rtx-scan 0.55s ease forwards;
-}
-/* 짧은 페인트 플래시 */
-.route-tx-flash {
-  position: absolute;
-  inset: 0;
-  background: #cfe6ff;
-  mix-blend-mode: screen;
-  opacity: 0;
-  animation: rtx-flash 0.5s ease forwards;
+  background: var(--desk-veil, #05070a);
+  animation: rtx-veil 0.7s cubic-bezier(0.4, 0, 0.2, 1) forwards;
 }
 @keyframes rtx-veil {
-  0% { opacity: 1; }
-  55% { opacity: 0.45; }
-  100% { opacity: 0; }
-}
-@keyframes rtx-scan {
-  0% { transform: translateY(-60%); opacity: 0; }
-  25% { opacity: 1; }
-  100% { transform: translateY(230%); opacity: 0; }
-}
-@keyframes rtx-flash {
-  0% { opacity: 0; }
-  9% { opacity: 0.16; }
+  0%, 25% { opacity: 1; }
   100% { opacity: 0; }
 }
 @media (prefers-reduced-motion: reduce) {

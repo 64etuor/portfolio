@@ -3,14 +3,18 @@ import type { Metadata } from 'next'
 import './fonts'
 import './globals.css'
 import './cinematic.css' // 랜딩/필름/전환 (globals 에서 분리)
+// 작업실 팔레트(낮 · 밤) — globals 의 셸 토큰 값을 덮으므로 그 뒤에
+import './desk-tokens.css'
 // resume.css 는 /resume 세그먼트(app/resume/layout.tsx)에서만 로드 — 글로벌 페이로드 축소
-import { SiteHeader } from '@/components/SiteHeader'
+import { DeskShell } from '@/components/desk/DeskShell'
 import { LocaleProvider } from '@/components/LocaleProvider'
 import { SkipToContent } from '@/components/SkipToContent'
 import { PROFILE } from '@content/index'
 import { SITE } from '@content/site'
 import { SpeedInsights } from '@vercel/speed-insights/next'
 import { Analytics } from '@vercel/analytics/next'
+import { TV_EMBED_BOOT_SCRIPT } from '@/lib/tv-embed'
+import { THEME_BOOT_SCRIPT } from '@/lib/desk/theme-boot'
 
 export const metadata: Metadata = {
   metadataBase: new URL('https://yanghapark.com'),
@@ -75,13 +79,20 @@ function serializeJsonLd(value: unknown): string {
 // :focus, not JS handlers). Keep this CSS as a single source for the .skip-link.
 const skipLinkCss = `
 .skip-link{position:absolute;left:-9999px;top:0;width:1px;height:1px;overflow:hidden;z-index:1000;padding:10px 16px;background:#050505;color:#fff;border:1px solid #fff;border-radius:4px;text-decoration:none;}
+html[data-embed='tv'] [data-tv-hide]{display:none!important}
+html[data-embed='tv'] [data-tv-fill]{height:100dvh!important}
+html[data-embed='tv']{scrollbar-width:none}html[data-embed='tv']::-webkit-scrollbar{display:none}
 .skip-link:focus{left:12px;top:12px;width:auto;height:auto;overflow:visible;}
 `
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="ko">
+    // suppressHydrationWarning: 테마 부트 스크립트가 하이드레이션 전에 html[data-theme] 를 쓴다
+    <html lang="ko" suppressHydrationWarning>
       <body>
+        {/* 낮 · 밤(사이트 전체 한 값) · 작업실 안에 띄운 페이지 표시 — 첫 페인트 전에 */}
+        <script dangerouslySetInnerHTML={{ __html: THEME_BOOT_SCRIPT }} />
+        <script dangerouslySetInnerHTML={{ __html: TV_EMBED_BOOT_SCRIPT }} />
         <style dangerouslySetInnerHTML={{ __html: skipLinkCss }} />
         <LocaleProvider>
           <SkipToContent />
@@ -89,11 +100,9 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
             type="application/ld+json"
             dangerouslySetInnerHTML={{ __html: serializeJsonLd(personJsonLd) }}
           />
-          <SiteHeader />
-          {/* Pages render their own <main> (landing / resume / some scenes), so this
-              skip target is a <div> — a wrapping <main> here would create duplicate/
-              nested main landmarks. One <main> per page stays owned by the page. */}
-          <div id="main">{children}</div>
+          {/* 모든 페이지는 작업실의 물건 하나를 가까이 든 모습 — 위 막대 · 바탕 · 재질(#main 포함)은 DeskShell 이 그린다.
+              페이지가 각자 <main> 을 가지므로 건너뛰기 목적지 #main 은 <div> 다. */}
+          <DeskShell>{children}</DeskShell>
           {/* The beacons' /_vercel/* scripts only exist on Vercel's edge; anywhere else
               (local `next start`, self-hosting) they 404 and log console errors. */}
           {ON_VERCEL && <SpeedInsights />}

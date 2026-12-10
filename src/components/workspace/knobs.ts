@@ -7,7 +7,6 @@ import { RoundedBoxGeometry } from 'three/examples/jsm/geometries/RoundedBoxGeom
  * 소리는 돌리는 다이얼(켜짐/꺼짐 자리로 돈다). 옆엔 상태 등(LED).
  */
 export type KnobId = 'rewind' | 'play' | 'volume'
-export const KNOB_IDS: KnobId[] = ['rewind', 'play', 'volume']
 
 export interface Knobs {
   root: THREE.Group

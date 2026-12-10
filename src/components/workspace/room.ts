@@ -114,7 +114,7 @@ function mesh(geo: THREE.BufferGeometry, mat: THREE.Material | THREE.Material[],
 }
 
 /** 화면 모서리 반지름 — 유리 테(lip)의 구멍 · 페이지가 켜질 구멍 · iframe 모서리가 모두 이 값을 쓴다(어긋나면 모서리로 뒤가 비친다). */
-export const SCREEN_R = 1.2
+const SCREEN_R = 1.2
 const SCREEN_W = 22.4
 export const SCREEN_R_FRAC = SCREEN_R / SCREEN_W
 

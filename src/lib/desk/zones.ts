@@ -77,8 +77,6 @@ export const DESK_ZONES: readonly DeskZone[] = [
   },
 ]
 
-export const zoneById = (id: ZoneId): DeskZone => DESK_ZONES.find((z) => z.id === id)!
-
 const matches = (pathname: string, route: string) => (route.endsWith('/') ? pathname.startsWith(route) : pathname === route || pathname.startsWith(`${route}/`))
 
 /** 이 길이 속한 물건 — 가장 길게 맞는 규칙이 이긴다(/s/gantt-cpm 은 보드가 아니라 포스터). */

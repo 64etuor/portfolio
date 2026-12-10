@@ -26,8 +26,6 @@
     "@fontsource/oswald": "^5.2.8",
     "@fontsource/playfair-display": "^5.2.8",
     "@fontsource/share-tech-mono": "^5.2.7",
-    "@splinetool/react-spline": "^4.1.0",
-    "@splinetool/runtime": "^1.12.97",
     "@vercel/analytics": "^2.0.1",
     "@vercel/speed-insights": "^2.0.0",
     "next": "^15.5.4",

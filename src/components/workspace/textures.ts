@@ -4,7 +4,6 @@
 
 export const FONT_MONO = "'JetBrains Mono', 'Pretendard Variable', monospace"
 export const FONT_SERIF = "'Playfair Display', 'Noto Serif KR', 'Pretendard Variable', serif"
-export const FONT_SANS = "'Pretendard Variable', system-ui, sans-serif"
 
 /** 결정적 난수(같은 씨앗 → 같은 그림) */
 export function rng(seed: number) {
@@ -395,37 +394,6 @@ export function drawChecklist(c: HTMLCanvasElement, heading: string) {
     }
     y += 76
   }
-}
-
-/** 코르크 보드에 꽂힌 폴라로이드 한 장(사진 자리는 장면 색의 추상화). */
-export function drawPolaroid(c: HTMLCanvasElement, tone: string, seed: number) {
-  const w = 240
-  const h = 290
-  c.width = w
-  c.height = h
-  const ctx = c.getContext('2d')!
-  const r = rng(seed)
-  ctx.fillStyle = '#f6f4ee'
-  ctx.fillRect(0, 0, w, h)
-  const g = ctx.createLinearGradient(0, 0, 0, 200)
-  g.addColorStop(0, '#1a1c22')
-  g.addColorStop(1, '#2a2e38')
-  ctx.fillStyle = g
-  ctx.fillRect(16, 16, w - 32, 200)
-  // 장면 같은 도형 몇 개
-  for (let i = 0; i < 4; i++) {
-    ctx.fillStyle = i === 0 ? tone : `rgba(255,255,255,${0.15 + r() * 0.3})`
-    const x = 30 + r() * 140
-    const y = 30 + r() * 120
-    if (r() > 0.5) ctx.fillRect(x, y, 30 + r() * 70, 10 + r() * 50)
-    else {
-      ctx.beginPath()
-      ctx.arc(x + 20, y + 20, 10 + r() * 26, 0, Math.PI * 2)
-      ctx.fill()
-    }
-  }
-  ctx.fillStyle = '#b9b4aa'
-  ctx.fillRect(28, 240, 90 + r() * 80, 8)
 }
 
 // ── 창 밖 ────────────────────────────────────────────────────

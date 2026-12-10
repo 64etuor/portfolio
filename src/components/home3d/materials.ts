@@ -90,7 +90,7 @@ export interface KeyUniforms {
   uHalf: { value: THREE.Vector2 }
 }
 
-export const GLASS_IOR = 1.5
+const GLASS_IOR = 1.5
 
 /**
  * 키 — 두꺼운 맑은 유리(굴절 · 분산 · 감쇠색). 윗면(`legend`)에는 먹으로 인쇄된 아이콘 · 라벨이 있고, 그 자리는
@@ -221,7 +221,7 @@ export function disposeBrushed() {
 }
 
 /** 강판 한 장이 받는 키 그림자 · 빛 웅덩이의 최대 개수 */
-export const MAX_PANE_KEYS = 6
+const MAX_PANE_KEYS = 6
 
 /**
  * 강판 셰이더가 직접 그리는 「떠 있는 유리 키의 흔적」 — 접지 그림자와, 켜진 키를 지나 강판에 고인 제 색 빛.
@@ -248,7 +248,7 @@ export function createSteelKeyUniforms(): SteelKeyUniforms {
   }
 }
 
-/** 판 셰이더에 「떠 있는 키의 흔적」(그림자 · 켜진 키 빛 웅덩이)을 심는다 — 강판 · TV 케이스가 함께 쓴다. */
+/** 판 셰이더에 「떠 있는 키의 흔적」(그림자 · 켜진 키 빛 웅덩이)을 심는다. */
 function injectKeyTraces(material: THREE.MeshPhysicalMaterial, ku: SteelKeyUniforms) {
   material.onBeforeCompile = (shader) => {
     Object.assign(shader.uniforms, ku)
@@ -320,72 +320,4 @@ export function createPaneMaterials(ku: SteelKeyUniforms): [THREE.MeshPhysicalMa
     envMapIntensity: 1.5,
   })
   return [face, edge]
-}
-
-/**
- * TV 케이스 — 옛 데스크톱 컴퓨터의 플래티넘 사출 플라스틱(라이트) · 검은 TV 모델 같은 무광 흑색(다크).
- * 금속이 아니라 확산이 주인공: 거칠기 높고, 얇은 클리어코트가 모서리에만 부드러운 광을 남긴다.
- */
-export function createCaseMaterials(ku: SteelKeyUniforms): [THREE.MeshPhysicalMaterial, THREE.MeshPhysicalMaterial] {
-  const face = new THREE.MeshPhysicalMaterial({
-    color: 0xddd6c6,
-    metalness: 0,
-    roughness: 0.62,
-    clearcoat: 0.18,
-    clearcoatRoughness: 0.45,
-    sheen: 0.25,
-    sheenRoughness: 0.8,
-    sheenColor: new THREE.Color(0xffffff),
-    envMapIntensity: 0.9,
-  })
-  injectKeyTraces(face, ku)
-  face.customProgramCacheKey = () => 'home-case-face'
-  const edge = new THREE.MeshPhysicalMaterial({
-    color: 0xe4ddce,
-    metalness: 0,
-    roughness: 0.55,
-    clearcoat: 0.2,
-    clearcoatRoughness: 0.4,
-    envMapIntensity: 0.9,
-  })
-  return [face, edge]
-}
-
-/** TV 단추의 공유 색(테마가 매 프레임 바꾼다). */
-export const plasticUniforms = {
-  uKeyBody: { value: new THREE.Color('#e6e0d2') },
-  uKeyGlyph: { value: new THREE.Color('#4a463e') },
-}
-
-/**
- * TV 단추 — 케이스와 같은 플라스틱, 윗면에 인쇄된 아이콘. 켜지면(호버 · 포커스) 아이콘이 제 색으로 빛난다
- * (속에 LED 를 넣은 단추처럼). 쓸 수 없는 단추는 인쇄를 흐리게 찍는다(drawLegend 의 disabled).
- */
-export function createPlasticKeyMaterial(u: KeyUniforms, legend: THREE.Texture | null): THREE.MeshPhysicalMaterial {
-  const material = new THREE.MeshPhysicalMaterial({
-    color: 0xffffff,
-    metalness: 0,
-    roughness: 0.48,
-    clearcoat: 0.35,
-    clearcoatRoughness: 0.3,
-    envMapIntensity: 1,
-    map: legend,
-  })
-  material.onBeforeCompile = (shader) => {
-    Object.assign(shader.uniforms, plasticUniforms, u)
-    shader.fragmentShader = shader.fragmentShader
-      .replace('#include <common>', `#include <common>\nuniform vec3 uKeyBody, uKeyGlyph, uTone; uniform float uOn;`)
-      .replace(
-        '#include <map_fragment>',
-        `${legend ? 'float lgM = clamp(texture2D(map, vMapUv).r * 1.6, 0.0, 1.0);' : 'float lgM = 0.0;'}
-         diffuseColor.rgb = mix(uKeyBody, mix(uKeyGlyph, uTone, uOn), lgM);`,
-      )
-      .replace(
-        '#include <emissivemap_fragment>',
-        `#include <emissivemap_fragment>
-        totalEmissiveRadiance += uTone * uOn * lgM * 1.4;`,
-      )
-  }
-  material.customProgramCacheKey = () => (legend ? 'home-plastic-top' : 'home-plastic-side')
-  return material
 }

@@ -1,7 +1,7 @@
 // 캔버스 그림 — 판에 인쇄할 글자와 키 윗면의 각인 마스크.
 // 각인은 색이 아니라 마스크(흰 = 각인, 검정 = 수지)다: 꺼진/켜진 색은 셰이더가 테마 · 키 색으로 고른다.
 
-export type KeyIcon = 'film' | 'gantt' | 'scenes' | 'skills' | 'resume' | 'sun' | 'moon' | 'back' | 'open' | 'text'
+type KeyIcon = 'film' | 'gantt' | 'scenes' | 'skills' | 'resume' | 'sun' | 'moon' | 'back' | 'open' | 'text'
 
 export interface KeyFace {
   icon: KeyIcon
@@ -33,22 +33,8 @@ export interface PrintColors {
   rim: string
 }
 
-export const FONT_MONO = "'JetBrains Mono', 'Pretendard Variable', monospace"
-export const FONT_SERIF = "'Playfair Display', 'Noto Serif KR', 'Pretendard Variable', serif"
-
-/** 앞으로 쓸 글꼴 — 캔버스는 로드되지 않은 글꼴을 조용히 대체하므로 먼저 받아 둔다. */
-export async function loadFonts(): Promise<void> {
-  if (typeof document === 'undefined' || !document.fonts) return
-  await Promise.all(
-    [
-      `400 16px ${FONT_MONO}`,
-      `500 16px ${FONT_MONO}`,
-      `600 16px ${FONT_MONO}`,
-      `600 16px ${FONT_SERIF}`,
-      `italic 500 16px ${FONT_SERIF}`,
-    ].map((f) => document.fonts.load(f).catch(() => undefined)),
-  )
-}
+const FONT_MONO = "'JetBrains Mono', 'Pretendard Variable', monospace"
+const FONT_SERIF = "'Playfair Display', 'Noto Serif KR', 'Pretendard Variable', serif"
 
 /** 자간을 준 한 줄(캔버스 letterSpacing 은 브라우저마다 달라 글자마다 찍는다). */
 function tracked(ctx: CanvasRenderingContext2D, text: string, x: number, y: number, track: number, align: 'left' | 'right' = 'left') {
@@ -71,11 +57,6 @@ function luminance(hex: string) {
   if (!m) return 0
   const n = parseInt(m[1], 16)
   return (0.2126 * ((n >> 16) & 255) + 0.7152 * ((n >> 8) & 255) + 0.0722 * (n & 255)) / 255
-}
-
-function roundRect(ctx: CanvasRenderingContext2D, x: number, y: number, w: number, h: number, r: number) {
-  ctx.beginPath()
-  ctx.roundRect(x, y, w, h, r)
 }
 
 export interface PrintLayout {
@@ -344,88 +325,4 @@ export function drawLegend(canvas: HTMLCanvasElement, w: number, h: number, face
     ctx.fillText(face.index, w * 0.1, h * 0.1)
     ctx.globalAlpha = 1
   }
-}
-
-export interface ModuleMeta {
-  id: string
-  index: string
-  title: string
-  sub: string
-  tone: string
-  /** TV 에 띄울 주소 */
-  src: string
-}
-
-export interface ModuleLayout {
-  w: number
-  h: number
-  r: number
-  screen: { x: number; y: number; w: number; h: number }
-  /** 아래 띠(제목 · 스피커 · 키) */
-  strip: { x: number; y: number; w: number; h: number }
-  /** 키가 시작하는 x(그 왼쪽까지 글자) */
-  keysX: number
-  narrow: boolean
-}
-
-/** 모듈 판(판의 뒷면) 인쇄 — TV 베젤 · 제목 · 전원 등 · 스피커 그릴. `power` = 0..1 전원 등 밝기. */
-export function drawModulePrint(canvas: HTMLCanvasElement, L: ModuleLayout, meta: ModuleMeta, c: PrintColors, scale: number, power: number) {
-  canvas.width = Math.round(L.w * scale)
-  canvas.height = Math.round(L.h * scale)
-  const ctx = canvas.getContext('2d')!
-  ctx.setTransform(scale, 0, 0, scale, 0, 0)
-  ctx.clearRect(0, 0, L.w, L.h)
-  const g = ctx.createLinearGradient(0, 0, L.w, L.h)
-  g.addColorStop(0, c.rim)
-  g.addColorStop(1, 'rgba(255,255,255,0.08)')
-  ctx.strokeStyle = g
-  ctx.lineWidth = 1.2
-  roundRect(ctx, 0.8, 0.8, L.w - 1.6, L.h - 1.6, L.r - 0.8)
-  ctx.stroke()
-  const S = L.screen
-  ctx.fillStyle = 'rgba(10,11,13,0.9)'
-  roundRect(ctx, S.x - 6, S.y - 6, S.w + 12, S.h + 12, 16)
-  ctx.fill()
-  ctx.strokeStyle = 'rgba(255,255,255,0.16)'
-  ctx.lineWidth = 1
-  roundRect(ctx, S.x - 6.5, S.y - 6.5, S.w + 13, S.h + 13, 16.5)
-  ctx.stroke()
-  const st = L.strip
-  const cy = st.y + st.h / 2
-  ctx.beginPath()
-  ctx.arc(st.x + 6, cy - (L.narrow ? 9 : 10), 4, 0, Math.PI * 2)
-  ctx.fillStyle = power > 0.5 ? meta.tone : c.muted
-  ctx.globalAlpha = 0.35 + 0.65 * power
-  ctx.fill()
-  if (power > 0.5) {
-    ctx.shadowColor = meta.tone
-    ctx.shadowBlur = 10
-    ctx.fill()
-    ctx.shadowBlur = 0
-  }
-  ctx.globalAlpha = 1
-  ctx.textBaseline = 'alphabetic'
-  ctx.fillStyle = c.muted
-  ctx.font = `500 ${L.narrow ? 9.5 : 11}px ${FONT_MONO}`
-  tracked(ctx, `${meta.index} — CH`, st.x + 18, cy - 6, 2.5)
-  ctx.fillStyle = c.ink
-  const titlePx = L.narrow ? 15 : 22
-  ctx.font = `600 ${titlePx}px ${FONT_MONO}`
-  const tw = tracked(ctx, meta.title.toUpperCase(), st.x, cy + (L.narrow ? 13 : 17), L.narrow ? 1.5 : 2.5)
-  if (!L.narrow) {
-    ctx.fillStyle = c.muted
-    ctx.font = `500 13px ${FONT_MONO}`
-    ctx.fillText(meta.sub, st.x + tw + 22, cy + 16, Math.max(40, L.keysX - st.x - tw - 140))
-  }
-  const gx1 = L.keysX - 22
-  const cols = L.narrow ? 6 : 14
-  ctx.fillStyle = c.muted
-  ctx.globalAlpha = 0.45
-  for (let i = 0; i < cols; i++)
-    for (let j = 0; j < 4; j++) {
-      ctx.beginPath()
-      ctx.arc(gx1 - i * 7, cy - 10.5 + j * 7, 1.4, 0, Math.PI * 2)
-      ctx.fill()
-    }
-  ctx.globalAlpha = 1
 }

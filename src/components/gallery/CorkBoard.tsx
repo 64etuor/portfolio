@@ -61,7 +61,7 @@ function Paper({ it, still }: { it: BoardItem; still?: string }) {
   return <canvas ref={ref} className={styles.canvas} width={Math.round(it.w * PX)} height={Math.round(it.h * PX)} aria-hidden />
 }
 
-export function CorkBoard({ cards }: { cards: GalleryCard[] }) {
+function CorkBoard({ cards }: { cards: GalleryCard[] }) {
   const { t, locale } = useLocale()
   const byFile = new Map(cards.map((c) => [c.file as string, c]))
 

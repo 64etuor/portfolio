@@ -6,7 +6,7 @@ export const HAND = "'Nanum Pen Script', 'Pretendard Variable', cursive"
 const FONT_MONO = "'JetBrains Mono', 'Pretendard Variable', monospace"
 
 /** 결정적 난수(같은 씨앗 → 같은 그림) */
-export function rng(seed: number) {
+function rng(seed: number) {
   let s = seed >>> 0 || 1
   return () => {
     s ^= s << 13
@@ -24,7 +24,7 @@ export function canvas(w: number, h: number) {
 }
 
 /** 종이 결 — 아주 옅은 얼룩 · 섬유 점 */
-export function grain(ctx: CanvasRenderingContext2D, w: number, h: number, seed: number, k = 1) {
+function grain(ctx: CanvasRenderingContext2D, w: number, h: number, seed: number, k = 1) {
   const r = rng(seed)
   for (let i = 0; i < (w * h) / 60; i++) {
     ctx.fillStyle = r() > 0.5 ? `rgba(90,70,40,${0.035 * k})` : `rgba(255,255,255,${0.05 * k})`
@@ -39,7 +39,7 @@ export function grain(ctx: CanvasRenderingContext2D, w: number, h: number, seed:
 }
 
 /** 손글씨 한 줄 — 살짝 기울고 글자 크기가 흔들린다 */
-export function hand(ctx: CanvasRenderingContext2D, text: string, x: number, y: number, size: number, color: string, tilt = 0) {
+function hand(ctx: CanvasRenderingContext2D, text: string, x: number, y: number, size: number, color: string, tilt = 0) {
   ctx.save()
   ctx.translate(x, y)
   ctx.rotate(tilt)
@@ -52,9 +52,9 @@ export function hand(ctx: CanvasRenderingContext2D, text: string, x: number, y: 
 
 // ── 꽂을 것들의 그림 ─────────────────────────────────────────
 export const PX = 32 // 1cm 당 픽셀
-export const INK = '#2a2f3d'
+const INK = '#2a2f3d'
 
-export function drawPolaroid(c: HTMLCanvasElement, h: number, img: HTMLImageElement | null, caption: string, fonts: boolean, seed: number) {
+function drawPolaroid(c: HTMLCanvasElement, h: number, img: HTMLImageElement | null, caption: string, fonts: boolean, seed: number) {
   const ctx = c.getContext('2d')!
   const W = c.width
   const H = c.height
@@ -92,7 +92,7 @@ export function drawPolaroid(c: HTMLCanvasElement, h: number, img: HTMLImageElem
   }
 }
 
-export function drawIndexCard(c: HTMLCanvasElement, fonts: boolean) {
+function drawIndexCard(c: HTMLCanvasElement, fonts: boolean) {
   const ctx = c.getContext('2d')!
   const W = c.width
   const H = c.height
@@ -118,7 +118,7 @@ export function drawIndexCard(c: HTMLCanvasElement, fonts: boolean) {
   ctx.stroke()
 }
 
-export function drawSticky(c: HTMLCanvasElement, base: string, lines: string[], fonts: boolean, seed: number) {
+function drawSticky(c: HTMLCanvasElement, base: string, lines: string[], fonts: boolean, seed: number) {
   const ctx = c.getContext('2d')!
   const W = c.width
   const H = c.height
@@ -136,7 +136,7 @@ export function drawSticky(c: HTMLCanvasElement, base: string, lines: string[], 
   lines.forEach((l, i) => hand(ctx, l, W * 0.1, H * (0.34 + i * 0.25), 1.2 * PX, '#22252e', (i % 2 ? 1 : -1) * 0.025))
 }
 
-export function drawStoryboard(c: HTMLCanvasElement, fonts: boolean) {
+function drawStoryboard(c: HTMLCanvasElement, fonts: boolean) {
   const ctx = c.getContext('2d')!
   const W = c.width
   const H = c.height
@@ -186,7 +186,7 @@ export function drawStoryboard(c: HTMLCanvasElement, fonts: boolean) {
   hand(ctx, 'hold 2s', x - fw * 0.15, y + fh + H * 0.085, 0.85 * PX, '#c8322b', -0.05)
 }
 
-export function drawTicket(c: HTMLCanvasElement) {
+function drawTicket(c: HTMLCanvasElement) {
   const ctx = c.getContext('2d')!
   const W = c.width
   const H = c.height
@@ -214,7 +214,7 @@ export function drawTicket(c: HTMLCanvasElement) {
 }
 
 /** 스프링 수첩에서 뜯은 쪽 — 위 가장자리가 들쭉날쭉(알파), 괘선 위 손글씨 할 일 */
-export function drawTornPage(c: HTMLCanvasElement, fonts: boolean) {
+function drawTornPage(c: HTMLCanvasElement, fonts: boolean) {
   const ctx = c.getContext('2d')!
   const W = c.width
   const H = c.height
@@ -269,12 +269,12 @@ export function drawTornPage(c: HTMLCanvasElement, fonts: boolean) {
 export const BOARD_W = 64
 export const BOARD_H = 46
 /** 폴라로이드 한 장(와이드) */
-export const POLAROID = { w: 10, h: 8.3 }
+const POLAROID = { w: 10, h: 8.3 }
 
 export type PinColor = 'red' | 'blue' | 'yellow' | 'green' | 'white'
 export const PIN_HEX: Record<PinColor, string> = { red: '#c92e26', blue: '#2c5fd0', yellow: '#efb81f', green: '#2f9a57', white: '#f2efe8' }
 
-export interface Curl {
+interface Curl {
   x: number
   y: number
   lift: number

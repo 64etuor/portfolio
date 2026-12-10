@@ -2,9 +2,7 @@
 // 라이트가 기본(밝은 회색 배경지 위의 은색 강판), 다크는 같은 스튜디오의 밤(건메탈 강판 · 스모크 유리).
 // 엔진은 두 벌 사이를 0.7초 동안 섞고, 인쇄 글자(캔버스)는 전환 한가운데서 한 번 다시 그린다.
 
-export type ThemeId = 'light' | 'dark'
-
-export const THEME_STORAGE_KEY = 'pf-theme'
+import type { ThemeId } from '@/lib/desk/theme-boot'
 
 export interface HomeTheme {
   /** 바닥(배경지) — 가까운 쪽 · 먼 쪽 */
@@ -98,16 +96,3 @@ export const KEY_TONE = {
   moon: '#8fa7ff',
   locale: '#22b8a6',
 } as const
-
-export function readStoredTheme(): ThemeId {
-  try {
-    const saved = localStorage.getItem(THEME_STORAGE_KEY)
-    if (saved === 'light' || saved === 'dark') return saved
-  } catch {
-    /* storage blocked */
-  }
-  return 'light'
-}
-
-/** 첫 페인트 전에 html[data-theme] 를 맞추는 인라인 스크립트(폴백 HTML 이 번쩍이지 않게). */
-export const THEME_BOOT_SCRIPT = `try{var t=localStorage.getItem('${THEME_STORAGE_KEY}');document.documentElement.dataset.theme=(t==='dark'||t==='light')?t:'light'}catch(e){document.documentElement.dataset.theme='light'}`

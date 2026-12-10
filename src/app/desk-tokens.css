@@ -27,9 +27,10 @@ html[data-theme='light'] {
   --desk-paper-2: #f3eee4;
   --desk-ink: #1f1c18;
   --desk-ink-2: #3f3a33;
-  --desk-muted: #6e675c;
+  /* 보조 글자 · 보조 강조 — 벽(--desk-wall) · 덮개 위에서도 WCAG AA(4.5:1) 이상 */
+  --desk-muted: #5f584e;
   --desk-accent: #b4532f;
-  --desk-accent-cool: #2f6f7a;
+  --desk-accent-cool: #285f69;
   --desk-line: rgba(31, 28, 24, 0.13);
   --desk-veil: #e7e1d6;
   /* 빛: 낮은 왼쪽 위 창에서 드는 햇빛 */
@@ -68,14 +69,16 @@ html[data-theme='dark'] {
   --desk-cork: #5b432d;
   --desk-wood-tint: #4a3a2e;
   --desk-cork-tint: #4b3b2e;
-  --desk-paper-blend: soft-light;
+  /* 밤 종이: 섬유 타일을 overlay 로 — 어두운 바탕에선 곱하기처럼 작용해 종이는 어둡게 남고 결만 보인다(soft-light 는 회색으로 들떠 글자 대비가 무너졌다) */
+  --desk-paper-blend: overlay;
   --desk-frame: #0e0d0c;
   --desk-board: #3f2a1b;
   --desk-paper: #201d19;
   --desk-paper-2: #191714;
   --desk-ink: #efe8dc;
   --desk-ink-2: #cfc6b7;
-  --desk-muted: #a39a8d;
+  /* 밤 보조 글자 — 밤 종이(섬유 overlay 후 약 #48423b) 위에서도 AA */
+  --desk-muted: #bab2a5;
   --desk-accent: #f0b36a;
   --desk-accent-cool: #7cc3cc;
   --desk-line: rgba(239, 232, 220, 0.12);

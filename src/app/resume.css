@@ -122,7 +122,7 @@
 .rz-contact .rz-k {
   font-size: var(--fs-2xs);
   letter-spacing: var(--track-label);
-  color: var(--rz-deep);
+  color: var(--rz-dim);
 }
 .rz-contact a {
   color: var(--rz-phos);
@@ -355,7 +355,7 @@
   font-family: var(--font-mono);
   font-size: var(--fs-2xs);
   letter-spacing: var(--track-kr); /* 한글 이름 포함 */
-  color: var(--rz-deep);
+  color: var(--rz-dim);
 }
 
 @media (max-width: 720px) {

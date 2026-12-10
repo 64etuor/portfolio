@@ -1,12 +1,13 @@
 /* Right-side project detail drawer (gantt scene). Reuses the pj-* content
    styles from projects.css; defines the --pj-* token scope on the shell so
-   the block components resolve their colors here too. Portaled to <body>. */
+   the block components resolve their colors here too. Portaled to <body>.
+   색은 모두 작업실 팔레트(desk-tokens.css)에서 — 낮엔 종이, 밤엔 어두운 종이. 서랍만 따로 검게 두지 않는다. */
 
 .pjd-backdrop {
   position: fixed;
   inset: 0;
   z-index: 2000;
-  background: rgba(4, 5, 7, 0.55);
+  background: color-mix(in oklab, var(--desk-veil) 55%, transparent);
   -webkit-backdrop-filter: blur(2px);
   backdrop-filter: blur(2px);
   opacity: 0;
@@ -19,12 +20,12 @@
 }
 
 .pjd-drawer {
-  --pj-bg: #070809;
-  --pj-bg2: #0c0f14;
-  --pj-ink: #e9e9ec;
-  --pj-dim: #9096a0;
-  --pj-deep: #4a4f57;
-  --pj-line: rgba(233, 233, 236, 0.11);
+  --pj-bg: var(--desk-paper);
+  --pj-bg2: var(--desk-paper-2);
+  --pj-ink: var(--ink);
+  --pj-dim: var(--muted);
+  --pj-deep: var(--ink-deep);
+  --pj-line: var(--line);
   --pj-acc: var(--accent);
   position: fixed;
   top: 0;
@@ -34,7 +35,7 @@
   width: min(600px, 94vw);
   display: flex;
   flex-direction: column;
-  background: radial-gradient(ellipse 120% 90% at 90% 0%, var(--pj-bg2) 0%, var(--pj-bg) 60%, #000 100%);
+  background: linear-gradient(180deg, var(--pj-bg) 0%, color-mix(in oklab, var(--pj-bg) 70%, var(--pj-bg2)) 100%);
   color: var(--pj-ink);
   font-family: var(--font-sans);
   border-left: 1px solid var(--pj-line);
@@ -43,17 +44,17 @@
   visibility: hidden;
   transform: translateX(100%);
   transition:
-    transform 0.32s cubic-bezier(0.22, 1, 0.36, 1),
+    transform 0.32s var(--ease-expo),
     box-shadow 0.32s ease,
     visibility 0s linear 0.32s;
   will-change: transform;
 }
 .pjd-drawer.pjd-open {
-  box-shadow: -24px 0 70px -24px rgba(0, 0, 0, 0.8);
+  box-shadow: var(--desk-shadow);
   visibility: visible;
   transform: translateX(0);
   transition:
-    transform 0.32s cubic-bezier(0.22, 1, 0.36, 1),
+    transform 0.32s var(--ease-expo),
     box-shadow 0.32s ease,
     visibility 0s;
 }
@@ -87,9 +88,12 @@
   border: 1px solid var(--pj-line);
   border-radius: 8px;
   padding: 6px 12px;
-  background: rgba(255, 255, 255, 0.03);
+  background: var(--surface-1);
   cursor: pointer;
-  transition: border-color 0.16s, background 0.16s, color 0.16s;
+  transition:
+    border-color 0.16s,
+    background 0.16s,
+    color 0.16s;
 }
 .pjd-back:hover {
   border-color: var(--pj-acc);
@@ -115,10 +119,12 @@
   justify-content: center;
   border: 1px solid var(--pj-line);
   border-radius: 8px;
-  background: rgba(255, 255, 255, 0.03);
+  background: var(--surface-1);
   color: var(--pj-dim);
   cursor: pointer;
-  transition: color 0.16s, border-color 0.16s;
+  transition:
+    color 0.16s,
+    border-color 0.16s;
 }
 .pjd-x:hover {
   color: var(--pj-ink);

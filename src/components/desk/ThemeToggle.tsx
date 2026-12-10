@@ -27,9 +27,15 @@ export function ThemeToggle({ className }: { className?: string }) {
   }
 
   return (
-    <button type="button" className={className} onClick={toggle} aria-label={t(DESK_COPY.themeLabel)} title={t(DESK_COPY.themeLabel)}>
+    <button
+      type="button"
+      className={className}
+      onClick={toggle}
+      aria-label={t(next === 'dark' ? DESK_COPY.toDarkLabel : DESK_COPY.toLightLabel)}
+      title={t(next === 'dark' ? DESK_COPY.toDarkLabel : DESK_COPY.toLightLabel)}
+    >
       <SunMoonGlyph />
-      <span className="desk-pill__text">{t(next === 'dark' ? DESK_COPY.toNight : DESK_COPY.toDay)}</span>
+      <span className="desk-pill__text">{t(next === 'dark' ? DESK_COPY.toDark : DESK_COPY.toLight)}</span>
     </button>
   )
 }

@@ -11,6 +11,7 @@ import type { PrintCopy } from './keys/draw'
 import { KEY_TONE } from './keys/theme'
 import { LIGHTING } from './theme'
 import { DESK_ZONES, isZoneId } from '@/lib/desk/zones'
+import { DESK_COPY } from '@/lib/desk/copy'
 import { setTheme, useDeskTheme } from '@/lib/desk/theme'
 import { takeReturn, type Return } from '@/lib/desk/handoff'
 import { holdBackdrop, holdHandoff } from '@/lib/desk/page-handoff'
@@ -356,8 +357,11 @@ export function Workspace() {
   }
   const tagZone = lit ?? hover
   const tagItem = isZoneId(tagZone) ? nav.find((n) => n.zone === tagZone) : null
-  const themeLabel = theme === 'light' ? (ko ? '밤으로' : 'Night') : ko ? '낮으로' : 'Day'
-  const windowLabel = theme === 'light' ? (ko ? '밤으로' : 'Night') : ko ? '아침으로' : 'Morning'
+  // 테마 — 누르면 갈 쪽(Light / Dark, 두 언어 같은 표기). 창의 이름표도 같은 말
+  const toDark = theme === 'light'
+  const themeLabel = t(toDark ? DESK_COPY.toDark : DESK_COPY.toLight)
+  const themeAria = t(toDark ? DESK_COPY.toDarkLabel : DESK_COPY.toLightLabel)
+  const windowLabel = themeLabel
 
   return (
     <main
@@ -447,7 +451,7 @@ export function Workspace() {
         </nav>
 
         <div className={styles.util} data-ws-html>
-          <button type="button" className={styles.utilBtn} onClick={toggleTheme} aria-label={themeLabel}>
+          <button type="button" className={styles.utilBtn} onClick={toggleTheme} aria-label={themeAria} title={themeAria}>
             {theme === 'light' ? (
               <svg viewBox="0 0 16 16" width="15" height="15" aria-hidden>
                 <path d="M11.8 10.4A5.4 5.4 0 1 1 6.6 2.6a4.3 4.3 0 0 0 5.2 7.8Z" fill="none" stroke="currentColor" strokeWidth="1.4" strokeLinejoin="round" />

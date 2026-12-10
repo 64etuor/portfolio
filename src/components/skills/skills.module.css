@@ -165,7 +165,7 @@
   grid-template-columns: var(--sk-no-col) minmax(0, 208px) minmax(0, 1fr) auto var(--sk-check-col);
 }
 .workGrid {
-  grid-template-columns: var(--sk-no-col) 168px minmax(0, 1fr) var(--sk-check-col);
+  grid-template-columns: var(--sk-no-col) minmax(0, 1fr) var(--sk-check-col);
 }
 .workGrid.row {
   align-items: start;
@@ -283,19 +283,6 @@
 }
 
 /* 영역 장 — 작업 하나가 한 줄 */
-.thumb {
-  display: block;
-  overflow: hidden;
-  aspect-ratio: 16 / 10;
-  border: 1px solid var(--line);
-  border-radius: 2px;
-}
-.thumb img {
-  display: block;
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-}
 .workMain {
   display: flex;
   flex-direction: column;
@@ -450,7 +437,7 @@
     display: none;
   }
   .workGrid {
-    grid-template-columns: 136px minmax(0, 1fr) var(--sk-check-col);
+    grid-template-columns: minmax(0, 1fr) var(--sk-check-col);
   }
   .workGrid .no,
   .workGrid > span:first-child {
@@ -470,16 +457,13 @@
     display: none;
   }
   .workGrid {
-    grid-template-columns: 104px minmax(0, 1fr);
+    grid-template-columns: minmax(0, 1fr);
     gap: 4px 14px;
     padding: 18px 0;
   }
   .workGrid .check,
   .workGrid .colCheck {
     display: none;
-  }
-  .colStill {
-    visibility: hidden;
   }
   .workDesc {
     font-size: var(--fs-sm);

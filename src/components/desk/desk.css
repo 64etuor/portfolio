@@ -290,6 +290,17 @@ html[data-theme='dark'] .desk-sunmoon__sun {
   pointer-events: none;
 }
 
+/* 넓은 화면: 클립보드를 왼쪽으로 비켜 두고, 오른쪽 책상 위에 홀로그램 투영기(skills/SkillHolo)를 세운다 */
+@media (min-width: 1180px) {
+  .desk-object[data-surface='clipboard']:has([data-skill-holo]) {
+    --obj-w: 880px;
+    --holo-w: 440px;
+    --holo-gap: clamp(16px, 2.4vw, 48px);
+    width: min(100% - 2 * var(--desk-gutter) - var(--holo-gap) - var(--holo-w), var(--obj-w));
+    margin-left: max(var(--desk-gutter), calc((100% - var(--obj-w) - var(--holo-gap) - var(--holo-w)) / 2));
+  }
+}
+
 /* 액자 — 벽에 걸린 인쇄물. 틀 · 유리 반사 */
 .desk-object[data-surface='poster'] {
   --obj-w: 1180px;

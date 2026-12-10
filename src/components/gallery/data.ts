@@ -108,7 +108,7 @@ export const SKILLS_HUB = {
   colWorks: copy('작업', 'Works'),
   colCount: copy('수량', 'Qty'),
   colCheck: copy('확인', 'Check'),
-  colStill: copy('장면', 'Scene'),
+  scenes: copy('관련 장면', 'Related scenes'),
   colItem: copy('작업 · 결과', 'Work · result'),
   total: copy('합계', 'Total'),
   sheetNo: copy('문서', 'Doc'),

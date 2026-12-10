@@ -1,0 +1,172 @@
+'use client'
+
+import Link from 'next/link'
+import { useEffect, useRef, useState } from 'react'
+import { STILL_SIZE, stillUrl, type StillLocale } from '@/lib/desk/stills'
+import styles from './holo.module.css'
+
+export interface HoloItem {
+  file: string
+  slug: string
+  title: string
+  tag: string
+}
+
+/** 자동으로 도는 빠르기(°/s) · 고른 장면으로 돌아가는 감쇠(1/s) · 줄에서 손을 뗀 뒤 다시 돌기까지(ms) */
+const SPIN = 11
+const SEEK = 5.5
+const RESUME_MS = 1400
+/** 카드 폭(px) — 반지름은 장 수에서 나온다 */
+const CARD_W = 208
+
+const ringRadius = (n: number) => Math.min(236, Math.max(150, (CARD_W / (2 * Math.tan(Math.PI / Math.max(n, 3)))) * 1.18))
+
+/** a 에서 가장 가까운, b 와 같은 각(360° 주기) */
+const nearest = (a: number, b: number) => b + 360 * Math.round((a - b) / 360)
+
+/**
+ * 클립보드 옆 책상 위의 홀로그램 투영기 — 그 영역 작업의 장면 스틸이 고리로 떠서 돈다.
+ * 점검표 줄에 손이 가면(focus) 그 장면이 앞으로 돌아오고, 손을 떼면 그 자리에서 다시 천천히 돈다.
+ * 회전 · 장마다 앞을 보는 정도(--f)는 rAF 에서 직접 쓴다(리렌더 없이). 앞에 선 장이 바뀔 때만 이름표를 다시 그린다.
+ * 화면에 안 보이거나 탭이 숨으면 멈추고, 움직임 줄이기 설정이면 돌지 않고 고른 장으로 바로 선다.
+ */
+export function SkillHolo({ items, focus, setKey, label, locale }: { items: HoloItem[]; focus: number | null; setKey: string; label: string; locale: StillLocale }) {
+  const root = useRef<HTMLElement>(null)
+  const ring = useRef<HTMLDivElement>(null)
+  const cards = useRef<(HTMLAnchorElement | null)[]>([])
+  const angle = useRef(0)
+  const focusRef = useRef<number | null>(focus)
+  const resumeAt = useRef(0)
+  const [front, setFront] = useState(0)
+
+  const n = items.length
+  const step = 360 / Math.max(n, 1)
+  const radius = ringRadius(n)
+
+  // 고른 장면이 바뀌면 — 손을 뗀 때는 잠깐 그 자리에 머문 뒤 다시 돈다
+  useEffect(() => {
+    if (focus == null && focusRef.current != null) resumeAt.current = performance.now() + RESUME_MS
+    focusRef.current = focus
+  }, [focus])
+
+  // 장 묶음이 바뀌면(허브에서 다른 영역) 첫 장을 앞으로 두고 새로 시작한다
+  useEffect(() => {
+    angle.current = 0
+    resumeAt.current = performance.now() + 600
+  }, [setKey])
+
+  useEffect(() => {
+    const el = root.current
+    if (!el || !n) return
+    const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches
+    let raf = 0
+    let last = 0
+    let visible = true
+    let shown = -1
+
+    const paint = () => {
+      const a = angle.current
+      if (ring.current) ring.current.style.transform = `translateZ(${-radius}px) rotateY(${a}deg)`
+      let best = 0
+      let bestF = -2
+      for (let i = 0; i < n; i++) {
+        const f = Math.cos(((a + i * step) * Math.PI) / 180)
+        const c = cards.current[i]
+        if (c) c.style.setProperty('--f', f.toFixed(3))
+        if (f > bestF) {
+          bestF = f
+          best = i
+        }
+      }
+      if (best !== shown) {
+        shown = best
+        setFront(best)
+      }
+    }
+
+    const frame = (t: number) => {
+      const dt = last ? Math.min(0.05, (t - last) / 1000) : 0
+      last = t
+      const f = focusRef.current
+      if (f != null && f < n) {
+        const goal = nearest(angle.current, -f * step)
+        angle.current = reduced ? goal : goal + (angle.current - goal) * Math.exp(-SEEK * dt)
+      } else if (!reduced && t > resumeAt.current) {
+        // 다시 돌 때는 서서히 빨라진다 — 툭 출발하지 않게
+        const ramp = Math.min(1, (t - resumeAt.current) / 900)
+        angle.current -= SPIN * dt * ramp * ramp * (3 - 2 * ramp)
+      }
+      paint()
+      raf = visible && !document.hidden ? requestAnimationFrame(frame) : 0
+    }
+    const start = () => {
+      if (raf || !visible || document.hidden) return
+      last = 0
+      raf = requestAnimationFrame(frame)
+    }
+    const io = new IntersectionObserver(([e]) => {
+      visible = e.isIntersecting && getComputedStyle(el).display !== 'none'
+      if (visible) start()
+    })
+    io.observe(el)
+    const onVis = () => start()
+    document.addEventListener('visibilitychange', onVis)
+    paint()
+    start()
+    return () => {
+      cancelAnimationFrame(raf)
+      io.disconnect()
+      document.removeEventListener('visibilitychange', onVis)
+    }
+  }, [n, step, radius, setKey])
+
+  const cur = items[Math.min(front, n - 1)]
+
+  return (
+    <aside ref={root} className={styles.holo} data-skill-holo aria-label={label}>
+      <div className={styles.stick}>
+        <div className={styles.stage}>
+          <div className={styles.beam} aria-hidden />
+          <div className={styles.pivot}>
+            <div key={setKey} className={styles.ring} ref={ring} style={{ transform: `translateZ(${-radius}px)` }}>
+              {items.map((it, i) => (
+                <Link
+                  key={it.file}
+                  href={`/s/${it.slug}`}
+                  ref={(node) => {
+                    cards.current[i] = node
+                  }}
+                  className={styles.card}
+                  data-front={i === front ? '' : undefined}
+                  style={{ transform: `rotateY(${i * step}deg) translateZ(${radius}px)`, width: CARD_W, animationDelay: `${i * 60}ms` }}
+                  tabIndex={i === front ? 0 : -1}
+                  aria-label={it.title}
+                >
+                  {/* eslint-disable-next-line @next/next/no-img-element -- 정적 스틸(이미 webp) */}
+                  <img src={stillUrl(it.file, locale)} alt="" width={STILL_SIZE.w} height={STILL_SIZE.h} decoding="async" draggable={false} />
+                  <span className={styles.scan} aria-hidden />
+                  <span className={styles.edge} aria-hidden />
+                </Link>
+              ))}
+            </div>
+          </div>
+          <div className={styles.base} aria-hidden>
+            <span className={styles.disc} />
+            <span className={`${styles.disc} ${styles.disc2}`} />
+            <span className={styles.lens} />
+          </div>
+        </div>
+        {cur && (
+          <p className={styles.readout} aria-live="polite">
+            <span className={styles.idx}>
+              {String(Math.min(front, n - 1) + 1).padStart(2, '0')} / {String(n).padStart(2, '0')} · {cur.tag}
+            </span>
+            <span key={cur.file} className={styles.name}>
+              {cur.title}
+            </span>
+          </p>
+        )}
+      </div>
+    </aside>
+  )
+}

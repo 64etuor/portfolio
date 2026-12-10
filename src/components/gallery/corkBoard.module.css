@@ -5,12 +5,16 @@
   position: relative;
   width: 100%;
   aspect-ratio: 64 / 46;
-  /* 3D 보드와 같은 코르크 사진 · 같은 되풀이(가로 1.6 · 세로 1.15 장) */
-  background: url('/textures/cork.webp') 0 0 / 62.5% 87% repeat, #b98a57;
+  /* 전체 페이지에선 판이 따로 없다 — 페이지 바탕(코르크 + 창빛 · 스탠드빛)이 곧 게시판이고 종이만 꽂힌다 */
+  overflow: hidden;
+}
+/* 작업실 안(iframe 1024px)에선 바탕이 숨으므로 판이 코르크를 입는다 — 3D 보드 그대로(판 = 1.6 장 = 640px), 틀이 드리운 안쪽 그늘 */
+:global(html[data-embed='tv']) .board {
+  background: var(--desk-tex-cork) 0 0 / 640px 640px repeat, var(--desk-cork-tint);
+  background-blend-mode: multiply, normal;
   box-shadow:
     inset 0 calc(var(--cm) * 1.4) calc(var(--cm) * 2.2) rgba(40, 22, 8, 0.38),
     inset 0 0 calc(var(--cm) * 3) rgba(40, 22, 8, 0.32);
-  overflow: hidden;
 }
 .wrap {
   container-type: inline-size;

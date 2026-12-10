@@ -9,12 +9,14 @@ import type { Surface } from '.'
 export function buildWall(kit: Kit) {
   const { root, keep, photo, pending } = kit
   // ── 벽: 간트 포스터(프로젝트) ───────────────────────────────
-  const GW = 112
-  const GH = 63
+  // 매트(여백 판) 없이 틀이 바로 페이지를 두른다 — 매트는 조명을 받는 고정색이라 페이지(낮 #fbf8f1 · 밤 #201d19)와
+  // 늘 색이 어긋났다(밤엔 정반대). 페이지가 틀 안을 꽉 채우면 다가가도 · 낮밤이 바뀌어도 이어 보인다. 16:9 그대로.
+  const GW = 120
+  const GH = 67.5
   const poster = new THREE.Group()
   const frameDepth = 2.4
-  const fw = GW + 2 * 6 + 2 * 2.2
-  const fh = GH + 2 * 6 + 2 * 2.2
+  const fw = GW + 2 * 2.2
+  const fh = GH + 2 * 2.2
   const frameShape = rounded(fw, fh, 0.6)
   frameShape.holes.push(rounded(fw - 4.4, fh - 4.4, 0.2) as unknown as THREE.Path)
   const frame = mesh(
@@ -22,9 +24,10 @@ export function buildWall(kit: Kit) {
     std('#1b1b1d', 0.35, 0.6),
   )
   poster.add(frame)
-  const mat = mesh(new THREE.PlaneGeometry(fw - 4.4, fh - 4.4), std('#f4f2ec', 0.9), false, true)
-  mat.position.z = 0.6
-  poster.add(mat)
+  // 페이지 뒤 받침(구멍 둘레 틈이 벽으로 비치지 않게) — 페이지와 같은 크기라 보이지 않는다
+  const backing = mesh(new THREE.PlaneGeometry(GW, GH), std('#1b1b1d', 0.9), false, true)
+  backing.position.z = 0.6
+  poster.add(backing)
   const posterAnchor = new THREE.Object3D()
   posterAnchor.position.z = 0.7
   poster.add(posterAnchor)
@@ -76,7 +79,7 @@ export function buildWall(kit: Kit) {
     previewCanvas: posterCanvas,
     previewTex: posterTex,
     hole: posterHole,
-    pickables: [frame, mat, posterPreview],
+    pickables: [frame, backing, posterPreview],
     extras: [],
     tilt: 0,
   }

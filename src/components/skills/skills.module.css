@@ -1,16 +1,20 @@
-/* /skills — 클립보드에 끼운 점검표. 작업실(3D) 클립보드 종이(drawChecklist)와 같은 말투:
-   옅은 모눈 · 세리프 제목 · 칸 안의 초록 체크 · 점 눈금. 인쇄물 톤은 /projects 와 같다(키커 · 굵은 괘선 · 가는 줄).
+/* /skills — 클립보드에 끼운 점검표(검사 양식). 작업실(3D) 클립보드 종이(drawChecklist)와 같은 말투:
+   옅은 모눈 · 인쇄된 칸 이름(모노) · 펜으로 써 넣은 값(Reenie Beanie) · 칸 안의 펜 체크 · 점 눈금.
 
-   가볍게: 호버에 그림자 · 크기 변화 · 큰 면의 전환을 두지 않는다(옛 카드 그리드는 호버 그림자 전환이 스크롤 중 카드 전체를
-   다시 칠해 작업실 iframe 안에서 버벅였다). 움직이는 건 글자색과 작은 화살표뿐. */
+   움직임은 펜이 하는 일만: 종이가 놓이면 확인 칸에 체크가 줄 순서대로 그어지고, 줄에 손이 가면 제목에 형광펜이 스친다.
+   큰 면의 그림자 · 크기 전환은 두지 않는다(작업실 iframe 안에서 스크롤 중 전체를 다시 칠하지 않게) — 움직이는 건
+   획(stroke-dashoffset) · 형광펜 띠(background-size) · 글자색뿐. 시간 · 곡선은 globals.css 의 --dur-* / --ease-*. */
 
 .page {
-  /* 체크 펜(클립보드 물건 색) · 모눈 */
-  --sk-check: #2f8a4c;
+  /* 펜(볼펜 잉크) · 형광펜 · 모눈 */
+  --sk-pen: #1d3f94;
+  --sk-mark: rgba(255, 205, 64, 0.5);
   --sk-grid: rgba(60, 100, 150, 0.07);
   --sk-cell: 28px;
+  --sk-check-col: 28px;
+  --sk-no-col: 40px;
   min-height: 100%;
-  padding: clamp(32px, 5vw, 64px) clamp(18px, 4vw, 56px) clamp(56px, 7vw, 88px);
+  padding: clamp(32px, 5vw, 64px) clamp(18px, 4vw, 56px) clamp(48px, 6vw, 72px);
   color: var(--ink);
   font-family: var(--font-sans);
   word-break: keep-all;
@@ -19,7 +23,8 @@
     linear-gradient(90deg, var(--sk-grid) 1px, transparent 1px) 0 0 / var(--sk-cell) var(--sk-cell);
 }
 :global(html[data-theme='dark']) .page {
-  --sk-check: #6cc58a;
+  --sk-pen: #a9c0ff;
+  --sk-mark: rgba(255, 205, 64, 0.2);
   --sk-grid: rgba(170, 200, 230, 0.035);
 }
 .page a {
@@ -31,13 +36,20 @@
   margin: 0 auto;
 }
 
-/* ── 머리 — /projects 와 같은 키커 · 세리프 제목 · 굵은 괘선 ── */
-.head {
-  padding-bottom: 24px;
+/* ── 양식 머리 — 제목(왼쪽) + 칸(오른쪽). 아래 굵은 괘선 ── */
+.form {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: end;
+  gap: 20px 40px;
+  padding-bottom: 22px;
   border-bottom: 3px solid var(--ink);
 }
+.formTitle {
+  min-width: 0;
+}
 .kicker {
-  margin: 0 0 16px;
+  margin: 0 0 14px;
   font-family: var(--font-mono);
   font-size: var(--fs-xs);
   letter-spacing: 0.22em;
@@ -56,20 +68,77 @@
   text-wrap: balance;
 }
 .sub {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: baseline;
-  gap: 4px 16px;
-  margin: 14px 0 0;
+  margin: 12px 0 0;
   font-size: var(--fs-md);
   line-height: var(--lh-snug);
   color: var(--ink-2);
 }
-.subCount {
+
+/* 칸 — 인쇄된 이름 + 펜으로 써 넣은 값. 칸끼리 괘선을 나눠 쓴다(겹친 테두리 없이) */
+.fields {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(108px, auto));
+  margin: 0;
+  border-top: 1px solid var(--ink-2);
+  border-left: 1px solid var(--ink-2);
+}
+.fieldsShort {
+  grid-template-columns: repeat(2, minmax(108px, auto));
+}
+.field {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: 6px 12px 4px;
+  border-right: 1px solid var(--ink-2);
+  border-bottom: 1px solid var(--ink-2);
+}
+.field dt {
   font-family: var(--font-mono);
-  font-size: var(--fs-xs);
-  font-variant-numeric: tabular-nums;
+  font-size: var(--fs-2xs);
+  letter-spacing: var(--track-label);
+  text-transform: uppercase;
   color: var(--muted);
+}
+.field dt:lang(ko) {
+  letter-spacing: var(--track-kr);
+}
+.field dd,
+.pen {
+  margin: 0;
+  font-family: 'Reenie Beanie', var(--font-sans);
+  font-size: 30px;
+  line-height: 1;
+  color: var(--sk-pen);
+  /* 손으로 쓴 값은 칸에 딱 맞지 않는다 */
+  rotate: -1.5deg;
+}
+
+/* ── 표 머리 — 칸 이름 줄 ── */
+.cols {
+  display: grid;
+  gap: 0 22px;
+  padding: 10px 4px 8px;
+  border-bottom: 1px solid var(--ink-2);
+  font-family: var(--font-mono);
+  font-size: var(--fs-2xs);
+  letter-spacing: var(--track-label);
+  text-transform: uppercase;
+  color: var(--muted);
+}
+.cols > span {
+  white-space: nowrap;
+}
+.cols:lang(ko) {
+  letter-spacing: var(--track-kr);
+}
+.colCount,
+.colCheck {
+  justify-self: end;
+  text-align: right;
+}
+.colCheck {
+  justify-self: center;
 }
 
 /* ── 줄 ── */
@@ -92,31 +161,76 @@
   outline-offset: 2px;
   border-radius: 2px;
 }
-.go {
-  justify-self: end;
-  color: var(--muted);
-  opacity: 0.45;
-  transition:
-    opacity 0.18s,
-    transform 0.18s,
-    color 0.18s;
+.areaGrid {
+  grid-template-columns: var(--sk-no-col) minmax(0, 208px) minmax(0, 1fr) auto var(--sk-check-col);
 }
-.row:hover .go,
-.row:focus-visible .go {
-  opacity: 1;
+.workGrid {
+  grid-template-columns: var(--sk-no-col) 168px minmax(0, 1fr) var(--sk-check-col);
+}
+.workGrid.row {
+  align-items: start;
+}
+.no {
+  font-family: var(--font-mono);
+  font-size: var(--fs-xs);
+  font-variant-numeric: tabular-nums;
+  color: var(--muted);
+}
+.areaGrid.row .no {
+  align-self: start;
+  padding-top: 8px;
+}
+.workGrid.row .no {
+  padding-top: 4px;
+}
+
+/* 확인 칸 — 종이가 놓이면 펜이 줄 순서대로 체크를 긋는다 */
+.check {
+  justify-self: center;
+  color: var(--ink-2);
+  transition: color var(--dur-fast) var(--ease-standard);
+}
+.areaGrid.row .check {
+  align-self: start;
+  margin-top: 2px;
+}
+.check path {
+  stroke-dasharray: 1;
+  stroke-dashoffset: 1;
+  animation: sk-draw var(--dur-page) var(--ease-out) calc(240ms + var(--i, 0) * 90ms) both;
+}
+.sheet[data-settled] .check path {
+  animation: none;
+  stroke-dashoffset: 0;
+}
+@keyframes sk-draw {
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+.row:hover .check,
+.row:focus-visible .check {
   color: var(--ink);
-  transform: translateX(3px);
+}
+
+/* 형광펜 — 줄에 손이 가면 제목 아래로 띠가 그어진다(여러 줄로 감겨도 줄마다) */
+.mark {
+  background-image: linear-gradient(var(--sk-mark), var(--sk-mark));
+  background-repeat: no-repeat;
+  background-position: 0 88%;
+  background-size: 0% 0.42em;
+  box-decoration-break: clone;
+  -webkit-box-decoration-break: clone;
+  transition: background-size var(--dur-slow) var(--ease-expo);
+}
+.row:hover .mark,
+.row:focus-visible .mark {
+  background-size: 100% 0.42em;
 }
 
 /* 허브 — 영역 하나가 한 줄 */
-.areaRow {
-  grid-template-columns: 22px minmax(0, 13em) minmax(0, 1fr) auto 1.2em;
+.areaGrid.row {
   padding-block: 24px;
-}
-.check {
-  align-self: start;
-  margin-top: 4px;
-  color: var(--ink-2);
 }
 .areaMain {
   display: flex;
@@ -132,7 +246,6 @@
   line-height: 1.15;
   letter-spacing: var(--track-heading);
   color: var(--ink-hi);
-  transition: color 0.18s;
 }
 .areaBlurb {
   font-size: var(--fs-sm);
@@ -168,23 +281,8 @@
 .tally i[data-on] {
   background: var(--ink);
 }
-.row:hover .areaName,
-.row:hover .workTitle {
-  color: var(--accent);
-}
 
 /* 영역 장 — 작업 하나가 한 줄 */
-.workRow {
-  grid-template-columns: 2em 168px minmax(0, 1fr) 1.2em;
-  align-items: start;
-}
-.workNo {
-  padding-top: 2px;
-  font-family: var(--font-mono);
-  font-size: var(--fs-xs);
-  font-variant-numeric: tabular-nums;
-  color: var(--muted);
-}
 .thumb {
   display: block;
   overflow: hidden;
@@ -219,7 +317,6 @@
   letter-spacing: var(--track-heading);
   color: var(--ink-hi);
   text-wrap: balance;
-  transition: color 0.18s;
 }
 .workTag {
   font-family: var(--font-mono);
@@ -239,15 +336,47 @@
   color: var(--ink-2);
   text-wrap: pretty;
 }
-.workRow .go {
-  padding-top: 2px;
+
+/* ── 양식 끝 — 안내 한 줄 · 합계(두 줄 밑줄) ── */
+.foot {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 12px 24px;
+  padding-top: 22px;
+}
+.note {
+  margin: 0;
+  font-size: var(--fs-sm);
+  color: var(--muted);
+}
+.sum {
+  display: flex;
+  align-items: baseline;
+  gap: 16px;
+  margin: 0;
+  padding: 0 4px 4px 12px;
+  border-bottom: 3px double var(--ink-2);
+  font-family: var(--font-mono);
+  font-size: var(--fs-2xs);
+  letter-spacing: var(--track-label);
+  text-transform: uppercase;
+  color: var(--muted);
+}
+.sum:lang(ko) {
+  letter-spacing: var(--track-kr);
+}
+.sum .pen {
+  font-size: 34px;
+  letter-spacing: 0;
 }
 
-/* ── 영역 사이 이동(영역 장 위) ── */
+/* ── 영역 사이 이동(영역 장 위) — 바인더 색인 탭 ── */
 .tabs {
   display: flex;
   flex-wrap: wrap;
-  align-items: baseline;
+  align-items: flex-end;
   justify-content: space-between;
   gap: 10px 24px;
   margin-bottom: clamp(24px, 3vw, 36px);
@@ -255,8 +384,9 @@
   font-size: var(--fs-xs);
 }
 .back {
+  padding: 6px 0;
   color: var(--muted);
-  transition: color 0.18s;
+  transition: color var(--dur-fast) var(--ease-standard);
 }
 .back:hover {
   color: var(--ink);
@@ -264,26 +394,29 @@
 .tabList {
   display: flex;
   flex-wrap: wrap;
-  gap: 4px 18px;
+  gap: 6px;
   margin: 0;
   padding: 0;
   list-style: none;
 }
 .tab {
   display: inline-block;
-  padding: 4px 0;
-  border-bottom: 1.5px solid transparent;
+  padding: 6px 12px;
+  border: 1px solid var(--line);
+  border-radius: 6px 6px 2px 2px;
   color: var(--muted);
   transition:
-    color 0.18s,
-    border-color 0.18s;
+    color var(--dur-fast) var(--ease-standard),
+    border-color var(--dur-fast) var(--ease-standard);
 }
 .tab:hover {
   color: var(--ink);
+  border-color: var(--ink-2);
 }
 .tab[aria-current='page'] {
-  color: var(--ink);
-  border-bottom-color: var(--sk-check);
+  color: var(--ink-hi);
+  border-color: var(--ink);
+  background: var(--sk-mark);
 }
 .back:focus-visible,
 .tab:focus-visible {
@@ -299,54 +432,72 @@
 
 /* ── 좁은 화면 ── */
 @media (max-width: 860px) {
-  .areaRow {
-    grid-template-columns: 22px minmax(0, 1fr) auto 1.2em;
+  .form {
+    grid-template-columns: minmax(0, 1fr);
   }
-  .areaWorks {
-    grid-column: 2 / 4;
-    grid-row: 2;
+  .fields {
+    justify-self: start;
+    grid-template-columns: repeat(4, minmax(84px, auto));
   }
-  .workRow {
-    grid-template-columns: 136px minmax(0, 1fr) 1.2em;
+  .fieldsShort {
+    grid-template-columns: repeat(2, minmax(108px, auto));
   }
-  .workNo {
+  .areaGrid {
+    grid-template-columns: var(--sk-no-col) minmax(0, 1fr) auto var(--sk-check-col);
+  }
+  .areaWorks,
+  .colWorks {
+    display: none;
+  }
+  .workGrid {
+    grid-template-columns: 136px minmax(0, 1fr) var(--sk-check-col);
+  }
+  .workGrid .no,
+  .workGrid > span:first-child {
     display: none;
   }
 }
 @media (max-width: 560px) {
-  .areaRow {
-    grid-template-columns: 22px minmax(0, 1fr) auto;
-    padding-block: 20px;
+  .fields {
+    grid-template-columns: repeat(2, minmax(96px, auto));
   }
-  .areaRow .go {
-    display: none;
+  .areaGrid {
+    grid-template-columns: minmax(0, 1fr) auto var(--sk-check-col);
   }
+  .areaGrid .no,
+  .areaGrid > span:first-child,
   .tally {
     display: none;
   }
-  .workRow {
+  .workGrid {
     grid-template-columns: 104px minmax(0, 1fr);
     gap: 4px 14px;
     padding: 18px 0;
   }
-  .workRow .go {
+  .workGrid .check,
+  .workGrid .colCheck {
     display: none;
+  }
+  .colStill {
+    visibility: hidden;
   }
   .workDesc {
     font-size: var(--fs-sm);
   }
   .tabs {
     flex-direction: column;
+    align-items: flex-start;
     gap: 8px;
   }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .go {
-    transition: none;
+  .check path {
+    animation: none;
+    stroke-dashoffset: 0;
   }
-  .row:hover .go,
-  .row:focus-visible .go {
-    transform: none;
+  .mark,
+  .check {
+    transition: none;
   }
 }

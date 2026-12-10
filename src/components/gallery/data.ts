@@ -14,7 +14,7 @@ export interface GalleryCard {
   desc: LocalizedString
 }
 
-export type SkillAreaKey = 'pm' | 'process' | 'dev' | 'infra' | 'pkm'
+export type SkillAreaKey = 'pm' | 'process' | 'dev' | 'ai'
 
 export interface SkillArea {
   key: SkillAreaKey
@@ -46,18 +46,18 @@ export const SCENES_GALLERY: GalleryCard[] = [
   card('38-ending-catchphrase', '엔딩 · 미래를 만드는 사람', 'Ending · The Makers', 'Ending', 'Ending', '"미래를 만드는 사람."', '“The people who make the future.”'),
 ]
 
-// skills.html (허브) + skills-<area>.html (그리드).
+// skills — 클립보드 점검표. 영역 하나가 한 줄, 영역 장에서 작업 하나가 한 줄. 커리어 정본(간트)에 근거가 있는 작업만 싣는다
+// (간트 자체 · 일반 데모 화면은 싣지 않는다).
 export const SKILL_AREAS: SkillArea[] = [
   {
     key: 'pm',
     label: copy('PM', 'PM'),
-    blurb: copy('경영 · 관리 · 의사결정', 'Business, management, decisions'),
+    blurb: copy('원가 · 운영 · 의사결정', 'Cost, operations, decisions'),
     cards: [
-      card('instrument-rack', '원가 제1원칙 해부 보드', 'Cost First-Principles Board', '원가', 'Cost', 'OPEX 원가를 제1원칙으로 분해한 장부.', 'An OPEX ledger built from first principles.'),
-      card('gantt-cpm', '프로젝트 타임라인', 'Project Timeline', 'PM', 'PM', '프로젝트를 한 장의 타임라인으로. 회사 · 기간 · 성과.', 'Every project on one timeline. Company, period, results.'),
-      card('pipeline-dag', 'Notion OS · DAG', 'Notion OS · DAG', '운영 OS', 'Operating OS', '조직 운영을 노드 그래프(DAG)로.', 'Team operations as a node graph (DAG).'),
-      card('scada-hmi', '창고물류 SCM HMI', 'Warehouse SCM HMI', '물류·SCM', 'Logistics · SCM', '창고물류 이관 개선 TF. 재고회전율 +17%.', 'Warehouse-transfer improvement task force. Inventory turnover +17%.'),
+      card('instrument-rack', '원가 제1원칙 해부 보드', 'Cost First-Principles Board', '원가', 'Cost', 'Capa · 공수 · 자재 · 재고 흐름으로 OPEX를 제1원칙까지 분해. 운영경비 −85%의 근거.', 'OPEX broken down to first principles through capacity, labor, materials, and stock flow. The basis for a −85% cut in operating cost.'),
+      card('pipeline-dag', 'Notion OS · DAG', 'Notion OS · DAG', '운영 OS', 'Operating OS', 'Notion 조직 운영 OS를 노드 그래프로. SSOT · 백로그 · PRD · Decision · OKR · Runbook · 연계, 7개 하위 시스템.', 'A Notion operating system for the team, drawn as a node graph. Seven subsystems: SSOT, backlog, PRD, decisions, OKR, runbooks, integrations.'),
       card('decision-os', 'Decision OS', 'Decision OS', '의사결정', 'Decision-making', '결정론적 Gate → Score → Cap, append-only 장부.', 'Deterministic Gate → Score → Cap with an append-only ledger.'),
+      card('scada-hmi', '창고물류 SCM HMI', 'Warehouse SCM HMI', '물류·SCM', 'Logistics · SCM', '창고물류 이관 개선 TF. 재고회전율 +17%.', 'Warehouse-transfer improvement task force. Inventory turnover +17%.'),
     ],
   },
   {
@@ -66,12 +66,12 @@ export const SKILL_AREAS: SkillArea[] = [
     blurb: copy('제조 · 품질 · 로보틱스', 'Manufacturing, quality, robotics'),
     cards: [
       card('x-weld-doe', '초음파 용착 DOE', 'Ultrasonic Welding DOE', '용착', 'Welding', '진폭·가압력·시간 DOE. 용착 불량률 15% → 0%대, 재작업·폐기 연 6,800만원 절감.', 'DOE on amplitude, pressure, and weld time. Weld defects 15% → ~0%; ₩68M a year saved on rework and scrap.'),
-      card('weld-thermal', 'Nd:YAG 레이저 용접기', 'Nd:YAG Laser Welder', '용접', 'Welding', '1064nm 펄스. 키홀 · 심 · 패턴 용접.', '1064 nm pulses. Keyhole, seam, and pattern welds.'),
-      card('robot-pendant', '티칭 펜던트 · 스팟용접', 'Teaching Pendant · Spot Welding', '로보틱스', 'Robotics', 'PROG[SPOT_WLD] 로봇 스팟 용접 교시.', 'PROG[SPOT_WLD] robot spot-weld teaching.'),
-      card('gcode-printer', '적층제조 치공구 빌드', 'Additive-manufacturing Jig Build', '적층제조', 'Additive manufacturing', '지그 제작. FDM 빌드와 슬라이싱 파라미터.', 'Jig build. FDM print and slicing parameters.'),
-      card('x-vision-reverse', '비전 검사 · 셀 역삽 검출', 'Vision Inspection · Reversed Cells', '검사', 'Inspection', '배터리 모듈 셀 극성 역삽 검출. 유휴 비전 장비 4대 재활용, 약 400만원 절감.', 'Detects reversed cell polarity in battery modules. Four idle vision machines reused, ≈ ₩4M saved.'),
-      card('x-smart-factory', '스마트 팩토리 도입', 'Smart Factory Adoption', '스마트팩토리', 'Smart factory', '은성, 2021.08–2022.01. 과제 신청 · PM · 요구사항. ERP · 바코드 · 태블릿으로 수기 기록 대체.', 'Eunsung, 2021.08–2022.01. Program application, PM, requirements. ERP, barcodes, and tablets replaced paper logs.'),
       card('x-lob-balance', 'LOB 라인 밸런싱', 'LOB Line Balancing', '라인', 'Line', '지그로 병목 두 공정 단축: Neck C/T 16.72 → 12.76초, Function Test 55 → 28초. 라인 생산성 +24%.', 'Jigs cut two bottlenecks: Neck C/T 16.72 → 12.76 s, function test 55 → 28 s. Line productivity +24%.'),
+      card('x-vision-reverse', '비전 검사 · 셀 역삽 검출', 'Vision Inspection · Reversed Cells', '검사', 'Inspection', '배터리 모듈 셀 극성 역삽 검출. 유휴 비전 장비 4대 재활용, 약 400만원 절감.', 'Detects reversed cell polarity in battery modules. Four idle vision machines reused, ≈ ₩4M saved.'),
+      card('x-smart-factory', '스마트 팩토리 도입', 'Smart Factory Adoption', '스마트팩토리', 'Smart factory', '과제 신청부터 PM · 요구사항까지. ERP · 바코드 · 태블릿으로 수기 기록 대체.', 'From the program application through PM and requirements. ERP, barcodes, and tablets replaced paper logs.'),
+      card('weld-thermal', 'Nd:YAG 레이저 용접', 'Nd:YAG Laser Welding', '용접', 'Welding', '레이저 용착 조건 잡기. 1064 nm 펄스, 키홀 · 심 · 패턴 용접.', 'Dialing in laser weld conditions. 1064 nm pulses; keyhole, seam, and pattern welds.'),
+      card('robot-pendant', '로봇 티칭 · 스팟 용접', 'Robot Teaching · Spot Welding', '로보틱스', 'Robotics', '티칭 펜던트로 스팟 용접 경로 교시(PROG[SPOT_WLD]).', 'Teaching a spot-weld path on the pendant (PROG[SPOT_WLD]).'),
+      card('gcode-printer', '치공구(Jig) 설계 · 출력', 'Jig Design · Print', '치공구', 'Jigs', '커팅 · 검사 Jig를 직접 설계해 출력. FDM 빌드와 슬라이싱 파라미터.', 'Cutting and inspection jigs, designed and printed in-house. FDM build and slicing parameters.'),
     ],
   },
   {
@@ -79,66 +79,69 @@ export const SKILL_AREAS: SkillArea[] = [
     label: copy('개발', 'Development'),
     blurb: copy('소프트웨어 · 데이터', 'Software and data'),
     cards: [
-      card('pid-scheme', 'P&ID 시스템 토폴로지', 'P&ID System Topology', '아키텍처', 'Architecture', 'ISA-5.1 P&ID로 그린 소프트웨어 아키텍처.', 'Software architecture drawn as an ISA-5.1 P&ID.'),
-      card('db-architecture', 'DB 모델링 / 데이터 아키텍처', 'DB Modeling / Data Architecture', '데이터·DB', 'Data · DB', '엑셀 파편화 → 정규화 관계형 DB(26테이블 ERD).', 'Fragmented spreadsheets → normalized relational DB (26-table ERD).'),
       card('x-mes-line', '신제품 라인 MES 자체 개발', 'New Line MES, Built In-house', 'MES', 'MES', '글라스울 파우치(배터리 화재 방지) 자동화 라인. 설비 예산에 없던 MES를 자체 개발, 프로토타입 3개월. PostgreSQL · Django · React · OPC UA.', 'Glass-wool pouch line (battery fire prevention). MES was missing from the equipment budget, so I built it; prototype in three months. PostgreSQL, Django, React, OPC UA.'),
       card('x-excel-to-db', '엑셀 → DB 전환', 'Excel → Database', '데이터', 'Data', '담당자별 엑셀 8종을 DB 하나로, Power BI 자동 갱신. 사무 공수 하루 451분 감축.', 'Eight per-owner Excel files into one database, auto-refreshing Power BI. Office work cut by 451 minutes a day.'),
       card('x-sn-trace', '공정 추적성 · S/N 관리', 'Process Traceability · S/N', '추적성', 'Traceability', '원자재 LOT → 조립 → 출하 S/N 계보 추적. 미등록 제품은 다음 공정 투입 차단. 2024 Core Value Award.', 'LOT → assembly → shipped S/N genealogy; unregistered units are blocked from later stations. 2024 Core Value Award.'),
-      card('ide-coding', 'IDE 코딩 화면', 'IDE Coding Screen', '개발', 'Development', '라이브 타이핑과 터미널 테스트(pnpm test → 6 passed).', 'Live typing and a terminal test run (pnpm test → 6 passed).'),
+      card('db-architecture', 'DB 모델링 / 데이터 아키텍처', 'DB Modeling / Data Architecture', '데이터·DB', 'Data · DB', '엑셀 파편화 → 정규화 관계형 DB(26테이블 ERD).', 'Fragmented spreadsheets → normalized relational DB (26-table ERD).'),
+      card('pid-scheme', 'P&ID 시스템 토폴로지', 'P&ID System Topology', '아키텍처', 'Architecture', 'ISA-5.1 P&ID로 그린 소프트웨어 아키텍처.', 'Software architecture drawn as an ISA-5.1 P&ID.'),
     ],
   },
   {
-    key: 'infra',
-    label: copy('인프라', 'Infrastructure'),
-    blurb: copy('시스템 · 운영', 'Systems and operations'),
+    key: 'ai',
+    label: copy('AI · 지식', 'AI · Knowledge'),
+    blurb: copy('에이전트 · 자동화 · 지식 검색', 'Agents, automation, knowledge search'),
     cards: [
-      card('x-work-radar-rails', 'Work Radar · 두 레일', 'Work Radar · Two Rails', '개인 프로젝트', 'Personal project', '일정·PR·백로그 신호는 자동 수집, 승격은 사람이 결정. 자동화는 샌드박스 제안 레일에서만.', 'Calendar, PR, and backlog signals are collected automatically; a person decides what gets promoted. Automation runs only in a sandboxed proposal rail.'),
+      card('x-work-radar-rails', 'Work Radar · 두 레일', 'Work Radar · Two Rails', 'AI 워크플로우', 'AI workflow', '일정·PR·백로그 신호는 자동 수집, 승격은 사람이 결정. 자동화는 샌드박스 제안 레일에서만.', 'Calendar, PR, and backlog signals are collected automatically; a person decides what gets promoted. Automation runs only in a sandboxed proposal rail.'),
       card('agent-governance', 'AI 에이전트 거버넌스', 'AI Agent Governance', '거버넌스', 'Governance', 'Boule Control Room. 에이전트 자율성 · 권한 · 감사.', 'Boule Control Room. Agent autonomy, permissions, audit.'),
-    ],
-  },
-  {
-    key: 'pkm',
-    label: copy('PKM', 'PKM'),
-    blurb: copy('지식관리', 'Knowledge management'),
-    cards: [
       card('x-kip-evidence', 'KIP · 근거 위치 검색', 'KIP · Search with Source Locations', '지식 검색', 'Knowledge search', 'HWP·PDF·PPTX·XLSX를 한 색인으로. 답변 문장마다 원문 위치(파일·페이지·블록).', 'HWP, PDF, PPTX, and XLSX in one index. Every answer sentence cites file, page, and block.'),
     ],
   },
 ]
 
+
 // 클립보드(/skills)의 글자 — 허브(영역 점검표)와 영역 장(작업 목록).
 export const SKILLS_HUB = {
-  title: copy('영역별 작업', 'Work by area'),
+  title: copy('역량 점검표', 'Skills checklist'),
   works: copy('작업 {count}', '{count} works'),
   areas: copy('영역', 'Areas'),
-  allAreas: copy('영역 목록', 'All areas'),
+  allAreas: copy('점검표', 'Checklist'),
+  colNo: copy('번호', 'No.'),
+  colArea: copy('영역', 'Area'),
+  colWorks: copy('작업', 'Works'),
+  colCount: copy('수량', 'Qty'),
+  colCheck: copy('확인', 'Check'),
+  colStill: copy('장면', 'Scene'),
+  colItem: copy('작업 · 결과', 'Work · result'),
+  total: copy('합계', 'Total'),
+  sheetNo: copy('문서', 'Doc'),
+  revised: copy('개정', 'Rev.'),
+  note: copy('줄을 누르면 그 작업의 장면이 열립니다.', 'Open a row to play its scene.'),
+  hubNote: copy('영역을 누르면 작업 목록이 나옵니다.', 'Open an area to see its works.'),
 }
+
+// 점검표 양식 칸에 펜으로 써 넣는 값(문서 번호 · 개정)
+export const SKILLS_FORM = { doc: 'SK-01', rev: '2026.12' }
 
 // 영역별 메타(페이지 제목 · 설명) + 허브 줄의 작업 목록(labelLine).
 export const AREA_META: Record<SkillAreaKey, { heading: LocalizedString; sub: LocalizedString; labelLine: LocalizedString }> = {
   pm: {
-    heading: copy('PM · 경영 · 관리 · 의사결정', 'PM · Business · Management · Decisions'),
-    sub: copy('원가 분해, 프로젝트 타임라인, 조직 운영 OS, 창고물류 SCM, 의사결정 시스템.', 'Cost breakdown, project timeline, an org operating system, warehouse SCM, decision systems.'),
-    labelLine: copy('원가 · 간트 · Notion OS · 창고물류 SCM · Decision OS', 'Cost · Gantt · Notion OS · Warehouse SCM · Decision OS'),
+    heading: copy('PM · 원가 · 운영 · 의사결정', 'PM · Cost · Operations · Decisions'),
+    sub: copy('원가 분해, 조직 운영 OS, 의사결정 장부, 창고물류 SCM 개선.', 'Cost breakdown, an org operating system, a decision ledger, warehouse SCM improvement.'),
+    labelLine: copy('원가 · Notion OS · Decision OS · 창고물류 SCM', 'Cost · Notion OS · Decision OS · Warehouse SCM'),
   },
   process: {
     heading: copy('공정 · 제조 · 품질 · 로보틱스', 'Process · Manufacturing · Quality · Robotics'),
-    sub: copy('용착 DOE, 레이저 용접, 비전 검사, 로봇 교시, 적층, 스마트 팩토리, 라인 밸런싱.', 'Weld DOE, laser welding, vision inspection, robot teaching, additive manufacturing, smart factory, line balancing.'),
-    labelLine: copy('DOE · 레이저 · 비전 · 로봇 · 적층 · 스마트팩토리 · LOB', 'DOE · Laser · Vision · Robot · Additive · Smart factory · LOB'),
+    sub: copy('용착 DOE, 라인 밸런싱, 비전 검사, 스마트 팩토리, 레이저 용접, 로봇 티칭, 치공구.', 'Weld DOE, line balancing, vision inspection, smart factory, laser welding, robot teaching, jigs.'),
+    labelLine: copy('DOE · LOB · 비전 · 스마트팩토리 · 레이저 · 로봇 · Jig', 'DOE · LOB · Vision · Smart factory · Laser · Robot · Jigs'),
   },
   dev: {
     heading: copy('개발 · 소프트웨어 · 데이터', 'Development · Software · Data'),
-    sub: copy('P&ID 도면, DB 모델링, MES, 엑셀 → DB, S/N 추적, IDE.', 'P&ID drawings, DB modeling, MES, Excel → DB, S/N tracing, IDE.'),
-    labelLine: copy('P&ID · DB · MES · 엑셀→DB · S/N · IDE', 'P&ID · DB · MES · Excel→DB · S/N · IDE'),
+    sub: copy('MES 자체 개발, 엑셀 → DB, S/N 추적, DB 모델링, 아키텍처 도면.', 'An in-house MES, Excel → DB, S/N tracing, DB modeling, architecture drawings.'),
+    labelLine: copy('MES · 엑셀→DB · S/N · DB · P&ID', 'MES · Excel→DB · S/N · DB · P&ID'),
   },
-  infra: {
-    heading: copy('인프라 · 시스템 · 운영', 'Infrastructure · Systems · Operations'),
-    sub: copy('업무 신호 정리와 에이전트 거버넌스.', 'Work-signal triage and agent governance.'),
-    labelLine: copy('Work Radar · 거버넌스', 'Work Radar · Governance'),
-  },
-  pkm: {
-    heading: copy('PKM · 지식관리', 'PKM · Knowledge Management'),
-    sub: copy('KIP: 답변마다 원문 위치를 붙이는 문서 검색.', 'KIP: document search that cites the source of every answer.'),
-    labelLine: copy('KIP', 'KIP'),
+  ai: {
+    heading: copy('AI · 에이전트 · 지식', 'AI · Agents · Knowledge'),
+    sub: copy('사람이 승격을 정하는 AI 워크플로우, 에이전트 권한 · 감사, 원문 위치를 붙이는 문서 검색.', 'An AI workflow where people decide promotion, agent permissions and audit, document search that cites its sources.'),
+    labelLine: copy('Work Radar · 에이전트 거버넌스 · KIP', 'Work Radar · Agent governance · KIP'),
   },
 }

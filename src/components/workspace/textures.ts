@@ -331,17 +331,19 @@ export function drawResume(c: HTMLCanvasElement, name: string, heading: string) 
   }
 }
 
-/** 클립보드의 체크리스트 — 항목 줄과 점 막대. */
+/** 클립보드의 점검표(/skills 와 같은 양식) — 제목 · 오른쪽 위 칸(펜 글씨) · 굵은 괘선 · 줄마다 점 눈금과 펜 체크. */
 export function drawChecklist(c: HTMLCanvasElement, heading: string) {
   const w = 900
   const h = 1200
   c.width = w
   c.height = h
   const ctx = c.getContext('2d')!
+  const INK = '#16161a'
+  const PEN = '#1d3f94'
   ctx.fillStyle = '#fbfaf3'
   ctx.fillRect(0, 0, w, h)
   // 모눈
-  ctx.strokeStyle = 'rgba(80,120,170,0.14)'
+  ctx.strokeStyle = 'rgba(80,120,170,0.12)'
   ctx.lineWidth = 1.5
   for (let x = 0; x < w; x += 36) {
     ctx.beginPath()
@@ -356,38 +358,84 @@ export function drawChecklist(c: HTMLCanvasElement, heading: string) {
     ctx.stroke()
   }
   const r = rng(77)
-  ctx.fillStyle = '#16161a'
+  const m = 80
+  // 제목
+  ctx.fillStyle = INK
   ctx.font = `600 54px ${FONT_SERIF}`
   ctx.textBaseline = 'alphabetic'
-  ctx.fillText(heading, 90, 190)
-  ctx.fillStyle = '#3fae63'
-  ctx.fillRect(92, 222, 90, 6)
-  let y = 300
-  for (let i = 0; i < 11; i++) {
-    ctx.strokeStyle = '#16161a'
-    ctx.lineWidth = 3
-    ctx.strokeRect(92, y - 22, 26, 26)
-    if (r() > 0.25) {
-      ctx.beginPath()
-      ctx.moveTo(97, y - 9)
-      ctx.lineTo(104, y - 1)
-      ctx.lineTo(122, y - 30)
-      ctx.strokeStyle = '#3fae63'
-      ctx.lineWidth = 5
-      ctx.stroke()
-    }
+  ctx.fillText(heading, m, 230)
+  // 오른쪽 위 칸 2 × 2 — 칸 이름 막대 + 펜으로 써 넣은 값(구불한 획)
+  const bx = w - m - 260
+  const by = 120
+  ctx.strokeStyle = INK
+  ctx.lineWidth = 2
+  ctx.strokeRect(bx, by, 260, 140)
+  ctx.beginPath()
+  ctx.moveTo(bx + 130, by)
+  ctx.lineTo(bx + 130, by + 140)
+  ctx.moveTo(bx, by + 70)
+  ctx.lineTo(bx + 260, by + 70)
+  ctx.stroke()
+  for (let k = 0; k < 4; k++) {
+    const cx = bx + (k % 2) * 130 + 14
+    const cy = by + Math.floor(k / 2) * 70
     ctx.fillStyle = '#bdb8ad'
-    ctx.fillRect(150, y - 16, 180 + r() * 220, 10)
-    const dots = 5
-    const lit = 2 + Math.floor(r() * 4)
-    for (let d = 0; d < dots; d++) {
+    ctx.fillRect(cx, cy + 12, 34, 6)
+    ctx.strokeStyle = PEN
+    ctx.lineWidth = 3
+    ctx.beginPath()
+    for (let t = 0; t <= 1; t += 0.05) {
+      const x = cx + t * (50 + r() * 40)
+      const y = cy + 46 + Math.sin(t * 18 + k) * 7
+      if (t === 0) ctx.moveTo(x, y)
+      else ctx.lineTo(x, y)
+    }
+    ctx.stroke()
+  }
+  // 굵은 괘선 · 표 머리
+  ctx.fillStyle = INK
+  ctx.fillRect(m, 290, w - m * 2, 5)
+  ctx.fillStyle = '#bdb8ad'
+  for (const x of [m + 4, m + 70, m + 330, w - m - 150, w - m - 44]) ctx.fillRect(x, 318, 34, 6)
+  ctx.fillStyle = INK
+  ctx.fillRect(m, 340, w - m * 2, 2)
+  // 줄: 번호 · 영역 이름 · 작업 목록 · 점 눈금 · 체크
+  let y = 420
+  for (let i = 0; i < 4; i++) {
+    ctx.fillStyle = '#9b968c'
+    ctx.fillRect(m + 4, y - 22, 22, 8)
+    ctx.fillStyle = INK
+    ctx.fillRect(m + 70, y - 34, 90 + r() * 60, 22)
+    ctx.fillStyle = '#cfcac0'
+    ctx.fillRect(m + 70, y + 2, 120 + r() * 40, 8)
+    ctx.fillRect(m + 330, y - 20, 140 + r() * 90, 8)
+    const lit = [4, 7, 5, 3][i]
+    for (let d = 0; d < 7; d++) {
       ctx.beginPath()
-      ctx.arc(w - 240 + d * 34, y - 11, 10, 0, Math.PI * 2)
-      ctx.fillStyle = d < lit ? '#16161a' : '#dcd8cf'
+      ctx.arc(w - m - 190 + d * 16, y - 16, 5, 0, Math.PI * 2)
+      ctx.fillStyle = d < lit ? INK : '#dcd8cf'
       ctx.fill()
     }
-    y += 76
+    ctx.strokeStyle = INK
+    ctx.lineWidth = 2.5
+    ctx.strokeRect(w - m - 44, y - 34, 26, 26)
+    ctx.beginPath()
+    ctx.moveTo(w - m - 39, y - 22)
+    ctx.lineTo(w - m - 32, y - 13)
+    ctx.lineTo(w - m - 12, y - 44)
+    ctx.strokeStyle = PEN
+    ctx.lineWidth = 4.5
+    ctx.lineCap = 'round'
+    ctx.lineJoin = 'round'
+    ctx.stroke()
+    ctx.fillStyle = '#dcd8cf'
+    ctx.fillRect(m, y + 54, w - m * 2, 2)
+    y += 140
   }
+  // 합계(두 줄 밑줄)
+  ctx.fillStyle = INK
+  ctx.fillRect(w - m - 150, y + 6, 150, 2)
+  ctx.fillRect(w - m - 150, y + 12, 150, 2)
 }
 
 // ── 창 밖 ────────────────────────────────────────────────────

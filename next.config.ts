@@ -63,6 +63,8 @@ const nextConfig: NextConfig = {
       ...Object.entries(all).map(([from, to]) => ({ source: `/s/${from}`, destination: `/s/${to}`, permanent: true })),
       ...Object.entries(all).map(([from, to]) => ({ source: `/lab/${from}.html`, destination: `/s/${to}`, permanent: true })),
       { source: '/candidates', destination: '/scenes', permanent: true },
+      // 스킬 영역 재편 — 인프라 · PKM 은 「AI · 지식」 한 영역으로 합쳤다
+      { source: '/skills/:area(infra|pkm)', destination: '/skills/ai', permanent: true },
     ]
   },
 

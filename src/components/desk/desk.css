@@ -124,8 +124,7 @@
 .desk-pill:active {
   transform: translateY(1px);
 }
-.desk-pill:focus-visible,
-.desk-switch__item:focus-visible {
+.desk-pill:focus-visible {
   outline: 2px solid var(--desk-accent);
   outline-offset: 2px;
 }
@@ -177,39 +176,6 @@
   margin-left: auto;
 }
 
-/* 다른 물건 바로 가기 */
-.desk-switch {
-  display: flex;
-  gap: 2px;
-  padding: 3px;
-  border: 1px solid var(--desk-line);
-  border-radius: 999px;
-  background: var(--desk-pill);
-  -webkit-backdrop-filter: blur(10px) saturate(1.2);
-  backdrop-filter: blur(10px) saturate(1.2);
-}
-.desk-switch__item {
-  display: grid;
-  place-items: center;
-  width: 30px;
-  height: 30px;
-  border-radius: 50%;
-  color: var(--desk-muted);
-  transition:
-    color 0.2s ease,
-    background-color 0.25s ease,
-    transform 0.25s var(--desk-ease);
-}
-.desk-switch__item:hover {
-  color: var(--desk-ink);
-  background: color-mix(in oklab, var(--desk-ink) 7%, transparent);
-  transform: translateY(-1px);
-}
-.desk-switch__item[aria-current='page'] {
-  color: color-mix(in oklab, var(--zone-tone) 70%, var(--desk-ink));
-  background: color-mix(in oklab, var(--zone-tone) 16%, transparent);
-}
-
 /* 낮 · 밤 — 해가 줄어 달이 된다 */
 .desk-sunmoon {
   overflow: visible;
@@ -251,7 +217,6 @@ html[data-theme='dark'] .desk-sunmoon__sun {
     gap: 10px;
   }
   .desk-bar .desk-pill__text,
-  .desk-switch,
   .desk-bar__action {
     display: none;
   }
@@ -421,7 +386,6 @@ html[data-embed='tv'] .desk-object[data-immersive] > :first-child {
 
 @media (prefers-reduced-motion: reduce) {
   .desk-pill,
-  .desk-switch__item,
   .desk-sunmoon__sun,
   .desk-sunmoon__moon,
   html[data-desk-leaving] .desk-object {

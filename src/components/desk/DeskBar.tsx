@@ -1,6 +1,5 @@
 'use client'
 
-import Link from 'next/link'
 import { useRouter } from 'next/navigation'
 import { useEffect, useState } from 'react'
 import { SITE } from '@content/site'
@@ -8,8 +7,8 @@ import { useLocale } from '@/components/LocaleProvider'
 import { LocaleSwitcher } from '@/components/LocaleSwitcher'
 import { DESK_COPY } from '@/lib/desk/copy'
 import { markReturn } from '@/lib/desk/handoff'
-import { DESK_ZONES, type DeskZone } from '@/lib/desk/zones'
-import { BackGlyph, ZoneGlyph } from './icons'
+import type { DeskZone } from '@/lib/desk/zones'
+import { BackGlyph } from './icons'
 import { ThemeToggle } from './ThemeToggle'
 
 /**
@@ -18,7 +17,7 @@ import { ThemeToggle } from './ThemeToggle'
  * 넘어와도 같은 손잡이가 같은 자리에 있다.
  *
  * 왼쪽: 작업실로 · 지금 든 물건(순번 · 이름 · 방 안의 이름)
- * 오른쪽: 다른 물건 바로 가기(이력서엔 없음) · 이 페이지의 동작 · 낮/밤 · 언어
+ * 오른쪽: 이 페이지의 동작 · 낮/밤 · 언어 — 다른 물건으로 바로 가는 줄은 두지 않는다(작업실로 돌아가 고른다)
  */
 export function DeskBar({ zone, pathname }: { zone: DeskZone; pathname: string }) {
   const router = useRouter()
@@ -48,27 +47,6 @@ export function DeskBar({ zone, pathname }: { zone: DeskZone; pathname: string }
       </p>
 
       <div className="desk-bar__right">
-        {/* 이력서(종이)는 읽는 데만 집중한다 — 다른 물건으로 가는 줄은 두지 않는다(작업실로 돌아가 고른다) */}
-        {zone.id !== 'paper' && (
-          <nav className="desk-switch" aria-label={t(DESK_COPY.switcher)}>
-            {DESK_ZONES.map((z) => {
-              const current = z.id === zone.id
-              return (
-                <Link
-                  key={z.id}
-                  href={z.href}
-                  className="desk-switch__item"
-                  aria-current={current ? 'page' : undefined}
-                  aria-label={t(z.label)}
-                  title={t(z.label)}
-                  style={{ ['--zone-tone' as string]: z.tone }}
-                >
-                  <ZoneGlyph icon={z.icon} />
-                </Link>
-              )
-            })}
-          </nav>
-        )}
         {pathname === '/resume' && (
           // 브라우저 인쇄 — 인쇄 CSS 가 막대 · 바탕을 지우고 종이만 남긴다
           <button type="button" className="desk-pill desk-bar__action" onClick={() => window.print()}>

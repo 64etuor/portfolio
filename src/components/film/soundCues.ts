@@ -12,7 +12,8 @@ import { ACTS } from './acts'
  * data.ts / runtime.ts / Scene.tsx). Nothing here depends on locale: where KO/EN differ
  * (29: the gold word), the cue follows the locale-independent beat (the gold base layer).
  *
- * Grammar (one palette, sprite public/audio/sfx/film-sfx.mp3 — see LICENSES.md):
+ * Grammar (one palette: foley samples from public/audio/sfx/film-sfx.mp3 — see LICENSES.md — plus
+ * procedural hardware/glass voices in src/lib/sfx/engine.ts RECIPES):
  *   type/tick      text type-on, labels, log rows, small HUD steps   (rate-matched, quiet)
  *   count          counters rolling — a rising tick run ending in `confirm` on the landing
  *   pop            nodes / panels / blocks appearing                  (pitch steps per element)

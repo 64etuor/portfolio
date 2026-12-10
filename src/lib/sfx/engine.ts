@@ -1,6 +1,7 @@
 /**
- * Film SFX engine — Web Audio. Sample-based voices (one Pixabay sprite, decoded on /film
- * mount) with procedural fallbacks for every sound, so a failed load only changes timbre.
+ * Film SFX engine — Web Audio. Foley-like sample voices (one Pixabay sprite, decoded on /film
+ * mount) plus procedural voices (RECIPES) for everything tonal/UI-like; every sampled sound has a
+ * procedural fallback, so a failed load only changes timbre.
  *
  * Graph:
  *   voice → voiceBus ─┬──────────────→ pauseGain → master → limiter → destination
@@ -93,7 +94,10 @@ const DUCK: Partial<Record<SfxName, readonly [number, number, number]>> = {
 /**
  * Sample voices: sprite key, base gain (≤ 0.4 → ≤ −12 dBFS out), reverb send, follows the
  * score's key (`tonal`), and `layer` = also play the procedural recipe underneath.
- * Names missing here (cut, boot, reject, pulse, crack, count→tick) stay procedural.
+ * Only foley-like sprite slices are used (soft clicks, air moves, low hits). The sprite's HUD beeps,
+ * bubble pop, glitch, sweep and notification chimes read as toy/arcade, so beep, data, scan, lock,
+ * confirm, pop, glitch, riser and chime/chime2 are procedural (RECIPES), as are cut, boot, reject,
+ * pulse and crack.
  */
 interface SampleDef {
   key: string
@@ -106,25 +110,15 @@ const SAMPLE: Partial<Record<SfxName, SampleDef>> = {
   tick: { key: 'tick', gain: 0.38, send: 0.06 },
   count: { key: 'tick', gain: 0.34, send: 0.04 },
   type: { key: 'type', gain: 0.36 },
-  beep: { key: 'beep', gain: 0.3, send: 0.12, tonal: true },
-  data: { key: 'data', gain: 0.3, send: 0.1, tonal: true },
-  scan: { key: 'scan', gain: 0.32, send: 0.15, tonal: true },
-  lock: { key: 'lock', gain: 0.32, send: 0.15, tonal: true },
-  confirm: { key: 'confirm', gain: 0.3, send: 0.25, tonal: true },
-  chime: { key: 'chime', gain: 0.36, send: 0.35, tonal: true },
-  chime2: { key: 'chime2', gain: 0.36, send: 0.3, tonal: true },
-  pop: { key: 'pop', gain: 0.38, send: 0.1, tonal: true },
   whoosh: { key: 'whoosh', gain: 0.38, send: 0.2 },
   swish: { key: 'swish', gain: 0.36, send: 0.12 },
   impact: { key: 'impact', gain: 0.4, send: 0.3 },
   thud: { key: 'thud', gain: 0.36, send: 0.15 },
   seal: { key: 'thud', gain: 0.3, send: 0.2, layer: 0.7 },
-  glitch: { key: 'glitch', gain: 0.3, send: 0.05 },
-  riser: { key: 'riser', gain: 0.3, send: 0.2 },
 }
 
 /** Procedural hit offsets (s from voice start to the perceptual peak). */
-const SYNTH_LEAD: Partial<Record<SfxName, number>> = { whoosh: 0.32, swish: 0.16, riser: 0.55, thud: 0.004 }
+const SYNTH_LEAD: Partial<Record<SfxName, number>> = { whoosh: 0.32, swish: 0.16, riser: 0.9, thud: 0.004 }
 
 /** Upper bound of lead() per sound — schedule at least this far ahead to land the hit on time. */
 export const LEAD_MAX: Partial<Record<SfxName, number>> = { whoosh: 0.9, swish: 0.52, riser: 1.7, thud: 0.3, seal: 0.3, chime2: 0.15, glitch: 0.03 }
@@ -625,11 +619,19 @@ class Voice {
     return this
   }
 
-  /** Attack/decay envelope on a fresh gain node feeding `dest` (default: voice out). */
-  private env(t: number, peak: number, a: number, d: number, dest: AudioNode = this.out): GainNode {
+  /**
+   * Attack/decay envelope on a fresh gain node feeding `dest` (default: voice out).
+   * `swell` = exponential attack (a reversed-decay build: quiet for most of `a`, blooming into the peak).
+   */
+  private env(t: number, peak: number, a: number, d: number, dest: AudioNode = this.out, swell = false): GainNode {
     const g = this.ctx.createGain()
-    g.gain.setValueAtTime(0, t)
-    g.gain.linearRampToValueAtTime(peak, t + a)
+    if (swell) {
+      g.gain.setValueAtTime(SILENT, t)
+      g.gain.exponentialRampToValueAtTime(peak, t + a)
+    } else {
+      g.gain.setValueAtTime(0, t)
+      g.gain.linearRampToValueAtTime(peak, t + a)
+    }
     g.gain.exponentialRampToValueAtTime(SILENT, t + a + d)
     g.gain.setValueAtTime(0, t + a + d + 0.005)
     g.connect(dest)
@@ -659,28 +661,21 @@ class Voice {
     d: number
     detune?: number
     lowpass?: number
-    /** bit-crush: quantise the waveform to a few levels (lo-fi digital grit) */
-    crush?: boolean
+    swell?: boolean
   }) {
     const osc = this.ctx.createOscillator()
     osc.type = o.type ?? 'sine'
     osc.detune.value = o.detune ?? 0
     osc.frequency.setValueAtTime(o.f0, o.t)
     if (o.f1 !== undefined) osc.frequency.exponentialRampToValueAtTime(o.f1, o.t + (o.glide ?? o.a + o.d))
-    const g = this.env(o.t, o.peak, o.a, o.d)
-    let src: AudioNode = osc
-    if (o.crush) {
-      const ws = this.ctx.createWaveShaper()
-      ws.curve = crushCurve()
-      src = src.connect(ws)
-    }
+    const g = this.env(o.t, o.peak, o.a, o.d, this.out, o.swell)
     if (o.lowpass) {
       const f = this.ctx.createBiquadFilter()
       f.type = 'lowpass'
       f.frequency.value = o.lowpass
-      src.connect(f).connect(g)
+      osc.connect(f).connect(g)
     } else {
-      src.connect(g)
+      osc.connect(g)
     }
     this.track(osc, o.t, o.t + o.a + o.d + 0.02)
     return this
@@ -699,6 +694,7 @@ class Voice {
     d: number
     panFrom?: number
     panTo?: number
+    swell?: boolean
   }) {
     const src = this.ctx.createBufferSource()
     src.buffer = this.noiseBuf
@@ -717,9 +713,9 @@ class Voice {
       p.connect(this.out)
       dest = p
     }
-    const g = this.env(o.t, o.peak, o.a, o.d, dest)
+    const g = this.env(o.t, o.peak, o.a, o.d, dest, o.swell)
     src.connect(f).connect(g)
-    this.track(src, o.t, o.t + dur + 0.02, Math.random() * 1.2)
+    this.track(src, o.t, o.t + dur + 0.02, Math.random() * Math.max(0, this.noiseBuf.duration - dur - 0.05)) // long voices (riser) must not run off the 2 s buffer
     return this
   }
 
@@ -740,30 +736,27 @@ class Voice {
   }
 }
 
-/** 5-level staircase transfer curve, built once and shared by every crushed voice. */
-let CRUSH: Float32Array<ArrayBuffer> | null = null
-function crushCurve(): Float32Array<ArrayBuffer> {
-  if (CRUSH) return CRUSH
-  const n = 1024
-  const c = new Float32Array(n)
-  for (let i = 0; i < n; i++) c[i] = Math.round(((i / (n - 1)) * 2 - 1) * 2) / 2
-  CRUSH = c
-  return c
-}
-
-// ── recipes (procedural fallbacks; also the only voice for cut/boot/reject/pulse/crack) ────
-// Peaks are pre-master amplitudes; each recipe's Σpeak ≤ 0.34 (→ ≤ −12 dBFS out).
+// ── recipes (procedural; the only voice for everything not in SAMPLE, fallback for the rest) ────
+// Peaks are pre-master amplitudes; each recipe's Σpeak (of layers sounding together) ≤ 0.34.
+// Band-passed noise carries ≈ ¼ of its `peak` in RMS, so click layers are set higher than tones.
+// Palette: foley and hardware, not arcade — contact clicks (short band-passed noise), felt/wood
+// bodies (damped low sines, small settling glides only), mains hum, filtered-noise air, and
+// glass-like tones built from detuned pairs + inharmonic partials with exponential decays.
 
 type Recipe = (v: Voice, t: number, p: number) => void
 
 const TONAL_SYNTH: ReadonlySet<SfxName> = new Set<SfxName>(['beep', 'lock', 'confirm', 'chime', 'chime2', 'pop'])
 
+const rand = (lo: number, hi: number) => lo + Math.random() * (hi - lo)
+
 const RECIPES: Record<SfxName, Recipe> = {
-  // Soft low thump: sine dropping 120→42 Hz + a dull felt-like click.
+  // Picture cut: a felt-covered low thump — damped body that only settles a little (no kick drop),
+  // its 2nd harmonic for small speakers, and a dull lowpassed contact.
   cut: (v, t, p) => {
-    v.reverb(0.12)
-      .tone({ t, f0: 120 * p, f1: 42 * p, glide: 0.14, peak: 0.26, a: 0.004, d: 0.32 })
-      .noise({ t, filter: 'lowpass', f0: 1400 * p, f1: 300, peak: 0.06, a: 0.002, d: 0.06 })
+    v.reverb(0.08)
+      .tone({ t, f0: 66 * p, f1: 54 * p, glide: 0.1, peak: 0.2, a: 0.006, d: 0.26 })
+      .tone({ t, f0: 132 * p, f1: 110 * p, glide: 0.07, peak: 0.045, a: 0.004, d: 0.09 })
+      .noise({ t, filter: 'lowpass', f0: 1100 * p, f1: 180, q: 0.5, peak: 0.08, a: 0.002, d: 0.07 })
   },
   // Airy whoosh: band-passed noise sweeping 280→2200→500 Hz, panning L→R.
   whoosh: (v, t, p) => {
@@ -773,76 +766,113 @@ const RECIPES: Record<SfxName, Recipe> = {
   swish: (v, t, p) => {
     v.reverb(0.2).noise({ t, filter: 'bandpass', f0: 400 * p, fMid: 1800 * p, f1: 600 * p, q: 1, peak: 0.18, a: 0.16, d: 0.24, panFrom: 0.3, panTo: -0.3 })
   },
-  // Power-on: sub thump + a glassy two-partial rising chirp.
+  // Power-on: relay clack (contact + armature seat), mains hum swelling in (55/110/165 Hz, detuned),
+  // and a soft lowpassed degauss bloom. No chirp.
   boot: (v, t, p) => {
-    v.reverb(0.25)
-      .tone({ t, f0: 90 * p, f1: 48 * p, glide: 0.2, peak: 0.18, a: 0.006, d: 0.4 })
-      .tone({ t: t + 0.03, f0: 520 * p, f1: 1040 * p, glide: 0.09, peak: 0.07, a: 0.01, d: 0.22 })
-      .tone({ t: t + 0.03, f0: 1560 * p, f1: 3120 * p, glide: 0.09, peak: 0.025, a: 0.01, d: 0.12 })
+    v.reverb(0.2)
+      .noise({ t, filter: 'bandpass', f0: 2400 * p, q: 1.6, peak: 0.16, a: 0.001, d: 0.018 })
+      .noise({ t: t + 0.022, filter: 'bandpass', f0: 1300 * p, q: 1.4, peak: 0.12, a: 0.001, d: 0.03 })
+      .tone({ t: t + 0.02, f0: 55 * p, peak: 0.09, a: 0.12, d: 0.9, lowpass: 400 })
+      .tone({ t: t + 0.02, f0: 110 * p, detune: 6, peak: 0.045, a: 0.15, d: 0.7 })
+      .tone({ t: t + 0.02, f0: 165 * p, detune: -5, peak: 0.02, a: 0.18, d: 0.5 })
+      .noise({ t: t + 0.03, filter: 'lowpass', f0: 420 * p, f1: 120, q: 0.7, peak: 0.08, a: 0.06, d: 0.5 })
   },
-  // HUD beep: pure C6 sine with a quiet octave, 90 ms.
+  // Glass tap (C5 → the score's key): mallet contact, a fundamental with a slow-beating detuned twin,
+  // and a fast-dying inharmonic strike partial. Short exponential decay — a tap, not a held beep.
   beep: (v, t, p) => {
-    v.reverb(0.15)
-      .tone({ t, f0: 1046.5 * p, peak: 0.08, a: 0.004, d: 0.09 })
-      .tone({ t, f0: 2093 * p, peak: 0.015, a: 0.004, d: 0.05 })
+    v.reverb(0.2)
+      .noise({ t, filter: 'bandpass', f0: 3800 * p, q: 2, peak: 0.14, a: 0.001, d: 0.008 })
+      .tone({ t, f0: 523.25 * p, peak: 0.16, a: 0.003, d: 0.34 })
+      .tone({ t, f0: 523.25 * p, detune: 7, peak: 0.065, a: 0.005, d: 0.26 })
+      .tone({ t, f0: 523.25 * 2.76 * p, peak: 0.035, a: 0.002, d: 0.07 })
   },
-  // Glassy tick: inharmonic sine pair (3.2 k / 5.1 k), 30 ms ping.
+  // Soft click (sprite fallback): band-passed contact + a thin high edge.
   tick: (v, t, p) => {
-    v.reverb(0.1)
-      .tone({ t, f0: 3200 * p, peak: 0.05, a: 0.001, d: 0.035 })
-      .tone({ t, f0: 5120 * p, peak: 0.02, a: 0.001, d: 0.02 })
+    v.reverb(0.08)
+      .noise({ t, filter: 'bandpass', f0: 3000 * p, q: 1.8, peak: 0.3, a: 0.001, d: 0.012 })
+      .noise({ t, filter: 'highpass', f0: 6000 * p, peak: 0.05, a: 0.0005, d: 0.006 })
   },
   // Keystroke: 10 ms band-passed noise click around 3.5–5 kHz (randomised).
   type: (v, t, p) => {
     v.noise({ t, filter: 'bandpass', f0: (3500 + Math.random() * 1500) * p, q: 2.5, peak: 0.15, a: 0.001, d: 0.012 })
   },
-  // Data rain: a short run of soft, randomly pitched blips (one textured event).
+  // Data: relay/drive-head chatter — ~14 tiny contact clicks with jittered timing, pitch and pan over
+  // a faint high hiss and one soft seek knock. A texture, never a melody.
   data: (v, t, p) => {
-    v.reverb(0.1)
-    for (let i = 0; i < 9; i++) v.tone({ t: t + i * 0.07, f0: (1300 + ((i * 7) % 5) * 260) * p, peak: 0.028, a: 0.002, d: 0.04, lowpass: 4000 })
+    v.reverb(0.08)
+      .noise({ t, filter: 'bandpass', f0: 5200 * p, q: 0.6, peak: 0.06, a: 0.12, d: 0.6 })
+      .tone({ t, f0: 180 * p, peak: 0.06, a: 0.002, d: 0.05, lowpass: 600 })
+    for (let i = 0; i < 14; i++) {
+      const pan = rand(-0.35, 0.35)
+      v.noise({ t: t + i * 0.048 + rand(0, 0.022), filter: 'bandpass', f0: rand(1700, 4300) * p, q: 3, peak: rand(0.32, 0.5), a: 0.0008, d: rand(0.005, 0.013), panFrom: pan, panTo: pan })
+    }
   },
-  // Scanner sweep: soft triangle gliding 400→1800 Hz under a lowpass + hiss.
+  // Scan: an optical light-bar pass — resonant band of noise rising and settling while it crosses
+  // the stereo field, a little air on top, a warm carriage-motor hum underneath.
   scan: (v, t, p) => {
-    v.reverb(0.2)
-      .tone({ t, type: 'triangle', f0: 400 * p, f1: 1800 * p, glide: 0.5, peak: 0.05, a: 0.08, d: 0.45, lowpass: 2400 })
-      .noise({ t, filter: 'highpass', f0: 3000, f1: 6000, peak: 0.025, a: 0.2, d: 0.3 })
+    v.reverb(0.22)
+      .noise({ t, filter: 'bandpass', f0: 700 * p, fMid: 3400 * p, f1: 2000 * p, q: 2.2, peak: 0.45, a: 0.36, d: 0.44, panFrom: -0.45, panTo: 0.45 })
+      .noise({ t, filter: 'highpass', f0: 6500, peak: 0.07, a: 0.3, d: 0.35 })
+      .tone({ t, type: 'sawtooth', f0: 98 * p, peak: 0.06, a: 0.08, d: 0.7, lowpass: 260 })
   },
-  // Target lock: two quick rising sines (G5→C6) on a tiny thump.
+  // Lock: a latch — light contact click, then the heavier seat 42 ms later on a short wooden body
+  // with a faint damped metal ring (tonal: follows the score's key).
   lock: (v, t, p) => {
-    v.reverb(0.18)
-      .tone({ t, f0: 784 * p, peak: 0.07, a: 0.003, d: 0.07 })
-      .tone({ t: t + 0.07, f0: 1046.5 * p, peak: 0.08, a: 0.003, d: 0.14 })
-      .tone({ t, f0: 70, f1: 45, peak: 0.12, a: 0.004, d: 0.16 })
+    v.reverb(0.14)
+      .noise({ t, filter: 'bandpass', f0: 3000 * p, q: 2.2, peak: 0.28, a: 0.0008, d: 0.01 })
+      .noise({ t: t + 0.042, filter: 'bandpass', f0: 1600 * p, q: 1.8, peak: 0.38, a: 0.001, d: 0.022 })
+      .tone({ t: t + 0.042, f0: 92 * p, f1: 78 * p, glide: 0.05, peak: 0.16, a: 0.003, d: 0.12 })
+      .tone({ t: t + 0.042, f0: 783.99 * p, peak: 0.04, a: 0.002, d: 0.18 })
+      .tone({ t: t + 0.042, f0: 783.99 * 2.76 * p, peak: 0.012, a: 0.001, d: 0.05 })
   },
-  // Soft denial: two descending low-passed triangles (330→247 Hz).
+  // Reject: two muted knocks, the second lower and longer — a felt "no", no tones gliding down.
   reject: (v, t, p) => {
-    v.reverb(0.12)
-      .tone({ t, type: 'triangle', f0: 330 * p, peak: 0.1, a: 0.006, d: 0.12, lowpass: 1200 })
-      .tone({ t: t + 0.12, type: 'triangle', f0: 247 * p, peak: 0.1, a: 0.006, d: 0.22, lowpass: 1000 })
+    v.reverb(0.1)
+      .noise({ t, filter: 'bandpass', f0: 420 * p, q: 3, peak: 0.36, a: 0.002, d: 0.06 })
+      .tone({ t, f0: 150 * p, peak: 0.08, a: 0.003, d: 0.1, lowpass: 600 })
+      .noise({ t: t + 0.13, filter: 'bandpass', f0: 330 * p, q: 3, peak: 0.34, a: 0.002, d: 0.08 })
+      .tone({ t: t + 0.13, f0: 118 * p, peak: 0.08, a: 0.003, d: 0.16, lowpass: 600 })
   },
-  // Seal/stamp: low thump + a long bell (C6 with an inharmonic 2.76× partial).
+  // Seal (layered under the thud sample): a rubber stamp — paper slap, damped body, wooden knock.
   seal: (v, t, p) => {
-    v.reverb(0.3)
-      .tone({ t, f0: 100 * p, f1: 40 * p, glide: 0.15, peak: 0.2, a: 0.004, d: 0.3 })
-      .tone({ t: t + 0.01, f0: 1046.5 * p, peak: 0.06, a: 0.003, d: 0.9 })
-      .tone({ t: t + 0.01, f0: 1046.5 * 2.76 * p, peak: 0.015, a: 0.002, d: 0.4 })
+    v.reverb(0.2)
+      .noise({ t, filter: 'lowpass', f0: 2600 * p, f1: 500, q: 0.6, peak: 0.14, a: 0.001, d: 0.05 })
+      .tone({ t, f0: 96 * p, f1: 72 * p, glide: 0.06, peak: 0.14, a: 0.003, d: 0.22 })
+      .noise({ t: t + 0.004, filter: 'bandpass', f0: 900 * p, q: 1.2, peak: 0.08, a: 0.002, d: 0.09 })
   },
-  // Confirm: gentle C–G–C sine arpeggio, 70 ms apart, bloomed in reverb.
+  // Confirm: a soft chord bloom (C5·G5·C6 → key), lightly strummed 30 ms, each note a detuned pair
+  // with a gentle attack, over a quiet tap — warm resolution, not an arpeggio jingle.
   confirm: (v, t, p) => {
-    v.reverb(0.4)
-    ;[523.25, 783.99, 1046.5].forEach((f, i) => v.tone({ t: t + i * 0.07, f0: f * p, peak: 0.07, a: 0.006, d: 0.6 - i * 0.1 }))
+    v.reverb(0.42).noise({ t, filter: 'bandpass', f0: 3200 * p, q: 1.5, peak: 0.1, a: 0.001, d: 0.01 })
+    ;(
+      [
+        [523.25, 0.085, 1.1],
+        [783.99, 0.06, 0.95],
+        [1046.5, 0.04, 0.8],
+      ] as const
+    ).forEach(([f, pk, d], i) => {
+      v.tone({ t: t + i * 0.03, f0: f * p, peak: pk, a: 0.012, d, lowpass: 3500 })
+      v.tone({ t: t + i * 0.03, f0: f * p, detune: i % 2 ? -6 : 6, peak: pk * 0.5, a: 0.02, d: d * 0.8 })
+    })
   },
-  // Heartbeat pulse: 58 Hz sine with a soft 25 ms attack.
+  // Pulse: a sub bloom (56 Hz + harmonic for small speakers) with a lowpassed air push.
   pulse: (v, t, p) => {
-    v.tone({ t, f0: 62 * p, f1: 52 * p, peak: 0.24, a: 0.025, d: 0.38 })
+    v.reverb(0.12)
+      .tone({ t, f0: 56 * p, peak: 0.16, a: 0.04, d: 0.5 })
+      .tone({ t, f0: 112 * p, detune: 8, peak: 0.04, a: 0.03, d: 0.25 })
+      .noise({ t, filter: 'lowpass', f0: 320 * p, q: 0.7, peak: 0.1, a: 0.035, d: 0.25 })
   },
-  // Counter blip: 1 kHz square-ish (low-passed) 35 ms.
+  // Counter step: a narrow contact click whose band follows `pitch` (rising runs stay rising).
   count: (v, t, p) => {
-    v.tone({ t, type: 'square', f0: 1000 * p, peak: 0.05, a: 0.002, d: 0.035, lowpass: 2500 })
+    v.noise({ t, filter: 'bandpass', f0: 2200 * p, q: 3, peak: 0.34, a: 0.001, d: 0.01 })
   },
-  // Pop: a round sine blip dropping an octave in 60 ms.
+  // Pop (element appears): a woodblock tap — tactile contact, a damped G4 body (→ key) with a tiny
+  // mallet settle and one inharmonic partial. ~60 ms, steps with `pitch`.
   pop: (v, t, p) => {
-    v.reverb(0.1).tone({ t, f0: 1046.5 * p, f1: 523.25 * p, glide: 0.06, peak: 0.12, a: 0.003, d: 0.09 })
+    v.reverb(0.1)
+      .noise({ t, filter: 'bandpass', f0: 1800 * p, q: 1.4, peak: 0.3, a: 0.001, d: 0.012 })
+      .tone({ t, f0: 392 * p * 1.03, f1: 392 * p, glide: 0.03, peak: 0.17, a: 0.002, d: 0.07, lowpass: 1800 })
+      .tone({ t, f0: 392 * 3.9 * p, peak: 0.03, a: 0.001, d: 0.02 })
   },
   // Impact: deep 90→32 Hz drop + low-passed noise body, long reverb bloom.
   impact: (v, t, p) => {
@@ -856,19 +886,25 @@ const RECIPES: Record<SfxName, Recipe> = {
       .tone({ t, f0: 80 * p, f1: 40 * p, glide: 0.18, peak: 0.24, a: 0.004, d: 0.4 })
       .noise({ t, filter: 'lowpass', f0: 900, f1: 200, peak: 0.05, a: 0.003, d: 0.12 })
   },
-  // Riser: band-passed noise swelling 350 Hz→3.2 kHz over 0.55 s + a faint rising sine (peak at +0.55).
+  // Riser: a reversed-cymbal style swell — band of noise opening 900 Hz→5 kHz on an exponential
+  // build, air on top, sub pressure rising in level (not pitch); everything stops on the hit (+0.9 s).
   riser: (v, t, p) => {
-    v.reverb(0.3)
-      .noise({ t, filter: 'bandpass', f0: 350 * p, fMid: 3200 * p, f1: 2400 * p, q: 1.4, peak: 0.11, a: 0.55, d: 0.14 })
-      .tone({ t, f0: 220 * p, f1: 440 * p, glide: 0.55, peak: 0.025, a: 0.5, d: 0.12, lowpass: 1200 })
+    v.reverb(0.35)
+      .noise({ t, filter: 'bandpass', f0: 900 * p, fMid: 5000 * p, f1: 6000 * p, q: 0.8, peak: 0.16, a: 0.9, d: 0.12, panFrom: -0.2, panTo: 0.2, swell: true })
+      .noise({ t: t + 0.3, filter: 'highpass', f0: 7000, peak: 0.05, a: 0.6, d: 0.08, swell: true })
+      .tone({ t, f0: 55 * p, peak: 0.08, a: 0.9, d: 0.2, swell: true })
+      .tone({ t, f0: 110 * p, detune: 5, peak: 0.03, a: 0.9, d: 0.15, swell: true })
   },
-  // Glitch: three bit-crushed square blips jumping pitch + a hard digital click.
+  // Glitch: a signal dropout — a few tiny static bursts scattered over ~0.12 s, a mains-hum blip and
+  // a crackle of air. Tape/cable trouble rather than a video-game zap.
   glitch: (v, t, p) => {
-    v.reverb(0.08)
-      .noise({ t, filter: 'highpass', f0: 2500, peak: 0.08, a: 0.001, d: 0.02 })
-      .tone({ t, type: 'square', f0: 740 * p, peak: 0.05, a: 0.001, d: 0.03, lowpass: 3800, crush: true })
-      .tone({ t: t + 0.035, type: 'square', f0: 1480 * p, f1: 370 * p, glide: 0.03, peak: 0.045, a: 0.001, d: 0.035, lowpass: 3800, crush: true })
-      .tone({ t: t + 0.08, type: 'square', f0: 220 * p, peak: 0.05, a: 0.001, d: 0.05, lowpass: 2200, crush: true })
+    v.reverb(0.06)
+      .tone({ t, type: 'sawtooth', f0: 60, peak: 0.08, a: 0.001, d: 0.05, lowpass: 220 })
+      .noise({ t, filter: 'highpass', f0: 7000, peak: 0.08, a: 0.001, d: 0.12 })
+    for (const dt of [0, 0.018, 0.041, 0.07, 0.11]) {
+      const pan = rand(-0.4, 0.4)
+      v.noise({ t: t + dt, filter: 'bandpass', f0: rand(900, 5000) * p, q: 0.9, peak: rand(0.26, 0.4), a: 0.0005, d: rand(0.008, 0.02), panFrom: pan, panTo: pan })
+    }
   },
   // Crack: sharp high transient + a darkening band-passed noise tail + a short low knock.
   crack: (v, t, p) => {
@@ -877,13 +913,17 @@ const RECIPES: Record<SfxName, Recipe> = {
       .noise({ t: t + 0.004, filter: 'bandpass', f0: 2600 * p, f1: 500 * p, q: 1.1, peak: 0.06, a: 0.003, d: 0.38 })
       .tone({ t, f0: 150 * p, f1: 60 * p, glide: 0.12, peak: 0.1, a: 0.002, d: 0.2 })
   },
-  // Chime: soft bell (C6 + octave/twelfth partials + a low C5 body), long room tail.
+  // Chime: a soft struck-glass bell (C6 → key) — strike, fundamental + slow-beating twin, a low C5
+  // body, octave and an inharmonic glint dying first, and a breath of high air; long room tail.
   chime: (v, t, p) => {
     v.reverb(0.5)
-      .tone({ t, f0: 1046.5 * p, peak: 0.05, a: 0.005, d: 1.7 })
-      .tone({ t, f0: 1046.5 * 2.0 * p, peak: 0.016, a: 0.004, d: 0.9, detune: 4 })
-      .tone({ t, f0: 1046.5 * 3.01 * p, peak: 0.007, a: 0.003, d: 0.45 })
-      .tone({ t, f0: 523.25 * p, peak: 0.02, a: 0.01, d: 1.2 })
+      .noise({ t, filter: 'bandpass', f0: 5200 * p, q: 2, peak: 0.07, a: 0.001, d: 0.006 })
+      .tone({ t, f0: 1046.5 * p, peak: 0.09, a: 0.006, d: 2.0 })
+      .tone({ t, f0: 1046.5 * p, detune: 5, peak: 0.045, a: 0.01, d: 1.6 })
+      .tone({ t, f0: 523.25 * p, peak: 0.045, a: 0.02, d: 1.4 })
+      .tone({ t, f0: 1046.5 * 2.0 * p, detune: -3, peak: 0.015, a: 0.004, d: 0.8 })
+      .tone({ t, f0: 1046.5 * 2.92 * p, peak: 0.006, a: 0.003, d: 0.35 })
+      .noise({ t: t + 0.02, filter: 'highpass', f0: 8000, peak: 0.015, a: 0.25, d: 0.8 })
   },
   // Chime 2: the same bell a fourth lower (G5).
   chime2: (v, t, p) => RECIPES.chime(v, t, 0.749 * p),

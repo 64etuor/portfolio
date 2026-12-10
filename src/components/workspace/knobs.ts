@@ -23,12 +23,14 @@ export interface Knobs {
   dispose(): void
 }
 
-const R = 1.5
-const H = 1.7
-/** 누르는 키(cm) */
-const KW = 3.4
-const KH = 2.6
-const KD = 1.5
+const R = 1.25
+const H = 1.15
+/** 누르는 키(cm) — 면에서 조금만 솟는다 */
+const KW = 3.2
+const KH = 2.3
+const KD = 0.75
+/** 키 · 다이얼 둘레의 틈(면에 파인 구멍처럼 보이는 어두운 테) */
+const GAP = 0.22
 
 /** 홈이 파인 원기둥 — 둘레를 따라 반지름이 번갈아 바뀐다(손끝이 걸리는 결) */
 function knurledGeometry() {
@@ -129,15 +131,27 @@ function labelTexture(labels: string[], spacing: number) {
 
 export function buildKnobs(spacing = 4.6): Knobs {
   const root = new THREE.Group()
-  // ── 누르는 키 두 개(되감기 · 재생) — 턱에 판 홈(어두운 우물) 속에 앉아 있다
-  const keyGeo = new RoundedBoxGeometry(KW, KH, KD, 3, 0.45)
-  keyGeo.translate(0, 0, KD / 2)
+  // ── 누르는 키 두 개(되감기 · 재생) — 턱에 뚫린 구멍에서 조금 솟아 있다(둘레엔 어두운 틈만)
+  const keyGeo = new RoundedBoxGeometry(KW, KH, KD + 1, 3, 0.4)
+  keyGeo.translate(0, 0, KD / 2 - 0.5)
   const keyBase = new THREE.MeshPhysicalMaterial({ color: '#d3cab7', roughness: 0.5, clearcoat: 0.3, clearcoatRoughness: 0.4 })
-  const wellGeo = new RoundedBoxGeometry(spacing + KW + 0.8, KH + 0.7, 0.3, 2, 0.15)
-  const well = new THREE.Mesh(wellGeo, new THREE.MeshStandardMaterial({ color: '#2b2722', roughness: 0.9 }))
-  well.position.set(-spacing / 2, 0, 0)
-  well.raycast = () => {}
-  root.add(well)
+  const gapMat = new THREE.MeshStandardMaterial({ color: '#1d1a17', roughness: 0.95 })
+  const roundRect = (w: number, h: number, r: number) => {
+    const sh = new THREE.Shape()
+    const x = -w / 2
+    const y = -h / 2
+    sh.moveTo(x + r, y)
+    sh.lineTo(x + w - r, y)
+    sh.absarc(x + w - r, y + r, r, -Math.PI / 2, 0, false)
+    sh.lineTo(x + w, y + h - r)
+    sh.absarc(x + w - r, y + h - r, r, 0, Math.PI / 2, false)
+    sh.lineTo(x + r, y + h)
+    sh.absarc(x + r, y + h - r, r, Math.PI / 2, Math.PI, false)
+    sh.lineTo(x, y + r)
+    sh.absarc(x + r, y + r, r, Math.PI, Math.PI * 1.5, false)
+    return sh
+  }
+  const keyGapGeo = new THREE.ShapeGeometry(roundRect(KW + GAP * 2, KH + GAP * 2, 0.4 + GAP), 8)
 
   type K = {
     id: KnobId
@@ -154,7 +168,11 @@ export function buildKnobs(spacing = 4.6): Knobs {
   const symbols: THREE.Texture[] = []
   const keys: K[] = (['rewind', 'play'] as const).map((id, i) => {
     const move = new THREE.Group()
-    move.position.set((i - 1) * spacing, 0, 0.1)
+    const gap = new THREE.Mesh(keyGapGeo, gapMat)
+    gap.position.set((i - 1) * spacing, 0, 0.012)
+    gap.raycast = () => {}
+    root.add(gap)
+    move.position.set((i - 1) * spacing, 0, 0)
     const mat = keyBase.clone()
     const body = new THREE.Mesh(keyGeo, mat)
     body.castShadow = true
@@ -188,14 +206,24 @@ export function buildKnobs(spacing = 4.6): Knobs {
   const capMat = new THREE.MeshPhysicalMaterial({ color: '#3a3632', roughness: 0.28, metalness: 0.6, clearcoat: 0.8 })
   const markGeo = new THREE.PlaneGeometry(0.16, R - 0.45)
   const markMat = new THREE.MeshBasicMaterial({ color: '#efe6d4' })
-  const ringGeo = new THREE.RingGeometry(R + 0.35, R + 0.6, 48)
-  const ringMat = new THREE.MeshStandardMaterial({ color: '#8f8676', roughness: 0.6, metalness: 0.3 })
+  // 다이얼은 면의 둥근 구멍에서 나온다 — 둘레엔 어두운 틈 하나, 그 바깥엔 눈금 점 둘(켜짐 · 꺼짐)
+  const ringGeo = new THREE.CircleGeometry(R + 0.3 + GAP, 48)
+  const ringMat = gapMat
   const dialG = new THREE.Group()
   dialG.position.x = spacing
   const ring = new THREE.Mesh(ringGeo, ringMat)
-  ring.position.z = 0.02
+  ring.position.z = 0.012
   ring.raycast = () => {}
   dialG.add(ring)
+  const tickGeo = new THREE.CircleGeometry(0.13, 12)
+  const tickMat = new THREE.MeshBasicMaterial({ color: '#6b6357' })
+  for (const a of [-0.7, -2.4]) {
+    const t = new THREE.Mesh(tickGeo, tickMat)
+    const rr = R + 0.95
+    t.position.set(Math.cos(a + Math.PI / 2) * rr, Math.sin(a + Math.PI / 2) * rr, 0.014)
+    t.raycast = () => {}
+    dialG.add(t)
+  }
   const spin = new THREE.Group()
   dialG.add(spin)
   const vMat = dial.clone()
@@ -223,10 +251,10 @@ export function buildKnobs(spacing = 4.6): Knobs {
   root.add(label)
 
   // 상태 등 — 돌아가면 초록, 멈추면 호박색, 필름 밖이면 꺼짐
-  const ledMat = new THREE.MeshStandardMaterial({ color: '#2a2a26', emissive: '#000000', roughness: 0.3 })
-  const led = new THREE.Mesh(new THREE.SphereGeometry(0.32, 16, 10), ledMat)
-  led.scale.z = 0.5
-  led.position.set(spacing * 1.5 + 1.2, 0.9, 0.1)
+  // 면에 박힌 작은 창 — 겉으로 솟지 않는다
+  const ledMat = new THREE.MeshStandardMaterial({ color: '#3a3833', emissive: '#000000', roughness: 0.25 })
+  const led = new THREE.Mesh(new THREE.CircleGeometry(0.26, 20), ledMat)
+  led.position.set(spacing * 1.5 + 0.6, R + 0.2, 0.016)
   led.raycast = () => {}
   root.add(led)
 
@@ -268,7 +296,7 @@ export function buildKnobs(spacing = 4.6): Knobs {
         const l0 = k.angle
         k.angle += (k.latch - k.angle) * ease(18)
         if (Math.abs(k.push - p0) > 1e-4 || Math.abs(k.angle - l0) > 1e-4) moving = true
-        k.move.position.z = 0.1 - Math.max(0.6 * k.push, 0.35 * k.angle)
+        k.move.position.z = -Math.max(0.55 * k.push, 0.35 * k.angle)
         // 걸려 눌린 키는 우물 속 그늘에 들어가 어둡고, 윗머리 등이 켜진다(정면에서도 눌림이 보이게)
         k.mat.color.copy(KEY_UP).lerp(KEY_DOWN, k.angle)
         if (k.face) k.face.opacity = k.angle
@@ -296,7 +324,10 @@ export function buildKnobs(spacing = 4.6): Knobs {
     dispose() {
       geo.dispose()
       keyGeo.dispose()
-      wellGeo.dispose()
+      keyGapGeo.dispose()
+      tickGeo.dispose()
+      tickMat.dispose()
+      gapMat.dispose()
       capGeo.dispose()
       markGeo.dispose()
       ringGeo.dispose()

@@ -1,0 +1,24 @@
+src/app/cinematic.css
+  s_0c18dd2d544339::t_e9564940e81118 515-520
+src/components/workspace/Workspace.tsx
+  s_0c18dd2d544339::t_41e1aab6019f05 43
+  s_0c18dd2d544339::t_e9564940e81118 23-27,273,278
+src/components/workspace/Workspace.module.css
+  s_0c18dd2d544339::t_e9564940e81118 565-571
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.6.19",
+  "base_commit_sha": "35201cac92890f02824cc0efa6af89a7f04a16d2",
+  "prompts": {},
+  "sessions": {
+    "s_0c18dd2d544339": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "231cf9c9-9cc7-4c16-9fd8-73ae938842f8",
+        "model": "unknown"
+      },
+      "human_author": "64etuor <64etuor@gmail.com>"
+    }
+  }
+}

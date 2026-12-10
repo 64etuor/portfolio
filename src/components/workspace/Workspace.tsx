@@ -128,7 +128,7 @@ export function Workspace() {
     filmTitle: `${labelOf('computer')?.label ?? 'Portfolio'}.film`,
     filmHint: ko ? '재생' : 'Play',
     ganttTitle: labelOf('poster')?.label ?? 'Projects',
-    ganttKicker: ko ? 'Career timeline' : 'Career timeline',
+    ganttKicker: ko ? 'Project timeline' : 'Project timeline',
     name: heroName,
     resumeHeading: labelOf('paper')?.label ?? 'Resume',
     skillsHeading: labelOf('clipboard')?.label ?? 'Skills',

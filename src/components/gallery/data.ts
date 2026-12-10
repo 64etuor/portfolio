@@ -54,7 +54,7 @@ export const SKILL_AREAS: SkillArea[] = [
     blurb: copy('경영 · 관리 · 의사결정', 'Business, management, decisions'),
     cards: [
       card('instrument-rack', '원가 제1원칙 해부 보드', 'Cost First-Principles Board', '원가', 'Cost', 'OPEX 원가를 제1원칙으로 분해한 장부.', 'An OPEX ledger built from first principles.'),
-      card('gantt-cpm', '커리어 타임라인', 'Career Timeline', 'PM', 'PM', '회사와 프로젝트를 한 장의 간트로. 역할 · 기간 · 수치.', 'Companies and projects on one gantt. Role, period, key figures.'),
+      card('gantt-cpm', '프로젝트 타임라인', 'Project Timeline', 'PM', 'PM', '프로젝트를 한 장의 타임라인으로. 회사 · 기간 · 성과.', 'Every project on one timeline. Company, period, results.'),
       card('pipeline-dag', 'Notion OS · DAG', 'Notion OS · DAG', '운영 OS', 'Operating OS', '조직 운영을 노드 그래프(DAG)로.', 'Team operations as a node graph (DAG).'),
       card('scada-hmi', '창고물류 SCM HMI', 'Warehouse SCM HMI', '물류·SCM', 'Logistics · SCM', '창고물류 이관 개선 TF. 재고회전율 +17%.', 'Warehouse-transfer improvement task force. Inventory turnover +17%.'),
       card('decision-os', 'Decision OS', 'Decision OS', '의사결정', 'Decision-making', '결정론적 Gate → Score → Cap, append-only 장부.', 'Deterministic Gate → Score → Cap with an append-only ledger.'),
@@ -118,7 +118,7 @@ export const SKILLS_HUB = {
 export const AREA_META: Record<SkillAreaKey, { heading: LocalizedString; sub: LocalizedString; labelLine: LocalizedString }> = {
   pm: {
     heading: copy('PM · 경영 · 관리 · 의사결정', 'PM · Business · Management · Decisions'),
-    sub: copy('원가 분해, 커리어 간트, 조직 운영 OS, 창고물류 SCM, 의사결정 시스템.', 'Cost breakdown, career gantt, an org operating system, warehouse SCM, decision systems.'),
+    sub: copy('원가 분해, 프로젝트 타임라인, 조직 운영 OS, 창고물류 SCM, 의사결정 시스템.', 'Cost breakdown, project timeline, an org operating system, warehouse SCM, decision systems.'),
     labelLine: copy('원가 · 간트 · Notion OS · 창고물류 SCM · Decision OS', 'Cost · Gantt · Notion OS · Warehouse SCM · Decision OS'),
   },
   process: {

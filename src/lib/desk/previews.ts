@@ -24,7 +24,7 @@ export const PREVIEW_FRAMES: Record<ZoneId, { w: number; h: number }> = {
 export const PREVIEW_LO_SCALE = 0.25
 
 /** 사진을 다시 찍으면 올린다(브라우저 캐시 무효화) */
-export const PREVIEW_VERSION = 8
+export const PREVIEW_VERSION = 9
 
 export const previewFile = (zone: ZoneId, theme: ThemeId, locale: PreviewLocale, q: PreviewQuality) => `${zone}.${theme}.${locale}.${q}.webp`
 

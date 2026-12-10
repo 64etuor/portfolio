@@ -1,4 +1,4 @@
-/* /projects doc pages — a printed sheet on the wall, same language as the career gantt poster:
+/* /projects doc pages — a printed sheet on the wall, same language as the project timeline poster:
    spaced mono kicker, large serif title, one thick rule, hairlines, generous whitespace.
    Colors come from the shell tokens (desk-tokens.css) so light/dark follow html[data-theme];
    the gantt ProjectDrawer re-scopes the --pj-* tokens to its own dark panel. */

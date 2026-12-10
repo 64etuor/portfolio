@@ -434,6 +434,32 @@ export async function createWorkspace(canvas: HTMLCanvasElement, cssHost: HTMLEl
     return f
   }
 
+  // 포스터 앞에 멈춰 서면 iframe 을 원근(matrix3d) 대신 화면에 납작한 2D 변환으로 같은 자리에 편다.
+  // 원근이 낀 층은 Chrome 이 화면 배율을 몰라 기본 배율로 그려 둔 뒤 0.97 배쯤으로 다시 늘이고 줄여(반 픽셀 위치까지) 글자가 뿌옇다.
+  // 2D 배율이면 그 배율 그대로 다시 그리고, 왼쪽 위를 기기 픽셀에 맞춘다. 카메라가 움직이기 전에 CSS3D 의 원래 변환으로 되돌린다.
+  let flat: { wrap: HTMLDivElement; cam: HTMLElement; wrapT: string; camT: string } | null = null
+  function unflattenPoster() {
+    if (!flat) return
+    flat.cam.style.transform = flat.camT
+    flat.wrap.style.transform = flat.wrapT
+    flat.wrap.style.transformOrigin = ''
+    flat = null
+  }
+  function flattenPoster() {
+    const f = frames.poster
+    const cam = f?.wrap.parentElement
+    if (!f?.obj.visible || !cam) return
+    const r = f.wrap.getBoundingClientRect()
+    if (r.width < 1) return
+    flat = { wrap: f.wrap, cam, wrapT: f.wrap.style.transform, camT: cam.style.transform }
+    cam.style.transform = 'none'
+    const o = cam.getBoundingClientRect()
+    const dpr = window.devicePixelRatio || 1
+    const snap = (v: number) => Math.round(v * dpr) / dpr
+    f.wrap.style.transformOrigin = '0 0'
+    f.wrap.style.transform = `translate(${snap(r.left) - o.left}px, ${snap(r.top) - o.top}px) scale(${r.width / f.w})`
+  }
+
   /** 면의 상태: 0 = 미리보기, 1 = 실제 페이지(구멍 + iframe) */
   const live: Record<ZoneId, number> = { computer: 0, poster: 0, board: 0, clipboard: 0, paper: 0 }
   const liveGoal: Record<ZoneId, number> = { computer: 0, poster: 0, board: 0, clipboard: 0, paper: 0 }
@@ -452,9 +478,13 @@ export async function createWorkspace(canvas: HTMLCanvasElement, cssHost: HTMLEl
     f.loaded = false
     f.iframe.removeAttribute('src')
     f.iframe.src = 'about:blank'
-    window.setTimeout(() => {
-      if (!liveGoal[zone]) f.obj.visible = false
-    }, 400)
+    f.obj.visible = false
+  }
+  /** 실제 페이지가 다 사그라든 뒤에야 내린다 — 그 전에 내리면 구멍(알파)으로 빈 화면이 비친다 */
+  function settle(z: ZoneId) {
+    if (liveGoal[z] || live[z] > 0) return
+    if (z === 'computer') unload(z)
+    else if (frames[z]) frames[z]!.obj.visible = false
   }
 
   // ── 카메라 자세 ────────────────────────────────────────────
@@ -1116,6 +1146,7 @@ export async function createWorkspace(canvas: HTMLCanvasElement, cssHost: HTMLEl
         live[z] = opts.reducedMotion ? goal : damp(live[z], goal, LIVE_FADE, dt)
         if (Math.abs(live[z] - goal) < 0.002) live[z] = goal
         setLiveVisuals(z, live[z])
+        if (live[z] === 0) settle(z)
         moving = true
       }
     }
@@ -1154,7 +1185,9 @@ export async function createWorkspace(canvas: HTMLCanvasElement, cssHost: HTMLEl
         shadowsDirty = false
       }
       renderer.render(scene, camera)
+      unflattenPoster()
       css.render(scene, camera)
+      if (zone === 'poster' && !fly) flattenPoster()
       dirty = false
     }
   }
@@ -1288,11 +1321,8 @@ export async function createWorkspace(canvas: HTMLCanvasElement, cssHost: HTMLEl
     const f = frames[z]
     if (f) f.wrap.style.pointerEvents = 'none'
     liveGoal[z] = 0
-    if (z === 'computer') unload(z)
-    else if (f)
-      window.setTimeout(() => {
-        if (!liveGoal[z]) f.obj.visible = false
-      }, 400)
+    // 내리는 건 사그라든 뒤(settle) — 아직 켜지지 않았으면 바로
+    if (live[z] === 0) settle(z)
   }
 }
 

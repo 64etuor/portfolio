@@ -1,4 +1,4 @@
-// gantt-cpm.html DATA 이식 — 커리어 타임라인(CPM) 정본.
+// gantt-cpm.html DATA 이식 — 프로젝트 타임라인(CPM) 정본.
 // gantt = career-timeline CANON: 회사 lane/프로젝트 막대 수치·라벨·카피는 원본 그대로 유지.
 
 export const COLORS = {

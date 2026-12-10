@@ -8,8 +8,8 @@ import { ProjectDrawer } from '@/components/projects/ProjectDrawer'
 import { GanttView } from './view'
 
 /* ════════════════════════════════════════════════════════════════
-   SCENE · 커리어 타임라인 — 벽에 걸린 인쇄물 한 장.
-   회사 줄 아래 프로젝트 막대 · 연도 눈금 · 오늘 선 · 마일스톤. gantt = career CANON(data.ts).
+   SCENE · 프로젝트 타임라인 — 벽에 걸린 인쇄물 한 장.
+   회사 칸 · 프로젝트 이름 · 연도 축 위 막대 · 오늘 선. gantt = career CANON(data.ts).
    막대를 누르면 조용한 상세 카드 하나(역할 · 기간 · 지표 1–2 · 문서/장면 링크).
    ════════════════════════════════════════════════════════════════ */
 

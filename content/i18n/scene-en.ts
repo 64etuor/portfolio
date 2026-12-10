@@ -23,7 +23,7 @@ export const EN_SCENE_META: Partial<Record<SceneKey, EnglishSceneMeta>> = {
   'x-weld-doe': { title: 'Ultrasonic Welding DOE', domain: 'Manufacturing · Welding' },
   'x-lob-balance': { title: 'LOB Line Balancing', domain: 'Manufacturing · Line' },
   'scada-hmi': { title: 'SCM · Inventory Optimisation', domain: 'Logistics · SCM' },
-  'gantt-cpm': { title: 'Career Timeline — Experience + Projects', domain: 'Career Overview' },
+  'gantt-cpm': { title: 'Project Timeline — Projects by Company', domain: 'Career Overview' },
   'x-mes-line': { title: 'New Line MES, Built In-house', domain: 'Manufacturing · MES' },
   'x-sn-trace': { title: 'Process Traceability · S/N Tracking', domain: 'Quality · Traceability' },
   'x-excel-to-db': { title: 'Excel → Database', domain: 'Data · Database' },

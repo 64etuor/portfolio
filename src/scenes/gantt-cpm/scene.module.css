@@ -1,6 +1,6 @@
-/* 커리어 타임라인 — 벽에 걸린 인쇄물. 작업실 토큰(--desk-*)만 쓴다: 낮 = 따뜻한 종이, 밤 = 같은 종이에 스탠드 불빛.
-   회사 색(data.ts COLORS)은 잉크로 다시 조색한다: 낮엔 먹을 섞어 깊고 차분하게, 밤엔 종이빛을 섞어 눅인다.
-   --ink = 회사 잉크(회사 막대 · 괘선) / --tint = 같은 잉크의 옅은 망점(프로젝트 막대). */
+/* 프로젝트 타임라인 — 벽에 걸린 인쇄물 한 장. 작업실 토큰(--desk-*)만 쓴다: 낮 = 따뜻한 종이, 밤 = 같은 종이에 스탠드 불빛.
+   주인공은 프로젝트 막대 · 이름이고, 회사는 왼쪽 칸 이름과 재직 기간의 옅은 띠로 맥락만 준다.
+   회사 색(data.ts COLORS)은 잉크로 다시 조색한다: 낮엔 먹을 섞어 깊고 차분하게, 밤엔 종이빛을 섞어 눅인다. */
 
 .host {
   --serif: 'Playfair Display', 'Pretendard Variable', serif;
@@ -8,32 +8,30 @@
   --sans: 'Pretendard Variable', sans-serif;
   --today: #b4532f;
   --ink-base: #2b2520;
-  --ink-mix: 74%;
-  --tint-mix: 40%;
+  --ink-mix: 70%;
 }
 html[data-theme='dark'] .host {
   --today: #f0b36a;
   --ink-base: #efe8dc;
-  --ink-mix: 72%;
-  --tint-mix: 46%;
+  --ink-mix: 66%;
 }
 
+.group,
 .row,
 .card {
   --ink: color-mix(in oklab, var(--c) var(--ink-mix), var(--ink-base));
-  --tint: color-mix(in oklab, var(--ink) var(--tint-mix), var(--desk-paper));
   --ink-text: color-mix(in oklab, var(--ink) 78%, var(--ink-base));
 }
 
 .root {
   position: relative;
   min-height: 100%;
-  padding: clamp(20px, 3vw, 40px) clamp(18px, 4vw, 56px) clamp(14px, 2.2vw, 28px);
-  background: var(--desk-light), var(--desk-paper);
+  padding: clamp(20px, 2.6vw, 34px) clamp(18px, 3.6vw, 52px) clamp(14px, 2vw, 24px);
+  background: var(--desk-paper);
   color: var(--desk-ink);
   font-family: var(--sans);
   word-break: keep-all;
-  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
 }
 .root * {
   box-sizing: border-box;
@@ -43,74 +41,52 @@ html[data-embed='tv'] .root {
   padding-top: 26px;
 }
 
-/* ── 머리글: 키커 · 제목 · 부제 | 숫자 넷, 아래로 굵은 괘선 + 가는 괘선 ── */
+/* ── 머리글: 키커 · 제목 | 부제 · 숫자 한 줄. 아래로 가는 괘선 하나 ── */
 .head {
-  position: relative;
-  display: grid;
-  grid-template-columns: 1fr auto;
-  align-items: end;
-  column-gap: 32px;
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 12px 32px;
   padding-bottom: 14px;
-  border-bottom: 2.5px solid var(--desk-ink);
-}
-.head::after {
-  content: '';
-  position: absolute;
-  left: 0;
-  right: 0;
-  bottom: -6px;
   border-bottom: 1px solid var(--desk-ink);
 }
 .kicker {
   margin-bottom: 8px;
   font: 500 10.5px/1 var(--mono);
-  letter-spacing: 0.34em;
+  letter-spacing: 0.22em;
   text-transform: uppercase;
   color: var(--desk-muted);
 }
 .title {
-  font: 600 clamp(28px, 3.2vw, 42px) / 1.04 var(--serif);
-  letter-spacing: -0.012em;
+  font: 600 clamp(26px, 2.7vw, 34px) / 1.05 var(--serif);
+  letter-spacing: -0.01em;
   color: var(--desk-ink);
+}
+:lang(ko) .title {
+  font-family: var(--sans);
+  font-weight: 700;
+  letter-spacing: -0.025em;
+}
+.headAside {
+  text-align: right;
 }
 .sub {
-  margin-top: 7px;
-  font: italic 400 clamp(13px, 1.15vw, 15.5px) / 1.3 var(--serif);
+  font-size: 13px;
+  font-weight: 450;
+  line-height: 1.4;
   color: var(--desk-ink-2);
 }
-:lang(ko) .sub {
-  font-style: normal;
-  font-family: var(--sans);
-  font-weight: 450;
-}
-.stats {
-  display: flex;
-  gap: clamp(16px, 2.2vw, 30px);
-}
-.stats div {
-  display: flex;
-  flex-direction: column-reverse;
-  align-items: flex-start;
-  padding-left: 11px;
-  border-left: 1px solid var(--desk-line);
-}
-.stats dd {
-  font: 600 clamp(24px, 2.5vw, 32px) / 1 var(--serif);
-  font-variant-numeric: lining-nums tabular-nums;
-  color: var(--desk-ink);
-}
-.stats dt {
-  margin-top: 5px;
-  font: 500 9.5px/1 var(--mono);
-  letter-spacing: 0.14em;
-  text-transform: uppercase;
+.count {
+  margin-top: 4px;
+  font: 500 10.5px/1.4 var(--mono);
+  letter-spacing: 0.04em;
   color: var(--desk-muted);
 }
 
 /* ── 차트 ── */
 .plot {
   position: relative;
-  margin-top: 20px;
+  margin-top: 16px;
 }
 .chart {
   display: block;
@@ -119,184 +95,130 @@ html[data-embed='tv'] .root {
 }
 
 .future {
-  fill: color-mix(in oklab, var(--desk-ink) 3.5%, transparent);
+  fill: color-mix(in oklab, var(--desk-ink) 3%, transparent);
 }
 .yearLine {
   stroke: var(--desk-line);
   stroke-width: 1;
-}
-.laneRule {
-  stroke: var(--desk-line);
-  stroke-width: 1;
-  stroke-dasharray: 1 3;
+  shape-rendering: crispEdges;
 }
 .axis {
-  stroke: var(--desk-ink);
+  stroke: color-mix(in oklab, var(--desk-ink) 55%, transparent);
   stroke-width: 1;
-}
-.tick {
-  stroke: var(--desk-muted);
-  stroke-width: 1;
+  shape-rendering: crispEdges;
 }
 .year {
-  font: 600 10.5px var(--mono);
-  letter-spacing: 0.04em;
-  fill: var(--desk-ink-2);
+  font: 500 10.5px var(--mono);
+  letter-spacing: 0.02em;
+  fill: var(--desk-muted);
 }
 
-/* 줄 — 누르는 곳. 머무르면 띠가 깔리고, 다른 줄은 한 톤 물러난다. */
+/* 회사 맥락: 재직 기간의 옅은 띠 + 시작 가장자리 한 줄 */
+.band {
+  fill: color-mix(in oklab, var(--ink) 6%, transparent);
+}
+.bandEdge {
+  stroke: color-mix(in oklab, var(--ink) 30%, transparent);
+  stroke-width: 1;
+  shape-rendering: crispEdges;
+}
+.coInk {
+  fill: var(--ink);
+}
+.coName {
+  font-size: 13px;
+  font-weight: 650;
+  letter-spacing: -0.005em;
+  fill: var(--desk-ink);
+}
+.coRole {
+  font-size: 11px;
+  font-weight: 450;
+  fill: var(--desk-ink-2);
+}
+.coMeta {
+  font: 400 10px var(--mono);
+  letter-spacing: 0.01em;
+  fill: var(--desk-muted);
+}
+
+/* 줄 — 누르는 곳. 머무르면 띠가 깔리고, 다른 줄의 막대는 한 톤 물러난다. */
 .row {
   cursor: pointer;
   outline: none;
 }
-.hit,
-.headHit {
+.hit {
   fill: transparent;
   transition: fill 0.16s ease;
 }
-.row:hover .hit,
-.row:hover .headHit {
-  fill: color-mix(in oklab, var(--ink) 7%, transparent);
+.row:hover .hit {
+  fill: color-mix(in oklab, var(--ink) 8%, transparent);
 }
 .row.sel .hit {
-  fill: color-mix(in oklab, var(--ink) 12%, transparent);
-}
-.row:hover .headHit,
-.row.sel .headHit {
-  fill: color-mix(in oklab, var(--ink) 5%, transparent);
+  fill: color-mix(in oklab, var(--ink) 13%, transparent);
 }
 .row:focus-visible .hit {
   stroke: var(--desk-accent-cool);
   stroke-width: 1.5;
 }
 .ink,
-.note {
+.name {
   transition: opacity 0.18s ease;
 }
-.chart:has(.row:is(:hover, :focus-visible)) .row:not(:hover, :focus-visible) :is(.ink, .note) {
-  opacity: 0.32;
-}
-.chart .lane:has(.row:is(:hover, :focus-visible)) .row:not(:hover, :focus-visible) :is(.ink, .note) {
-  opacity: 0.62;
-}
-.chart.hasSel .row:not(.sel, :hover) :is(.ink, .note) {
-  opacity: 0.32;
+.chart:has(.row:is(:hover, :focus-visible)) .row:not(:hover, :focus-visible) .ink,
+.chart.hasSel .row:not(.sel, :hover) .ink {
+  opacity: 0.35;
 }
 
-/* 왼쪽 칸 — 회사 · 직함 · 기간 */
-.laneInk {
-  fill: var(--ink);
-}
-.coName {
-  font: 650 13.5px var(--serif);
-  fill: var(--desk-ink);
-}
-:lang(ko) .coName {
-  font-family: var(--sans);
-  font-size: 13px;
-}
-.roleT {
-  font-size: 10.5px;
-  font-weight: 450;
-  fill: var(--desk-ink-2);
-}
-.metaT {
-  font: 500 9.5px var(--mono);
-  letter-spacing: 0.02em;
-  fill: var(--desk-muted);
-}
-
-/* 막대 — 회사는 잉크 한 겹, 프로젝트는 같은 잉크의 망점 + 가는 테, 학습은 빈 테, 아직 오지 않은 구간은 빗금. */
-.bar {
-  fill: var(--tint);
-  stroke: var(--ink);
-  stroke-width: 0.9;
-  transform-box: fill-box;
-  transform-origin: left center;
-  animation: grow 0.7s cubic-bezier(0.2, 0.8, 0.2, 1) both;
-  animation-delay: calc(var(--i) * 20ms);
-}
-.company .bar {
-  fill: var(--ink);
-  stroke: color-mix(in oklab, var(--ink) 80%, var(--ink-base));
-}
-.study .bar {
-  fill: var(--desk-paper);
-  stroke-dasharray: 2 1.6;
-}
-.ahead {
-  fill: var(--tint);
-}
-.company .ahead {
-  fill: color-mix(in oklab, var(--ink) 70%, var(--desk-paper));
-}
-.aheadHatch {
-  stroke: color-mix(in oklab, var(--ink) 60%, transparent);
-  stroke-width: 0.8;
-  stroke-dasharray: 3 2;
-}
-.hatchLine {
-  stroke: var(--desk-paper);
-  stroke-width: 1.7;
-}
-.mile {
-  fill: var(--desk-paper);
-  stroke: var(--desk-ink);
-  stroke-width: 1.2;
-}
-.star {
-  fill: var(--today);
-  stroke: var(--desk-paper);
-  stroke-width: 1;
-  stroke-linejoin: round;
-}
-
-/* 막대 옆 글 — 종이색 테두리를 둘러 눈금선이 글자를 끊지 않게 */
-.note {
-  paint-order: stroke;
-  stroke: var(--desk-paper);
-  stroke-width: 3px;
-  stroke-linejoin: round;
-}
 .name {
-  font-size: 11px;
+  font-size: 12.5px;
   font-weight: 500;
   fill: var(--desk-ink);
 }
-.metricK {
-  font-size: 10px;
+.side {
+  font-size: 11px;
   font-weight: 400;
   fill: var(--desk-muted);
 }
-.metricV {
-  font-size: 10px;
-  font-weight: 700;
-  font-variant-numeric: tabular-nums;
+.personal {
+  font-size: 11px;
+  font-weight: 500;
   fill: var(--ink-text);
-}
-.awardT {
-  font: 600 9.5px var(--mono);
-  letter-spacing: 0.02em;
-  fill: var(--today);
 }
 .study .name {
   font-weight: 400;
   fill: var(--desk-ink-2);
 }
-.company .note .metaT {
-  fill: var(--desk-ink-2);
+
+/* 막대 — 프로젝트는 회사 잉크 한 겹, 학습은 빈 점선 테, 아직 오지 않은 구간은 같은 잉크를 옅게. */
+.bar {
+  fill: var(--ink);
+  transform-box: fill-box;
+  transform-origin: left center;
+  animation: grow 0.7s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+  animation-delay: calc(var(--i) * 18ms);
+}
+.study .bar {
+  fill: none;
+  stroke: var(--ink);
+  stroke-width: 1;
+  stroke-dasharray: 2.5 2;
+}
+.ahead {
+  fill: color-mix(in oklab, var(--ink) 28%, transparent);
+}
+.star {
+  fill: var(--today);
 }
 
 .today line {
   stroke: var(--today);
   stroke-width: 1;
-}
-.today circle {
-  fill: var(--today);
+  shape-rendering: crispEdges;
 }
 .today text {
-  font: 700 8.5px var(--mono);
-  letter-spacing: 0.16em;
+  font: 600 10px var(--mono);
+  letter-spacing: 0.06em;
   fill: var(--today);
 }
 
@@ -324,8 +246,8 @@ html[data-embed='tv'] .root {
   flex: none;
   position: relative;
   z-index: 5;
-  width: 368px;
-  padding: 14px 18px 14px;
+  width: 360px;
+  padding: 14px 18px;
   border: 1px solid var(--desk-line);
   border-top: 3px solid var(--ink);
   border-radius: 2px;
@@ -362,7 +284,7 @@ html[data-embed='tv'] .root {
   content: '';
   width: 7px;
   height: 7px;
-  border-radius: 1px;
+  border-radius: 50%;
   background: var(--ink);
 }
 .close {
@@ -473,17 +395,14 @@ html[data-embed='tv'] .root {
   }
 }
 
-/* 좁은 화면: 머리글은 쌓고, 차트는 가로로 민다 */
+/* 좁은 화면: 머리글은 쌓는다(차트는 폭에 맞춰 다시 그린다 — 축소 · 가로 스크롤 없음) */
 @media (max-width: 760px) {
   .head {
-    grid-template-columns: 1fr;
+    flex-direction: column;
+    align-items: flex-start;
   }
-  .stats {
-    margin-top: 14px;
-  }
-  .plot {
-    overflow-x: auto;
-    overscroll-behavior-x: contain;
+  .headAside {
+    text-align: left;
   }
 }
 
@@ -493,9 +412,8 @@ html[data-embed='tv'] .root {
     animation: none;
   }
   .hit,
-  .headHit,
   .ink,
-  .note {
+  .name {
     transition: none;
   }
 }

@@ -89,7 +89,7 @@ test('project screenshots stay in English mode with English captions', async ({ 
   expect(alts.join(' ')).not.toMatch(HANGUL)
 })
 
-test('switching language live updates projects and the career gantt without reload', async ({ page }) => {
+test('switching language live updates projects and the project timeline without reload', async ({ page }) => {
   await page.addInitScript(() => {
     if (sessionStorage.getItem('i18n-live')) return
     // Start from no preference so the wait below observes the provider's own write
@@ -105,11 +105,11 @@ test('switching language live updates projects and the career gantt without relo
   expect(await page.locator('main').innerText()).not.toMatch(HANGUL)
 
   await page.goto('/s/gantt-cpm', { waitUntil: 'domcontentloaded' })
-  await expect(page.getByRole('heading', { name: 'Career Timeline', exact: true })).toBeVisible()
-  await expect(page).toHaveTitle('Career Timeline — Experience + Projects · Scene')
+  await expect(page.getByRole('heading', { name: 'Project Timeline', exact: true })).toBeVisible()
+  await expect(page).toHaveTitle('Project Timeline — Projects by Company · Scene')
   await expect.poll(async () => (await page.locator('#main svg').first().textContent()) ?? '').toContain('SolarEdge')
   await page.getByRole('button', { name: /^KO/ }).click()
-  await expect(page.getByRole('heading', { name: '커리어 타임라인', exact: true })).toBeVisible()
+  await expect(page.getByRole('heading', { name: '프로젝트 타임라인', exact: true })).toBeVisible()
   await expect.poll(async () => (await page.locator('#main svg').first().textContent()) ?? '').toContain('솔라엣지')
 })
 

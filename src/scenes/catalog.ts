@@ -64,7 +64,7 @@ export const SCENE_CATALOG = [
   { key: 'x-weld-doe', file: f('x-weld-doe'), slug: 'weld-doe', title: '초음파 용착 DOE', bg: '#060508', id: '18', domain: '제조·용착', registry: true, gallery: true },
   { key: 'x-lob-balance', file: f('x-lob-balance'), slug: 'line-balance', title: 'LOB 라인 밸런싱', bg: '#050607', id: '10', domain: '제조·라인', registry: true, gallery: true },
   { key: 'scada-hmi', file: f('scada-hmi'), slug: 'scada-hmi', title: 'SCM · 재고 최적화', bg: '#0e1217', id: '15', domain: '물류·SCM', registry: true, gallery: true },
-  { key: 'gantt-cpm', file: f('gantt-cpm'), slug: 'gantt-cpm', title: '커리어 타임라인 — 경력 + 프로젝트', bg: '#0c0f14', id: '17', domain: '경력 종합', registry: true, gallery: true },
+  { key: 'gantt-cpm', file: f('gantt-cpm'), slug: 'gantt-cpm', title: '프로젝트 타임라인 — 회사별 프로젝트', bg: '#0c0f14', id: '17', domain: '경력 종합', registry: true, gallery: true },
   { key: 'x-mes-line', file: f('x-mes-line'), slug: 'mes-line', title: '신제품 라인 MES 자체 개발', bg: '#04070a', id: '01', domain: '제조·MES', registry: true, gallery: true },
   { key: 'x-sn-trace', file: f('x-sn-trace'), slug: 'sn-trace', title: '공정 추적성 · S/N 관리', bg: '#05060a', id: '04', domain: '품질·추적성', registry: true, gallery: true },
   { key: 'x-excel-to-db', file: f('x-excel-to-db'), slug: 'excel-to-db', title: '엑셀 → DB 전환', bg: '#06070a', id: '08', domain: '데이터·DB', registry: true, gallery: true },

@@ -139,7 +139,18 @@ export function buildKnobs(spacing = 4.6): Knobs {
   well.raycast = () => {}
   root.add(well)
 
-  type K = { id: KnobId; move: THREE.Group; body: THREE.Mesh; mat: THREE.MeshPhysicalMaterial; face?: THREE.MeshBasicMaterial; angle: number; goal: number; push: number; pushGoal: number; latch: number }
+  type K = {
+    id: KnobId
+    move: THREE.Group
+    body: THREE.Mesh
+    mat: THREE.MeshPhysicalMaterial
+    face?: THREE.MeshBasicMaterial
+    angle: number
+    goal: number
+    push: number
+    pushGoal: number
+    latch: number
+  }
   const symbols: THREE.Texture[] = []
   const keys: K[] = (['rewind', 'play'] as const).map((id, i) => {
     const move = new THREE.Group()

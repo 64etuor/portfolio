@@ -28,5 +28,4 @@ export const PREVIEW_VERSION = 9
 
 export const previewFile = (zone: ZoneId, theme: ThemeId, locale: PreviewLocale, q: PreviewQuality) => `${zone}.${theme}.${locale}.${q}.webp`
 
-export const previewUrl = (zone: ZoneId, theme: ThemeId, locale: PreviewLocale, q: PreviewQuality) =>
-  `/previews/${previewFile(zone, theme, locale, q)}?v=${PREVIEW_VERSION}`
+export const previewUrl = (zone: ZoneId, theme: ThemeId, locale: PreviewLocale, q: PreviewQuality) => `/previews/${previewFile(zone, theme, locale, q)}?v=${PREVIEW_VERSION}`

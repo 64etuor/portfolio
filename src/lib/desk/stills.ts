@@ -7,7 +7,15 @@ export type StillLocale = 'ko' | 'en'
 export const STILL_SIZE = { w: 960, h: 600 }
 
 /** 찍기 전에 기다릴 시간(ms) — 장면마다 첫 연출이 앉는 때가 다르다 */
-export const STILL_SETTLE_MS: Record<string, number> = { default: 4200, '33-ax-era': 6800, '32-the-connector': 7400, '38-ending-catchphrase': 7000, 'x-excel-to-db': 10000, 'x-kip-evidence': 8500, 'ide-coding': 9000 }
+export const STILL_SETTLE_MS: Record<string, number> = {
+  default: 4200,
+  '33-ax-era': 6800,
+  '32-the-connector': 7400,
+  '38-ending-catchphrase': 7000,
+  'x-excel-to-db': 10000,
+  'x-kip-evidence': 8500,
+  'ide-coding': 9000,
+}
 
 /** 다시 찍으면 올린다(브라우저 캐시 무효화) */
 export const STILL_VERSION = 2

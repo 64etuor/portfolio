@@ -76,7 +76,6 @@ export function OnePager({ data }: { data: ResumeData }) {
         </header>
 
         <aside className={s.side}>
-
           <section className={s.block}>
             <h2 className={s.sideHead}>{t.about}</h2>
             <p className={s.about}>{en ? (b.aboutEn ?? b.about) : b.about}</p>
@@ -148,7 +147,6 @@ export function OnePager({ data }: { data: ResumeData }) {
         </aside>
 
         <div className={s.body}>
-
           <section className={s.section}>
             <h2 className={s.head}>{t.experience}</h2>
             {work.map((w) => (

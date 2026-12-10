@@ -455,15 +455,14 @@ export function drawCityView(seed = 5) {
   const FD = farDots.getContext('2d')!
   F.fillStyle = '#fff'
   FD.fillStyle = '#fff'
-  for (let x = -170; x < 170; ) {
+  for (let x = -170; x < 170;) {
     const w = between(4, 14)
     const tall = r() < 0.12
     const top = tall ? between(-8, 14) : between(-34, -14)
     F.fillRect(X(x), Y(top), w * S + 1, H)
     if (r() < 0.35) F.fillRect(X(x + w * between(0.2, 0.6)), Y(top + between(2, 7)), Math.max(1, S * 0.35), between(2, 7) * S)
     // 먼 창 불빛 — 점
-    for (let yy = top - 2; yy > -60; yy -= 1.6)
-      for (let xx = x + 0.8; xx < x + w - 0.6; xx += 1.3) if (r() < 0.22) FD.fillRect(X(xx), Y(yy), S * 0.45, S * 0.55)
+    for (let yy = top - 2; yy > -60; yy -= 1.6) for (let xx = x + 0.8; xx < x + w - 0.6; xx += 1.3) if (r() < 0.22) FD.fillRect(X(xx), Y(yy), S * 0.45, S * 0.55)
     x += w + (r() < 0.25 ? between(1, 4) : 0)
   }
 
@@ -475,7 +474,7 @@ export function drawCityView(seed = 5) {
   const glass = canvas(W, H)
   const G = glass.getContext('2d')!
   M.fillStyle = '#fff'
-  for (let x = -175; x < 175; ) {
+  for (let x = -175; x < 175;) {
     const w = between(18, 42)
     const top = between(-52, -26)
     const x0 = X(x)

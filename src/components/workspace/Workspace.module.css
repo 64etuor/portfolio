@@ -12,7 +12,9 @@
   overflow: hidden;
   background: var(--ws-veil);
   color: var(--ws-ink);
-  transition: background-color 0.8s ease, color 0.8s ease;
+  transition:
+    background-color 0.8s ease,
+    color 0.8s ease;
 }
 .root[data-theme='dark'] {
   --ws-paper: color-mix(in oklab, var(--ws-veil) 70%, #2a2a2e);
@@ -52,7 +54,10 @@
   top: clamp(32px, 6vh, 64px);
   max-width: min(30vw, 440px);
   pointer-events: none !important;
-  transition: opacity 0.5s ease, transform 0.6s cubic-bezier(0.2, 0.8, 0.2, 1), color 1s ease 0.1s;
+  transition:
+    opacity 0.5s ease,
+    transform 0.6s cubic-bezier(0.2, 0.8, 0.2, 1),
+    color 1s ease 0.1s;
 }
 .eyebrow {
   display: flex;
@@ -72,12 +77,16 @@
 }
 .itsMe {
   margin: 0;
-  font: italic 500 clamp(22px, 2.2vw, 32px) / 1.1 'Playfair Display', var(--font-serif, serif);
+  font:
+    italic 500 clamp(22px, 2.2vw, 32px) / 1.1 'Playfair Display',
+    var(--font-serif, serif);
   color: var(--ws-accent);
 }
 .name {
   margin: 6px 0 0;
-  font: 600 clamp(40px, 4.6vw, 76px) / 0.96 'Playfair Display', var(--font-serif, serif);
+  font:
+    600 clamp(40px, 4.6vw, 76px) / 0.96 'Playfair Display',
+    var(--font-serif, serif);
   letter-spacing: -0.012em;
 }
 .tagline {
@@ -91,7 +100,9 @@
   position: absolute;
   left: clamp(28px, 4.4vw, 72px);
   top: calc(clamp(32px, 6vh, 64px) + clamp(250px, 23vw, 330px));
-  transition: opacity 0.5s ease, transform 0.6s cubic-bezier(0.2, 0.8, 0.2, 1);
+  transition:
+    opacity 0.5s ease,
+    transform 0.6s cubic-bezier(0.2, 0.8, 0.2, 1);
 }
 .menu ol {
   list-style: none;
@@ -112,7 +123,9 @@
   color: inherit;
   text-decoration: none;
   min-width: 260px;
-  transition: padding 0.35s cubic-bezier(0.2, 0.8, 0.2, 1), color 0.3s ease;
+  transition:
+    padding 0.35s cubic-bezier(0.2, 0.8, 0.2, 1),
+    color 0.3s ease;
 }
 .menuIndex {
   grid-row: 1 / span 2;
@@ -122,7 +135,9 @@
   align-self: center;
 }
 .menuLabel {
-  font: 500 clamp(19px, 1.5vw, 23px) / 1.15 'Playfair Display', var(--font-serif, serif);
+  font:
+    500 clamp(19px, 1.5vw, 23px) / 1.15 'Playfair Display',
+    var(--font-serif, serif);
 }
 .menuWhere {
   font: 400 11px/1.4 var(--font-mono);
@@ -163,7 +178,11 @@
   font: 500 12px/1 var(--font-mono);
   letter-spacing: 0.06em;
   cursor: pointer;
-  transition: background-color 0.25s ease, border-color 0.25s ease, color 0.25s ease, transform 0.2s ease;
+  transition:
+    background-color 0.25s ease,
+    border-color 0.25s ease,
+    color 0.25s ease,
+    transform 0.2s ease;
 }
 .utilBtn:hover,
 .barBtn:hover {
@@ -193,7 +212,9 @@
   opacity: 0;
   transform: translateY(-12px);
   pointer-events: none !important;
-  transition: opacity 0.35s ease, transform 0.5s cubic-bezier(0.2, 0.8, 0.2, 1);
+  transition:
+    opacity 0.35s ease,
+    transform 0.5s cubic-bezier(0.2, 0.8, 0.2, 1);
 }
 .root[data-zone]:not([data-zone='']) .bar {
   opacity: 1;
@@ -206,7 +227,9 @@
   align-items: baseline;
   gap: 12px;
   margin: 0;
-  font: 500 20px/1 'Playfair Display', var(--font-serif, serif);
+  font:
+    500 20px/1 'Playfair Display',
+    var(--font-serif, serif);
   white-space: nowrap;
   overflow: hidden;
 }
@@ -299,7 +322,10 @@
   background: color-mix(in oklab, var(--ws-veil) 72%, transparent);
   backdrop-filter: blur(6px);
   pointer-events: none !important;
-  transition: opacity 0.4s ease, color 1.8s ease 0.3s, background-color 1s ease 0.1s;
+  transition:
+    opacity 0.4s ease,
+    color 1.8s ease 0.3s,
+    background-color 1s ease 0.1s;
 }
 
 /* 다가가 있는 동안: 이름 · 메뉴는 물러난다 */

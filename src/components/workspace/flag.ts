@@ -38,7 +38,6 @@ const SEG_Y = 18
 const FURL_S = 0.48
 const UNFURL_S = 0.8
 
-
 function star(g: CanvasRenderingContext2D, cx: number, cy: number, r: number) {
   g.beginPath()
   for (let i = 0; i < 10; i++) {
@@ -133,7 +132,6 @@ function drawKR(W: number) {
   return c
 }
 
-
 // ── 천의 결 ─────────────────────────────────────────────────
 
 /** 인쇄된 기 그림 위에 천의 흔적을 얹는다 — 올의 얼룩 · 가장자리 시접과 박음질 · 깃대 쪽 흰 띠와 놋쇠 고리 */
@@ -143,7 +141,7 @@ function clothify(c: HTMLCanvasElement) {
   const H = c.height
   // 올: 가로 · 세로로 아주 옅은 실 자국(염색이 고르지 않은 결)
   let seed = 7
-  const rnd = () => ((seed = (seed * 16807) % 2147483647) / 2147483647)
+  const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647
   for (let i = 0; i < 900; i++) {
     const vertical = rnd() > 0.5
     g.fillStyle = rnd() > 0.5 ? 'rgba(0,0,0,0.05)' : 'rgba(255,255,255,0.06)'
@@ -334,7 +332,12 @@ export function buildFlagpole(initial: FlagId, anisotropy: number): Flagpole {
   // 천의 자리: 깃대 꼭대기 조금 아래, 깃대 둘레 바깥. 축 = (늘어지는 쪽, 깃대 쪽, 앞면)
   const flagFrame = new THREE.Group()
   flagFrame.matrixAutoUpdate = false
-  flagFrame.matrix.makeBasis(fly, dir, face).setPosition(pole.position.clone().addScaledVector(dir, POLE_L - 1.4).addScaledVector(fly, 0.8))
+  flagFrame.matrix.makeBasis(fly, dir, face).setPosition(
+    pole.position
+      .clone()
+      .addScaledVector(dir, POLE_L - 1.4)
+      .addScaledVector(fly, 0.8),
+  )
   flagFrame.add(flag)
   root.add(flagFrame)
   pick.push(flag)
@@ -397,7 +400,10 @@ export function buildFlagpole(initial: FlagId, anisotropy: number): Flagpole {
   const tagLocal = new THREE.Vector3()
   root.updateMatrix()
   pole.updateMatrix()
-  tagLocal.copy(pole.position).addScaledVector(dir, POLE_L + 4).add(new THREE.Vector3(0, 10, 0))
+  tagLocal
+    .copy(pole.position)
+    .addScaledVector(dir, POLE_L + 4)
+    .add(new THREE.Vector3(0, 10, 0))
 
   return {
     root,

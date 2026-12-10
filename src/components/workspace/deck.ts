@@ -317,8 +317,7 @@ export function createDeck(renderer: THREE.WebGLRenderer, camera: THREE.Perspect
   function ghost(canvas: HTMLCanvasElement | null, tex: THREE.CanvasTexture | null, dur: number) {
     if (!nav || !canvas || !tex || !canvas.width || dur <= 0 || reduced) return
     const src = nav.tilt.children.find((o) => (o as THREE.Mesh).isMesh && ((o as THREE.Mesh).material as THREE.MeshBasicMaterial).map === tex) as
-      | THREE.Mesh<THREE.PlaneGeometry, THREE.MeshBasicMaterial>
-      | undefined
+      THREE.Mesh<THREE.PlaneGeometry, THREE.MeshBasicMaterial> | undefined
     if (!src) return
     const snap = document.createElement('canvas')
     snap.width = canvas.width
@@ -483,7 +482,7 @@ export function createDeck(renderer: THREE.WebGLRenderer, camera: THREE.Perspect
     }
     p.root.scale.setScalar(s)
     p.root.userData.home = new THREE.Vector3(x, y, -DIST)
-    p.root.userData.awayPx = new THREE.Vector2(((p.away.x * rect.h) * DIST) / f, ((-p.away.y * rect.h) * DIST) / f)
+    p.root.userData.awayPx = new THREE.Vector2((p.away.x * rect.h * DIST) / f, (-p.away.y * rect.h * DIST) / f)
     p.base.copy(qTmp)
     p.tilt.quaternion.copy(qTmp)
   }

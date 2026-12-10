@@ -179,10 +179,7 @@ function previewPlane(w: number, h: number, mat: THREE.MeshStandardMaterial | TH
 
 /** 접지 그늘(바닥면에 눕힌 알파 얼룩). */
 function blob(blobTex: THREE.Texture, w: number, d: number, opacity = 0.55) {
-  const m = new THREE.Mesh(
-    new THREE.PlaneGeometry(w, d),
-    new THREE.MeshBasicMaterial({ map: blobTex, transparent: true, opacity, depthWrite: false, color: 0x000000 }),
-  )
+  const m = new THREE.Mesh(new THREE.PlaneGeometry(w, d), new THREE.MeshBasicMaterial({ map: blobTex, transparent: true, opacity, depthWrite: false, color: 0x000000 }))
   m.rotation.x = -Math.PI / 2
   m.renderOrder = 1
   return m
@@ -200,12 +197,7 @@ export function buildRoom(): Room {
   // 사진이 오면 그 자리에 바꿔 끼운다(room.ready 가 끝나면 엔진이 한 번 다시 그린다).
   const loader = new THREE.TextureLoader()
   const pending: Promise<void>[] = []
-  const photo = (
-    url: string,
-    srgb: boolean,
-    set: (t: THREE.Texture) => void,
-    opts: { repeat?: [number, number]; rotation?: number } = {},
-  ) => {
+  const photo = (url: string, srgb: boolean, set: (t: THREE.Texture) => void, opts: { repeat?: [number, number]; rotation?: number } = {}) => {
     pending.push(
       loader
         .loadAsync(url)
@@ -255,25 +247,40 @@ export function buildRoom(): Room {
   }
   const wallMat = std('#ece6da', 0.92, 0, { map: wallMap, roughnessMap: wallRough, bumpMap: wallRough, bumpScale: 0.25 })
   // 실사: 칠한 미장벽의 요철(노멀) — 창으로 드는 햇빛이 비스듬히 긁을 때 벽이 진짜 벽처럼 보인다
-  photo('/textures/plaster_nor.webp', false, (t) => {
-    wallMat.normalMap = t
-    wallMat.normalScale.set(0.45, 0.45)
-    wallMat.bumpMap = null
-    wallMat.needsUpdate = true
-  }, { repeat: [5, 2] })
+  photo(
+    '/textures/plaster_nor.webp',
+    false,
+    (t) => {
+      wallMat.normalMap = t
+      wallMat.normalScale.set(0.45, 0.45)
+      wallMat.bumpMap = null
+      wallMat.needsUpdate = true
+    },
+    { repeat: [5, 2] },
+  )
   const wall = mesh(wallGeo, wallMat, false, true)
   root.add(wall)
   const floorMap = keep(tex(drawPlanks(1024, 1024), true, [3, 3]))
   const floorMat = std('#ffffff', 0.55, 0, { map: floorMap, clearcoat: 0.25, clearcoatRoughness: 0.4 })
-  photo('/textures/floor_diff.webp', true, (t) => {
-    floorMat.map = t
-    floorMat.needsUpdate = true
-  }, { repeat: [4.5, 3] })
-  photo('/textures/floor_rough.webp', false, (t) => {
-    floorMat.roughnessMap = t
-    floorMat.roughness = 1
-    floorMat.needsUpdate = true
-  }, { repeat: [4.5, 3] })
+  photo(
+    '/textures/floor_diff.webp',
+    true,
+    (t) => {
+      floorMat.map = t
+      floorMat.needsUpdate = true
+    },
+    { repeat: [4.5, 3] },
+  )
+  photo(
+    '/textures/floor_rough.webp',
+    false,
+    (t) => {
+      floorMat.roughnessMap = t
+      floorMat.roughness = 1
+      floorMat.needsUpdate = true
+    },
+    { repeat: [4.5, 3] },
+  )
   const floor = mesh(new THREE.PlaneGeometry(900, 600), floorMat, false, true)
   floor.rotation.x = -Math.PI / 2
   floor.position.set(0, 0, 300)
@@ -290,15 +297,25 @@ export function buildRoom(): Room {
   const oak = keep(tex(drawWood(2048, 512, '#c79a6a', '#6e4626', 3), true))
   const deskMat = std('#ffffff', 0.48, 0, { map: oak, clearcoat: 0.35, clearcoatRoughness: 0.32 })
   // 실사 오크 무늬목 — 결이 상판의 긴 쪽으로 흐르게 돌린다
-  photo('/textures/oak_diff.webp', true, (t) => {
-    deskMat.map = t
-    deskMat.needsUpdate = true
-  }, { repeat: [1.4, 0.55], rotation: Math.PI / 2 })
-  photo('/textures/oak_rough.webp', false, (t) => {
-    deskMat.roughnessMap = t
-    deskMat.roughness = 0.9
-    deskMat.needsUpdate = true
-  }, { repeat: [1.4, 0.55], rotation: Math.PI / 2 })
+  photo(
+    '/textures/oak_diff.webp',
+    true,
+    (t) => {
+      deskMat.map = t
+      deskMat.needsUpdate = true
+    },
+    { repeat: [1.4, 0.55], rotation: Math.PI / 2 },
+  )
+  photo(
+    '/textures/oak_rough.webp',
+    false,
+    (t) => {
+      deskMat.roughnessMap = t
+      deskMat.roughness = 0.9
+      deskMat.needsUpdate = true
+    },
+    { repeat: [1.4, 0.55], rotation: Math.PI / 2 },
+  )
   const top = mesh(new RoundedBoxGeometry(196, 3.6, 72, 3, 0.8), deskMat)
   top.position.set(0, DESK_Y - 1.8, 38)
   root.add(top)
@@ -349,10 +366,7 @@ export function buildRoom(): Room {
   const BV = 0.9
   const faceShape = rounded(CW - BV * 2, CH - BV * 2, 1.8)
   faceShape.holes.push(rounded(HOLE_W, HOLE_H, 2.6, 0, scrY - faceY) as unknown as THREE.Path)
-  const body = mesh(
-    new THREE.ExtrudeGeometry(faceShape, { depth: FD - BV * 2, bevelEnabled: true, bevelThickness: BV, bevelSize: BV, bevelSegments: 4, curveSegments: 20 }),
-    beige,
-  )
+  const body = mesh(new THREE.ExtrudeGeometry(faceShape, { depth: FD - BV * 2, bevelEnabled: true, bevelThickness: BV, bevelSize: BV, bevelSegments: 4, curveSegments: 20 }), beige)
   body.position.set(0, faceY, front - FD + BV)
   computer.add(body)
   const rear = mesh(new RoundedBoxGeometry(CW - 1.1, CH - 1.3, CD - FD + 1, 6, 2.6), beige)
@@ -852,16 +866,18 @@ export function buildRoom(): Room {
   hingeAxis(wrist, 1.2)
   // 갓: 아래 · 앞을 향한 원뿔(열린 갓, 안쪽은 밝은 흰 칠)
   const head = new THREE.Group()
-  const shadePts = [
-    new THREE.Vector2(1.2, 4.5),
-    new THREE.Vector2(2.6, 3.6),
-    new THREE.Vector2(4.6, 1),
-    new THREE.Vector2(7.6, -3.8),
-    new THREE.Vector2(7.8, -4.2),
-  ]
+  const shadePts = [new THREE.Vector2(1.2, 4.5), new THREE.Vector2(2.6, 3.6), new THREE.Vector2(4.6, 1), new THREE.Vector2(7.6, -3.8), new THREE.Vector2(7.8, -4.2)]
   const shade = mesh(new THREE.LatheGeometry(shadePts, 48), std('#22262a', 0.4, 0.55, { side: THREE.DoubleSide }))
   head.add(shade)
-  const inner = mesh(new THREE.LatheGeometry(shadePts.map((p) => new THREE.Vector2(p.x - 0.3, p.y - 0.15)), 48), std('#f3efe6', 0.5, 0, { side: THREE.DoubleSide }), false, false)
+  const inner = mesh(
+    new THREE.LatheGeometry(
+      shadePts.map((p) => new THREE.Vector2(p.x - 0.3, p.y - 0.15)),
+      48,
+    ),
+    std('#f3efe6', 0.5, 0, { side: THREE.DoubleSide }),
+    false,
+    false,
+  )
   head.add(inner)
   const bulbMat = new THREE.MeshStandardMaterial({ color: '#fff6e5', emissive: '#ffd9a0', emissiveIntensity: 0.15, roughness: 0.3 })
   const bulb = new THREE.Mesh(new THREE.SphereGeometry(2.1, 20, 16), bulbMat)
@@ -897,7 +913,15 @@ export function buildRoom(): Room {
 
   // ── 머그 ─────────────────────────────────────────────────
   const mug = new THREE.Group()
-  const mugPts = [new THREE.Vector2(0, 0), new THREE.Vector2(3.6, 0), new THREE.Vector2(3.9, 0.4), new THREE.Vector2(4, 9), new THREE.Vector2(3.6, 9), new THREE.Vector2(3.5, 1), new THREE.Vector2(0, 1)]
+  const mugPts = [
+    new THREE.Vector2(0, 0),
+    new THREE.Vector2(3.6, 0),
+    new THREE.Vector2(3.9, 0.4),
+    new THREE.Vector2(4, 9),
+    new THREE.Vector2(3.6, 9),
+    new THREE.Vector2(3.5, 1),
+    new THREE.Vector2(0, 1),
+  ]
   const ceramic = std('#f1ece2', 0.28, 0, { clearcoat: 0.6, clearcoatRoughness: 0.15 })
   mug.add(mesh(new THREE.LatheGeometry(mugPts, 40), ceramic))
   const coffee = mesh(new THREE.CircleGeometry(3.5, 32), std('#2b1a10', 0.15, 0, { clearcoat: 1 }), false, false)
@@ -925,7 +949,7 @@ export function buildRoom(): Room {
   plant.add(soil)
   const leafMat = std('#4f7a45', 0.55, 0, { side: THREE.DoubleSide })
   let seed = 3
-  const pr = () => ((seed = (seed * 16807) % 2147483647) / 2147483647)
+  const pr = () => (seed = (seed * 16807) % 2147483647) / 2147483647
   for (let i = 0; i < 9; i++) {
     const hgt = 18 + ((i * 37) % 13)
     const s = new THREE.Shape()
@@ -953,7 +977,10 @@ export function buildRoom(): Room {
   const fh = GH + 2 * 6 + 2 * 2.2
   const frameShape = rounded(fw, fh, 0.6)
   frameShape.holes.push(rounded(fw - 4.4, fh - 4.4, 0.2) as unknown as THREE.Path)
-  const frame = mesh(new THREE.ExtrudeGeometry(frameShape, { depth: frameDepth, bevelEnabled: true, bevelThickness: 0.3, bevelSize: 0.3, bevelSegments: 2 }), std('#1b1b1d', 0.35, 0.6))
+  const frame = mesh(
+    new THREE.ExtrudeGeometry(frameShape, { depth: frameDepth, bevelEnabled: true, bevelThickness: 0.3, bevelSize: 0.3, bevelSegments: 2 }),
+    std('#1b1b1d', 0.35, 0.6),
+  )
   poster.add(frame)
   const mat = mesh(new THREE.PlaneGeometry(fw - 4.4, fh - 4.4), std('#f4f2ec', 0.9), false, true)
   mat.position.z = 0.6
@@ -1121,7 +1148,10 @@ export function buildRoom(): Room {
       y += h
     }
     const vase = mesh(
-      new THREE.LatheGeometry([new THREE.Vector2(0, 0), new THREE.Vector2(3.4, 0.2), new THREE.Vector2(4.2, 5), new THREE.Vector2(2.2, 11), new THREE.Vector2(1.6, 14), new THREE.Vector2(2, 15)], 28),
+      new THREE.LatheGeometry(
+        [new THREE.Vector2(0, 0), new THREE.Vector2(3.4, 0.2), new THREE.Vector2(4.2, 5), new THREE.Vector2(2.2, 11), new THREE.Vector2(1.6, 14), new THREE.Vector2(2, 15)],
+        28,
+      ),
       std('#d8d2c4', 0.35, 0, { clearcoat: 0.6 }),
     )
     vase.position.set(16, SHH, 0)
@@ -1442,7 +1472,13 @@ export function buildRoom(): Room {
     sky,
     setBlind,
     windowPick: winPick,
-    stack: { pick: stackPick, top: stackPick[4], canvas: stackCanvas, tex: stackTex, tagAt: new THREE.Vector3(30 + STACK_DX * Math.cos(-0.16), DESK_Y + 6, 50 - STACK_DX * Math.sin(-0.16)) },
+    stack: {
+      pick: stackPick,
+      top: stackPick[4],
+      canvas: stackCanvas,
+      tex: stackTex,
+      tagAt: new THREE.Vector3(30 + STACK_DX * Math.cos(-0.16), DESK_Y + 6, 50 - STACK_DX * Math.sin(-0.16)),
+    },
     shelf: { pick: shelfPick, book: blogBook, tagAt: new THREE.Vector3(150, SHH + 32, SHD / 2) },
     flag,
     steam,

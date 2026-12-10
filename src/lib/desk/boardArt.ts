@@ -17,109 +17,70 @@ export function rng(seed: number) {
 }
 
 export function canvas(w: number, h: number) {
-  const c = document.createElement("canvas");
-  c.width = w;
-  c.height = h;
-  return c;
+  const c = document.createElement('canvas')
+  c.width = w
+  c.height = h
+  return c
 }
 
-
 /** 종이 결 — 아주 옅은 얼룩 · 섬유 점 */
-export function grain(
-  ctx: CanvasRenderingContext2D,
-  w: number,
-  h: number,
-  seed: number,
-  k = 1,
-) {
-  const r = rng(seed);
+export function grain(ctx: CanvasRenderingContext2D, w: number, h: number, seed: number, k = 1) {
+  const r = rng(seed)
   for (let i = 0; i < (w * h) / 60; i++) {
-    ctx.fillStyle =
-      r() > 0.5
-        ? `rgba(90,70,40,${0.035 * k})`
-        : `rgba(255,255,255,${0.05 * k})`;
-    ctx.fillRect(r() * w, r() * h, 1 + r() * 2, 1 + r() * 2);
+    ctx.fillStyle = r() > 0.5 ? `rgba(90,70,40,${0.035 * k})` : `rgba(255,255,255,${0.05 * k})`
+    ctx.fillRect(r() * w, r() * h, 1 + r() * 2, 1 + r() * 2)
   }
   // 가장자리가 살짝 누렇게(손때)
-  const g = ctx.createRadialGradient(
-    w / 2,
-    h / 2,
-    Math.min(w, h) * 0.35,
-    w / 2,
-    h / 2,
-    Math.max(w, h) * 0.75,
-  );
-  g.addColorStop(0, "rgba(120,90,40,0)");
-  g.addColorStop(1, `rgba(120,90,40,${0.12 * k})`);
-  ctx.fillStyle = g;
-  ctx.fillRect(0, 0, w, h);
+  const g = ctx.createRadialGradient(w / 2, h / 2, Math.min(w, h) * 0.35, w / 2, h / 2, Math.max(w, h) * 0.75)
+  g.addColorStop(0, 'rgba(120,90,40,0)')
+  g.addColorStop(1, `rgba(120,90,40,${0.12 * k})`)
+  ctx.fillStyle = g
+  ctx.fillRect(0, 0, w, h)
 }
 
 /** 손글씨 한 줄 — 살짝 기울고 글자 크기가 흔들린다 */
-export function hand(
-  ctx: CanvasRenderingContext2D,
-  text: string,
-  x: number,
-  y: number,
-  size: number,
-  color: string,
-  tilt = 0,
-) {
-  ctx.save();
-  ctx.translate(x, y);
-  ctx.rotate(tilt);
-  ctx.font = `400 ${size}px ${HAND}`;
-  ctx.fillStyle = color;
-  ctx.textBaseline = "alphabetic";
-  ctx.fillText(text, 0, 0);
-  ctx.restore();
+export function hand(ctx: CanvasRenderingContext2D, text: string, x: number, y: number, size: number, color: string, tilt = 0) {
+  ctx.save()
+  ctx.translate(x, y)
+  ctx.rotate(tilt)
+  ctx.font = `400 ${size}px ${HAND}`
+  ctx.fillStyle = color
+  ctx.textBaseline = 'alphabetic'
+  ctx.fillText(text, 0, 0)
+  ctx.restore()
 }
 
 // ── 꽂을 것들의 그림 ─────────────────────────────────────────
-export const PX = 32; // 1cm 당 픽셀
-export const INK = "#2a2f3d";
+export const PX = 32 // 1cm 당 픽셀
+export const INK = '#2a2f3d'
 
-export function drawPolaroid(
-  c: HTMLCanvasElement,
-  h: number,
-  img: HTMLImageElement | null,
-  caption: string,
-  fonts: boolean,
-  seed: number,
-) {
-  const ctx = c.getContext("2d")!;
-  const W = c.width;
-  const H = c.height;
-  ctx.fillStyle = "#f4f1e8";
-  ctx.fillRect(0, 0, W, H);
-  grain(ctx, W, H, seed, 0.8);
-  const m = 0.55 * PX;
-  const iw = W - m * 2;
-  const ih = iw * 0.625;
-  ctx.fillStyle = "#15171c";
-  ctx.fillRect(m, m, iw, ih);
-  if (img) ctx.drawImage(img, m, m, iw, ih);
+export function drawPolaroid(c: HTMLCanvasElement, h: number, img: HTMLImageElement | null, caption: string, fonts: boolean, seed: number) {
+  const ctx = c.getContext('2d')!
+  const W = c.width
+  const H = c.height
+  ctx.fillStyle = '#f4f1e8'
+  ctx.fillRect(0, 0, W, H)
+  grain(ctx, W, H, seed, 0.8)
+  const m = 0.55 * PX
+  const iw = W - m * 2
+  const ih = iw * 0.625
+  ctx.fillStyle = '#15171c'
+  ctx.fillRect(m, m, iw, ih)
+  if (img) ctx.drawImage(img, m, m, iw, ih)
   // 사진 면: 살짝 가라앉은 가장자리 · 위 왼쪽 광택
-  const v = ctx.createRadialGradient(
-    m + iw / 2,
-    m + ih / 2,
-    ih * 0.3,
-    m + iw / 2,
-    m + ih / 2,
-    iw * 0.65,
-  );
-  v.addColorStop(0, "rgba(0,0,0,0)");
-  v.addColorStop(1, "rgba(0,0,0,0.35)");
-  ctx.fillStyle = v;
-  ctx.fillRect(m, m, iw, ih);
-  const gl = ctx.createLinearGradient(m, m, m + iw * 0.6, m + ih);
-  gl.addColorStop(0, "rgba(255,255,255,0.16)");
-  gl.addColorStop(0.45, "rgba(255,255,255,0)");
-  ctx.fillStyle = gl;
-  ctx.fillRect(m, m, iw, ih);
-  ctx.strokeStyle = "rgba(0,0,0,0.25)";
-  ctx.lineWidth = 1.5;
-  ctx.strokeRect(m, m, iw, ih);
+  const v = ctx.createRadialGradient(m + iw / 2, m + ih / 2, ih * 0.3, m + iw / 2, m + ih / 2, iw * 0.65)
+  v.addColorStop(0, 'rgba(0,0,0,0)')
+  v.addColorStop(1, 'rgba(0,0,0,0.35)')
+  ctx.fillStyle = v
+  ctx.fillRect(m, m, iw, ih)
+  const gl = ctx.createLinearGradient(m, m, m + iw * 0.6, m + ih)
+  gl.addColorStop(0, 'rgba(255,255,255,0.16)')
+  gl.addColorStop(0.45, 'rgba(255,255,255,0)')
+  ctx.fillStyle = gl
+  ctx.fillRect(m, m, iw, ih)
+  ctx.strokeStyle = 'rgba(0,0,0,0.25)'
+  ctx.lineWidth = 1.5
+  ctx.strokeRect(m, m, iw, ih)
   if (fonts) {
     // 캡션은 한 줄 — 넘치면 글자를 줄인다
     let size = 1.15 * PX
@@ -132,215 +93,175 @@ export function drawPolaroid(
 }
 
 export function drawIndexCard(c: HTMLCanvasElement, fonts: boolean) {
-  const ctx = c.getContext("2d")!;
-  const W = c.width;
-  const H = c.height;
-  ctx.fillStyle = "#fbfaf5";
-  ctx.fillRect(0, 0, W, H);
+  const ctx = c.getContext('2d')!
+  const W = c.width
+  const H = c.height
+  ctx.fillStyle = '#fbfaf5'
+  ctx.fillRect(0, 0, W, H)
   // 위 붉은 줄 · 아래 옅은 파랑 괘선
-  ctx.fillStyle = "rgba(214,72,72,0.75)";
-  ctx.fillRect(0, H * 0.24, W, 2.5);
-  ctx.fillStyle = "rgba(80,130,200,0.35)";
-  for (let y = H * 0.24 + H * 0.17; y < H; y += H * 0.17)
-    ctx.fillRect(0, y, W, 1.6);
-  grain(ctx, W, H, 21, 0.7);
-  if (!fonts) return;
-  hand(ctx, "SCENES", W * 0.07, H * 0.2, 1.75 * PX, "#b8322c", -0.02);
-  hand(ctx, "DX → AX  film", W * 0.08, H * 0.39, 1.05 * PX, INK, -0.01);
-  hand(ctx, "boot · 01 — 10 · end", W * 0.08, H * 0.56, 1.0 * PX, INK, 0);
-  hand(ctx, "in order! ", W * 0.5, H * 0.74, 0.95 * PX, "#3b5fb0", -0.03);
+  ctx.fillStyle = 'rgba(214,72,72,0.75)'
+  ctx.fillRect(0, H * 0.24, W, 2.5)
+  ctx.fillStyle = 'rgba(80,130,200,0.35)'
+  for (let y = H * 0.24 + H * 0.17; y < H; y += H * 0.17) ctx.fillRect(0, y, W, 1.6)
+  grain(ctx, W, H, 21, 0.7)
+  if (!fonts) return
+  hand(ctx, 'SCENES', W * 0.07, H * 0.2, 1.75 * PX, '#b8322c', -0.02)
+  hand(ctx, 'DX → AX  film', W * 0.08, H * 0.39, 1.05 * PX, INK, -0.01)
+  hand(ctx, 'boot · 01 — 10 · end', W * 0.08, H * 0.56, 1.0 * PX, INK, 0)
+  hand(ctx, 'in order! ', W * 0.5, H * 0.74, 0.95 * PX, '#3b5fb0', -0.03)
   // 밑줄 하나
-  ctx.strokeStyle = "#b8322c";
-  ctx.lineWidth = 2.2;
-  ctx.beginPath();
-  ctx.moveTo(W * 0.07, H * 0.225);
-  ctx.quadraticCurveTo(W * 0.3, H * 0.205, W * 0.52, H * 0.215);
-  ctx.stroke();
+  ctx.strokeStyle = '#b8322c'
+  ctx.lineWidth = 2.2
+  ctx.beginPath()
+  ctx.moveTo(W * 0.07, H * 0.225)
+  ctx.quadraticCurveTo(W * 0.3, H * 0.205, W * 0.52, H * 0.215)
+  ctx.stroke()
 }
 
-export function drawSticky(
-  c: HTMLCanvasElement,
-  base: string,
-  lines: string[],
-  fonts: boolean,
-  seed: number,
-) {
-  const ctx = c.getContext("2d")!;
-  const W = c.width;
-  const H = c.height;
-  ctx.fillStyle = base;
-  ctx.fillRect(0, 0, W, H);
+export function drawSticky(c: HTMLCanvasElement, base: string, lines: string[], fonts: boolean, seed: number) {
+  const ctx = c.getContext('2d')!
+  const W = c.width
+  const H = c.height
+  ctx.fillStyle = base
+  ctx.fillRect(0, 0, W, H)
   // 위쪽 접착 띠가 조금 더 짙고, 아래로 갈수록 빛을 더 받는다
-  const g = ctx.createLinearGradient(0, 0, 0, H);
-  g.addColorStop(0, "rgba(120,90,0,0.10)");
-  g.addColorStop(0.2, "rgba(120,90,0,0)");
-  g.addColorStop(1, "rgba(255,255,255,0.08)");
-  ctx.fillStyle = g;
-  ctx.fillRect(0, 0, W, H);
-  grain(ctx, W, H, seed, 0.6);
-  if (!fonts) return;
-  lines.forEach((l, i) =>
-    hand(
-      ctx,
-      l,
-      W * 0.1,
-      H * (0.34 + i * 0.25),
-      1.2 * PX,
-      "#22252e",
-      (i % 2 ? 1 : -1) * 0.025,
-    ),
-  );
+  const g = ctx.createLinearGradient(0, 0, 0, H)
+  g.addColorStop(0, 'rgba(120,90,0,0.10)')
+  g.addColorStop(0.2, 'rgba(120,90,0,0)')
+  g.addColorStop(1, 'rgba(255,255,255,0.08)')
+  ctx.fillStyle = g
+  ctx.fillRect(0, 0, W, H)
+  grain(ctx, W, H, seed, 0.6)
+  if (!fonts) return
+  lines.forEach((l, i) => hand(ctx, l, W * 0.1, H * (0.34 + i * 0.25), 1.2 * PX, '#22252e', (i % 2 ? 1 : -1) * 0.025))
 }
 
 export function drawStoryboard(c: HTMLCanvasElement, fonts: boolean) {
-  const ctx = c.getContext("2d")!;
-  const W = c.width;
-  const H = c.height;
-  ctx.fillStyle = "#f7f6f1";
-  ctx.fillRect(0, 0, W, H);
-  grain(ctx, W, H, 33, 0.6);
-  ctx.fillStyle = "#2b2b2b";
-  ctx.font = `600 ${0.42 * PX}px ${FONT_MONO}`;
-  ctx.fillText("STORYBOARD — SC.05", W * 0.08, H * 0.07);
-  ctx.font = `500 ${0.3 * PX}px ${FONT_MONO}`;
-  ctx.fillStyle = "#777";
-  ctx.fillText("RACK FOCUS / 6 SHOTS", W * 0.08, H * 0.1);
-  const r = rng(77);
-  const fw = W * 0.4;
-  const fh = fw * 0.6;
+  const ctx = c.getContext('2d')!
+  const W = c.width
+  const H = c.height
+  ctx.fillStyle = '#f7f6f1'
+  ctx.fillRect(0, 0, W, H)
+  grain(ctx, W, H, 33, 0.6)
+  ctx.fillStyle = '#2b2b2b'
+  ctx.font = `600 ${0.42 * PX}px ${FONT_MONO}`
+  ctx.fillText('STORYBOARD — SC.05', W * 0.08, H * 0.07)
+  ctx.font = `500 ${0.3 * PX}px ${FONT_MONO}`
+  ctx.fillStyle = '#777'
+  ctx.fillText('RACK FOCUS / 6 SHOTS', W * 0.08, H * 0.1)
+  const r = rng(77)
+  const fw = W * 0.4
+  const fh = fw * 0.6
   for (let i = 0; i < 6; i++) {
-    const x = W * 0.07 + (i % 2) * (fw + W * 0.06);
-    const y = H * 0.14 + Math.floor(i / 2) * (fh + H * 0.1);
-    ctx.fillStyle = "#e9e7e0";
-    ctx.fillRect(x, y, fw, fh);
+    const x = W * 0.07 + (i % 2) * (fw + W * 0.06)
+    const y = H * 0.14 + Math.floor(i / 2) * (fh + H * 0.1)
+    ctx.fillStyle = '#e9e7e0'
+    ctx.fillRect(x, y, fw, fh)
     // 연필 스케치 — 지평선 · 인물 · 화살표
-    ctx.strokeStyle = "rgba(40,40,40,0.55)";
-    ctx.lineWidth = 1.4;
-    ctx.beginPath();
-    ctx.moveTo(x + 4, y + fh * (0.55 + r() * 0.2));
-    ctx.lineTo(x + fw - 4, y + fh * (0.5 + r() * 0.2));
-    ctx.stroke();
-    ctx.beginPath();
-    ctx.arc(
-      x + fw * (0.25 + r() * 0.5),
-      y + fh * 0.4,
-      fh * (0.08 + r() * 0.1),
-      0,
-      Math.PI * 2,
-    );
-    ctx.stroke();
-    ctx.strokeStyle = "#222";
-    ctx.lineWidth = 1.6;
-    ctx.strokeRect(x, y, fw, fh);
-    ctx.fillStyle = "rgba(60,60,60,0.45)";
-    ctx.fillRect(x, y + fh + 6, fw * (0.5 + r() * 0.4), 3);
-    ctx.fillRect(x, y + fh + 13, fw * (0.3 + r() * 0.4), 3);
+    ctx.strokeStyle = 'rgba(40,40,40,0.55)'
+    ctx.lineWidth = 1.4
+    ctx.beginPath()
+    ctx.moveTo(x + 4, y + fh * (0.55 + r() * 0.2))
+    ctx.lineTo(x + fw - 4, y + fh * (0.5 + r() * 0.2))
+    ctx.stroke()
+    ctx.beginPath()
+    ctx.arc(x + fw * (0.25 + r() * 0.5), y + fh * 0.4, fh * (0.08 + r() * 0.1), 0, Math.PI * 2)
+    ctx.stroke()
+    ctx.strokeStyle = '#222'
+    ctx.lineWidth = 1.6
+    ctx.strokeRect(x, y, fw, fh)
+    ctx.fillStyle = 'rgba(60,60,60,0.45)'
+    ctx.fillRect(x, y + fh + 6, fw * (0.5 + r() * 0.4), 3)
+    ctx.fillRect(x, y + fh + 13, fw * (0.3 + r() * 0.4), 3)
   }
-  if (!fonts) return;
+  if (!fonts) return
   // 빨간 펜: 한 칸에 동그라미 · 메모
-  const x = W * 0.07 + fw + W * 0.06;
-  const y = H * 0.14 + fh + H * 0.1;
-  ctx.strokeStyle = "#c8322b";
-  ctx.lineWidth = 2.6;
-  ctx.beginPath();
-  ctx.ellipse(
-    x + fw / 2,
-    y + fh / 2,
-    fw * 0.62,
-    fh * 0.7,
-    -0.08,
-    0.2,
-    Math.PI * 2.05,
-  );
-  ctx.stroke();
-  hand(
-    ctx,
-    "hold 2s",
-    x - fw * 0.15,
-    y + fh + H * 0.085,
-    0.85 * PX,
-    "#c8322b",
-    -0.05,
-  );
+  const x = W * 0.07 + fw + W * 0.06
+  const y = H * 0.14 + fh + H * 0.1
+  ctx.strokeStyle = '#c8322b'
+  ctx.lineWidth = 2.6
+  ctx.beginPath()
+  ctx.ellipse(x + fw / 2, y + fh / 2, fw * 0.62, fh * 0.7, -0.08, 0.2, Math.PI * 2.05)
+  ctx.stroke()
+  hand(ctx, 'hold 2s', x - fw * 0.15, y + fh + H * 0.085, 0.85 * PX, '#c8322b', -0.05)
 }
 
 export function drawTicket(c: HTMLCanvasElement) {
-  const ctx = c.getContext("2d")!;
-  const W = c.width;
-  const H = c.height;
-  ctx.fillStyle = "#d9583e";
-  ctx.fillRect(0, 0, W, H);
-  grain(ctx, W, H, 51, 1);
-  ctx.strokeStyle = "rgba(255,240,220,0.75)";
-  ctx.lineWidth = 2;
-  ctx.strokeRect(6, 6, W - 12, H - 12);
+  const ctx = c.getContext('2d')!
+  const W = c.width
+  const H = c.height
+  ctx.fillStyle = '#d9583e'
+  ctx.fillRect(0, 0, W, H)
+  grain(ctx, W, H, 51, 1)
+  ctx.strokeStyle = 'rgba(255,240,220,0.75)'
+  ctx.lineWidth = 2
+  ctx.strokeRect(6, 6, W - 12, H - 12)
   // 뜯는 선
-  ctx.fillStyle = "rgba(255,240,220,0.8)";
-  for (let y = 10; y < H - 8; y += 9) ctx.fillRect(W * 0.72, y, 2, 5);
-  ctx.fillStyle = "#fff3e6";
-  ctx.font = `700 ${0.62 * PX}px ${FONT_MONO}`;
-  ctx.fillText("ADMIT ONE", W * 0.08, H * 0.52);
-  ctx.font = `500 ${0.3 * PX}px ${FONT_MONO}`;
-  ctx.fillText("PREMIERE · ROW F 12", W * 0.08, H * 0.75);
-  ctx.save();
-  ctx.translate(W * 0.86, H * 0.5);
-  ctx.rotate(-Math.PI / 2);
-  ctx.textAlign = "center";
-  ctx.font = `700 ${0.36 * PX}px ${FONT_MONO}`;
-  ctx.fillText("No. 0042", 0, 4);
-  ctx.restore();
+  ctx.fillStyle = 'rgba(255,240,220,0.8)'
+  for (let y = 10; y < H - 8; y += 9) ctx.fillRect(W * 0.72, y, 2, 5)
+  ctx.fillStyle = '#fff3e6'
+  ctx.font = `700 ${0.62 * PX}px ${FONT_MONO}`
+  ctx.fillText('ADMIT ONE', W * 0.08, H * 0.52)
+  ctx.font = `500 ${0.3 * PX}px ${FONT_MONO}`
+  ctx.fillText('PREMIERE · ROW F 12', W * 0.08, H * 0.75)
+  ctx.save()
+  ctx.translate(W * 0.86, H * 0.5)
+  ctx.rotate(-Math.PI / 2)
+  ctx.textAlign = 'center'
+  ctx.font = `700 ${0.36 * PX}px ${FONT_MONO}`
+  ctx.fillText('No. 0042', 0, 4)
+  ctx.restore()
 }
 
 /** 스프링 수첩에서 뜯은 쪽 — 위 가장자리가 들쭉날쭉(알파), 괘선 위 손글씨 할 일 */
 export function drawTornPage(c: HTMLCanvasElement, fonts: boolean) {
-  const ctx = c.getContext("2d")!;
-  const W = c.width;
-  const H = c.height;
-  const r = rng(88);
-  ctx.clearRect(0, 0, W, H);
-  ctx.beginPath();
-  ctx.moveTo(0, H);
-  ctx.lineTo(0, 14);
-  for (let x = 0; x <= W; x += 6) ctx.lineTo(x, 8 + r() * 10);
-  ctx.lineTo(W, H);
-  ctx.closePath();
-  ctx.fillStyle = "#fdfcf7";
-  ctx.fill();
-  ctx.save();
-  ctx.clip();
-  ctx.fillStyle = "rgba(90,140,200,0.35)";
-  for (let y = H * 0.2; y < H; y += H * 0.105) ctx.fillRect(0, y, W, 1.6);
-  ctx.fillStyle = "rgba(214,72,72,0.5)";
-  ctx.fillRect(W * 0.12, 0, 1.6, H);
-  grain(ctx, W, H, 89, 0.6);
-  ctx.restore();
+  const ctx = c.getContext('2d')!
+  const W = c.width
+  const H = c.height
+  const r = rng(88)
+  ctx.clearRect(0, 0, W, H)
+  ctx.beginPath()
+  ctx.moveTo(0, H)
+  ctx.lineTo(0, 14)
+  for (let x = 0; x <= W; x += 6) ctx.lineTo(x, 8 + r() * 10)
+  ctx.lineTo(W, H)
+  ctx.closePath()
+  ctx.fillStyle = '#fdfcf7'
+  ctx.fill()
+  ctx.save()
+  ctx.clip()
+  ctx.fillStyle = 'rgba(90,140,200,0.35)'
+  for (let y = H * 0.2; y < H; y += H * 0.105) ctx.fillRect(0, y, W, 1.6)
+  ctx.fillStyle = 'rgba(214,72,72,0.5)'
+  ctx.fillRect(W * 0.12, 0, 1.6, H)
+  grain(ctx, W, H, 89, 0.6)
+  ctx.restore()
   // 뜯긴 스프링 구멍
-  ctx.globalCompositeOperation = "destination-out";
+  ctx.globalCompositeOperation = 'destination-out'
   for (let x = W * 0.08; x < W; x += W * 0.1) {
-    ctx.beginPath();
-    ctx.arc(x, 30, 5, 0, Math.PI * 2);
-    ctx.fill();
+    ctx.beginPath()
+    ctx.arc(x, 30, 5, 0, Math.PI * 2)
+    ctx.fill()
   }
-  ctx.globalCompositeOperation = "source-over";
-  if (!fonts) return;
-  hand(ctx, "to do", W * 0.18, H * 0.18, 1.2 * PX, "#b8322c", -0.03);
-  const items = ["color grade", "sound mix", "titles", "export 4K"];
+  ctx.globalCompositeOperation = 'source-over'
+  if (!fonts) return
+  hand(ctx, 'to do', W * 0.18, H * 0.18, 1.2 * PX, '#b8322c', -0.03)
+  const items = ['color grade', 'sound mix', 'titles', 'export 4K']
   items.forEach((t, i) => {
-    const y = H * (0.3 + i * 0.16);
-    ctx.strokeStyle = INK;
-    ctx.lineWidth = 2;
-    ctx.strokeRect(W * 0.17, y - 0.42 * PX, 0.42 * PX, 0.42 * PX);
+    const y = H * (0.3 + i * 0.16)
+    ctx.strokeStyle = INK
+    ctx.lineWidth = 2
+    ctx.strokeRect(W * 0.17, y - 0.42 * PX, 0.42 * PX, 0.42 * PX)
     if (i < 2) {
-      ctx.beginPath();
-      ctx.moveTo(W * 0.17 + 3, y - 0.25 * PX);
-      ctx.lineTo(W * 0.17 + 0.18 * PX, y - 2);
-      ctx.lineTo(W * 0.17 + 0.6 * PX, y - 0.62 * PX);
-      ctx.stroke();
+      ctx.beginPath()
+      ctx.moveTo(W * 0.17 + 3, y - 0.25 * PX)
+      ctx.lineTo(W * 0.17 + 0.18 * PX, y - 2)
+      ctx.lineTo(W * 0.17 + 0.6 * PX, y - 0.62 * PX)
+      ctx.stroke()
     }
-    hand(ctx, t, W * 0.17 + 0.7 * PX, y, 1.0 * PX, INK, (r() - 0.5) * 0.04);
-  });
+    hand(ctx, t, W * 0.17 + 0.7 * PX, y, 1.0 * PX, INK, (r() - 0.5) * 0.04)
+  })
 }
-
 
 // ── 자리 — 코르크 면(64 × 46cm, 가운데 원점, x 오른쪽 · y 위) 위에 놓인 것들 ─────────────
 // 놓는 순서 = 겹치는 순서(나중 것이 위). 실제 페이지는 1cm = 16px(1024 × 736)로 같은 자리에 그린다.
@@ -426,7 +347,12 @@ export function pinOf(it: BoardItem): [number, number] | null {
 }
 /** 압정 자리(콘티 위 두 귀퉁이) */
 export function tacksOf(it: BoardItem): [number, number][] {
-  return it.kind === 'storyboard' ? [[-it.w / 2 + 0.8, it.h / 2 - 0.8], [it.w / 2 - 0.8, it.h / 2 - 0.8]] : []
+  return it.kind === 'storyboard'
+    ? [
+        [-it.w / 2 + 0.8, it.h / 2 - 0.8],
+        [it.w / 2 - 0.8, it.h / 2 - 0.8],
+      ]
+    : []
 }
 /** 종이 위 한 점(종이 좌표 → 판 좌표) */
 export function onItem(it: BoardItem, lx: number, ly: number): [number, number] {

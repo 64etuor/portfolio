@@ -98,35 +98,35 @@ export function CorkBoard({ cards }: { cards: GalleryCard[] }) {
 
   return (
     <div className={styles.wrap}>
-    <div className={styles.board} role="list">
-      {BOARD_ITEMS.map((it, i) => {
-        if (it.kind !== 'polaroid')
+      <div className={styles.board} role="list">
+        {BOARD_ITEMS.map((it, i) => {
+          if (it.kind !== 'polaroid')
+            return (
+              <div key={`i${i}`} className={styles.item} style={boxStyle(it)} aria-hidden>
+                <Paper it={it} />
+              </div>
+            )
+          const card = byFile.get(it.file)
+          const slug = catalogEntry(it.file)?.slug ?? it.file
+          const title = card ? t(card.title) : it.cap
           return (
-            <div key={`i${i}`} className={styles.item} style={boxStyle(it)} aria-hidden>
-              <Paper it={it} />
+            <div key={it.file} className={`${styles.item} ${styles.photo}`} style={boxStyle(it)} role="listitem">
+              <Link href={`/s/${slug}`} className={styles.link} aria-label={title} title={title}>
+                <Paper it={it} still={stillUrl(it.file, locale)} />
+              </Link>
             </div>
           )
-        const card = byFile.get(it.file)
-        const slug = catalogEntry(it.file)?.slug ?? it.file
-        const title = card ? t(card.title) : it.cap
-        return (
-          <div key={it.file} className={`${styles.item} ${styles.photo}`} style={boxStyle(it)} role="listitem">
-            <Link href={`/s/${slug}`} className={styles.link} aria-label={title} title={title}>
-              <Paper it={it} still={stillUrl(it.file, locale)} />
-            </Link>
-          </div>
-        )
-      })}
-      <svg className={styles.string} viewBox={`0 0 ${BOARD_W} ${BOARD_H}`} preserveAspectRatio="none" aria-hidden>
-        <path d={d} />
-      </svg>
-      {tacks.map((p) => (
-        <span key={p.key} className={styles.tack} style={{ left: left(p.x), top: top(p.y) }} aria-hidden />
-      ))}
-      {pins.map((p) => (
-        <span key={p.key} className={styles.pin} style={{ left: left(p.x), top: top(p.y), ['--pin' as string]: p.color }} aria-hidden />
-      ))}
-    </div>
+        })}
+        <svg className={styles.string} viewBox={`0 0 ${BOARD_W} ${BOARD_H}`} preserveAspectRatio="none" aria-hidden>
+          <path d={d} />
+        </svg>
+        {tacks.map((p) => (
+          <span key={p.key} className={styles.tack} style={{ left: left(p.x), top: top(p.y) }} aria-hidden />
+        ))}
+        {pins.map((p) => (
+          <span key={p.key} className={styles.pin} style={{ left: left(p.x), top: top(p.y), ['--pin' as string]: p.color }} aria-hidden />
+        ))}
+      </div>
     </div>
   )
 }

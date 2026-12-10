@@ -114,7 +114,6 @@ const LIVE_FADE = 5
 /** 둘러보기 시점: 정면에서 조금 오른쪽 위 */
 const VIEW_DIR = new THREE.Vector3(0.1, 0.3, 1).normalize()
 
-
 interface Pose {
   pos: THREE.Vector3
   quat: THREE.Quaternion
@@ -1062,7 +1061,18 @@ export async function createWorkspace(canvas: HTMLCanvasElement, cssHost: HTMLEl
       if (room.printer.k >= 1) {
         printing = false
         // 다 앉았다 — 이제 종이 앞으로 다가가 페이지를 켠다
-        if (zone === 'paper') window.setTimeout(() => zone === 'paper' && !arrived && flyTo(() => zonePose('paper'), 1.0, () => arrive('paper')), 250)
+        if (zone === 'paper')
+          window.setTimeout(
+            () =>
+              zone === 'paper' &&
+              !arrived &&
+              flyTo(
+                () => zonePose('paper'),
+                1.0,
+                () => arrive('paper'),
+              ),
+            250,
+          )
       }
     }
     if (shotGhosts.length) {
@@ -1120,7 +1130,10 @@ export async function createWorkspace(canvas: HTMLCanvasElement, cssHost: HTMLEl
     if (Math.abs(parallax.x - px0) + Math.abs(parallax.y - py0) > 1e-5) moving = true
     right.set(1, 0, 0).applyQuaternion(cur.quat)
     upV.set(0, 1, 0).applyQuaternion(cur.quat)
-    camPos.copy(cur.pos).addScaledVector(right, parallax.x * 6).addScaledVector(upV, parallax.y * 3)
+    camPos
+      .copy(cur.pos)
+      .addScaledVector(right, parallax.x * 6)
+      .addScaledVector(upV, parallax.y * 3)
     camera.quaternion.copy(cur.quat)
     // 끌어 돌린 각: 방 가운데를 축으로 카메라를 돌린다(가로는 세계 위축, 세로는 카메라 오른축)
     if (zone && !drag) orbitGoal.set(0, 0)
@@ -1160,7 +1173,7 @@ export async function createWorkspace(canvas: HTMLCanvasElement, cssHost: HTMLEl
     }
 
     // 이름표
-    const tagZone = zone ? null : highlighted ?? hover
+    const tagZone = zone ? null : (highlighted ?? hover)
     if (opts.tag) {
       if (tagZone) {
         if (tagZone === 'window') tagAt.copy(windowTop).project(camera)
@@ -1170,7 +1183,10 @@ export async function createWorkspace(canvas: HTMLCanvasElement, cssHost: HTMLEl
         else {
           const s = room.surfaces[tagZone]
           s.anchor.updateWorldMatrix(true, false)
-          tagAt.set(0, s.id === 'paper' ? s.h * 0.5 : s.h * 0.5 + 2, 0).applyMatrix4(s.anchor.matrixWorld).project(camera)
+          tagAt
+            .set(0, s.id === 'paper' ? s.h * 0.5 : s.h * 0.5 + 2, 0)
+            .applyMatrix4(s.anchor.matrixWorld)
+            .project(camera)
         }
         const x = (tagAt.x * 0.5 + 0.5) * vw
         const y = (-tagAt.y * 0.5 + 0.5) * vh
@@ -1264,7 +1280,11 @@ export async function createWorkspace(canvas: HTMLCanvasElement, cssHost: HTMLEl
           return
         }
       }
-      flyTo(() => zonePose(z), 1.05, () => arrive(z))
+      flyTo(
+        () => zonePose(z),
+        1.05,
+        () => arrive(z),
+      )
     },
     overview() {
       if (!zone) return

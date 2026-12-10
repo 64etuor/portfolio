@@ -325,8 +325,7 @@ export function Workspace() {
       // 필름의 부팅이 화면 속에서 끝났다 — 그대로 크게 보기로 파고들어 다음 장면부터 이어 튼다
       else if (data?.type === TV_BOOTED) {
         if (latest.current.zone === 'computer') latest.current.openFull(`/film?from=${FILM_AFTER_BOOT}`)
-      }
-      else if (data?.type === TV_PAGES) {
+      } else if (data?.type === TV_PAGES) {
         const p = data as TvPages
         setPages({ at: p.at, total: p.total })
       } else if (data?.type === TV_STATE) {

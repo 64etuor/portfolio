@@ -15,7 +15,7 @@ export type ZoneId = 'computer' | 'poster' | 'board' | 'clipboard' | 'paper'
  */
 export type SurfaceKind = 'screen' | 'poster' | 'cork' | 'clipboard' | 'paper'
 
-/** 유리 키 윗면 아이콘(home3d/draw 의 KeyIcon 중 메뉴용) */
+/** 유리 키 윗면 아이콘(workspace/keys/draw 의 KeyIcon 중 메뉴용) */
 export type ZoneIcon = 'film' | 'gantt' | 'scenes' | 'skills' | 'resume'
 
 export interface DeskZone {

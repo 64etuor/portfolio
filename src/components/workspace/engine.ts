@@ -16,7 +16,7 @@ import type { KnobId } from './knobs'
 import { drawChecklist, drawGantt, drawOnePager, drawResume, drawScreen } from './textures'
 import { clamp01, damp, easeInOut, Spring } from './anim'
 import { createDeck, type DeckKeySpec, type DeckRect } from './deck'
-import type { PrintCopy } from '../home3d/draw'
+import type { PrintCopy } from './keys/draw'
 import { LIGHTING, type Lighting, type ThemeId } from './theme'
 
 export type { ZoneId } from './room'

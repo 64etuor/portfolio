@@ -8,7 +8,7 @@
 // 키를 누르면 엔진이 그 물건으로 다가간다. 다가가 있는 동안 판은 화면 밖으로 내려가 비켜 선다.
 import * as THREE from 'three'
 import { clamp01, damp, smooth, Spring } from './anim'
-import { drawHeroEngrave, drawLegend, drawPrint, type KeyFace, type PrintCopy, type PrintLayout } from '../home3d/draw'
+import { drawHeroEngrave, drawLegend, drawPrint, type KeyFace, type PrintCopy, type PrintLayout } from './keys/draw'
 import {
   createPaneMaterials,
   createResinMaterial,
@@ -19,8 +19,8 @@ import {
   roundedShape,
   type KeyUniforms,
   type SteelKeyUniforms,
-} from '../home3d/materials'
-import { THEMES } from '../home3d/theme'
+} from './keys/materials'
+import { THEMES } from './keys/theme'
 
 export interface DeckKeySpec extends KeyFace {
   id: string

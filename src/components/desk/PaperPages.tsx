@@ -4,6 +4,7 @@ import { useEffect, useLayoutEffect, useRef, useState, type ReactNode } from 're
 import { flushSync } from 'react-dom'
 import { useLocale } from '@/components/LocaleProvider'
 import { constrain, curl, polygon, type Pt } from './pageCurl'
+import { isInTv, TV_CMD, TV_PAGES, type TvCommand } from '@/lib/tv-embed'
 
 /**
  * 종이 묶음 — 책상 위 문서(이력서)를 A4 비율의 낱장으로 나눠 한 장씩 넘겨 본다.
@@ -392,6 +393,21 @@ export function PaperPages({ children }: { children: ReactNode }) {
     peekRef.current = peek
   })
   const turnableNow = paged && pages.length > 1
+  // 작업실(홈) 안 — 종이가 작게 비스듬히 보이므로 넘김 화살표는 홈이 종이 옆에 단다. 장 상태를 올려 보내고 명령을 받는다
+  useEffect(() => {
+    if (!isInTv()) return
+    window.parent.postMessage({ type: TV_PAGES, at, total: paged ? pages.length : 0 }, window.location.origin)
+  }, [paged, at, pages.length])
+  useEffect(() => {
+    if (!isInTv()) return
+    const onMessage = (e: MessageEvent) => {
+      if (e.origin !== window.location.origin) return
+      const cmd = e.data as TvCommand | null
+      if (cmd?.type === TV_CMD && cmd.cmd === 'page') goRef.current(cmd.step)
+    }
+    window.addEventListener('message', onMessage)
+    return () => window.removeEventListener('message', onMessage)
+  }, [])
   useEffect(() => {
     if (!turnableNow) return
     const t = window.setTimeout(() => peekRef.current(), 1200)
@@ -541,14 +557,25 @@ export function PaperPages({ children }: { children: ReactNode }) {
   const hoverEdge = (e: React.PointerEvent) => {
     if (e.pointerType !== 'mouse' || turning.current !== null || reducedMotion()) return
     const zone = (e.target as HTMLElement).closest<HTMLElement>('[data-zone]')?.dataset.zone
-    if (!zone?.endsWith('edge')) return
+    if (!zone) {
+      // 본문 위로 왔는데 마우스로 든 자리가 아직 들려 있으면(떠남 이벤트를 놓친 경우) 내려놓는다
+      if (hover.current) onCornerLeave(e)
+      return
+    }
+    if (!zone.endsWith('edge')) return
     const dir: Dir = zone.startsWith('next') ? 1 : -1
     hover.current = dir
     const c = edgeAt(dir, e.clientY)
     const g = grip.current
     if (!g || g.dir !== dir || isCorner(g.c)) {
       const g1: Grip = (grip.current = { dir, c, m: { ...c } })
-      return tween(() => liftOf(g1), 220, easeOut, 0, () => {})
+      return tween(
+        () => liftOf(g1),
+        220,
+        easeOut,
+        0,
+        () => {},
+      )
     }
     g.c = c
     if (anim.current) return
@@ -582,60 +609,123 @@ export function PaperPages({ children }: { children: ReactNode }) {
     : undefined
   const turnable = paged && total > 1
 
+  // 옆 화살표 — 마우스를 올리면 그 높이의 가장자리가 들리고, 누르면 넘긴다
+  const onNavEnter = (e: React.PointerEvent<HTMLButtonElement>) => {
+    if (e.pointerType !== 'mouse' || e.currentTarget.disabled || drag.current || turning.current !== null || reducedMotion()) return
+    const dir: Dir = e.currentTarget.dataset.dir === 'prev' ? -1 : 1
+    hover.current = dir
+    const b = e.currentTarget.getBoundingClientRect()
+    const c = edgeAt(dir, b.top + b.height / 2)
+    const g: Grip = (grip.current = { dir, c, m: { ...c } })
+    tween(
+      () => liftOf(g, Math.min(72, Math.max(40, size().w * 0.07))),
+      260,
+      easeOut,
+      0,
+      () => {},
+    )
+  }
+  const navLabel = (dir: Dir) => (locale === 'en' ? (dir > 0 ? 'Next page' : 'Previous page') : dir > 0 ? '다음 장' : '앞 장')
+  const nav = (dir: Dir) => {
+    const off = dir > 0 ? at >= total - 1 : at <= 0
+    return (
+      <div className="paper-pages__nav" data-side={dir > 0 ? 'right' : 'left'}>
+        <button
+          type="button"
+          className="paper-pages__arrow"
+          data-dir={dir > 0 ? 'next' : 'prev'}
+          aria-label={navLabel(dir)}
+          title={navLabel(dir)}
+          disabled={off}
+          onPointerEnter={onNavEnter}
+          onPointerLeave={onCornerLeave}
+          onClick={() => goBy(dir)}
+        >
+          <svg viewBox="0 0 24 24" aria-hidden>
+            <path d={dir > 0 ? 'M9 5l7 7-7 7' : 'M15 5l-7 7 7 7'} />
+          </svg>
+          <span className="paper-pages__count">
+            {at + 1} / {total}
+          </span>
+        </button>
+      </div>
+    )
+  }
+
   return (
-    <div
-      ref={host}
-      className="paper-pages"
-      data-paged={paged ? '' : undefined}
-      style={paged ? { height: geo.pageH } : undefined}
-      onFocus={onFocusIn}
-      onPointerDown={turnable ? onPointerDown : undefined}
-      onPointerMove={turnable ? onPointerMove : undefined}
-      onPointerUp={turnable ? onPointerUp : undefined}
-      onPointerCancel={turnable ? onPointerUp : undefined}
-    >
-      {under !== null && (
-        // 넘기는 동안만 — 들린 자리 아래로 보이는 다음(앞) 장
-        <div className="paper-pages__under" inert aria-hidden>
-          <div ref={underSlot} />
-          {total > 1 && <p className="paper-pages__folio">— {under + 1} —</p>}
-        </div>
-      )}
-      {turnable && <div className="paper-pages__shade" aria-hidden />}
-      <div ref={sheet} className="paper-pages__sheet">
-        <div ref={flow} className="paper-pages__flow" style={flowStyle} tabIndex={-1}>
-          {children}
+    <>
+      <div
+        ref={host}
+        className="paper-pages"
+        data-paged={paged ? '' : undefined}
+        style={paged ? { height: geo.pageH } : undefined}
+        onFocus={onFocusIn}
+        onPointerDown={turnable ? onPointerDown : undefined}
+        onPointerMove={turnable ? onPointerMove : undefined}
+        onPointerUp={turnable ? onPointerUp : undefined}
+        onPointerCancel={turnable ? onPointerUp : undefined}
+      >
+        {under !== null && (
+          // 넘기는 동안만 — 들린 자리 아래로 보이는 다음(앞) 장
+          <div className="paper-pages__under" inert aria-hidden>
+            <div ref={underSlot} />
+            {total > 1 && <p className="paper-pages__folio">— {under + 1} —</p>}
+          </div>
+        )}
+        {turnable && <div className="paper-pages__shade" aria-hidden />}
+        <div ref={sheet} className="paper-pages__sheet">
+          <div ref={flow} className="paper-pages__flow" style={flowStyle} tabIndex={-1}>
+            {children}
+          </div>
+          {turnable && (
+            <p className="paper-pages__folio" aria-hidden>
+              — {at + 1} —
+            </p>
+          )}
         </div>
         {turnable && (
-          <p className="paper-pages__folio" aria-hidden>
-            — {at + 1} —
-          </p>
+          <>
+            {/* 접혀 넘어가는 종이의 뒷면 */}
+            <div className="paper-pages__fold" aria-hidden>
+              <div ref={flapShadow} className="paper-pages__flap-shadow" />
+              <div ref={flap} className="paper-pages__flap" />
+            </div>
+            {/* 잡는 자리 — 오른쪽은 다음 장, 왼쪽은 앞 장 */}
+            {at < total - 1 && (
+              <>
+                <div className="paper-pages__edge" data-zone="next-edge" data-side="right" aria-hidden onPointerLeave={onCornerLeave} />
+                <div
+                  className="paper-pages__corner"
+                  data-zone="next-corner"
+                  data-side="right"
+                  data-pos="top"
+                  aria-hidden
+                  onPointerEnter={onCornerEnter}
+                  onPointerLeave={onCornerLeave}
+                />
+                <div className="paper-pages__corner" data-zone="next-corner" data-side="right" aria-hidden onPointerEnter={onCornerEnter} onPointerLeave={onCornerLeave} />
+              </>
+            )}
+            {at > 0 && (
+              <>
+                <div className="paper-pages__edge" data-zone="prev-edge" data-side="left" aria-hidden onPointerLeave={onCornerLeave} />
+                <div
+                  className="paper-pages__corner"
+                  data-zone="prev-corner"
+                  data-side="left"
+                  data-pos="top"
+                  aria-hidden
+                  onPointerEnter={onCornerEnter}
+                  onPointerLeave={onCornerLeave}
+                />
+                <div className="paper-pages__corner" data-zone="prev-corner" data-side="left" aria-hidden onPointerEnter={onCornerEnter} onPointerLeave={onCornerLeave} />
+              </>
+            )}
+          </>
         )}
       </div>
-      {turnable && (
-        <>
-          {/* 접혀 넘어가는 종이의 뒷면 */}
-          <div className="paper-pages__fold" aria-hidden>
-            <div ref={flapShadow} className="paper-pages__flap-shadow" />
-            <div ref={flap} className="paper-pages__flap" />
-          </div>
-          {/* 잡는 자리 — 오른쪽은 다음 장, 왼쪽은 앞 장 */}
-          {at < total - 1 && (
-            <>
-              <div className="paper-pages__edge" data-zone="next-edge" data-side="right" aria-hidden onPointerLeave={onCornerLeave} />
-              <div className="paper-pages__corner" data-zone="next-corner" data-side="right" data-pos="top" aria-hidden onPointerEnter={onCornerEnter} onPointerLeave={onCornerLeave} />
-              <div className="paper-pages__corner" data-zone="next-corner" data-side="right" aria-hidden onPointerEnter={onCornerEnter} onPointerLeave={onCornerLeave} />
-            </>
-          )}
-          {at > 0 && (
-            <>
-              <div className="paper-pages__edge" data-zone="prev-edge" data-side="left" aria-hidden onPointerLeave={onCornerLeave} />
-              <div className="paper-pages__corner" data-zone="prev-corner" data-side="left" data-pos="top" aria-hidden onPointerEnter={onCornerEnter} onPointerLeave={onCornerLeave} />
-              <div className="paper-pages__corner" data-zone="prev-corner" data-side="left" aria-hidden onPointerEnter={onCornerEnter} onPointerLeave={onCornerLeave} />
-            </>
-          )}
-        </>
-      )}
-    </div>
+      {turnable && nav(-1)}
+      {turnable && nav(1)}
+    </>
   )
 }

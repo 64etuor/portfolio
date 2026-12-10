@@ -12,7 +12,16 @@ export type TvExitReason = 'film-end' | 'home'
 export const TV_CMD = 'pf:tv-cmd'
 export const TV_STATE = 'pf:tv-state'
 
-export type TvCommand = { type: typeof TV_CMD; cmd: 'toggle-pause' | 'rewind' } | { type: typeof TV_CMD; cmd: 'volume'; v: number }
+export type TvCommand =
+  { type: typeof TV_CMD; cmd: 'toggle-pause' | 'rewind' } | { type: typeof TV_CMD; cmd: 'volume'; v: number } | { type: typeof TV_CMD; cmd: 'page'; step: 1 | -1 }
+
+/** 페이지 → 홈. 여러 장으로 나뉜 종이(이력서)의 지금 장 — 홈이 종이 옆에 넘김 화살표를 단다 */
+export const TV_PAGES = 'pf:tv-pages'
+export interface TvPages {
+  type: typeof TV_PAGES
+  at: number
+  total: number
+}
 
 /** 페이지 → 홈. `transport` = 되감기 · 재생 단추를 쓸 수 있는 페이지인가(필름). */
 export interface TvState {

@@ -5,7 +5,7 @@ import { useRouter } from 'next/navigation'
 import { SITE } from '@content/site'
 import { PROFILE } from '@content/index'
 import { useLocale } from '../LocaleProvider'
-import { TV_CMD, TV_MESSAGE, TV_STATE, type TvCommand, type TvExitReason, type TvState } from '@/lib/tv-embed'
+import { TV_CMD, TV_MESSAGE, TV_PAGES, TV_STATE, type TvCommand, type TvExitReason, type TvPages, type TvState } from '@/lib/tv-embed'
 import type { DeckKeySpec, HoverTarget, PreviewLabels, WorkspaceEngine, ZoneId } from './engine'
 import type { PrintCopy } from '../home3d/draw'
 import { KEY_TONE } from '../home3d/theme'
@@ -66,6 +66,9 @@ export function Workspace() {
     paused: false,
   })
   const [sound, setSound] = useState(true)
+  // 이력서 종이의 장 — 종이(iframe)가 알려 준다. 다가가 섰을 때 종이 옆 화살표로 넘긴다
+  const [pages, setPages] = useState<{ at: number; total: number } | null>(null)
+  const [paperBox, setPaperBox] = useState<{ left: number; right: number; mid: number } | null>(null)
 
   const [heroPortfolio, heroItsMe, heroName, heroTagline] = SITE.landing.hero.map((value) => t(value))
   const nav = DESK_ZONES.map((z) => ({
@@ -184,6 +187,9 @@ export function Workspace() {
   function sendFilm(msg: TvCommand) {
     engineRef.current?.frameWindow('computer')?.postMessage(msg, window.location.origin)
   }
+  function turnPage(step: 1 | -1) {
+    engineRef.current?.frameWindow('paper')?.postMessage({ type: TV_CMD, cmd: 'page', step } satisfies TvCommand, window.location.origin)
+  }
   function toggleSound() {
     const next = !latest.current.sound
     setSound(next)
@@ -280,7 +286,10 @@ export function Workspace() {
       if (e.origin !== window.location.origin) return
       const data = e.data as { type?: string; reason?: TvExitReason } | TvState | null
       if (data?.type === TV_MESSAGE) engineRef.current?.overview()
-      else if (data?.type === TV_STATE) {
+      else if (data?.type === TV_PAGES) {
+        const p = data as TvPages
+        setPages({ at: p.at, total: p.total })
+      } else if (data?.type === TV_STATE) {
         const st = data as TvState
         setTransport({ on: st.transport, paused: !!st.paused })
         if (st.transport)
@@ -293,6 +302,10 @@ export function Workspace() {
     }
     function onKey(e: KeyboardEvent) {
       if (e.key === 'Escape' && latest.current.zone) engineRef.current?.overview()
+      else if (latest.current.zone === 'paper' && (e.key === 'ArrowRight' || e.key === 'ArrowLeft')) {
+        e.preventDefault()
+        turnPage(e.key === 'ArrowRight' ? 1 : -1)
+      }
     }
     window.addEventListener('message', onMessage)
     window.addEventListener('keydown', onKey)
@@ -301,6 +314,20 @@ export function Workspace() {
       window.removeEventListener('keydown', onKey)
     }
   }, [])
+
+  // 종이가 화면에서 차지하는 자리 — 화살표를 그 양옆에 둔다(CSS3D iframe 의 변환된 상자)
+  const atPaper = zone === 'paper' && arrived
+  useEffect(() => {
+    if (!atPaper) return
+    const measure = () => {
+      const el = engineRef.current?.frameWindow('paper')?.frameElement as HTMLElement | null | undefined
+      const r = el?.getBoundingClientRect()
+      if (r && r.width > 0) setPaperBox({ left: r.left, right: r.right, mid: (r.top + r.bottom) / 2 })
+    }
+    measure()
+    window.addEventListener('resize', measure)
+    return () => window.removeEventListener('resize', measure)
+  }, [atPaper])
 
   useEffect(() => {
     nav.forEach((item) => router.prefetch(item.href))
@@ -504,6 +531,33 @@ export function Workspace() {
             </button>
           </div>
         </div>
+
+        {atPaper && paperBox && pages && pages.total > 1 && (
+          <div
+            className={styles.pager}
+            style={{ ['--pg-l' as string]: `${paperBox.left}px`, ['--pg-r' as string]: `${paperBox.right}px`, ['--pg-y' as string]: `${paperBox.mid}px` }}
+          >
+            {([-1, 1] as const).map((step) => (
+              <button
+                key={step}
+                type="button"
+                className={styles.pagerBtn}
+                data-side={step > 0 ? 'right' : 'left'}
+                disabled={step > 0 ? pages.at >= pages.total - 1 : pages.at <= 0}
+                onClick={() => turnPage(step)}
+                aria-label={step > 0 ? (ko ? '다음 장' : 'Next page') : ko ? '앞 장' : 'Previous page'}
+                title={step > 0 ? (ko ? '다음 장 (→)' : 'Next page (→)') : ko ? '앞 장 (←)' : 'Previous page (←)'}
+              >
+                <svg viewBox="0 0 24 24" aria-hidden>
+                  <path d={step > 0 ? 'M9 5l7 7-7 7' : 'M15 5l-7 7 7 7'} />
+                </svg>
+                <span className={styles.pagerCount}>
+                  {pages.at + 1} / {pages.total}
+                </span>
+              </button>
+            ))}
+          </div>
+        )}
 
         <p className={styles.hint} aria-hidden>
           {zone ? (ko ? 'Esc · 뒤로' : 'Esc · Back') : null}

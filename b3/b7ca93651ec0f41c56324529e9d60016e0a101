@@ -1,0 +1,29 @@
+public/lab/gantt-cpm.html
+  s_0c18dd2d544339::t_fbedf910988c3c 762-771,1192,1194
+content/i18n/portfolio-en.ts
+  s_0c18dd2d544339::t_fbedf910988c3c 196
+src/scenes/gantt-cpm/data.ts
+  s_0c18dd2d544339::t_fbedf910988c3c 568,685-707,908,910
+src/scenes/gantt-cpm/data-en.ts
+  s_0c18dd2d544339::t_fbedf910988c3c 210-218
+content/profile.ts
+  s_0c18dd2d544339::t_fbedf910988c3c 130,368
+public/resume.json
+  s_0c18dd2d544339::t_9e400d43995dcd 34,143
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.6.19",
+  "base_commit_sha": "b3b7ca93651ec0f41c56324529e9d60016e0a101",
+  "prompts": {},
+  "sessions": {
+    "s_0c18dd2d544339": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "231cf9c9-9cc7-4c16-9fd8-73ae938842f8",
+        "model": "claude-opus-5-5"
+      },
+      "human_author": "64etuor <64etuor@gmail.com>"
+    }
+  }
+}

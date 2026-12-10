@@ -149,8 +149,7 @@
   transition: opacity 0.4s ease;
 }
 .utilBtn,
-.barBtn,
-.iconBtn {
+.barBtn {
   display: inline-flex;
   align-items: center;
   gap: 8px;
@@ -167,29 +166,17 @@
   transition: background-color 0.25s ease, border-color 0.25s ease, color 0.25s ease, transform 0.2s ease;
 }
 .utilBtn:hover,
-.barBtn:hover,
-.iconBtn:hover:not(:disabled) {
+.barBtn:hover {
   border-color: color-mix(in oklab, var(--ws-ink) 40%, transparent);
 }
 .utilBtn:active,
-.barBtn:active,
-.iconBtn:active:not(:disabled) {
+.barBtn:active {
   transform: translateY(1px);
 }
 .utilBtn:focus-visible,
-.barBtn:focus-visible,
-.iconBtn:focus-visible {
+.barBtn:focus-visible {
   outline: 2px solid var(--ws-accent);
   outline-offset: 2px;
-}
-.iconBtn {
-  width: 38px;
-  padding: 0;
-  justify-content: center;
-}
-.iconBtn:disabled {
-  opacity: 0.35;
-  cursor: default;
 }
 
 /* 다가가 섰을 때의 막대 */
@@ -237,10 +224,6 @@
   display: flex;
   align-items: center;
   gap: 14px;
-}
-.transport {
-  display: flex;
-  gap: 6px;
 }
 
 /* 물건 위 이름표 — 엔진이 transform 으로 자리를 옮긴다 */
@@ -568,4 +551,14 @@
     animation: none;
     transition: none;
   }
+}
+
+/* 보이지 않는 조작(키보드 · 스크린 리더) — 화면에서는 3D 다이얼이 같은 일을 한다 */
+.srOnly {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
 }

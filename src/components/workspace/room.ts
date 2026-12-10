@@ -13,6 +13,7 @@ import { drawBlob, drawCityView, drawCork, drawPlanks, drawPlaster, drawPolaroid
 import type { ZoneId } from '@/lib/desk/zones'
 import { buildFlagpole, type Flagpole } from './flag'
 import { buildSteam, type Steam } from './steam'
+import { buildKnobs, type Knobs } from './knobs'
 
 export type { ZoneId }
 
@@ -31,6 +32,8 @@ export interface Surface {
   hole: THREE.Mesh
   /** 누르면 이 자리로 다가가는 물건들 */
   pickables: THREE.Object3D[]
+  /** 다가갔을 때 내용 아래로 더 담을 높이(cm) — 컴퓨터는 턱의 다이얼까지 */
+  frameBelow?: number
   /** 실제 페이지가 켜지면 숨길 것(핀 · 폴라로이드) */
   extras: THREE.Object3D[]
   /** 다가갔을 때 카메라가 비껴 서는 정도(0 = 정면) */
@@ -60,6 +63,8 @@ export interface Room {
   flag: Flagpole
   /** 머그 위 김 */
   steam: Steam
+  /** 컴퓨터 턱의 필름 다이얼(되감기 · 재생 · 소리) */
+  knobs: Knobs
   /** 처음 둘러볼 때 카메라가 맞출 상자(세계 좌표) */
   overview: THREE.Box3
   /** 실사 재질이 다 들어왔다(실패한 것은 캔버스 결로 남는다) */
@@ -288,9 +293,17 @@ export function buildRoom(): Room {
   const CH = 37
   const CD = 31
   const footH = 1.4
-  const body = mesh(new RoundedBoxGeometry(CW, CH, CD, 5, 1.8), beige)
-  body.position.y = footH + CH / 2
+  // 앞 껍데기(얕고 각진 얼굴) + 뒤 케이스(살짝 작고 둥근) — 둘 사이에 가는 이음매 홈이 생긴다
+  const FD = 9
+  const body = mesh(new RoundedBoxGeometry(CW, CH, FD, 6, 1.6), beige)
+  body.position.set(0, footH + CH / 2, CD / 2 - FD / 2)
   computer.add(body)
+  const rear = mesh(new RoundedBoxGeometry(CW - 1.1, CH - 1.3, CD - FD + 1, 6, 2.6), beige)
+  rear.position.set(0, footH + (CH - 1.3) / 2 + 0.15, -FD / 2 + 0.5)
+  computer.add(rear)
+  const seam = mesh(new RoundedBoxGeometry(CW - 1.6, CH - 1.8, 0.8, 3, 0.6), std('#4a4339', 0.9), false, false)
+  seam.position.set(0, footH + CH / 2 - 0.2, CD / 2 - FD - 0.1)
+  computer.add(seam)
   const foot = mesh(new RoundedBoxGeometry(CW - 5, footH + 0.4, CD - 7, 2, 0.5), beigeDark)
   foot.position.y = footH / 2
   computer.add(foot)
@@ -345,25 +358,39 @@ export function buildRoom(): Room {
   screenAnchor.add(screenPreview)
   const screenHole = holeMesh(SW, SH)
   screenAnchor.add(screenHole)
-  // 턱: 디스크 틈 · 배출 구멍 · 작은 표식
-  const slot = mesh(new RoundedBoxGeometry(9.5, 0.75, 1, 2, 0.3), std('#121212', 0.8), false, false)
-  slot.position.set(CW * 0.2, footH + 7.2, front + 0.1)
+  // 턱: 디스크 드라이브(테 · 틈 · 배출 구멍) · 필름 다이얼 · 표식
+  const driveY = footH + 7.6
+  const driveX = CW * 0.22
+  const driveRim = mesh(new RoundedBoxGeometry(11.2, 2.2, 0.5, 3, 0.5), beigeDark, false, true)
+  driveRim.position.set(driveX, driveY, front + 0.05)
+  computer.add(driveRim)
+  const slot = mesh(new RoundedBoxGeometry(9.6, 0.7, 0.8, 2, 0.3), std('#0d0d0d', 0.85), false, false)
+  slot.position.set(driveX, driveY + 0.2, front + 0.12)
   computer.add(slot)
-  const pin = mesh(new THREE.CylinderGeometry(0.18, 0.18, 0.4, 10), std('#222', 0.8), false, false)
+  const pin = mesh(new THREE.CylinderGeometry(0.2, 0.2, 0.4, 12), std('#1a1a1a', 0.8), false, false)
   pin.rotation.x = Math.PI / 2
-  pin.position.set(CW * 0.2 + 6.2, footH + 7.2, front + 0.2)
+  pin.position.set(driveX + 4.3, driveY - 0.55, front + 0.2)
   computer.add(pin)
-  const badge = mesh(new RoundedBoxGeometry(2.2, 2.2, 0.4, 2, 0.4), std('#b4532f', 0.4), false, false)
-  badge.position.set(-CW / 2 + 4.6, footH + 5.2, front + 0.1)
+  // 아래 턱의 가로 홈(통풍) — 오른쪽 아래
+  for (let i = 0; i < 4; i++) {
+    const g = mesh(new RoundedBoxGeometry(8.5, 0.32, 0.4, 1, 0.14), std('#3a342c', 0.9), false, false)
+    g.position.set(driveX, footH + 2.4 + i * 0.85, front + 0.02)
+    computer.add(g)
+  }
+  const knobs = buildKnobs(4.6)
+  knobs.root.position.set(-CW / 2 + 8.2, footH + 8.2, front + 0.02)
+  computer.add(knobs.root)
+  const badge = mesh(new RoundedBoxGeometry(1.8, 1.8, 0.35, 2, 0.35), std('#b4532f', 0.35, 0, { clearcoat: 0.8 }), false, false)
+  badge.position.set(driveX + 4.7, driveY + 2.9, front + 0.12)
   computer.add(badge)
   // 옆면 통풍 홈 · 윗면 손잡이 홈
   for (let i = 0; i < 7; i++) {
     const v = mesh(new THREE.BoxGeometry(0.5, 0.7, 12), std('#2a2824', 0.8), false, false)
-    v.position.set(CW / 2 + 0.05, footH + CH - 9 - i * 1.8, -2)
+    v.position.set((CW - 1.1) / 2 + 0.05, footH + CH - 9 - i * 1.8, -4)
     computer.add(v)
   }
   const handle = mesh(new RoundedBoxGeometry(14, 0.6, 2.6, 2, 0.28), std('#2a2824', 0.8), false, false)
-  handle.position.set(0, footH + CH + 0.02, -CD / 2 + 4)
+  handle.position.set(0, footH + CH - 1.15 + 0.02, -CD / 2 + 5)
   computer.add(handle)
   onDesk(computer, -36, 33, 0.2)
   const compBlob = blob(blobTex, 50, 46, 0.6)
@@ -1161,7 +1188,8 @@ export function buildRoom(): Room {
       previewCanvas: screenCanvas,
       previewTex: screenTex,
       hole: screenHole,
-      pickables: [body, bezel, screenPreview, keyboard, mouse],
+      pickables: [body, rear, bezel, screenPreview, keyboard, mouse, ...knobs.pick],
+      frameBelow: scrY - SH / 2 - (footH + 3.4),
       extras: [],
       tilt: 0,
     },
@@ -1241,6 +1269,7 @@ export function buildRoom(): Room {
     shelf: { pick: shelfPick, book: blogBook, tagAt: new THREE.Vector3(150, SHH + 32, SHD / 2) },
     flag,
     steam,
+    knobs,
     // 오른쪽 끝 = 벽걸이 깃대에 걸린 성조기(더 긴 기)의 끝
     overview: new THREE.Box3(new THREE.Vector3(-100, DESK_Y - 4, 0), new THREE.Vector3(250, 205, 72)),
     dispose() {
@@ -1252,6 +1281,7 @@ export function buildRoom(): Room {
       })
       disposables.forEach((d) => d.dispose())
       flag.dispose()
+      knobs.dispose()
     },
   }
 }

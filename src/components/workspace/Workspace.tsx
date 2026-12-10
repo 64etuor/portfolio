@@ -7,6 +7,7 @@ import { PROFILE } from '@content/index'
 import { useLocale } from '../LocaleProvider'
 import { TV_CMD, TV_MESSAGE, TV_PAGES, TV_STATE, type TvCommand, type TvExitReason, type TvPages, type TvState } from '@/lib/tv-embed'
 import type { DeckKeySpec, HoverTarget, PreviewLabels, WorkspaceEngine, ZoneId } from './engine'
+import type { KnobId } from './knobs'
 import type { PrintCopy } from '../home3d/draw'
 import { KEY_TONE } from '../home3d/theme'
 import { LIGHTING } from './theme'
@@ -150,6 +151,7 @@ export function Workspace() {
     deckUtil,
     deckCopy,
     setLocale,
+    onKnob,
   })
   useLayoutEffect(() => {
     latest.current = {
@@ -163,8 +165,14 @@ export function Workspace() {
       deckUtil,
       deckCopy,
       setLocale,
+      onKnob,
     }
   })
+
+  // 필름 상태 → 컴퓨터 다이얼 자리 · 상태 등
+  useEffect(() => {
+    engineRef.current?.setTransport({ on: transport.on, paused: transport.paused, sound })
+  }, [transport, sound, ready])
 
   function select(z: ZoneId) {
     if (leavingRef.current) return
@@ -190,6 +198,11 @@ export function Workspace() {
   }
   function turnPage(step: 1 | -1) {
     engineRef.current?.frameWindow('paper')?.postMessage({ type: TV_CMD, cmd: 'page', step } satisfies TvCommand, window.location.origin)
+  }
+  function onKnob(id: KnobId) {
+    if (id === 'rewind') sendFilm({ type: TV_CMD, cmd: 'rewind' })
+    else if (id === 'play') sendFilm({ type: TV_CMD, cmd: 'toggle-pause' })
+    else toggleSound()
   }
   function toggleSound() {
     const next = !latest.current.sound
@@ -223,6 +236,7 @@ export function Workspace() {
           onDayNight: toggleTheme,
           onShelf: () => openBlog(),
           locale: cur.locale,
+          onKnob: (id) => latest.current.onKnob(id),
           onFlag: () => latest.current.setLocale(latest.current.locale === 'ko' ? 'en' : 'ko'),
           onDeck: (id) => {
             if (id === 'locale') latest.current.setLocale(latest.current.locale === 'ko' ? 'en' : 'ko')
@@ -487,41 +501,28 @@ export function Workspace() {
           )}
           <div className={styles.barRight}>
             {zone === 'computer' && (
-              <div className={styles.transport} role="group" aria-label={ko ? '필름 조작' : 'Film controls'}>
-                <button
-                  type="button"
-                  className={styles.iconBtn}
-                  disabled={!transport.on}
-                  onClick={() => sendFilm({ type: TV_CMD, cmd: 'rewind' })}
-                  aria-label={t(SITE.film.previous)}
-                >
-                  <svg viewBox="0 0 16 16" width="14" height="14" aria-hidden>
-                    <path d="M8 4 3 8l5 4V4Zm5.5 0-5 4 5 4V4Z" fill="currentColor" />
-                  </svg>
-                </button>
-                <button
-                  type="button"
-                  className={styles.iconBtn}
-                  disabled={!transport.on}
-                  onClick={() => sendFilm({ type: TV_CMD, cmd: 'toggle-pause' })}
-                  aria-label={transport.paused ? t(SITE.film.play) : t(SITE.film.pause)}
-                >
-                  {transport.paused ? (
-                    <svg viewBox="0 0 16 16" width="14" height="14" aria-hidden>
-                      <path d="M5 3.5 12.5 8 5 12.5V3.5Z" fill="currentColor" />
-                    </svg>
-                  ) : (
-                    <svg viewBox="0 0 16 16" width="14" height="14" aria-hidden>
-                      <path d="M4.5 3.5h2.2v9H4.5zm4.8 0h2.2v9H9.3z" fill="currentColor" />
-                    </svg>
-                  )}
-                </button>
-                <button type="button" className={styles.iconBtn} onClick={toggleSound} aria-pressed={sound} aria-label={sound ? t(SITE.film.soundMute) : t(SITE.film.soundUnmute)}>
-                  <svg viewBox="0 0 16 16" width="15" height="15" aria-hidden fill="none" stroke="currentColor" strokeWidth="1.4" strokeLinecap="round" strokeLinejoin="round">
-                    <path d="M2.5 6h2.2L8 3.3v9.4L4.7 10H2.5z" fill="currentColor" stroke="none" />
-                    {sound ? <path d="M10.4 6.1a2.6 2.6 0 0 1 0 3.8M12.2 4.4a5 5 0 0 1 0 7.2" /> : <path d="M10.6 6.2l3.4 3.6M14 6.2l-3.4 3.6" />}
-                  </svg>
-                </button>
+              // 필름 조작은 컴퓨터 턱의 다이얼이 맡는다 — 여기엔 키보드 · 스크린 리더용 단추만(보이지 않게, 포커스하면 그 다이얼이 밝아진다)
+              <div className={styles.srOnly} role="group" aria-label={ko ? '필름 조작' : 'Film controls'}>
+                {(
+                  [
+                    ['rewind', t(SITE.film.previous), !transport.on],
+                    ['play', transport.paused ? t(SITE.film.play) : t(SITE.film.pause), !transport.on],
+                    ['volume', sound ? t(SITE.film.soundMute) : t(SITE.film.soundUnmute), false],
+                  ] as const
+                ).map(([id, label, off]) => (
+                  <button
+                    key={id}
+                    type="button"
+                    disabled={off}
+                    aria-label={label}
+                    onFocus={() => engineRef.current?.focusKnob(id)}
+                    onBlur={() => engineRef.current?.focusKnob(null)}
+                    onClick={() => {
+                      engineRef.current?.pressKnob(id)
+                      onKnob(id)
+                    }}
+                  />
+                ))}
               </div>
             )}
             <button type="button" className={styles.barBtn} onClick={openFull} tabIndex={zone ? 0 : -1}>

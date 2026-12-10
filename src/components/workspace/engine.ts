@@ -12,6 +12,7 @@ import { TV_FRAME_NAME } from '@/lib/tv-embed'
 import { PREVIEW_FRAMES, previewUrl, type PreviewQuality } from '@/lib/desk/previews'
 import { buildRoom, type Surface, type ZoneId } from './room'
 import type { FlagId } from './flag'
+import type { KnobId } from './knobs'
 import { drawChecklist, drawGantt, drawResume, drawScreen } from './textures'
 import { clamp01, damp, easeInOut, Spring } from './anim'
 import { createDeck, type DeckKeySpec, type DeckRect } from './deck'
@@ -56,6 +57,8 @@ export interface WorkspaceOptions {
   locale: FlagId
   /** 게양대를 눌렀다 — 언어를 바꾼다(기는 setLocale 로 따라 바뀐다) */
   onFlag?: () => void
+  /** 컴퓨터 턱의 다이얼을 눌렀다(다가가 서 있을 때만) */
+  onKnob?: (id: KnobId) => void
   /** 유리 키 판: 메뉴 키(id = 영역) · 작은 판 키 · 판 각인 */
   deck: { nav: DeckKeySpec[]; util: DeckKeySpec[]; copy: PrintCopy }
   /** 유리 키 판이 놓일 화면 상자(px) */
@@ -73,6 +76,11 @@ export interface WorkspaceEngine {
   setLabels(labels: PreviewLabels): void
   /** 게양대의 기를 바꿔 단다(내렸다 올린다) */
   setLocale(locale: FlagId): void
+  /** 필름 상태 → 다이얼 자리 · 상태 등 */
+  setTransport(s: { on: boolean; paused: boolean; sound: boolean }): void
+  /** 키보드로 고른 다이얼을 밝힌다 · 누른 것처럼 움직인다 */
+  focusKnob(id: KnobId | null): void
+  pressKnob(id: KnobId): void
   /** 유리 키 판의 글자(언어 · 테마가 바뀔 때) */
   setDeck(nav: DeckKeySpec[], util: DeckKeySpec[], copy: PrintCopy): void
   /** 메뉴 포커스 · 호버 — 물건 위 이름표만 띄운다 */
@@ -471,7 +479,10 @@ export async function createWorkspace(canvas: HTMLCanvasElement, cssHost: HTMLEl
     const t = Math.tan(THREE.MathUtils.degToRad(FOV / 2))
     const availW = vw - ins.left - ins.right
     const availH = vh - ins.top - ins.bottom
-    const dH = s.h / 2 / t / (availH / vh)
+    // 화면 아래까지 함께 담을 물건(컴퓨터 턱의 다이얼) — 담는 높이를 늘리고 가운데를 그만큼 내린다
+    const below = s.frameBelow ?? 0
+    center.addScaledVector(up, -below / 2)
+    const dH = (s.h + below) / 2 / t / (availH / vh)
     const dW = s.w / 2 / (t * (vw / vh)) / (availW / vw)
     const d = Math.max(dH, dW) * scale
     const wpp = (2 * d * t) / vh
@@ -621,6 +632,33 @@ export async function createWorkspace(canvas: HTMLCanvasElement, cssHost: HTMLEl
     deck.press(null)
     setHoverHit(null)
   }
+  // 컴퓨터 앞에 서 있으면 캔버스는 포인터를 놓는다(iframe 이 받도록) — 그때 턱의 다이얼은 뒤의 무대 층에서 직접 맞힌다
+  const knobHit = (e: PointerEvent | MouseEvent): KnobId | null => {
+    if (zone !== 'computer' || !arrived) return null
+    const r = canvas.getBoundingClientRect()
+    ndc.set(((e.clientX - r.left) / r.width) * 2 - 1, -((e.clientY - r.top) / r.height) * 2 + 1)
+    raycaster.setFromCamera(ndc, camera)
+    const hit = raycaster.intersectObjects(room.knobs.pick, false)[0]
+    return (hit?.object.userData.knob as KnobId | undefined) ?? null
+  }
+  let knobHover: KnobId | null = null
+  const onStageMove = (e: PointerEvent) => {
+    const k = knobHit(e)
+    if (k === knobHover) return
+    knobHover = k
+    cssHost.style.cursor = k ? 'pointer' : ''
+    room.knobs.setHover(k)
+  }
+  const onStageClick = (e: MouseEvent) => {
+    const k = knobHit(e)
+    if (!k) return
+    // 무대를 누르면 물러나는 동작(Workspace)까지 가지 않게
+    e.stopPropagation()
+    room.knobs.press(k)
+    opts.onKnob?.(k)
+  }
+  cssHost.addEventListener('pointermove', onStageMove)
+  cssHost.addEventListener('click', onStageClick)
   canvas.addEventListener('pointermove', onMove)
   canvas.addEventListener('pointerdown', onDown)
   canvas.addEventListener('pointerup', onUp)
@@ -853,6 +891,7 @@ export async function createWorkspace(canvas: HTMLCanvasElement, cssHost: HTMLEl
         moving = true
       }
     }
+    if (room.knobs.step(dt, opts.reducedMotion)) moving = true
     if (room.flag.step(dt, !zone && hover === 'flag', opts.reducedMotion)) {
       moving = true
       shadowsDirty = true
@@ -956,6 +995,18 @@ export async function createWorkspace(canvas: HTMLCanvasElement, cssHost: HTMLEl
       deck.setContent(nav, util, copy)
       resizeDeck()
     },
+    setTransport(st) {
+      room.knobs.setState(st)
+      dirty = true
+    },
+    focusKnob(id) {
+      room.knobs.setHover(id)
+      dirty = true
+    },
+    pressKnob(id) {
+      room.knobs.press(id)
+      dirty = true
+    },
     setLocale(next) {
       room.flag.set(next, true)
       shotLocale = next
@@ -1014,6 +1065,8 @@ export async function createWorkspace(canvas: HTMLCanvasElement, cssHost: HTMLEl
     dispose() {
       cancelAnimationFrame(raf)
       ro.disconnect()
+      cssHost.removeEventListener('pointermove', onStageMove)
+      cssHost.removeEventListener('click', onStageClick)
       canvas.removeEventListener('pointermove', onMove)
       canvas.removeEventListener('pointerdown', onDown)
       canvas.removeEventListener('pointerup', onUp)

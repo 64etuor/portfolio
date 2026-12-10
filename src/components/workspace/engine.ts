@@ -671,6 +671,8 @@ export async function createWorkspace(canvas: HTMLCanvasElement, cssHost: HTMLEl
         return
       }
     }
+    // 키를 누르고 있는 동안은 그 키에 빛을 둔다 — 눌려 가라앉은 키는 광선이 비껴가 호버가 풀려 버린다
+    if (downAt?.hit?.startsWith('deck:')) return
     setHoverHit(pick())
   }
   const onDown = (e: PointerEvent) => {

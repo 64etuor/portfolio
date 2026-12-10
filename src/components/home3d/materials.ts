@@ -127,8 +127,9 @@ export function createResinMaterial(u: KeyUniforms, legend: THREE.Texture | null
         '#include <map_fragment>',
         `${legend ? 'float lgM = clamp(texture2D(map, vMapUv).r * 2.2, 0.0, 1.0);' : 'float lgM = 0.0;'}
          // 켜지면 유리 몸이 제 색으로 물든다 — 투과광에 곱해지는 색이라 맑은 채로 색이 든다
-         vec3 glass = mix(uResin, mix(vec3(1.0), uTone, 0.42), uOn);
-         diffuseColor.rgb = mix(glass, uGlyph, lgM);`,
+         vec3 glass = mix(uResin, mix(vec3(1.0), uTone, 0.6), min(uOn, 1.0));
+         // 켜지면 뒤에서 빛이 비치는 글자 — 밤의 밝은 글자도 먹색으로 가라앉아 빛 위에서 읽힌다
+         diffuseColor.rgb = mix(glass, mix(uGlyph, vec3(0.09, 0.1, 0.12), min(uOn, 1.0)), lgM);`,
       )
       .replace(
         '#include <transmission_fragment>',
@@ -145,7 +146,7 @@ export function createResinMaterial(u: KeyUniforms, legend: THREE.Texture | null
           float th = 1.0 - clamp(dot(normal, normalize(vViewPosition)), 0.0, 1.0);
           vec3 hot = mix(uTone, vec3(1.0, 0.97, 0.9), 0.25);
           // 속에서 번지는 빛 — 몸 전체가 은은히, 빛이 길게 지나는 가장자리가 더 밝다
-          totalEmissiveRadiance += hot * uOn * (0.06 + 0.7 * pow(th, 1.8)) * (1.0 - lgM);
+          totalEmissiveRadiance += hot * uOn * (0.12 + 0.95 * pow(th, 1.6)) * (1.0 - lgM);
         }`,
       )
   }

@@ -140,6 +140,9 @@ export interface Deck {
   dispose(): void
 }
 
+/** 키에 드는 빛 — 키마다 다른 색 대신 진짜 전구 같은 주황빛 하나: 호버 · 누름 · 지금 자리 모두 이 빛으로 켜진다 */
+const KEY_LIGHT = new THREE.Color('#ffa24a')
+
 export function createDeck(renderer: THREE.WebGLRenderer, camera: THREE.PerspectiveCamera, reduced: boolean): Deck {
   const env = createStudioEnvironment(renderer)
   const maxAniso = renderer.capabilities.getMaxAnisotropy()
@@ -196,7 +199,7 @@ export function createDeck(renderer: THREE.WebGLRenderer, camera: THREE.Perspect
     tex.offset.set(0.5, 0.5)
     tex.anisotropy = maxAniso
     const u: KeyUniforms = {
-      uTone: { value: new THREE.Color(spec.tone) },
+      uTone: { value: KEY_LIGHT.clone() },
       uOn: { value: 0 },
       uHalf: { value: new THREE.Vector2(cw / 2, ch / 2) },
     }
@@ -520,7 +523,6 @@ export function createDeck(renderer: THREE.WebGLRenderer, camera: THREE.Perspect
           drawLegend(k.canvas, k.w - KEY_BEVEL * 2, k.h - KEY_BEVEL * 2, narrow && p === nav ? { ...specs[i], index: undefined } : specs[i])
           if (!reduced && before) legendFades.push({ k, from: before, to: copyCanvas(k.canvas)!, t: 0 })
           k.tex.needsUpdate = true
-          k.u.uTone.value.set(specs[i].tone)
         })
       redrawPrint(0.55)
       dirty = true
@@ -636,9 +638,10 @@ export function createDeck(renderer: THREE.WebGLRenderer, camera: THREE.Perspect
           // 판 위로 한 개씩 솟는다(처음 · 다시 돌아올 때) — 살짝 넘쳤다 앉는다
           const t = clamp01((clock - introAt - k.delay) / 0.5)
           const intro = reduced ? 1 : t <= 0 ? 0 : easeOutBack(t)
-          const on = keyOn(k)
           const hov = k.spec.id === hover ? 1 : 0
           const prs = k.spec.id === pressed ? 1 : 0
+          // 누르면 전구가 한 단 더 밝아진다
+          const on = keyOn(k) * (prs ? 1.45 : 1)
           const k0 = k.on
           k.on = reduced ? on : damp(k.on, on, 10, dt)
           k.z.target = FLOAT_GAP + hov * HOVER_LIFT - prs * (FLOAT_GAP - SINK)
@@ -650,7 +653,7 @@ export function createDeck(renderer: THREE.WebGLRenderer, camera: THREE.Perspect
           k.u.uOn.value = k.on
           p.steelU.uKeyRect.value[i].set(k.cx, k.cy, k.w / 2, k.h / 2)
           p.steelU.uKeyMeta.value[i].set(k.r, Math.max(0, z) / FLOAT_GAP, k.on, clamp01(intro))
-          p.steelU.uKeyTone.value[i].set(k.spec.tone)
+          p.steelU.uKeyTone.value[i].copy(KEY_LIGHT)
         })
       }
       return moving

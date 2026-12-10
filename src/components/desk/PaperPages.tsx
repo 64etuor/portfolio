@@ -464,6 +464,27 @@ export function PaperPages({ children }: { children: ReactNode }) {
       if (e.altKey || e.metaKey || e.ctrlKey) return
       const tgt = e.target as HTMLElement | null
       if (tgt && (tgt.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(tgt.tagName))) return
+      // 포커스가 종이 밖(빈 곳을 누른 뒤 등)에서 Tab 을 누르면 문서 맨 앞(1쪽)이 아니라 지금 펼친 장의 첫 단추 · 링크부터
+      const inPage = (n: Element | null, base: number, p: Page) => {
+        if (!n) return false
+        const r = n.getBoundingClientRect()
+        return r.height <= p.end - p.start && r.top - base >= p.start && r.top - base < p.end
+      }
+      if (e.key === 'Tab' && !e.shiftKey && flow.current) {
+        const fl = flow.current
+        const p = live.current.pages[live.current.at]
+        const base = fl.getBoundingClientRect().top
+        const act = document.activeElement
+        if (!p || (fl.contains(act) && act !== fl && inPage(act, base, p))) return
+        // 이 장에 없으면 뒤 장의 첫 것으로(앞 장으로 되돌아가지 않는다)
+        const all = [...fl.querySelectorAll<HTMLElement>('a[href], button:not([disabled]), [tabindex]:not([tabindex="-1"])')]
+        const first = all.find((n) => inPage(n, base, p)) ?? all.find((n) => n.getBoundingClientRect().top - base >= p.end)
+        if (first) {
+          e.preventDefault()
+          first.focus({ preventScroll: true })
+        }
+        return
+      }
       let step = 0
       if (e.key === 'ArrowRight') step = 1
       else if (e.key === 'ArrowLeft') step = -1
@@ -491,10 +512,16 @@ export function PaperPages({ children }: { children: ReactNode }) {
   )
 
   // 다른 장 안으로 Tab 이 가면 그 장을 편다
+  // 마우스로 빈 곳을 누르면 그곳을 감싼 큰 상자(맨 위에서 시작)가 포커스를 받는다 — 그건 장을 옮길 이유가 아니다.
+  // 키보드 포커스(:focus-visible)이고, 한 장 안에 들어가는 요소일 때만 따라간다
   const onFocusIn = (e: React.FocusEvent) => {
     if (!paged || !flow.current) return
+    const tgt = e.target as HTMLElement
+    if (!tgt.matches(':focus-visible')) return
+    const r = tgt.getBoundingClientRect()
+    if (r.height > geo.pageH) return
     const base = flow.current.getBoundingClientRect().top
-    const y = (e.target as HTMLElement).getBoundingClientRect().top - base
+    const y = r.top - base
     const i = pages.findIndex((p) => y >= p.start && y < p.end)
     if (i >= 0 && i !== live.current.at) go(i)
   }

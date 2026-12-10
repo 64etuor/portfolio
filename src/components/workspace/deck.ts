@@ -24,7 +24,7 @@ export type DeckRect = { x: number; y: number; w: number; h: number }
 
 /** 판이 있던 두께 — 판은 없어졌지만 키가 솟아오르는 바닥 · 화면 맞춤 깊이로 남는다 */
 const SHEET = 10
-const KEY_DEPTH = 32
+const KEY_DEPTH = 22
 const FLOAT_GAP = 10
 const KEY_BEVEL = 7
 const SINK = 3.5
@@ -197,8 +197,8 @@ export function createDeck(renderer: THREE.WebGLRenderer, camera: THREE.Perspect
     top.envMap = env
     side.envMap = env
     top.clearcoat = 0.45
-    // 옆면은 한 톤 어둡게 — 정면에서도 알약의 두께가 띠로 읽힌다
-    side.color.setRGB(0.7, 0.7, 0.69)
+    // 옆면은 아주 살짝 어둡게 — 정면에서도 알약의 두께가 띠로 읽힌다
+    side.color.setRGB(0.88, 0.88, 0.87)
     const body = new THREE.Mesh(geo, [top, side])
     body.userData.deckKey = spec.id
     const group = new THREE.Group()

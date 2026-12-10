@@ -6,8 +6,10 @@ import { DESK_Y, STACK_DX } from './constants'
 import { blob, holeMesh, mesh, previewPlane, std, type Kit } from './kit'
 import type { Room, Surface } from '.'
 
-/** 출력 진행(0‥1) 중 출구에서 다 나온 때 — 그 뒤는 더미 위로 옮겨 얹는 구간(카메라도 이때 함께 다가간다) */
-export const PRINT_OUT = 0.6
+/** 출력 진행(0‥1): 0‥OUT 출구에서 끝까지 밀려 나옴 → OUT‥HOLD 받침에 다 나온 채 잠깐 멈춤 →
+ *  HOLD‥1 들려 더미 위로 옮겨 얹힘(카메라도 이때 함께 다가가 화면을 채운다) */
+export const PRINT_OUT = 0.5
+export const PRINT_HOLD = 0.62
 
 export function buildPaper(kit: Kit, { beige, beigeDark }: { beige: THREE.MeshPhysicalMaterial; beigeDark: THREE.MeshPhysicalMaterial }) {
   const { root, keep, blobTex, onDesk } = kit
@@ -165,7 +167,8 @@ export function buildPaper(kit: Kit, { beige, beigeDark }: { beige: THREE.MeshPh
   const restInv = paperStack.matrixWorld.clone().invert()
   const SLOT_Y = DESK_Y + 4.3
   const pIn = new THREE.Vector3(PRINTER.x, SLOT_Y, slotZ - PH / 2 - 1)
-  const pOut = new THREE.Vector3(PRINTER.x, SLOT_Y - 1.4, slotZ + PH / 2 - 4)
+  // 출구 밖으로 끝까지 — 뒤 끝이 틈을 벗어나 받침 위에 놓인다
+  const pOut = new THREE.Vector3(PRINTER.x, SLOT_Y - 1.4, slotZ + PH / 2 + 0.6)
   const pRest = new THREE.Vector3().setFromMatrixPosition(paperStack.matrixWorld)
   const qRest = new THREE.Quaternion().setFromRotationMatrix(new THREE.Matrix4().extractRotation(paperStack.matrixWorld))
   const qFlat = new THREE.Quaternion()
@@ -186,10 +189,14 @@ export function buildPaper(kit: Kit, { beige, beigeDark }: { beige: THREE.MeshPh
     set(k: number) {
       printK = Math.min(1, Math.max(0, k))
       const a = Math.min(1, printK / PRINT_OUT)
-      const b = Math.max(0, (printK - PRINT_OUT) / (1 - PRINT_OUT))
+      const b = Math.max(0, (printK - PRINT_HOLD) / (1 - PRINT_HOLD))
       if (printK < PRINT_OUT) {
         wPos.lerpVectors(pIn, pOut, a)
         wQuat.slerpQuaternions(qFlat, qDroop, a)
+      } else if (printK < PRINT_HOLD) {
+        // 다 나왔다 — 받침 위에서 잠깐 멈춘다
+        wPos.copy(pOut)
+        wQuat.copy(qDroop)
       } else {
         const e = ease(b)
         wPos.lerpVectors(pOut, pRest, e)

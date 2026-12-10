@@ -22,7 +22,7 @@ export const DAYNIGHT_S = 1.2
 export const ORBIT_YAW = 0.32
 export const ORBIT_PITCH = 0.12
 /** 이력서 출력 — 프린터에서 뽑혀 나와 책상에 앉기까지(초) */
-export const PRINT_S = 3.4
+export const PRINT_S = 3.8
 
 // ── 프레임 ────────────────────────────────────────────────
 /** 한 프레임에 밀 수 있는 가장 긴 시간(초) — 탭이 멈췄다 돌아와도 한 번에 튀지 않게 */

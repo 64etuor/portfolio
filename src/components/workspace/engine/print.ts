@@ -1,7 +1,7 @@
 // 이력서 출력 — 처음 이력서로 갈 때 한 번, 프린터에서 뽑혀 나와 책상에 앉는다.
 import * as THREE from 'three'
 import type { ZoneId } from '../room'
-import { PRINT_OUT } from '../room/paper'
+import { PRINT_HOLD } from '../room/paper'
 import { PRINT_S } from './constants'
 import type { Cam } from './camera'
 import type { Ctx, Pose } from './ctx'
@@ -35,10 +35,10 @@ export function createPrint(ctx: Ctx, cam: Cam, arrive: (z: ZoneId) => void) {
       printT += dt
       room.printer.set(Math.max(0, printT / PRINT_S))
       ctx.shadowsDirty = true
-      // 출구에서 다 나와 더미 위로 옮겨 가기 시작하는 바로 그때 카메라도 함께 다가간다 —
-      // 종이가 더미에 얹히는 순간 화면을 꽉 채우며 도착한다(둘이 한 움직임)
-      if (k0 < PRINT_OUT && room.printer.k >= PRINT_OUT && ctx.zone === 'paper' && !ctx.arrived) {
-        const left = (1 - PRINT_OUT) * PRINT_S
+      // 출력이 다 끝나 받침에 놓인 뒤, 들려 더미 위로 옮겨 가기 시작하는 그때 카메라도 함께 다가간다 —
+      // 종이가 더미에 얹히는 순간 화면을 꽉 채우며 도착한다(합쳐짐 · 줌이 한 움직임)
+      if (k0 < PRINT_HOLD && room.printer.k >= PRINT_HOLD && ctx.zone === 'paper' && !ctx.arrived) {
+        const left = (1 - PRINT_HOLD) * PRINT_S
         cam.flyTo(
           () => cam.zonePose('paper'),
           left,

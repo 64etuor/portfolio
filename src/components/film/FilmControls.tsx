@@ -1,11 +1,10 @@
 'use client'
 
-import { useEffect, useLayoutEffect, useRef, useSyncExternalStore, type RefObject } from 'react'
+import { useEffect, useLayoutEffect, useRef, useState, useSyncExternalStore, type RefObject } from 'react'
 import { SITE } from '@content/site'
 import { useLocale } from '../LocaleProvider'
 import { copy } from '@/i18n/content'
 import { sfx, type SfxState } from '@/lib/sfx'
-import { isInTv, TV_CMD, type TvCommand } from '@/lib/tv-embed'
 
 /** Where the film is — drives the sound design. */
 export interface FilmBeat {
@@ -41,7 +40,7 @@ function toggleSound() {
 }
 
 /**
- * FilmControls — rewind + play/pause + sound (bottom-right) and immediate return home (top-right).
+ * FilmControls — on-screen display (bottom-centre, auto-hiding): return home + rewind + play/pause + sound.
  * Also owns the sound toggle, audio pause and the iris-out sound; picture-cut sounds, scene-synced
  * cues and the score are played by useFilmSoundCues off the master clock (cue sheet: soundCues.ts).
  */
@@ -74,24 +73,39 @@ export function FilmControls({ paused, onRewind, onTogglePause, onSkip, beat, fi
     return () => window.removeEventListener('keydown', onKey)
   }, [])
 
-  // Inside the home's TV the volume knob is the sound control: 0 mutes, anything above sets the level.
+  // 진짜 플레이어처럼 — 손이 움직이면 깨어나고, 잠시 가만두면 조작판이 사라진다(멈춤 · 끝 · 판 위에 손이 있을 땐 남는다)
+  const [awake, setAwake] = useState(true)
+  const [hovering, setHovering] = useState(false)
+  // 소리 단추가 자리에 내려앉은 뒤에도 잠깐은 보이도록, 인트로가 끝나면 시계를 새로 건다
   useEffect(() => {
-    if (!isInTv()) return
-    const onMessage = (e: MessageEvent) => {
-      if (e.origin !== window.location.origin || e.source !== window.parent) return
-      const data = e.data as TvCommand | null
-      if (data?.type !== TV_CMD || data.cmd !== 'volume') return
-      if (data.v <= 0.001) {
-        if (sfx.enabled) sfx.setEnabled(false)
-        return
-      }
-      sfx.setVolume(data.v)
-      if (!sfx.enabled) sfx.setEnabled(true)
-      else if (sfx.state === 'blocked') sfx.prime()
+    let timer = 0
+    const wake = () => {
+      setAwake(true)
+      window.clearTimeout(timer)
+      timer = window.setTimeout(() => setAwake(false), OSD_IDLE_MS)
     }
-    window.addEventListener('message', onMessage)
-    return () => window.removeEventListener('message', onMessage)
-  }, [])
+    wake()
+    window.addEventListener('pointermove', wake, { passive: true })
+    window.addEventListener('pointerdown', wake, { passive: true })
+    window.addEventListener('keydown', wake)
+    return () => {
+      window.clearTimeout(timer)
+      window.removeEventListener('pointermove', wake)
+      window.removeEventListener('pointerdown', wake)
+      window.removeEventListener('keydown', wake)
+    }
+  }, [introDone])
+  const shown = awake || hovering || paused || ended || !introDone
+
+  // 조작판이 잠들면 화면 위 커서도 함께 숨긴다(TV 안에선 홈의 커서를 건드리지 않는다)
+  useEffect(() => {
+    const root = document.documentElement
+    if (shown) delete root.dataset.filmIdle
+    else root.dataset.filmIdle = ''
+    return () => {
+      delete root.dataset.filmIdle
+    }
+  }, [shown])
 
   // Film pause ↔ audio pause.
   useEffect(() => {
@@ -107,38 +121,45 @@ export function FilmControls({ paused, onRewind, onTogglePause, onSkip, beat, fi
 
   return (
     <>
-      {/* 조작판(오른쪽 아래) — 작업실 컴퓨터 턱과 같은 말: 되감기 · 재생은 누르는 키(재생 키는 도는 동안 눌린 채
-          걸려 윗머리 등이 켜진다), 소리는 돌리는 다이얼, 옆엔 상태 등. 언어는 작은 키 두 개. */}
-      <div data-tv-hide className="film-deck" role="group" aria-label={t(FILM_DECK_LABEL)}>
-        {/* 작업실로 — 화면 위엔 아무 단추도 두지 않는다. 같은 판의 맨 왼쪽 키 */}
-        <div className="film-deck__well">
-          <button type="button" onClick={onSkip} aria-label={t(SITE.film.skip)} className="film-key" data-label="DESK">
-            <svg viewBox="0 0 20 12" aria-hidden>
-              <path d="M7.5 1.5 2.5 6l5 4.5M3 6h14.5" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" />
-            </svg>
-          </button>
-        </div>
-        <div className="film-deck__well">
-          <button type="button" onClick={onRewind} aria-label={t(SITE.film.previous)} className="film-key" data-label="REW">
-            <svg viewBox="0 0 20 12" aria-hidden>
-              <path d="M9 1 2 6l7 5V1Zm9 0-7 5 7 5V1Z" fill="currentColor" />
-            </svg>
-          </button>
-          <button
-            type="button"
-            onClick={onTogglePause}
-            aria-label={paused ? t(SITE.film.play) : t(SITE.film.pause)}
-            aria-pressed={!paused}
-            className="film-key"
-            data-label="PLAY"
-            data-latched={paused ? undefined : ''}
-          >
-            <span className="film-key__lamp" aria-hidden />
-            <svg viewBox="0 0 20 12" aria-hidden>
-              <path d="M2 1v10l7-5-7-5Zm10 0h2.4v10H12zm4.6 0H19v10h-2.4z" fill="currentColor" />
-            </svg>
-          </button>
-        </div>
+      {/* 화면 속 조작판(아래 가운데) — 어두운 유리 알약. 작업실로 · 되감기 · 재생/멈춤 · 소리 */}
+      <div
+        className="film-osd"
+        role="group"
+        aria-label={t(FILM_DECK_LABEL)}
+        data-shown={shown ? '' : undefined}
+        onPointerEnter={() => setHovering(true)}
+        onPointerLeave={() => setHovering(false)}
+      >
+        {/* 작업실로 — TV 안에선 홈이 제 뒤로 단추를 가진다 */}
+        <button type="button" onClick={onSkip} aria-label={t(SITE.film.skip)} title={t(SITE.film.skip)} className="film-osd__btn" data-tv-hide>
+          <svg viewBox="0 0 20 20" aria-hidden>
+            <path d="M8.5 5 3.5 10l5 5M4 10h12.5" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" />
+          </svg>
+        </button>
+        <span className="film-osd__sep" data-tv-hide aria-hidden />
+        <button type="button" onClick={onRewind} aria-label={t(SITE.film.previous)} title={t(SITE.film.previous)} className="film-osd__btn">
+          <svg viewBox="0 0 20 20" aria-hidden>
+            <path d="M9.5 5 3 10l6.5 5V5Zm8 0L11 10l6.5 5V5Z" fill="currentColor" />
+          </svg>
+        </button>
+        {/* 재생/멈춤 — 멈춰 있으면 ▶, 도는 중엔 ‖. 두 그림이 겹쳐 있다가 서로 스며든다 */}
+        <button
+          type="button"
+          onClick={onTogglePause}
+          aria-label={paused ? t(SITE.film.play) : t(SITE.film.pause)}
+          title={paused ? t(SITE.film.play) : t(SITE.film.pause)}
+          aria-pressed={!paused}
+          className="film-osd__btn film-osd__btn--main"
+          data-paused={paused ? '' : undefined}
+        >
+          <svg viewBox="0 0 20 20" aria-hidden className="film-osd__play">
+            <path d="M6.5 4.2v11.6a.6.6 0 0 0 .9.5l9-5.8a.6.6 0 0 0 0-1L7.4 3.7a.6.6 0 0 0-.9.5Z" fill="currentColor" />
+          </svg>
+          <svg viewBox="0 0 20 20" aria-hidden className="film-osd__pause">
+            <rect x="5" y="4" width="3.6" height="12" rx="1" fill="currentColor" />
+            <rect x="11.4" y="4" width="3.6" height="12" rx="1" fill="currentColor" />
+          </svg>
+        </button>
         <button
           type="button"
           onClick={toggleSound}
@@ -146,21 +167,16 @@ export function FilmControls({ paused, onRewind, onTogglePause, onSkip, beat, fi
           title={soundLabel}
           aria-pressed={sound === 'on'}
           ref={soundBtnRef}
-          data-label="VOL"
           data-state={sound}
-          className={introDone ? 'film-dial film-ctrl--land' : 'film-dial film-ctrl--await'}
+          className={introDone ? 'film-osd__btn film-osd__sound film-ctrl--land' : 'film-osd__btn film-osd__sound film-ctrl--await'}
         >
-          <span className="film-dial__cap" aria-hidden />
+          <SpeakerIcon state={sound} size={18} />
         </button>
-        <span className="film-deck__led" data-state={ended ? 'off' : paused ? 'pause' : 'on'} aria-hidden />
       </div>
 
       {/* Boot-screen sound intro: a large, centred sound control that — shortly before the
-          boot shot ends — shrinks and glides into the bottom-right sound button. */}
-      {!introDone && (
-        <SoundIntro filmT={filmT} sound={sound} targetRef={soundBtnRef} onToggle={toggleSound} />
-      )}
-
+          boot shot ends — shrinks and glides into the OSD's sound button. */}
+      {!introDone && <SoundIntro filmT={filmT} sound={sound} targetRef={soundBtnRef} onToggle={toggleSound} />}
     </>
   )
 }
@@ -183,6 +199,9 @@ function SpeakerIcon({ state, size = 15 }: { state: SfxState; size?: number }) {
 
 const FILM_DECK_LABEL = copy('필름 조작', 'Film controls')
 
+/** 마지막 손놀림 뒤 조작판이 남아 있는 시간 */
+const OSD_IDLE_MS = 2400
+
 /** Boot-screen sound intro timing (film ms): centred until HOLD, then glides to the dock. */
 const INTRO_HOLD_MS = 4500
 const INTRO_FLY_MS = 820
@@ -198,17 +217,7 @@ const INTRO_COPY = {
  * docked sound button and glides there (FLIP: translate + scale, ease-in-out), fading as it lands,
  * after which the real button pops in (`film-ctrl--land`). Clicking it toggles sound like the dock.
  */
-function SoundIntro({
-  filmT,
-  sound,
-  targetRef,
-  onToggle,
-}: {
-  filmT: number
-  sound: SfxState
-  targetRef: RefObject<HTMLButtonElement | null>
-  onToggle: () => void
-}) {
+function SoundIntro({ filmT, sound, targetRef, onToggle }: { filmT: number; sound: SfxState; targetRef: RefObject<HTMLButtonElement | null>; onToggle: () => void }) {
   const { t } = useLocale()
   const btnRef = useRef<HTMLButtonElement | null>(null)
   const flying = filmT >= INTRO_HOLD_MS
@@ -236,15 +245,7 @@ function SoundIntro({
   const label = t(INTRO_COPY[sound])
   return (
     <div data-tv-hide className={flying ? 'film-sound-intro is-flying' : 'film-sound-intro'}>
-      <button
-        ref={btnRef}
-        type="button"
-        onClick={onToggle}
-        aria-label={label}
-        aria-pressed={sound === 'on'}
-        className="film-sound-intro__btn"
-        data-state={sound}
-      >
+      <button ref={btnRef} type="button" onClick={onToggle} aria-label={label} aria-pressed={sound === 'on'} className="film-sound-intro__btn" data-state={sound}>
         <SpeakerIcon state={sound} size={30} />
       </button>
       <p className="film-sound-intro__label" aria-hidden>

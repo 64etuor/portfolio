@@ -290,198 +290,160 @@ html[data-from-film='1'] .lp-enter {
   animation-play-state: paused !important;
 }
 
-/* ===== 필름 조작판 — 작업실 컴퓨터 턱의 조각: 베이지 판 · 누르는 키 · 소리 다이얼 · 상태 등 ===== */
-.film-deck {
-  --deck-beige: #dcd4c3;
-  --deck-ink: #463e33;
+/* ===== 필름 조작판(OSD) — 화면 속 어두운 유리 알약. 손이 멈추면 아래로 살짝 가라앉으며 사라진다 ===== */
+.film-osd {
   position: absolute;
   left: 50%;
-  translate: -50% 0;
-  bottom: max(16px, env(safe-area-inset-bottom));
+  bottom: max(20px, env(safe-area-inset-bottom));
   z-index: 50;
   display: flex;
-  align-items: flex-start;
-  gap: 14px;
-  padding: 10px 14px 22px;
-  border-radius: 12px;
-  background:
-    linear-gradient(180deg, rgba(255, 255, 255, 0.35), rgba(255, 255, 255, 0) 40%),
-    linear-gradient(180deg, #e3dccd, #d2c9b6);
-  box-shadow:
-    inset 0 1px 0 rgba(255, 255, 255, 0.7),
-    inset 0 -2px 0 rgba(0, 0, 0, 0.08),
-    0 10px 30px -12px rgba(0, 0, 0, 0.7),
-    0 2px 6px rgba(0, 0, 0, 0.35);
-  opacity: 0.94;
-  transition: opacity 0.3s ease;
-}
-.film-deck:hover,
-.film-deck:focus-within {
-  opacity: 1;
-}
-/* 키가 앉은 어두운 우물 */
-.film-deck__well {
-  display: flex;
+  align-items: center;
   gap: 4px;
-  padding: 4px;
-  border-radius: 7px;
-  background: #2b2722;
-  box-shadow: inset 0 2px 4px rgba(0, 0, 0, 0.6);
+  padding: 5px;
+  border-radius: 999px;
+  background: rgba(14, 14, 16, 0.55);
+  -webkit-backdrop-filter: blur(14px) saturate(1.4);
+  backdrop-filter: blur(14px) saturate(1.4);
+  box-shadow:
+    inset 0 0 0 1px rgba(255, 255, 255, 0.1),
+    inset 0 1px 0 rgba(255, 255, 255, 0.06),
+    0 12px 32px -10px rgba(0, 0, 0, 0.6),
+    0 2px 8px rgba(0, 0, 0, 0.25);
+  opacity: 0;
+  transform: translate(-50%, 10px);
+  pointer-events: none;
+  /* 사라질 땐 조금 느긋하게, 나타날 땐 바로(아래 data-shown) */
+  transition:
+    opacity 0.5s cubic-bezier(0.4, 0, 0.2, 1),
+    transform 0.5s cubic-bezier(0.4, 0, 0.2, 1);
 }
-.film-key {
+.film-osd[data-shown],
+.film-osd:has(:focus-visible) {
+  opacity: 1;
+  transform: translate(-50%, 0);
+  pointer-events: auto;
+  transition:
+    opacity 0.3s cubic-bezier(0.2, 0.8, 0.2, 1),
+    transform 0.35s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+.film-osd__btn {
   position: relative;
-  width: 46px;
-  height: 34px;
+  width: 38px;
+  height: 38px;
   display: grid;
   place-items: center;
+  padding: 0;
   border: 0;
-  border-radius: 5px;
-  color: var(--deck-ink, #463e33);
-  background: linear-gradient(180deg, #ece5d6, #d3cab7);
-  box-shadow:
-    inset 0 1px 0 rgba(255, 255, 255, 0.85),
-    inset 0 -3px 0 rgba(0, 0, 0, 0.14),
-    0 2px 0 #9c937f;
+  border-radius: 50%;
+  color: rgba(255, 255, 255, 0.82);
+  background: transparent;
   cursor: pointer;
-  transition: transform 90ms ease, box-shadow 90ms ease, background 160ms ease;
+  -webkit-tap-highlight-color: transparent;
+  transition:
+    background-color 0.18s ease,
+    color 0.18s ease,
+    scale 0.18s cubic-bezier(0.2, 0.8, 0.2, 1);
 }
-.film-key svg {
+.film-osd__btn svg {
   width: 18px;
-  height: 11px;
+  height: 18px;
 }
-.film-key:hover {
-  background: linear-gradient(180deg, #f3ecdf, #d9d0bd);
+.film-osd__btn:hover {
+  color: #fff;
+  background: rgba(255, 255, 255, 0.1);
 }
-.film-key:active {
-  transform: translateY(2px);
-  box-shadow:
-    inset 0 1px 0 rgba(255, 255, 255, 0.6),
-    inset 0 -1px 0 rgba(0, 0, 0, 0.14),
-    0 0 0 #9c937f;
+.film-osd__btn:active {
+  scale: 0.92;
+  background: rgba(255, 255, 255, 0.16);
+  transition-duration: 0.08s;
 }
-/* 걸려 눌린 재생 키 — 낮게 앉아 그늘지고, 윗머리 등이 켜진다 */
-.film-key[data-latched] {
-  transform: translateY(1.5px);
-  background: linear-gradient(180deg, #ddd5c4, #bfb6a3);
-  box-shadow:
-    inset 0 1px 0 rgba(255, 255, 255, 0.5),
-    inset 0 -1px 0 rgba(0, 0, 0, 0.16),
-    0 0.5px 0 #9c937f;
+.film-osd__btn:focus-visible {
+  outline: 2px solid rgba(255, 255, 255, 0.85);
+  outline-offset: 2px;
 }
-.film-key__lamp {
-  position: absolute;
-  left: 12px;
-  right: 12px;
-  top: 4px;
-  height: 2px;
-  border-radius: 2px;
-  background: rgba(0, 0, 0, 0.12);
-  transition: background 0.2s ease, box-shadow 0.2s ease;
+/* 재생/멈춤 — 한 단계 밝은 주 단추, 두 그림이 겹쳐 서로 스며든다 */
+.film-osd__btn--main {
+  width: 42px;
+  height: 42px;
+  color: #fff;
+  background: rgba(255, 255, 255, 0.1);
 }
-.film-key[data-latched] .film-key__lamp {
-  background: #6fe39a;
-  box-shadow: 0 0 6px rgba(111, 227, 154, 0.8);
+.film-osd__btn--main:hover {
+  background: rgba(255, 255, 255, 0.18);
 }
-/* 새긴 이름(REW · PLAY · VOL) */
-.film-key[data-label]::after,
-.film-dial[data-label]::after {
-  content: attr(data-label);
-  position: absolute;
-  left: 50%;
-  top: calc(100% + 9px);
-  translate: -50% 0;
-  font: 600 8.5px/1 var(--font-mono);
-  letter-spacing: 0.14em;
-  color: rgba(70, 62, 50, 0.85);
-  text-shadow: 0 1px 0 rgba(255, 255, 255, 0.55);
-  pointer-events: none;
+.film-osd__btn--main svg {
+  grid-area: 1 / 1;
+  width: 20px;
+  height: 20px;
+  transition:
+    opacity 0.2s ease,
+    scale 0.25s cubic-bezier(0.2, 0.8, 0.2, 1);
 }
-.film-key[data-label]::after {
-  top: calc(100% + 13px);
+.film-osd__btn--main .film-osd__play,
+.film-osd__btn--main[data-paused] .film-osd__pause {
+  opacity: 0;
+  scale: 0.6;
 }
-.film-key[data-latched]::after {
-  translate: -50% -1.5px;
+.film-osd__btn--main[data-paused] .film-osd__play {
+  opacity: 1;
+  scale: 1;
 }
-/* 소리 다이얼 — 홈 파인 몸통(원뿔 그라데이션 결), 금속 테, 표시선이 켜짐/꺼짐 자리로 돈다 */
-.film-dial {
-  --a: -40deg;
-  position: relative;
-  width: 40px;
-  height: 40px;
-  border: 0;
-  border-radius: 50%;
-  background:
-    radial-gradient(circle at 50% 50%, transparent 15px, rgba(0, 0, 0, 0) 15px),
-    repeating-conic-gradient(from 0deg, #2f2b27 0 5deg, #1d1a17 5deg 10deg);
-  box-shadow:
-    0 0 0 3px #a39a88,
-    0 0 0 4px #7d7564,
-    0 3px 6px 2px rgba(0, 0, 0, 0.35);
-  cursor: pointer;
-  transition: transform 90ms ease;
+.film-osd__sound[data-state="off"],
+.film-osd__sound[data-state="blocked"] {
+  color: rgba(255, 255, 255, 0.55);
 }
-.film-dial__cap {
-  position: absolute;
-  inset: 5px;
-  border-radius: 50%;
-  background: radial-gradient(circle at 35% 30%, #57514a, #2c2824 70%);
-  box-shadow: inset 0 1px 1px rgba(255, 255, 255, 0.18);
-  rotate: var(--a);
-  transition: rotate 0.45s cubic-bezier(0.3, 1.4, 0.5, 1);
-}
-.film-dial__cap::before {
-  content: '';
-  position: absolute;
-  left: 50%;
-  top: 3px;
-  width: 2px;
-  height: 11px;
-  margin-left: -1px;
-  border-radius: 1px;
-  background: #efe6d4;
-}
-.film-dial[data-state='off'] .film-dial__cap,
-.film-dial[data-state='blocked'] .film-dial__cap {
-  --a: -140deg;
-}
-.film-dial:active {
-  transform: scale(0.96);
-}
-.film-dial:focus-visible,
-.film-key:focus-visible {
-  outline: 2px solid #b4532f;
-  outline-offset: 3px;
-}
-/* 상태 등 */
-.film-deck__led {
-  align-self: center;
-  margin-top: -6px;
-  width: 7px;
-  height: 7px;
-  border-radius: 50%;
-  background: #3a3630;
-  box-shadow: inset 0 1px 1px rgba(0, 0, 0, 0.5);
-  transition: background 0.25s ease, box-shadow 0.25s ease;
-}
-.film-deck__led[data-state='on'] {
-  background: #58e08a;
-  box-shadow: 0 0 8px rgba(88, 224, 138, 0.85);
-}
-.film-deck__led[data-state='pause'] {
-  background: #ffb648;
-  box-shadow: 0 0 8px rgba(255, 182, 72, 0.85);
+.film-osd__sep {
+  width: 1px;
+  height: 18px;
+  margin: 0 3px;
+  background: rgba(255, 255, 255, 0.12);
 }
 /* 맥 독이 창 아래 70px 남짓을 덮는다 — 넓은 화면에선 판을 그 위로 */
 @media (min-width: 760px) and (min-height: 640px) {
-  .film-deck {
+  .film-osd {
     bottom: 84px;
   }
 }
+/* TV 안 — 작은 iframe 이 3D 로 한 번 더 줄어든다: 단추를 조금 키우고 바닥에 붙인다 */
+html[data-embed="tv"] .film-osd {
+  bottom: 18px;
+  gap: 6px;
+  padding: 6px;
+}
+html[data-embed="tv"] .film-osd__btn {
+  width: 44px;
+  height: 44px;
+}
+html[data-embed="tv"] .film-osd__btn svg {
+  width: 20px;
+  height: 20px;
+}
+html[data-embed="tv"] .film-osd__btn--main {
+  width: 50px;
+  height: 50px;
+}
+html[data-embed="tv"] .film-osd__btn--main svg {
+  width: 22px;
+  height: 22px;
+}
+/* 조작판이 잠들면 화면 위 커서도 숨는다(단독 /film 만) */
+html[data-film-idle]:not([data-embed="tv"]),
+html[data-film-idle]:not([data-embed="tv"]) * {
+  cursor: none !important;
+}
 @media (prefers-reduced-motion: reduce) {
-  .film-key,
-  .film-dial,
-  .film-dial__cap {
+  .film-osd,
+  .film-osd[data-shown],
+  .film-osd:has(:focus-visible) {
+    transform: translate(-50%, 0);
+    transition: opacity 0.2s linear;
+  }
+  .film-osd__btn,
+  .film-osd__btn--main svg {
     transition: none;
+  }
+  .film-osd__btn:active {
+    scale: none;
   }
 }
 

@@ -7,7 +7,6 @@ import { PROFILE } from '@content/index'
 import { useLocale } from '../LocaleProvider'
 import { TV_CMD, type TvCommand } from '@/lib/tv-embed'
 import type { DeckKeySpec, HoverTarget, PreviewLabels, WorkspaceEngine, ZoneId } from './engine'
-import type { KnobId } from './knobs'
 import type { PrintCopy } from './keys/draw'
 import { KEY_TONE } from './keys/theme'
 import { LIGHTING } from './theme'
@@ -66,17 +65,11 @@ export function Workspace() {
   const theme = useDeskTheme()
   // load: 3D 를 세우는 중(HTML 글자 층은 숨겨 둔다 — 2D 가 먼저 번쩍이지 않게) · 3d: 섰다 · html: WebGL 실패 → HTML 메뉴가 페이지
   const [mode, setMode] = useState<'load' | '3d' | 'html'>('load')
-  const ready = mode === '3d'
   const [veil, setVeil] = useState<'off' | 'in' | 'film' | 'dark'>('off')
   const [zone, setZone] = useState<ZoneId | null>(null)
   const [arrived, setArrived] = useState(false)
   const [hover, setHover] = useState<HoverTarget | null>(null)
   const [lit, setLit] = useState<ZoneId | null>(null)
-  const [transport, setTransport] = useState<{ on: boolean; paused: boolean }>({
-    on: false,
-    paused: false,
-  })
-  const [sound, setSound] = useState(true)
   // 이력서 종이의 장 — 종이(iframe)가 알려 준다. 다가가 섰을 때 종이 옆 화살표로 넘긴다
   const [pages, setPages] = useState<{ at: number; total: number } | null>(null)
 
@@ -147,46 +140,6 @@ export function Workspace() {
     return () => window.clearTimeout(id)
   }, [veil])
 
-  const latest = useRef({
-    theme,
-    labels,
-    zone,
-    sound,
-    nav,
-    locale,
-    deckNav,
-    deckUtil,
-    deckCopy,
-    setLocale,
-    onKnob,
-    openFull,
-    enterFull,
-    openPage,
-  })
-  useLayoutEffect(() => {
-    latest.current = {
-      theme,
-      labels,
-      zone,
-      sound,
-      nav,
-      locale,
-      deckNav,
-      deckUtil,
-      deckCopy,
-      setLocale,
-      onKnob,
-      openFull,
-      enterFull,
-      openPage,
-    }
-  })
-
-  // 필름 상태 → 컴퓨터 다이얼 자리 · 상태 등
-  useEffect(() => {
-    engineRef.current?.setTransport({ on: transport.on, paused: transport.paused, sound })
-  }, [transport, sound, ready])
-
   function select(z: ZoneId) {
     if (leavingRef.current) return
     engineRef.current?.focus(z)
@@ -237,21 +190,39 @@ export function Workspace() {
   function openBlog() {
     if (BLOG) window.open(BLOG, '_blank', 'noopener,noreferrer')
   }
-  function sendFilm(msg: TvCommand) {
-    engineRef.current?.frameWindow('computer')?.postMessage(msg, window.location.origin)
-  }
+
+  const latest = useRef({
+    theme,
+    labels,
+    zone,
+    nav,
+    locale,
+    deckNav,
+    deckUtil,
+    deckCopy,
+    setLocale,
+    openFull,
+    enterFull,
+    openPage,
+  })
+  useLayoutEffect(() => {
+    latest.current = {
+      theme,
+      labels,
+      zone,
+      nav,
+      locale,
+      deckNav,
+      deckUtil,
+      deckCopy,
+      setLocale,
+      openFull,
+      enterFull,
+      openPage,
+    }
+  })
   function turnPage(step: 1 | -1) {
     engineRef.current?.frameWindow('paper')?.postMessage({ type: TV_CMD, cmd: 'page', step } satisfies TvCommand, window.location.origin)
-  }
-  function onKnob(id: KnobId) {
-    if (id === 'rewind') sendFilm({ type: TV_CMD, cmd: 'rewind' })
-    else if (id === 'play') sendFilm({ type: TV_CMD, cmd: 'toggle-pause' })
-    else toggleSound()
-  }
-  function toggleSound() {
-    const next = !latest.current.sound
-    setSound(next)
-    sendFilm({ type: TV_CMD, cmd: 'volume', v: next ? 0.85 : 0 })
   }
 
   // 엔진 — three.js 는 이 라우트에서만, 첫 페인트 뒤에 싣는다
@@ -281,7 +252,6 @@ export function Workspace() {
           onShelf: () => openBlog(),
           onStack: () => latest.current.openPage('/resume'),
           locale: cur.locale,
-          onKnob: (id) => latest.current.onKnob(id),
           onFlag: () => latest.current.setLocale(latest.current.locale === 'ko' ? 'en' : 'ko'),
           onDeck: (id) => {
             if (id === 'locale') latest.current.setLocale(latest.current.locale === 'ko' ? 'en' : 'ko')
@@ -302,7 +272,6 @@ export function Workspace() {
           onZone: (z, done) => {
             setZone(z)
             setArrived(done)
-            if (!z || z !== 'computer') setTransport({ on: false, paused: false })
           },
           insets: () => {
             const w = window.innerWidth
@@ -350,7 +319,7 @@ export function Workspace() {
     }
   }, [])
 
-  useFrameBridge({ engineRef, latest, setPages, setTransport, sendFilm, turnPage })
+  useFrameBridge({ engineRef, latest, setPages, turnPage })
 
   const atPaper = zone === 'paper' && arrived
   const paperBox = usePaperBox(atPaper, engineRef)
@@ -513,31 +482,6 @@ export function Workspace() {
             </p>
           )}
           <div className={styles.barRight}>
-            {zone === 'computer' && (
-              // 필름 조작은 컴퓨터 턱의 다이얼이 맡는다 — 여기엔 키보드 · 스크린 리더용 단추만(보이지 않게, 포커스하면 그 다이얼이 밝아진다)
-              <div className={styles.srOnly} role="group" aria-label={ko ? '필름 조작' : 'Film controls'}>
-                {(
-                  [
-                    ['rewind', t(SITE.film.previous), !transport.on],
-                    ['play', transport.paused ? t(SITE.film.play) : t(SITE.film.pause), !transport.on],
-                    ['volume', sound ? t(SITE.film.soundMute) : t(SITE.film.soundUnmute), false],
-                  ] as const
-                ).map(([id, label, off]) => (
-                  <button
-                    key={id}
-                    type="button"
-                    disabled={off}
-                    aria-label={label}
-                    onFocus={() => engineRef.current?.focusKnob(id)}
-                    onBlur={() => engineRef.current?.focusKnob(null)}
-                    onClick={() => {
-                      engineRef.current?.pressKnob(id)
-                      onKnob(id)
-                    }}
-                  />
-                ))}
-              </div>
-            )}
             <button type="button" className={styles.barBtn} onClick={() => openFull()} tabIndex={zone ? 0 : -1}>
               {ko ? '크게 열기' : 'Open'}
               <svg viewBox="0 0 16 16" width="13" height="13" aria-hidden>

@@ -12,7 +12,6 @@ import * as THREE from 'three'
 import { RoomEnvironment } from 'three/examples/jsm/environments/RoomEnvironment.js'
 import { buildRoom, type ZoneId } from '../room'
 import type { FlagId } from '../flag'
-import type { KnobId } from '../knobs'
 import { createDeck, type DeckKeySpec, type DeckRect } from '../deck'
 import type { PrintCopy } from '../keys/draw'
 import type { Lighting, ThemeId } from '../theme'
@@ -68,8 +67,6 @@ export interface WorkspaceOptions {
   locale: FlagId
   /** 게양대를 눌렀다 — 언어를 바꾼다(기는 setLocale 로 따라 바뀐다) */
   onFlag?: () => void
-  /** 컴퓨터 턱의 다이얼을 눌렀다(다가가 서 있을 때만) */
-  onKnob?: (id: KnobId) => void
   /** 유리 키 판: 메뉴 키(id = 영역) · 작은 판 키 · 판 각인 */
   deck: { nav: DeckKeySpec[]; util: DeckKeySpec[]; copy: PrintCopy }
   /** 유리 키 판이 놓일 화면 상자(px) */
@@ -91,11 +88,6 @@ export interface WorkspaceEngine {
   setLabels(labels: PreviewLabels): void
   /** 게양대의 기를 바꿔 단다(내렸다 올린다) */
   setLocale(locale: FlagId): void
-  /** 필름 상태 → 다이얼 자리 · 상태 등 */
-  setTransport(s: { on: boolean; paused: boolean; sound: boolean }): void
-  /** 키보드로 고른 다이얼을 밝힌다 · 누른 것처럼 움직인다 */
-  focusKnob(id: KnobId | null): void
-  pressKnob(id: KnobId): void
   /** 유리 키 판의 글자(언어 · 테마가 바뀔 때) */
   setDeck(nav: DeckKeySpec[], util: DeckKeySpec[], copy: PrintCopy): void
   /** 메뉴 포커스 · 호버 — 물건 위 이름표만 띄운다 */
@@ -228,7 +220,6 @@ export async function createWorkspace(canvas: HTMLCanvasElement, cssHost: HTMLEl
         moving = true
       }
     }
-    if (room.knobs.step(dt, opts.reducedMotion)) moving = true
     if (room.flag.step(dt, !ctx.zone && ctx.hover === 'flag', opts.reducedMotion)) {
       moving = true
       ctx.shadowsDirty = true
@@ -267,18 +258,6 @@ export async function createWorkspace(canvas: HTMLCanvasElement, cssHost: HTMLEl
     setDeck(nav, util, copy) {
       deck.setContent(nav, util, copy)
       cam.resizeDeck()
-    },
-    setTransport(st) {
-      room.knobs.setState(st)
-      ctx.dirty = true
-    },
-    focusKnob(id) {
-      room.knobs.setHover(id)
-      ctx.dirty = true
-    },
-    pressKnob(id) {
-      room.knobs.press(id)
-      ctx.dirty = true
     },
     setLocale(next) {
       room.flag.set(next, true)

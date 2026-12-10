@@ -10,7 +10,6 @@ import * as THREE from 'three'
 import type { ZoneId } from '@/lib/desk/zones'
 import type { Flagpole } from '../flag'
 import type { Steam } from '../steam'
-import type { Knobs } from '../knobs'
 import { createKit } from './kit'
 import { buildShell } from './shell'
 import { buildComputer } from './computer'
@@ -84,7 +83,6 @@ export interface Room {
   /** 이력서 프린터 — set(0..1) 로 종이를 뽑아 낸다 */
   printer: { pick: THREE.Object3D[]; readonly k: number; set(k: number): void; rest<T>(fn: () => T): T }
   /** 컴퓨터 턱의 필름 다이얼(되감기 · 재생 · 소리) */
-  knobs: Knobs
   /** 처음 둘러볼 때 카메라가 맞출 상자(세계 좌표) */
   overview: THREE.Box3
   /** 실사 재질이 다 들어왔다(실패한 것은 캔버스 결로 남는다) */
@@ -98,7 +96,6 @@ export function buildRoom(): Room {
   // 물건을 짓는 순서는 그대로 둔다(같은 순서로 만들어야 재질 · 물체 번호와 그리는 차례가 예전과 같다)
   const { wallMap } = buildShell(kit)
   const computer = buildComputer(kit)
-  const { knobs } = computer
   const paper = buildPaper(kit, computer)
   const clipboard = buildClipboard(kit)
   const { lampHead, lampRig, lampTarget, bulbMat } = buildLamp(kit)
@@ -139,7 +136,6 @@ export function buildRoom(): Room {
     steam,
     printer: paper.printer,
     setPaperNight: paper.setPaperNight,
-    knobs,
     // 오른쪽 끝 = 벽걸이 깃대에 걸린 성조기(더 긴 기)의 끝
     overview: new THREE.Box3(new THREE.Vector3(-100, 16, 0), new THREE.Vector3(250, 186, 72)),
     dispose() {
@@ -151,7 +147,6 @@ export function buildRoom(): Room {
       })
       kit.disposables.forEach((d) => d.dispose())
       flag.dispose()
-      knobs.dispose()
     },
   }
 }

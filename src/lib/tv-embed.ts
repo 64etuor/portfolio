@@ -16,8 +16,7 @@ export const TV_BOOTED = 'pf:tv-booted'
 /** 크게 보기로 넘어갈 때 필름이 이어 틀 장면(부팅 다음) */
 export const FILM_AFTER_BOOT = 1
 
-export type TvCommand =
-  { type: typeof TV_CMD; cmd: 'toggle-pause' | 'rewind' } | { type: typeof TV_CMD; cmd: 'volume'; v: number } | { type: typeof TV_CMD; cmd: 'page'; step: 1 | -1 }
+export type TvCommand = { type: typeof TV_CMD; cmd: 'toggle-pause' | 'rewind' } | { type: typeof TV_CMD; cmd: 'page'; step: 1 | -1 }
 
 /** 페이지 → 홈. 여러 장으로 나뉜 종이(이력서)의 지금 장 — 홈이 종이 옆에 넘김 화살표를 단다 */
 export const TV_PAGES = 'pf:tv-pages'

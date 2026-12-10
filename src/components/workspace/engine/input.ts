@@ -1,15 +1,14 @@
-// 입력 — 포인터 아래의 물건 · 유리 키 고르기, 누르기 · 끌어 돌리기, 컴퓨터 턱의 다이얼.
+// 입력 — 포인터 아래의 물건 · 유리 키 고르기, 누르기 · 끌어 돌리기.
 import * as THREE from 'three'
 import { isZoneId } from '@/lib/desk/zones'
 import type { ZoneId } from '../room'
-import type { KnobId } from '../knobs'
 import { ORBIT_PITCH, ORBIT_YAW } from './constants'
 import type { Cam } from './camera'
 import type { Ctx } from './ctx'
 import type { HoverTarget } from '.'
 
 export function createInput(ctx: Ctx, cam: Cam, pullBook: () => void) {
-  const { opts, room, deck, camera, canvas, cssHost } = ctx
+  const { opts, room, deck, camera, canvas } = ctx
   const { parallaxGoal, orbitGoal } = cam
 
   /** 조상까지 다 보이는가(숨은 것은 맞히지 않는다) */
@@ -144,33 +143,6 @@ export function createInput(ctx: Ctx, cam: Cam, pullBook: () => void) {
     deck.press(null)
     setHoverHit(null)
   }
-  // 컴퓨터 앞에 서 있으면 캔버스는 포인터를 놓는다(iframe 이 받도록) — 그때 턱의 다이얼은 뒤의 무대 층에서 직접 맞힌다
-  const knobHit = (e: PointerEvent | MouseEvent): KnobId | null => {
-    if (ctx.zone !== 'computer' || !ctx.arrived) return null
-    const r = canvas.getBoundingClientRect()
-    ndc.set(((e.clientX - r.left) / r.width) * 2 - 1, -((e.clientY - r.top) / r.height) * 2 + 1)
-    raycaster.setFromCamera(ndc, camera)
-    const hit = raycaster.intersectObjects(room.knobs.pick, false)[0]
-    return (hit?.object.userData.knob as KnobId | undefined) ?? null
-  }
-  let knobHover: KnobId | null = null
-  const onStageMove = (e: PointerEvent) => {
-    const k = knobHit(e)
-    if (k === knobHover) return
-    knobHover = k
-    cssHost.style.cursor = k ? 'pointer' : ''
-    room.knobs.setHover(k)
-  }
-  const onStageClick = (e: MouseEvent) => {
-    const k = knobHit(e)
-    if (!k) return
-    // 무대를 누르면 물러나는 동작(Workspace)까지 가지 않게
-    e.stopPropagation()
-    room.knobs.press(k)
-    opts.onKnob?.(k)
-  }
-  cssHost.addEventListener('pointermove', onStageMove)
-  cssHost.addEventListener('click', onStageClick)
   canvas.addEventListener('pointermove', onMove)
   canvas.addEventListener('pointerdown', onDown)
   canvas.addEventListener('pointerup', onUp)
@@ -182,8 +154,6 @@ export function createInput(ctx: Ctx, cam: Cam, pullBook: () => void) {
     /** 포인터로 방을 누른 채(끌기 시작 전 포함) */
     hasDrag: () => drag !== null,
     dispose() {
-      cssHost.removeEventListener('pointermove', onStageMove)
-      cssHost.removeEventListener('click', onStageClick)
       canvas.removeEventListener('pointermove', onMove)
       canvas.removeEventListener('pointerdown', onDown)
       canvas.removeEventListener('pointerup', onUp)

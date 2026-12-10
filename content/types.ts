@@ -45,6 +45,8 @@ interface Metric {
   value: string
   krw?: string
   note?: string
+  /** 한 장 이력서의 성과 막대 — 막대 길이(%, 감소는 음수) · 막대 옆 글 · 짧은 이름 */
+  bar?: { pct: number; text?: string; label?: string; labelEn?: string }
 }
 interface EducationItem {
   institution: string
@@ -57,12 +59,19 @@ interface TrainingItem {
   org?: string
   period?: string
   summary?: string
+  /** 한 장 이력서에서 어느 칸에 놓이는가 — 수상 · 어학 · 교육 과정 */
+  kind?: 'award' | 'language' | 'course'
 }
 interface Identity {
   name: string
   nameEn: string
   title: string
   tagline: string
+  /** 한 장 이력서의 About — 지금 하는 일까지 서너 줄 */
+  about?: string
+  aboutEn?: string
+  /** 이력서 사진(public 경로) */
+  photo?: string
   beliefs: string[]
   quotes: Array<{ text: string; source?: string }>
 }

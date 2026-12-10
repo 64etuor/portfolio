@@ -8,12 +8,13 @@
 // 「면(surface)」은 실제 페이지가 켜질 자리다: 자기 좌표 XY 평면, +z 가 앞(보는 쪽), 가운데가 원점.
 import * as THREE from 'three'
 import { RoundedBoxGeometry } from 'three/examples/jsm/geometries/RoundedBoxGeometry.js'
-import { drawBlob, drawCityView, drawCork, drawPlanks, drawPlaster, drawPolaroid, drawWood, FONT_MONO, FONT_SERIF, rng } from './textures'
+import { drawBlob, drawCityView, drawPlanks, drawPlaster, drawWood, FONT_MONO, FONT_SERIF, rng } from './textures'
 
 import type { ZoneId } from '@/lib/desk/zones'
 import { buildFlagpole, type Flagpole } from './flag'
 import { buildSteam, type Steam } from './steam'
 import { buildKnobs, type Knobs } from './knobs'
+import { buildCorkBoard } from './board'
 
 export type { ZoneId }
 
@@ -61,6 +62,8 @@ export interface Room {
   windowPick: THREE.Object3D[]
   /** 책장(블로그) — 누를 것들 · 뽑히는 책 · 이름표 자리(세계 좌표) */
   shelf: { pick: THREE.Object3D[]; book: THREE.Object3D; tagAt: THREE.Vector3 }
+  /** 프린터 옆에 이미 뽑혀 있는 전체 이력서 더미 — 윗장 인쇄면 캔버스 · 이름표 자리 */
+  stack: { pick: THREE.Object3D[]; top: THREE.Object3D; canvas: HTMLCanvasElement; tex: THREE.Texture; tagAt: THREE.Vector3 }
   /** 벽걸이 국기 꽂이(언어) — 창 오른쪽 벽 */
   flag: Flagpole
   /** 머그 위 김 */
@@ -79,6 +82,8 @@ export interface Room {
 }
 
 const DESK_Y = 74
+/** 머그 자리 — 프린터 옆의 전체 이력서 더미를 피해 앞쪽으로 */
+const MUG = { x: 64, z: 50 }
 /** 뒷벽의 창(구멍) — 가운데 · 크기(cm) */
 const WIN = { x: 148, y: 160, w: 54, h: 82 }
 
@@ -541,11 +546,11 @@ export function buildRoom(): Room {
   // 종이는 처음엔 프린터 속에 있다 — feed 가 프린터 출구에서 책상 자리까지 움직인다(printer.set)
   const feed = new THREE.Group()
   paperStack.add(feed)
-  for (let i = 0; i < 3; i++) {
+  // 한 장 이력서 — 종이 한 장(그 위에 인쇄면)
+  {
     const sheet = mesh(new THREE.PlaneGeometry(PW, PH), paperMat, false, true)
     sheet.rotation.x = -Math.PI / 2
-    sheet.rotation.z = (i - 1) * 0.045
-    sheet.position.set((i - 1) * 0.4, 0.05 + i * 0.03, (1 - i) * 0.3)
+    sheet.position.y = 0.05
     feed.add(sheet)
   }
   const paperAnchor = new THREE.Object3D()
@@ -702,6 +707,43 @@ export function buildRoom(): Room {
       return out
     },
   }
+
+  // ── 전체 이력서 — 이미 뽑혀 프린터 옆에 쌓여 있다(누르면 /resume). 집게로 묶은 몇 장 ─────
+  const stackMat = std('#f7f5ef', 0.88, 0, { sheen: 0.3, sheenRoughness: 0.9 })
+  const stackCanvas = document.createElement('canvas')
+  const stackTex = keep(tex(stackCanvas))
+  const stackTopMat = std('#ffffff', 0.86, 0, { map: stackTex })
+  const fullStack = new THREE.Group()
+  const stackPick: THREE.Object3D[] = []
+  for (let i = 0; i < 5; i++) {
+    const top = i === 4
+    const sh = mesh(new THREE.PlaneGeometry(PW, PH), top ? stackTopMat : stackMat, false, true)
+    sh.rotation.x = -Math.PI / 2
+    sh.rotation.z = top ? 0 : (((i * 37) % 7) - 3) * 0.012
+    sh.position.set((((i * 13) % 5) - 2) * 0.12, 0.05 + i * 0.06, (((i * 7) % 5) - 2) * 0.1)
+    fullStack.add(sh)
+    stackPick.push(sh)
+  }
+  // 왼쪽 위 집게(바인더 클립)
+  const clipMat = std('#1c1d22', 0.35, 0.6)
+  const clipBody = mesh(new THREE.BoxGeometry(3.4, 0.5, 1.6), clipMat)
+  clipBody.position.set(-PW / 2 + 4, 0.55, -PH / 2 + 0.5)
+  fullStack.add(clipBody)
+  const wireMat = std('#c8c8c8', 0.25, 1)
+  for (const dx of [-1.1, 1.1]) {
+    const w = mesh(new THREE.TorusGeometry(0.9, 0.09, 6, 16, Math.PI), wireMat, false, false)
+    w.rotation.set(-0.5, 0, 0)
+    w.position.set(-PW / 2 + 4 + dx, 0.85, -PH / 2 + 0.1)
+    w.scale.set(0.5, 1, 1)
+    fullStack.add(w)
+  }
+  stackPick.push(clipBody)
+  onDesk(fullStack, 63, 17, 0.26)
+  for (const o of stackPick) o.userData.action = 'stack'
+  const sBlob = blob(blobTex, PW + 8, PH + 8, 0.28)
+  sBlob.position.set(63, DESK_Y + 0.04, 17)
+  sBlob.rotation.z = 0.26
+  root.add(sBlob)
 
   // ── 클립보드(스킬) — 벽에 기대 세웠다 ───────────────────────
   const clipboard = new THREE.Group()
@@ -860,11 +902,11 @@ export function buildRoom(): Room {
   handleM.rotation.z = -Math.PI / 2
   handleM.position.set(4, 4.6, 0)
   mug.add(handleM)
-  onDesk(mug, 58, 32, -0.6)
-  const steam = buildSteam(new THREE.Vector3(58, DESK_Y + 7.7, 32))
+  onDesk(mug, MUG.x, MUG.z, -0.6)
+  const steam = buildSteam(new THREE.Vector3(MUG.x, DESK_Y + 7.7, MUG.z))
   root.add(steam.mesh)
   const mgBlob = blob(blobTex, 13, 13, 0.6)
-  mgBlob.position.set(58, DESK_Y + 0.06, 32)
+  mgBlob.position.set(MUG.x, DESK_Y + 0.06, MUG.z)
   root.add(mgBlob)
 
   // ── 화분(산세베리아) ───────────────────────────────────────
@@ -934,57 +976,23 @@ export function buildRoom(): Room {
   // ── 벽: 코르크 보드(장면) ──────────────────────────────────
   const KW = 64
   const KH = 46
-  const cork = new THREE.Group()
-  const cfw = KW + 4
-  const cfh = KH + 4
-  const cFrameShape = rounded(cfw, cfh, 0.8)
-  cFrameShape.holes.push(rounded(KW, KH, 0.2) as unknown as THREE.Path)
-  cork.add(mesh(new THREE.ExtrudeGeometry(cFrameShape, { depth: 2, bevelEnabled: true, bevelThickness: 0.3, bevelSize: 0.3, bevelSegments: 2 }), std('#b98d5e', 0.55, 0, { map: keep(tex(drawWood(512, 128, '#c49564', '#7a5230', 29))) })))
-  const corkMat = std('#ffffff', 0.95, 0, { map: keep(tex(drawCork(1024, 736))) })
-  // 페이지(/scenes)의 보드와 같은 코르크 알갱이 — 판 크기에 맞춰 두 번 반복
-  photo('/textures/cork.webp', true, (t) => {
-    corkMat.map = t
-    corkMat.needsUpdate = true
-  }, { repeat: [1.6, 1.15] })
-  const corkPlane = mesh(new THREE.PlaneGeometry(KW, KH), corkMat, false, true)
-  corkPlane.position.z = 0.8
-  cork.add(corkPlane)
-  const boardAnchor = new THREE.Object3D()
-  boardAnchor.position.z = 0.9
-  cork.add(boardAnchor)
-  // 미리보기는 코르크 자체(폴라로이드는 3D 로 꽂는다) — 투명 평면을 두어 구조를 맞춘다
+  // 틀 · 코르크 · 꽂힌 것들은 board.ts — 여기선 실제 페이지 자리(미리보기 사진 · 구멍)만 얹는다
+  const corkBoard = buildCorkBoard(KW, KH, { keep, photo })
+  pending.push(corkBoard.ready)
+  const cork = corkBoard.group
+  const boardAnchor = corkBoard.anchor
   const boardCanvas = document.createElement('canvas')
   boardCanvas.width = boardCanvas.height = 2
   const boardTex = keep(tex(boardCanvas))
-  const boardPreview = previewPlane(KW, KH, std('#ffffff', 0.95, 0, { map: corkMat.map, transparent: true }))
+  // 둘러볼 땐 비워 둔다(3D 로 꽂힌 물건이 보인다) — 다가가는 동안 엔진이 실제 페이지 사진을 그 위로 스미게 한다
+  const boardPreview = previewPlane(KW, KH, std('#ffffff', 0.95, 0, { map: corkBoard.corkMat.map, transparent: true, opacity: 0 }))
+  boardPreview.visible = false
   boardAnchor.add(boardPreview)
   const boardHole = holeMesh(KW, KH)
   boardHole.position.z = 0.02
   boardAnchor.add(boardHole)
-  const extras: THREE.Object3D[] = []
-  const tones = ['#e8714f', '#3d8bff', '#8a6cff', '#3fae63', '#f0a623', '#22b8a6']
-  const spots: [number, number, number][] = [
-    [-20, 9, -0.08],
-    [-4, 11, 0.06],
-    [13, 8, -0.04],
-    [-14, -10, 0.07],
-    [3, -9, -0.06],
-    [21, -11, 0.05],
-  ]
-  spots.forEach(([x, y, rz], i) => {
-    const c = document.createElement('canvas')
-    drawPolaroid(c, tones[i % tones.length], 100 + i * 17)
-    const t = keep(tex(c))
-    const card = mesh(new THREE.PlaneGeometry(12, 14.5), std('#ffffff', 0.7, 0, { map: t }), true, true)
-    card.position.set(x, y, 0.4 + i * 0.01)
-    card.rotation.z = rz
-    boardAnchor.add(card)
-    const pinM = mesh(new THREE.SphereGeometry(0.75, 16, 12), std(tones[(i + 2) % tones.length], 0.3), true, false)
-    pinM.position.set(x + Math.sin(rz) * -6, y + 6, 1.3)
-    boardAnchor.add(pinM)
-    extras.push(card, pinM)
-  })
-  cork.position.set(70, 158, 0.4)
+  const extras = corkBoard.extras
+  cork.position.set(70, 158, 0)
   root.add(cork)
 
   // ── 책장(블로그) — 창 아래 바닥에 놓인 낮은 원목 책장 ──────────────
@@ -1376,7 +1384,7 @@ export function buildRoom(): Room {
       previewCanvas: boardCanvas,
       previewTex: boardTex,
       hole: boardHole,
-      pickables: [corkPlane, boardPreview, ...extras],
+      pickables: [...corkBoard.pick, boardPreview],
       extras,
       tilt: 0,
     },
@@ -1427,6 +1435,7 @@ export function buildRoom(): Room {
     sky,
     setBlind,
     windowPick: winPick,
+    stack: { pick: stackPick, top: stackPick[4], canvas: stackCanvas, tex: stackTex, tagAt: new THREE.Vector3(63, DESK_Y + 6, 17) },
     shelf: { pick: shelfPick, book: blogBook, tagAt: new THREE.Vector3(150, SHH + 32, SHD / 2) },
     flag,
     steam,
@@ -1434,6 +1443,8 @@ export function buildRoom(): Room {
     setPaperNight(k: number) {
       paperMat.color.copy(PAPER_DAY).lerp(PAPER_NIGHT, k)
       ;(prBlank.material as THREE.MeshPhysicalMaterial).color.copy(paperMat.color)
+      stackMat.color.copy(paperMat.color)
+      stackTopMat.color.set('#ffffff').lerp(PAPER_NIGHT, k * 0.85)
     },
     knobs,
     // 오른쪽 끝 = 벽걸이 깃대에 걸린 성조기(더 긴 기)의 끝

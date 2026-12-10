@@ -15,6 +15,11 @@ export const profile: Profile = {
     nameEn: 'Yangha Park',
     title: '생산운영 PM · 공정기술 엔지니어 · 데이터/AI 기반 시스템 빌더',
     tagline: '데이터 분석과 IT로 혁신을 추구하는 인문학 베이스 엔지니어',
+    about:
+      '제조 현장의 생산운영 · 공정기술 경험을 기반으로 데이터 기반 운영 개선과 업무 시스템 구축을 수행해 온 생산운영형 PM입니다. 현재는 스타트업에서 제품 개발과 AX 기반 업무 시스템 구축을 담당하고 있습니다.',
+    aboutEn:
+      'Operations PM grounded in hands-on production and process engineering, turning shop-floor data into better operations and working systems. Currently leading product development and AI-driven (AX) operating systems at a startup.',
+    photo: '/brand/portrait.webp',
     beliefs: [
       '관성에 따라 일하지 않는다',
       '품질과 타협하지 않는다',
@@ -519,36 +524,42 @@ export const profile: Profile = {
   training: [
     {
       name: '매경TEST 최우수',
+      kind: 'award',
       org: '매일경제신문사',
       period: '2026.07',
       summary: '경제경영 이해력 인증시험',
     },
     {
       name: 'TOEIC 930',
+      kind: 'language',
       org: 'YBM 한국TOEIC위원회',
       period: '2023.01',
       summary: '영어 공인 어학 성적',
     },
     {
       name: '플레이데이터 — 한화시스템 Beyond SW 부트캠프',
+      kind: 'course',
       org: '플레이데이터',
       period: '2025.01 ~ 2025.07',
       summary: 'Back/Front-end · DevOps',
     },
     {
       name: '메타코드 데이터 분석 부트캠프',
+      kind: 'course',
       org: '메타코드',
       period: '2024.11 ~ 2025.04',
       summary: 'Python · SQL · BI · 머신러닝',
     },
     {
       name: '삼성전자 상생협력아카데미 제조 리더 양성 과정 1기',
+      kind: 'course',
       org: '삼성전자 상생협력아카데미',
       period: '2023.03 ~ 2023.07',
       summary: 'SPS · 공정 혁신 · 물류 SCM',
     },
     {
       name: '스파르타코딩클럽 앱 개발 · 웹개발 종합반',
+      kind: 'course',
       org: '스파르타코딩클럽',
       period: '2022.01 ~ 2022.02',
       summary: '앱/웹 구현 · DB 연동 · 배포',
@@ -600,13 +611,13 @@ export const profile: Profile = {
   ],
 
   metrics: [
-    { metric: '운영경비(OPEX)', value: '−85%', note: '데이터 기반 운영 개선' },
-    { metric: '제품 ST', value: '−50%', note: '실 데이터 확보 기반 정규화' },
-    { metric: '공정 C/T', value: '24~49% 단축', note: 'Neck 24% / Core-pack Function Test 49%' },
-    { metric: '초음파 용착 불량율', value: '15% → 0%대', note: 'DOE 기반 조건 개선' },
-    { metric: '생산성', value: '+24%', krw: '연 4,437만원', note: '소형 배터리팩 라인 LOB 개선' },
+    { metric: '운영경비(OPEX)', value: '−85%', note: '데이터 기반 운영 개선', bar: { pct: -85, label: '라인 운영 경비', labelEn: 'Line OPEX' } },
+    { metric: '제품 ST', value: '−50%', note: '실 데이터 확보 기반 정규화', bar: { pct: -50, label: '공정 ST 절감', labelEn: 'Standard time' } },
+    { metric: '공정 C/T', value: '24~49% 단축', note: 'Neck 24% / Core-pack Function Test 49%', bar: { pct: -49, label: '공정 C/T (최대)', labelEn: 'Cycle time (max)' } },
+    { metric: '초음파 용착 불량율', value: '15% → 0%대', note: 'DOE 기반 조건 개선', bar: { pct: -15, text: '15%→0%', label: '용착 불량률', labelEn: 'Weld defects' } },
+    { metric: '생산성', value: '+24%', krw: '연 4,437만원', note: '소형 배터리팩 라인 LOB 개선', bar: { pct: 24, label: '생산성 (LOB)', labelEn: 'Productivity (LOB)' } },
     { metric: '사무 공수', value: '−451분/일', krw: '연 약 5천만원', note: 'DB 자동화 전환' },
-    { metric: '재고자산회전율', value: '+17%', note: '삼성 물류 개선 프로젝트 KPI' },
+    { metric: '재고자산회전율', value: '+17%', note: '삼성 물류 개선 프로젝트 KPI', bar: { pct: 17, label: '재고자산회전율', labelEn: 'Inventory turnover' } },
     { metric: '필드 원자재 불량 추적', value: '리스크 범위 측정 가능화', note: 'S/N 추적성 도입' },
   ],
 };

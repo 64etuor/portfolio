@@ -584,3 +584,103 @@ export function drawCityView(seed = 5) {
   }
   return { width: W, height: H, layers: pack(farA, midA, shadeA, glassA), near: pack(treeA, dotsA, leafA, null) }
 }
+
+/** 한 장 이력서(프린터가 뽑는 종이) — 왼쪽 선 두른 칸(사진 · 줄), 오른쪽 이름 · 경력 줄 · 성과 막대. 실제 미리보기가 오기 전의 자리. */
+export function drawOnePager(c: HTMLCanvasElement, name: string, heading: string) {
+  const w = 1050
+  const h = 1485
+  c.width = w
+  c.height = h
+  const ctx = c.getContext('2d')!
+  ctx.fillStyle = '#fbfaf6'
+  ctx.fillRect(0, 0, w, h)
+  const r = rng(53)
+  const m = 58
+  const sideW = 326
+  const ink = '#16161a'
+  const soft = '#cfcac0'
+  // 왼쪽 칸
+  ctx.strokeStyle = ink
+  ctx.lineWidth = 3
+  ctx.strokeRect(m, m, sideW, h - m * 2)
+  const g = ctx.createLinearGradient(0, m, 0, m + 360)
+  g.addColorStop(0, '#77736d')
+  g.addColorStop(0.75, '#b9b5ad')
+  g.addColorStop(1, '#fbfaf6')
+  ctx.fillStyle = g
+  ctx.fillRect(m, m, sideW, 360)
+  ctx.fillStyle = '#3a3835'
+  ctx.beginPath()
+  ctx.arc(m + sideW / 2, m + 150, 52, 0, Math.PI * 2)
+  ctx.fill()
+  ctx.beginPath()
+  ctx.ellipse(m + sideW / 2, m + 330, 120, 110, 0, Math.PI, 0)
+  ctx.fill()
+  let y = m + 420
+  for (let sct = 0; sct < 5; sct++) {
+    ctx.fillStyle = ink
+    ctx.fillRect(m + 32, y, 90 + r() * 40, 14)
+    y += 38
+    const lines = 3 + Math.floor(r() * 3)
+    for (let i = 0; i < lines; i++) {
+      ctx.fillStyle = soft
+      ctx.fillRect(m + 32, y, (sideW - 64) * (0.55 + r() * 0.45), 7)
+      y += 22
+    }
+    y += 34
+  }
+  // 오른쪽
+  const x0 = m + sideW + 52
+  const rw = w - x0 - m
+  ctx.fillStyle = ink
+  ctx.font = `500 74px ${FONT_SERIF}`
+  ctx.textBaseline = 'alphabetic'
+  ctx.fillText(name, x0, m + 96)
+  ctx.fillStyle = '#6b655c'
+  ctx.font = `500 18px ${FONT_MONO}`
+  ctx.fillText(heading.toUpperCase().split('').join(' '), x0 + 2, m + 140)
+  y = m + 210
+  ctx.fillStyle = ink
+  ctx.fillRect(x0, y, 170, 16)
+  y += 44
+  for (let j = 0; j < 4; j++) {
+    ctx.fillStyle = ink
+    ctx.fillRect(x0, y, 220 + r() * 120, 10)
+    y += 28
+    for (let i = 0; i < 4; i++) {
+      ctx.fillStyle = soft
+      ctx.fillRect(x0 + 18, y, rw * (0.6 + r() * 0.38) - 18, 7)
+      y += 21
+    }
+    y += 20
+  }
+  // 성과 막대(0 을 가운데에)
+  y += 10
+  ctx.fillStyle = ink
+  ctx.fillRect(x0, y, 210, 16)
+  y += 46
+  const mid = x0 + 150 + (rw - 150) / 2
+  const bars = [-0.85, -0.5, -0.49, -0.15, 0.24, 0.17]
+  for (const v of bars) {
+    ctx.fillStyle = soft
+    ctx.fillRect(x0, y + 4, 110, 7)
+    ctx.fillStyle = v < 0 ? ink : '#8d8984'
+    const bw = Math.abs(v) * ((rw - 150) / 2)
+    ctx.fillRect(v < 0 ? mid - bw : mid, y, bw, 16)
+    y += 26
+  }
+  ctx.fillStyle = ink
+  ctx.fillRect(mid - 1, y - 26 * bars.length - 4, 2, 26 * bars.length + 4)
+  y += 40
+  for (let sct = 0; sct < 2; sct++) {
+    ctx.fillStyle = ink
+    ctx.fillRect(x0, y, 150, 16)
+    y += 40
+    for (let i = 0; i < (sct ? 4 : 1); i++) {
+      ctx.fillStyle = soft
+      ctx.fillRect(x0, y, rw * (0.7 + r() * 0.28), 7)
+      y += 22
+    }
+    y += 26
+  }
+}

@@ -13,7 +13,7 @@ import { PREVIEW_FRAMES, previewUrl, type PreviewQuality } from '@/lib/desk/prev
 import { buildRoom, SCREEN_R_FRAC, type Surface, type ZoneId } from './room'
 import type { FlagId } from './flag'
 import type { KnobId } from './knobs'
-import { drawChecklist, drawGantt, drawResume, drawScreen } from './textures'
+import { drawChecklist, drawGantt, drawOnePager, drawResume, drawScreen } from './textures'
 import { clamp01, damp, easeInOut, Spring } from './anim'
 import { createDeck, type DeckKeySpec, type DeckRect } from './deck'
 import type { PrintCopy } from '../home3d/draw'
@@ -22,7 +22,7 @@ import { LIGHTING, type Lighting, type ThemeId } from './theme'
 export type { ZoneId } from './room'
 export type { DeckKeySpec, DeckRect } from './deck'
 /** 포인터가 올라간 것 — 물건(영역) · 창 · 유리 키 */
-export type HoverTarget = ZoneId | 'window' | 'shelf' | 'flag'
+export type HoverTarget = ZoneId | 'window' | 'shelf' | 'flag' | 'stack'
 
 export interface PreviewLabels {
   filmTitle: string
@@ -53,6 +53,8 @@ export interface WorkspaceOptions {
   onDayNight?: () => void
   /** 책장(블로그 책)을 눌렀다 — 사용자 동작 안에서 새 탭을 연다 */
   onShelf?: () => void
+  /** 프린터 옆 전체 이력서 더미를 눌렀다 */
+  onStack?: () => void
   /** 지금 언어 — 게양대에 걸린 기 */
   locale: FlagId
   /** 게양대를 눌렀다 — 언어를 바꾼다(기는 setLocale 로 따라 바뀐다) */
@@ -254,7 +256,9 @@ export async function createWorkspace(canvas: HTMLCanvasElement, cssHost: HTMLEl
     const S = room.surfaces
     drawScreen(S.computer.previewCanvas, labels.filmTitle, labels.filmHint)
     drawGantt(S.poster.previewCanvas, labels.ganttTitle, labels.ganttKicker)
-    drawResume(S.paper.previewCanvas, labels.name, labels.resumeHeading)
+    drawOnePager(S.paper.previewCanvas, labels.name, labels.resumeHeading)
+    drawResume(room.stack.canvas, labels.name, labels.resumeHeading)
+    room.stack.tex.needsUpdate = true
     drawChecklist(S.clipboard.previewCanvas, labels.skillsHeading)
     for (const s of Object.values(S)) s.previewTex.needsUpdate = true
   }
@@ -286,13 +290,18 @@ export async function createWorkspace(canvas: HTMLCanvasElement, cssHost: HTMLEl
     return p
   }
   let shotFade = 0
+  /**
+   * 보드: 둘러볼 땐 3D 로 꽂힌 물건(폴라로이드 · 핀 · 실)이 보이고, 보드로 다가가는 동안 실제 페이지 사진이
+   * 그 위로 스민다(0 = 물건 · 1 = 사진). 사진 평면은 핀 머리보다 앞에 있어 물건을 모두 덮는다.
+   */
+  let boardShot = 0
   const shotGhosts: { z: ZoneId; mesh: THREE.Mesh; mat: THREE.Material & { opacity: number }; t: number; dur: number }[] = []
   function dropShotGhost(g: (typeof shotGhosts)[number]) {
     g.mesh.parent?.remove(g.mesh)
     g.mat.dispose()
   }
   function shotGhost(z: ZoneId, dur: number) {
-    if (dur <= 0 || opts.reducedMotion) return
+    if (dur <= 0 || opts.reducedMotion || (z === 'board' && boardShot < 0.999)) return
     for (let i = shotGhosts.length - 1; i >= 0; i--)
       if (shotGhosts[i].z === z) {
         dropShotGhost(shotGhosts[i])
@@ -323,8 +332,6 @@ export async function createWorkspace(canvas: HTMLCanvasElement, cssHost: HTMLEl
     }
     return shotGhosts.length > 0
   }
-  /** 사진이 실제 페이지를 대신하면 3D 로 꽂아 둔 흉내(폴라로이드 · 핀)는 치운다 */
-  const shotReplacesExtras = (z: ZoneId) => z === 'board' && !!shotShown.board
   function applyShot(z: ZoneId, t: THREE.Texture) {
     const m = room.surfaces[z].preview.material
     if (z === 'computer') m.emissiveMap = t
@@ -626,7 +633,7 @@ export async function createWorkspace(canvas: HTMLCanvasElement, cssHost: HTMLEl
   room.root.traverse((o) => {
     if ((o as THREE.Mesh).isMesh && o.userData.zone) pickables.push(o)
   })
-  for (const o of [...room.windowPick, ...room.shelf.pick, ...room.flag.pick]) o.traverse((x) => (x as THREE.Mesh).isMesh && pickables.push(x))
+  for (const o of [...room.windowPick, ...room.shelf.pick, ...room.flag.pick, ...room.stack.pick]) o.traverse((x) => (x as THREE.Mesh).isMesh && pickables.push(x))
   /** 포인터 아래: 물건(영역) · 창 — 그리고 판 위의 유리 키(따로) */
   let hover: HoverTarget | null = null
   let deckHover: string | null = null
@@ -647,6 +654,7 @@ export async function createWorkspace(canvas: HTMLCanvasElement, cssHost: HTMLEl
     if (hit.object.userData.action === 'daynight') return 'window'
     if (hit.object.userData.action === 'shelf') return 'shelf'
     if (hit.object.userData.action === 'flag') return 'flag'
+    if (hit.object.userData.action === 'stack') return 'stack'
     return (hit.object.userData.zone as ZoneId | undefined) ?? null
   }
   function setNdc(e: PointerEvent) {
@@ -733,6 +741,7 @@ export async function createWorkspace(canvas: HTMLCanvasElement, cssHost: HTMLEl
       opts.onShelf?.()
       pullBook()
     } else if (d.hit === 'flag') opts.onFlag?.()
+    else if (d.hit === 'stack') opts.onStack?.()
     else if (d.hit.startsWith('deck:')) {
       const id = d.hit.slice(5)
       if (isZone(id)) opts.onSelect?.(id)
@@ -898,6 +907,7 @@ export async function createWorkspace(canvas: HTMLCanvasElement, cssHost: HTMLEl
     if (t === 'window') return out.copy(windowTop).setY(windowTop.y - 40)
     if (t === 'shelf') return book.getWorldPosition(out)
     if (t === 'flag') return room.flag.aimAt(out)
+    if (t === 'stack') return room.stack.top.getWorldPosition(out)
     const s = room.surfaces[t]
     s.anchor.updateWorldMatrix(true, false)
     return out.setFromMatrixPosition(s.anchor.matrixWorld)
@@ -959,12 +969,11 @@ export async function createWorkspace(canvas: HTMLCanvasElement, cssHost: HTMLEl
   function setLiveVisuals(z: ZoneId, k: number) {
     const s: Surface = room.surfaces[z]
     const m = s.preview.material
-    m.opacity = 1 - k
+    m.opacity = (1 - k) * (z === 'board' ? boardShot : 1)
     m.transparent = true
-    s.preview.visible = k < 0.999
+    s.preview.visible = m.opacity > 0.001
     s.hole.visible = k > 0.001
-    const keepExtras = !shotReplacesExtras(z)
-    for (const x of s.extras) x.visible = keepExtras && k < 0.5
+    for (const x of s.extras) x.visible = k < 0.5
   }
 
   /** 이력서 출력 — 처음 이력서로 갈 때 한 번, 프린터에서 뽑혀 나와 책상에 앉는다 */
@@ -1107,6 +1116,14 @@ export async function createWorkspace(canvas: HTMLCanvasElement, cssHost: HTMLEl
       }
     }
 
+    const boardGoal = zone === 'board' ? 1 : 0
+    if (boardShot !== boardGoal) {
+      boardShot = opts.reducedMotion ? boardGoal : damp(boardShot, boardGoal, 3.5, dt)
+      if (Math.abs(boardShot - boardGoal) < 0.002) boardShot = boardGoal
+      setLiveVisuals('board', live.board)
+      moving = true
+    }
+
     // 이름표
     const tagZone = zone ? null : highlighted ?? hover
     if (opts.tag) {
@@ -1114,6 +1131,7 @@ export async function createWorkspace(canvas: HTMLCanvasElement, cssHost: HTMLEl
         if (tagZone === 'window') tagAt.copy(windowTop).project(camera)
         else if (tagZone === 'shelf') tagAt.copy(room.shelf.tagAt).project(camera)
         else if (tagZone === 'flag') tagAt.copy(room.flag.tagAt).project(camera)
+        else if (tagZone === 'stack') tagAt.copy(room.stack.tagAt).project(camera)
         else {
           const s = room.surfaces[tagZone]
           s.anchor.updateWorldMatrix(true, false)

@@ -64,7 +64,17 @@ export const DESK_ZONES: readonly DeskZone[] = [
     tone: '#8a6cff',
   },
   { id: 'clipboard', ...at('/skills'), routes: ['/skills'], object: { ko: '클립보드', en: 'Clipboard' }, surface: 'clipboard', icon: 'skills', tone: '#3fae63' },
-  { id: 'paper', ...at('/resume'), routes: ['/resume'], object: { ko: '책상 위 이력서', en: 'Résumé on the desk' }, surface: 'paper', icon: 'resume', tone: '#f0a623' },
+  // 프린터가 뽑는 건 한 장 이력서 — 전체 이력서(/resume)는 이미 뽑혀 프린터 옆에 쌓여 있다
+  {
+    id: 'paper',
+    ...at('/resume'),
+    href: '/resume/summary',
+    routes: ['/resume'],
+    object: { ko: '프린터에서 나온 이력서', en: 'Résumé from the printer' },
+    surface: 'paper',
+    icon: 'resume',
+    tone: '#f0a623',
+  },
 ]
 
 export const zoneById = (id: ZoneId): DeskZone => DESK_ZONES.find((z) => z.id === id)!

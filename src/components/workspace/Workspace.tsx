@@ -160,6 +160,7 @@ export function Workspace() {
     setLocale,
     onKnob,
     openFull,
+    openPage,
   })
   useLayoutEffect(() => {
     latest.current = {
@@ -175,6 +176,7 @@ export function Workspace() {
       setLocale,
       onKnob,
       openFull,
+      openPage,
     }
   })
 
@@ -199,6 +201,13 @@ export function Workspace() {
     // 필름은 검은 화면으로 이어진다 — 방 색으로 덮였다가 검게 바뀌면 끊겨 보인다
     setVeil(z === 'computer' ? 'dark' : 'in')
     Promise.race([engine.dive(z), new Promise((r) => window.setTimeout(r, DIVE_MS + 300))]).then(() => router.push(path))
+  }
+  /** 방 안의 다른 물건에서 바로 페이지로 — 덮개를 내리고 넘어간다(프린터 옆 전체 이력서) */
+  function openPage(path: string) {
+    if (leavingRef.current) return
+    leavingRef.current = true
+    setVeil('in')
+    window.setTimeout(() => router.push(path), 380)
   }
   function openBlog() {
     if (BLOG) window.open(BLOG, '_blank', 'noopener,noreferrer')
@@ -245,6 +254,7 @@ export function Workspace() {
           onSelect: (z) => select(z),
           onDayNight: toggleTheme,
           onShelf: () => openBlog(),
+          onStack: () => latest.current.openPage('/resume'),
           locale: cur.locale,
           onKnob: (id) => latest.current.onKnob(id),
           onFlag: () => latest.current.setLocale(latest.current.locale === 'ko' ? 'en' : 'ko'),
@@ -387,7 +397,7 @@ export function Workspace() {
     engineRef.current?.highlight(z)
   }
   const tagZone = lit ?? hover
-  const tagItem = tagZone && tagZone !== 'window' && tagZone !== 'flag' && tagZone !== 'shelf' ? nav.find((n) => n.zone === tagZone) : null
+  const tagItem = tagZone && tagZone !== 'window' && tagZone !== 'flag' && tagZone !== 'shelf' && tagZone !== 'stack' ? nav.find((n) => n.zone === tagZone) : null
   const themeLabel = theme === 'light' ? (ko ? '밤으로' : 'Night') : ko ? '낮으로' : 'Day'
   const windowLabel = theme === 'light' ? (ko ? '밤으로' : 'Night') : ko ? '아침으로' : 'Morning'
 
@@ -426,6 +436,7 @@ export function Workspace() {
         )}
         {tagZone === 'window' && <span className={styles.tagText}>{windowLabel}</span>}
         {tagZone === 'shelf' && <span className={styles.tagText}>{ko ? '블로그 ↗' : 'Blog ↗'}</span>}
+        {tagZone === 'stack' && <span className={styles.tagText}>{ko ? '전체 이력서 ↗' : 'Full résumé ↗'}</span>}
         {tagZone === 'flag' && <span className={styles.tagText}>{ko ? 'English' : '한국어'}</span>}
       </div>
 

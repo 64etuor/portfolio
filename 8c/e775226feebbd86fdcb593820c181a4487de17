@@ -1,0 +1,37 @@
+src/components/gallery/gallery.module.css
+  s_0c18dd2d544339::t_773fed29dcfdbd 93
+src/components/skills/marks.tsx
+  s_0c18dd2d544339::t_be48439da01c91 1-22
+src/components/skills/skills.module.css
+  s_0c18dd2d544339::t_1381996b80101e 1-22,24-142,144-352
+  s_0c18dd2d544339::t_abd9d985e0c775 143
+  s_0c18dd2d544339::t_ac1ad10a1616d0 23
+src/components/gallery/data.ts
+  s_0c18dd2d544339::t_d89b522275f5cb 72-73,84,86,95,104,109,111-114,117
+src/components/skills/SkillsIndex.tsx
+  s_0c18dd2d544339::t_12c7c478a9fbae 1-47
+src/components/skills/SkillArea.tsx
+  s_0c18dd2d544339::t_09036bf4194e9f 1-80
+src/app/skills/[area]/page.tsx
+  s_0c18dd2d544339::t_6ec4e718ad3bb2 5,27
+src/app/fonts.ts
+  s_0c18dd2d544339::t_6ec4e718ad3bb2 37
+src/app/skills/page.tsx
+  s_0c18dd2d544339::t_6ec4e718ad3bb2 1,12
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.6.19",
+  "base_commit_sha": "8ce775226feebbd86fdcb593820c181a4487de17",
+  "prompts": {},
+  "sessions": {
+    "s_0c18dd2d544339": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "231cf9c9-9cc7-4c16-9fd8-73ae938842f8",
+        "model": "claude-opus-5-5"
+      },
+      "human_author": "64etuor <64etuor@gmail.com>"
+    }
+  }
+}

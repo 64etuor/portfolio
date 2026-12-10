@@ -91,15 +91,17 @@ export function buildPaper(kit: Kit, { beige, beigeDark }: { beige: THREE.MeshPh
   const clip = mesh(new THREE.BoxGeometry(4, 0.12, 0.3), std('#c8c8c8', 0.25, 1))
   clip.position.set(-4, 0.5, 0)
   pen.add(clip)
-  pen.position.set(-15.5, 0.62, 8)
-  pen.rotation.y = 1.25
+  pen.position.set(15.5, 0.62, 6)
+  pen.rotation.y = -1.9
   paperStack.add(pen)
-  onDesk(paperStack, 30, 50, -0.16)
+  // 한 장은 프린터 출구 바로 앞에 곧게 앉는다 — 나온 길 그대로 앞으로 미끄러질 뿐 옆으로 틀지 않는다
+  const REST = { x: 34, z: 46, ry: -0.03 }
+  onDesk(paperStack, REST.x, REST.z, REST.ry)
   // 펜은 처음부터 책상에 — 종이와 따로 둔다(자리는 그대로)
   paperStack.updateMatrixWorld(true)
   root.attach(pen)
   const pBlob = blob(blobTex, 30, 38, 0.22)
-  pBlob.position.set(30, DESK_Y + 0.04, 50)
+  pBlob.position.set(REST.x, DESK_Y + 0.04, REST.z)
   root.add(pBlob)
   const pBlobMat = pBlob.material as THREE.MeshBasicMaterial
 
@@ -235,8 +237,8 @@ export function buildPaper(kit: Kit, { beige, beigeDark }: { beige: THREE.MeshPh
     fullStack.add(w)
   }
   stackPick.push(clipBody)
-  // 뽑혀 나올 한 장 이력서의 바로 오른쪽 — 다가가면 두 장이 나란히 보인다
-  const STACK = { x: 30 + STACK_DX * Math.cos(-0.16), z: 50 - STACK_DX * Math.sin(-0.16) - 1, ry: -0.08 }
+  // 한 장 이력서의 왼쪽(출구 앞 길 밖) — 다가가면 두 장이 나란히 보인다
+  const STACK = { x: REST.x + STACK_DX * Math.cos(REST.ry), z: REST.z - STACK_DX * Math.sin(REST.ry), ry: 0.04 }
   onDesk(fullStack, STACK.x, STACK.z, STACK.ry)
   for (const o of stackPick) o.userData.action = 'stack'
   const sBlob = blob(blobTex, PW + 8, PH + 8, 0.28)
@@ -249,7 +251,7 @@ export function buildPaper(kit: Kit, { beige, beigeDark }: { beige: THREE.MeshPh
     anchor: paperAnchor,
     w: PW,
     h: PH,
-    frameRight: STACK_DX + 1,
+    frameRight: STACK_DX - 1,
     preview: paperPreview,
     previewCanvas: paperCanvas,
     previewTex: paperTex,
@@ -264,7 +266,8 @@ export function buildPaper(kit: Kit, { beige, beigeDark }: { beige: THREE.MeshPh
     top: stackPick[4],
     canvas: stackCanvas,
     tex: stackTex,
-    tagAt: new THREE.Vector3(30 + STACK_DX * Math.cos(-0.16), DESK_Y + 6, 50 - STACK_DX * Math.sin(-0.16)),
+    topMat: stackTopMat,
+    tagAt: new THREE.Vector3(STACK.x, DESK_Y + 6, STACK.z),
   }
   return {
     surface,
@@ -274,7 +277,9 @@ export function buildPaper(kit: Kit, { beige, beigeDark }: { beige: THREE.MeshPh
       paperMat.color.copy(PAPER_DAY).lerp(PAPER_NIGHT, k)
       ;(prBlank.material as THREE.MeshPhysicalMaterial).color.copy(paperMat.color)
       stackMat.color.copy(paperMat.color)
-      stackTopMat.color.set('#f4f1ea').lerp(PAPER_NIGHT, k * 0.85)
+      // 맨 위 장에 실제 페이지 사진이 앉았으면 그 사진이 이미 낮밤을 담고 있다 — 종이색을 또 곱하지 않는다
+      if (stackTopMat.userData.photo) stackTopMat.color.set('#ffffff')
+      else stackTopMat.color.set('#f4f1ea').lerp(PAPER_NIGHT, k * 0.85)
     },
   }
 }

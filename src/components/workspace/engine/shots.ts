@@ -1,6 +1,6 @@
 // 물건 위의 미리보기 — 캔버스 인쇄물(늘 있다)과, 그 위에 앉는 실제 페이지 사진(낮밤 · 언어마다 찍어 둔 것).
 import * as THREE from 'three'
-import { previewUrl, type PreviewQuality } from '@/lib/desk/previews'
+import { previewUrl, STACK_SHOT, type PreviewQuality } from '@/lib/desk/previews'
 import type { ZoneId } from '../room'
 import type { FlagId } from '../flag'
 import type { ThemeId } from '../theme'
@@ -114,6 +114,18 @@ export function createShots(ctx: Ctx, frames: Frames) {
           shotShown[z] = { key, q }
           applyShot(z, t)
         })
+    // 전체 이력서 더미의 맨 위 장 — 실제 /resume 첫 쪽 사진(없으면 캔버스 인쇄물이 남는다)
+    let stackQ: PreviewQuality | null = null
+    for (const q of ['lo', 'hi'] as const)
+      void loadShot(previewUrl(STACK_SHOT.id, shotTheme, shotLocale, q)).then((t) => {
+        if (!t || shotKey !== key || (q === 'lo' && stackQ === 'hi')) return
+        stackQ = q
+        room.stack.topMat.map = t
+        room.stack.topMat.userData.photo = true
+        room.stack.topMat.color.set('#ffffff')
+        room.stack.topMat.needsUpdate = true
+        ctx.dirty = true
+      })
   }
 
   return {

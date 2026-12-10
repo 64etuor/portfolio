@@ -14,7 +14,7 @@ import { dirname, join, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { chromium } from '@playwright/test'
 import { DESK_ZONES, type ZoneId } from '../src/lib/desk/zones'
-import { PREVIEW_FRAMES, PREVIEW_LO_SCALE, previewFile, type PreviewLocale } from '../src/lib/desk/previews'
+import { PREVIEW_FRAMES, PREVIEW_LO_SCALE, STACK_SHOT, previewFile, type PreviewLocale, type ShotId } from '../src/lib/desk/previews'
 import { THEME_STORAGE_KEY, type ThemeId } from '../src/lib/desk/theme-boot'
 import { TV_FRAME_NAME } from '../src/lib/tv-embed'
 
@@ -28,7 +28,12 @@ const LOCALES: PreviewLocale[] = ['ko', 'en']
 const SETTLE_MS = Number(process.env.PREVIEW_SETTLE_MS ?? 3500)
 const SETTLE_FILM_MS = 1500
 /** 고화질을 기기 배율 2 로 찍을 영역 — 글자가 많은 포스터는 다가가는 동안 1x 사진이 레티나에서 뿌옇게 늘어난다 */
-const HI_DPR: Partial<Record<ZoneId, number>> = { poster: 2 }
+const HI_DPR: Partial<Record<ShotId, number>> = { poster: 2, stack: 2 }
+/** 찍을 것: 영역 다섯 + 전체 이력서 더미의 맨 위 장 */
+const TARGETS: { id: ShotId; href: string; w: number; h: number }[] = [
+  ...DESK_ZONES.map((z) => ({ id: z.id as ShotId, href: z.href, ...PREVIEW_FRAMES[z.id as ZoneId] })),
+  { id: STACK_SHOT.id, href: STACK_SHOT.href, w: STACK_SHOT.w, h: STACK_SHOT.h },
+]
 /** 개발 서버의 Next 표시(왼쪽 아래 N)는 사진에 넣지 않는다 */
 const HIDE_DEV = 'nextjs-portal{display:none!important}'
 
@@ -45,7 +50,7 @@ async function main() {
   try {
     for (const theme of THEMES)
       for (const locale of LOCALES)
-        for (const zone of DESK_ZONES) {
+        for (const zone of TARGETS) {
           if (only && !only.includes(zone.id)) continue
           const context = await browser.newContext({ deviceScaleFactor: HI_DPR[zone.id] ?? 1 })
           await context.addInitScript(
@@ -64,7 +69,7 @@ async function main() {
             route.fulfill({ contentType: 'text/html', body: '<!doctype html><html><body style="margin:0;background:#000"></body></html>' }),
           )
           const page = await context.newPage()
-          const { w, h } = PREVIEW_FRAMES[zone.id]
+          const { w, h } = zone
           await page.setViewportSize({ width: w, height: h })
           await page.goto(`${base}/__preview-harness`)
           await page.evaluate(

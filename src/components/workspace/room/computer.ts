@@ -173,9 +173,9 @@ export function buildComputer(kit: Kit) {
   const btn = mesh(new THREE.BoxGeometry(5.2, 0.12, 0.12), std('#9c9384', 0.7), false, false)
   btn.position.set(0, 2.62, -1.4)
   mouse.add(btn)
-  onDesk(mouse, -2, 63, -0.12)
+  onDesk(mouse, -9, 64, -0.12)
   const mBlob = blob(blobTex, 10, 14, 0.5)
-  mBlob.position.set(-2, DESK_Y + 0.06, 63)
+  mBlob.position.set(-9, DESK_Y + 0.06, 64)
   root.add(mBlob)
   const cableMat = std('#cfc7b6', 0.7)
   const cable = (pts: [number, number, number][]) => {
@@ -190,10 +190,10 @@ export function buildComputer(kit: Kit) {
     [-40, DESK_Y + 1.5, 47],
   ])
   cable([
-    [-2.4, DESK_Y + 1, 58.5],
-    [-3, DESK_Y + 0.35, 54],
-    [-8, DESK_Y + 0.35, 51],
-    [-14, DESK_Y + 0.35, 52],
+    [-9.4, DESK_Y + 1, 59.5],
+    [-10, DESK_Y + 0.35, 55],
+    [-12, DESK_Y + 0.35, 52],
+    [-15, DESK_Y + 0.35, 53],
     [-18, DESK_Y + 0.35, 56.5],
     [-22, DESK_Y + 1.6, 57],
   ])

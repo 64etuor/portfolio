@@ -105,11 +105,11 @@ export function createCamera(ctx: Ctx, frames: Frames, hasDrag: () => boolean) {
     // 화면 아래까지 함께 담을 물건(컴퓨터 턱의 다이얼) — 담는 높이를 늘리고 가운데를 그만큼 내린다
     const below = s.frameBelow ?? 0
     center.addScaledVector(up, -below / 2)
-    // 옆에 함께 담을 물건(이력서 옆 전체 이력서 더미) — 담는 폭을 늘리고 가운데를 그만큼 오른쪽으로
+    // 옆에 함께 담을 물건(이력서 옆 전체 이력서 더미) — 담는 폭을 늘리고 가운데를 그만큼 그쪽으로(− = 왼쪽)
     const side = s.frameRight ?? 0
     center.addScaledVector(new THREE.Vector3(1, 0, 0).applyQuaternion(q), side / 2)
     const dH = (s.h + below) / 2 / t / (availH / vh)
-    const dW = (s.w + side) / 2 / (t * (vw / vh)) / (availW / vw)
+    const dW = (s.w + Math.abs(side)) / 2 / (t * (vw / vh)) / (availW / vw)
     const d = Math.max(dH, dW) * scale * (s.view ? 1.2 : 1)
     const wpp = (2 * d * t) / vh
     const right = new THREE.Vector3(1, 0, 0).applyQuaternion(q)

@@ -26,6 +26,11 @@ export const PREVIEW_LO_SCALE = 0.25
 /** 사진을 다시 찍으면 올린다(브라우저 캐시 무효화) */
 export const PREVIEW_VERSION = 9
 
-export const previewFile = (zone: ZoneId, theme: ThemeId, locale: PreviewLocale, q: PreviewQuality) => `${zone}.${theme}.${locale}.${q}.webp`
+/** 영역이 아닌 사진 — 프린터 옆 전체 이력서 더미의 맨 위 장(/resume 첫 쪽). iframe 이 켜지지 않으니 사진이 곧 실물이다 */
+export const STACK_SHOT = { id: 'stack', href: '/resume', w: 800, h: 1131 } as const
 
-export const previewUrl = (zone: ZoneId, theme: ThemeId, locale: PreviewLocale, q: PreviewQuality) => `/previews/${previewFile(zone, theme, locale, q)}?v=${PREVIEW_VERSION}`
+export type ShotId = ZoneId | typeof STACK_SHOT.id
+
+export const previewFile = (id: ShotId, theme: ThemeId, locale: PreviewLocale, q: PreviewQuality) => `${id}.${theme}.${locale}.${q}.webp`
+
+export const previewUrl = (id: ShotId, theme: ThemeId, locale: PreviewLocale, q: PreviewQuality) => `/previews/${previewFile(id, theme, locale, q)}?v=${PREVIEW_VERSION}`

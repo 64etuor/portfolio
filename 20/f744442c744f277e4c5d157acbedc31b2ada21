@@ -1,0 +1,39 @@
+content/i18n/portfolio-en.ts
+  s_0c18dd2d544339::t_626cd88531b840 99
+public/lab/gantt-cpm.html
+  s_0c18dd2d544339::t_626cd88531b840 786,791
+src/lib/desk/previews.ts
+  s_0c18dd2d544339::t_d51a6bc46a7be5 27
+src/lib/desk/stills.ts
+  s_0c18dd2d544339::t_d51a6bc46a7be5 21
+src/components/gallery/data.ts
+  s_0c18dd2d544339::t_626cd88531b840 92,96,144-145
+src/scenes/catalog.ts
+  s_0c18dd2d544339::t_54d55655c15603 88
+src/scenes/gantt-cpm/data.ts
+  s_0c18dd2d544339::t_626cd88531b840 746,761
+src/scenes/x-kip-evidence/data.ts
+  s_0c18dd2d544339::t_626cd88531b840 1,171-172
+content/i18n/scene-en.ts
+  s_0c18dd2d544339::t_626cd88531b840 39
+src/scenes/gantt-cpm/data-en.ts
+  s_0c18dd2d544339::t_626cd88531b840 230,233
+tests/i18n.spec.ts
+  s_0c18dd2d544339::t_1465c53ffdc5fa 104
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.6.19",
+  "base_commit_sha": "20f744442c744f277e4c5d157acbedc31b2ada21",
+  "prompts": {},
+  "sessions": {
+    "s_0c18dd2d544339": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "231cf9c9-9cc7-4c16-9fd8-73ae938842f8",
+        "model": "claude-opus-5-5"
+      },
+      "human_author": null
+    }
+  }
+}

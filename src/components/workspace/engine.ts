@@ -219,6 +219,7 @@ export async function createWorkspace(canvas: HTMLCanvasElement, cssHost: HTMLEl
     // 창 밖이 먼저 저물고(노을), 방 안 불은 조금 늦게 켜진다
     room.sky.uniforms.uT.value = k
     room.steam.setNight(e)
+    room.setPaperNight(e)
     blindBase = 0.06 + 0.34 * e
     deck.setDark(e)
     mixC(sun.color, a.sun, b.sun, e)
@@ -275,6 +276,44 @@ export async function createWorkspace(canvas: HTMLCanvasElement, cssHost: HTMLEl
     }
     return p
   }
+  let shotFade = 0
+  const shotGhosts: { z: ZoneId; mesh: THREE.Mesh; mat: THREE.Material & { opacity: number }; t: number; dur: number }[] = []
+  function dropShotGhost(g: (typeof shotGhosts)[number]) {
+    g.mesh.parent?.remove(g.mesh)
+    g.mat.dispose()
+  }
+  function shotGhost(z: ZoneId, dur: number) {
+    if (dur <= 0 || opts.reducedMotion) return
+    for (let i = shotGhosts.length - 1; i >= 0; i--)
+      if (shotGhosts[i].z === z) {
+        dropShotGhost(shotGhosts[i])
+        shotGhosts.splice(i, 1)
+      }
+    const src = room.surfaces[z].preview
+    const mat = (src.material as THREE.MeshStandardMaterial).clone()
+    mat.transparent = true
+    mat.depthWrite = false
+    mat.polygonOffset = true
+    mat.polygonOffsetFactor = -2
+    mat.polygonOffsetUnits = -2
+    const mesh = new THREE.Mesh(src.geometry, mat)
+    mesh.renderOrder = src.renderOrder + 1
+    mesh.raycast = () => {}
+    src.add(mesh)
+    shotGhosts.push({ z, mesh, mat, t: 0, dur })
+  }
+  function stepShotGhosts(dt: number) {
+    for (let i = shotGhosts.length - 1; i >= 0; i--) {
+      const g = shotGhosts[i]
+      g.t = Math.min(1, g.t + dt / g.dur)
+      g.mat.opacity = 1 - g.t * g.t * (3 - 2 * g.t)
+      if (g.t >= 1) {
+        dropShotGhost(g)
+        shotGhosts.splice(i, 1)
+      }
+    }
+    return shotGhosts.length > 0
+  }
   /** 사진이 실제 페이지를 대신하면 3D 로 꽂아 둔 흉내(폴라로이드 · 핀)는 치운다 */
   const shotReplacesExtras = (z: ZoneId) => z === 'board' && !!shotShown.board
   function applyShot(z: ZoneId, t: THREE.Texture) {
@@ -295,6 +334,8 @@ export async function createWorkspace(canvas: HTMLCanvasElement, cssHost: HTMLEl
           if (!t || shotKey !== key) return
           const cur = shotShown[z]
           if (q === 'lo' && cur?.key === key && cur.q === 'hi') return
+          // 낮밤 · 언어가 바뀌어 다른 사진이 오면, 이전 사진을 위에 얹어 흐려 없앤다(화질만 오르면 그냥 바꾼다)
+          if (cur && cur.key !== key) shotGhost(z, shotFade)
           shotShown[z] = { key, q }
           applyShot(z, t)
         })
@@ -917,6 +958,10 @@ export async function createWorkspace(canvas: HTMLCanvasElement, cssHost: HTMLEl
       moving = true
     }
     if (deck.update(dt, clockT)) moving = true
+    if (shotGhosts.length) {
+      stepShotGhosts(dt)
+      moving = true
+    }
 
     // 포인터가 올라간 물건은 살짝 들리고(벽 것은 앞으로), 창은 블라인드가 흔들린다
     winHover.target = !zone && hover === 'window' ? 1 : 0
@@ -1046,6 +1091,7 @@ export async function createWorkspace(canvas: HTMLCanvasElement, cssHost: HTMLEl
     setTheme(theme) {
       dayNightGoal = theme === 'dark' ? 1 : 0
       shotTheme = theme
+      shotFade = DAYNIGHT_S
       syncShots()
       dirty = true
     },
@@ -1068,6 +1114,7 @@ export async function createWorkspace(canvas: HTMLCanvasElement, cssHost: HTMLEl
     setLocale(next) {
       room.flag.set(next, true)
       shotLocale = next
+      shotFade = 0.6
       syncShots()
     },
     setLabels(next) {

@@ -305,3 +305,19 @@
 @media (prefers-reduced-motion: reduce) {
   .route-tx { display: none; }
 }
+
+/* 낮밤 — 잠깐 걸리는 theme-fade 동안 색이 스미듯 넘어간다(src/lib/desk/theme.ts) */
+html.theme-fade,
+html.theme-fade *,
+html.theme-fade *::before,
+html.theme-fade *::after {
+  transition:
+    background-color 1.1s ease,
+    color 1.1s ease,
+    border-color 1.1s ease,
+    fill 1.1s ease,
+    stroke 1.1s ease,
+    box-shadow 1.1s ease,
+    outline-color 1.1s ease !important;
+}
+

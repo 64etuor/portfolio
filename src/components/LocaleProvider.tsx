@@ -13,6 +13,10 @@ interface LocaleContextValue {
   t: (value: LocalizedString) => string
 }
 
+/** 언어를 바꿀 때 흐렸다 맺히는 글 묶음 — 바깥 것만(안쪽까지 걸면 겹쳐 더 흐려진다) */
+const TEXT_TAGS = 'h1, h2, h3, h4, h5, p, li, dt, dd, figcaption, label, button, a, td, th, small, summary'
+const LOCALE_FADE = `:is(${TEXT_TAGS}):not(:is(${TEXT_TAGS}) *)`
+
 const LocaleContext = createContext<LocaleContextValue | null>(null)
 function titleForPath(pathname: string, locale: Locale): string | undefined {
   if (pathname === '/scenes') return resolveCopy(SITE.pages.scenes, locale)
@@ -63,6 +67,25 @@ export function LocaleProvider({ children }: { children: ReactNode }) {
     selectedBeforeRestore.current = true
     setLocale(nextLocale)
   }, [])
+
+  // 언어가 바뀌면 글자가 툭 바뀌지 않게 잠깐 흐렸다 맺히게 — 저장값 복원(첫 맞춤)은 빼고.
+  // CSS animation 을 덮으면 원래 걸린 등장 애니메이션이 다시 돌므로, 따로 겹치는 Web Animations 로 건다.
+  const shownLocale = useRef<Locale | null>(null)
+  useEffect(() => {
+    if (!ready) return
+    const prev = shownLocale.current
+    shownLocale.current = locale
+    if (prev === null || prev === locale || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return
+    const vh = window.innerHeight
+    let n = 0
+    for (const el of document.querySelectorAll<HTMLElement>(LOCALE_FADE)) {
+      if (n >= 300) break
+      const r = el.getBoundingClientRect()
+      if (r.bottom < 0 || r.top > vh || r.width === 0) continue
+      n++
+      el.animate([{ opacity: 0.15, filter: 'blur(3px)' }, { opacity: 1, filter: 'blur(0)' }], { duration: 500, easing: 'ease-out' })
+    }
+  }, [locale, ready])
 
   useEffect(() => {
     if (!ready) return

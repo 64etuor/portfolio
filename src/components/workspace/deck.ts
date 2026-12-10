@@ -309,8 +309,49 @@ export function createDeck(renderer: THREE.WebGLRenderer, camera: THREE.Perspect
 
   const printScale = () => Math.min(window.devicePixelRatio || 1, 2) * 2
   let printDark = -1
-  function redrawPrint() {
+  /** 바뀌기 전 인쇄를 사진처럼 떠서 새 인쇄 위에 얹고 흐려 없앤다 — 낮밤 · 언어가 툭 바뀌지 않게 */
+  const ghosts: { mesh: THREE.Mesh<THREE.PlaneGeometry, THREE.MeshBasicMaterial>; t: number; dur: number }[] = []
+  function ghost(canvas: HTMLCanvasElement | null, tex: THREE.CanvasTexture | null, dur: number) {
+    if (!nav || !canvas || !tex || !canvas.width || dur <= 0 || reduced) return
+    const src = nav.tilt.children.find((o) => (o as THREE.Mesh).isMesh && ((o as THREE.Mesh).material as THREE.MeshBasicMaterial).map === tex) as
+      | THREE.Mesh<THREE.PlaneGeometry, THREE.MeshBasicMaterial>
+      | undefined
+    if (!src) return
+    const snap = document.createElement('canvas')
+    snap.width = canvas.width
+    snap.height = canvas.height
+    snap.getContext('2d')?.drawImage(canvas, 0, 0)
+    const t = new THREE.CanvasTexture(snap)
+    t.colorSpace = THREE.SRGBColorSpace
+    const mesh = new THREE.Mesh(src.geometry, new THREE.MeshBasicMaterial({ map: t, transparent: true, depthWrite: false, toneMapped: false }))
+    mesh.position.copy(src.position)
+    mesh.position.z += 0.02
+    mesh.renderOrder = src.renderOrder + 1
+    mesh.raycast = () => {}
+    nav.tilt.add(mesh)
+    ghosts.push({ mesh, t: 0, dur })
+  }
+  /** 키 윗면 글자는 수지 재질 안에 들어 있어 위에 얹을 수 없다 — 그 캔버스에서 옛 글자와 새 글자를 섞어 넘긴다 */
+  const legendFades: { k: Key; from: HTMLCanvasElement; to: HTMLCanvasElement; t: number }[] = []
+  function copyCanvas(c: HTMLCanvasElement) {
+    if (!c.width || !c.height) return null
+    const out = document.createElement('canvas')
+    out.width = c.width
+    out.height = c.height
+    out.getContext('2d')?.drawImage(c, 0, 0)
+    return out
+  }
+  function dropGhost(g: (typeof ghosts)[number]) {
+    g.mesh.parent?.remove(g.mesh)
+    g.mesh.material.map?.dispose()
+    g.mesh.material.dispose()
+  }
+  function redrawPrint(fade = 0) {
     if (!nav?.printCanvas || !nav.printTex || !nav.layout || !copy) return
+    if (fade > 0) {
+      ghost(nav.printCanvas, nav.printTex, fade)
+      if (heroDone) ghost(nav.heroCanvas, nav.heroTex, fade)
+    }
     const t = dark > 0.5 ? THEMES.dark : THEMES.light
     printDark = dark > 0.5 ? 1 : 0
     drawPrint(nav.printCanvas, nav.layout, copy, { ink: t.ink, muted: t.muted, accent: t.accent, rim: t.rim }, printScale())
@@ -331,6 +372,8 @@ export function createDeck(renderer: THREE.WebGLRenderer, camera: THREE.Perspect
   }
 
   function build() {
+    for (const g of ghosts.splice(0)) dropGhost(g)
+    legendFades.length = 0
     disposePane(nav)
     disposePane(util)
     nav = null
@@ -390,7 +433,7 @@ export function createDeck(renderer: THREE.WebGLRenderer, camera: THREE.Perspect
         }
       }
     }
-    if ((dark > 0.5 ? 1 : 0) !== printDark) redrawPrint()
+    if ((dark > 0.5 ? 1 : 0) !== printDark) redrawPrint(printDark < 0 ? 0 : 0.9)
     dirty = true
   }
 
@@ -472,12 +515,14 @@ export function createDeck(renderer: THREE.WebGLRenderer, camera: THREE.Perspect
         [util, shownUtil()],
       ] as const)
         p?.keys.forEach((k, i) => {
+          const before = JSON.stringify(k.spec) === JSON.stringify(specs[i]) ? null : copyCanvas(k.canvas)
           k.spec = specs[i]
           drawLegend(k.canvas, k.w - KEY_BEVEL * 2, k.h - KEY_BEVEL * 2, narrow && p === nav ? { ...specs[i], index: undefined } : specs[i])
+          if (!reduced && before) legendFades.push({ k, from: before, to: copyCanvas(k.canvas)!, t: 0 })
           k.tex.needsUpdate = true
           k.u.uTone.value.set(specs[i].tone)
         })
-      redrawPrint()
+      redrawPrint(0.55)
       dirty = true
     },
     layout(n, u, nextNarrow) {
@@ -537,6 +582,35 @@ export function createDeck(renderer: THREE.WebGLRenderer, camera: THREE.Perspect
       if (show.step(dt, reduced)) moving = true
       if (tiltX.step(dt, reduced)) moving = true
       if (tiltY.step(dt, reduced)) moving = true
+      for (let i = legendFades.length - 1; i >= 0; i--) {
+        const f = legendFades[i]
+        f.t = Math.min(1, f.t + dt / 0.5)
+        const ctx = f.k.canvas.getContext('2d')
+        if (ctx) {
+          const e = f.t * f.t * (3 - 2 * f.t)
+          ctx.save()
+          ctx.setTransform(1, 0, 0, 1, 0, 0)
+          ctx.clearRect(0, 0, f.k.canvas.width, f.k.canvas.height)
+          ctx.globalAlpha = 1 - e
+          ctx.drawImage(f.from, 0, 0)
+          ctx.globalAlpha = e
+          ctx.drawImage(f.to, 0, 0)
+          ctx.restore()
+          f.k.tex.needsUpdate = true
+        }
+        moving = true
+        if (f.t >= 1) legendFades.splice(i, 1)
+      }
+      for (let i = ghosts.length - 1; i >= 0; i--) {
+        const g = ghosts[i]
+        g.t = Math.min(1, g.t + dt / g.dur)
+        g.mesh.material.opacity = 1 - g.t * g.t * (3 - 2 * g.t)
+        moving = true
+        if (g.t >= 1) {
+          dropGhost(g)
+          ghosts.splice(i, 1)
+        }
+      }
       // 히어로 새기기 — 판이 처음 보이면 시작, 다 새기면 키가 솟는다
       if (!heroDone && nav?.layout?.hero && copy) {
         if (heroAt < 0) {

@@ -16,8 +16,21 @@ export function readTheme(): ThemeId {
   return document.documentElement.dataset.theme === 'dark' ? 'dark' : 'light'
 }
 
+/** 낮밤이 바뀌는 동안 잠깐 html 에 theme-fade 를 걸어 색이 스미듯 넘어가게(globals.css) — 작업실 방의 빛과 같은 길이 */
+let fadeTimer = 0
+function fadeTheme(theme: ThemeId) {
+  const root = document.documentElement
+  if (root.dataset.theme === theme) return
+  if (!window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    root.classList.add('theme-fade')
+    window.clearTimeout(fadeTimer)
+    fadeTimer = window.setTimeout(() => root.classList.remove('theme-fade'), 1300)
+  }
+  root.dataset.theme = theme
+}
+
 export function setTheme(theme: ThemeId) {
-  document.documentElement.dataset.theme = theme
+  fadeTheme(theme)
   try {
     localStorage.setItem(THEME_STORAGE_KEY, theme)
   } catch {
@@ -30,7 +43,7 @@ function subscribe(onChange: () => void) {
   // 다른 문서(작업실의 iframe ↔ 부모)가 바꾸면 storage 이벤트로 온다 — 이 문서의 html 도 맞춘다
   const onStorage = (e: StorageEvent) => {
     if (e.key !== THEME_STORAGE_KEY || (e.newValue !== 'light' && e.newValue !== 'dark')) return
-    document.documentElement.dataset.theme = e.newValue
+    fadeTheme(e.newValue)
     onChange()
   }
   window.addEventListener(EVENT, onChange)

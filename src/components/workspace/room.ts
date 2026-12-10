@@ -63,6 +63,8 @@ export interface Room {
   flag: Flagpole
   /** 머그 위 김 */
   steam: Steam
+  /** 밤이면 종이 더미 밑장도 밤 페이지(어두운 종이) 색으로 — 맨 위 장(사진)과 어긋나지 않게 */
+  setPaperNight(k: number): void
   /** 컴퓨터 턱의 필름 다이얼(되감기 · 재생 · 소리) */
   knobs: Knobs
   /** 처음 둘러볼 때 카메라가 맞출 상자(세계 좌표) */
@@ -498,6 +500,8 @@ export function buildRoom(): Room {
   const PW = 21
   const PH = 29.7
   const paperMat = std('#f7f5ef', 0.88, 0, { sheen: 0.3, sheenRoughness: 0.9 })
+  const PAPER_DAY = new THREE.Color('#f7f5ef')
+  const PAPER_NIGHT = new THREE.Color('#2b2722')
   const paperStack = new THREE.Group()
   for (let i = 0; i < 3; i++) {
     const sheet = mesh(new THREE.PlaneGeometry(PW, PH), paperMat, false, true)
@@ -1274,6 +1278,9 @@ export function buildRoom(): Room {
     shelf: { pick: shelfPick, book: blogBook, tagAt: new THREE.Vector3(150, SHH + 32, SHD / 2) },
     flag,
     steam,
+    setPaperNight(k: number) {
+      paperMat.color.copy(PAPER_DAY).lerp(PAPER_NIGHT, k)
+    },
     knobs,
     // 오른쪽 끝 = 벽걸이 깃대에 걸린 성조기(더 긴 기)의 끝
     overview: new THREE.Box3(new THREE.Vector3(-100, 16, 0), new THREE.Vector3(250, 186, 72)),

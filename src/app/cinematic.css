@@ -512,6 +512,12 @@ html[data-from-film='1'] .lp-enter {
   background: #ffb648;
   box-shadow: 0 0 8px rgba(255, 182, 72, 0.85);
 }
+/* 맥 독이 창 아래 70px 남짓을 덮는다 — 넓은 화면에선 판을 그 위로 */
+@media (min-width: 760px) and (min-height: 640px) {
+  .film-deck {
+    bottom: 84px;
+  }
+}
 @media (prefers-reduced-motion: reduce) {
   .film-key,
   .film-dial,

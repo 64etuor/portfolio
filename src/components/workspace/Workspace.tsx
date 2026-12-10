@@ -20,6 +20,11 @@ const DIVE_MS = 600
 const BLOG = PROFILE.contact.blog
 
 /** 유리 키 판 자리(px) — 넓은 화면은 왼쪽 글자 칸 아래, 폰은 아래 띠. 작은 판(언어)은 오른쪽 위 */
+/** 데스크톱의 아래 여유 — 맥 독(자동 숨김 포함)이 창 아래 70px 남짓을 덮는다. 웹에선 독을 알 수 없으니 넓은 화면이면 늘 비워 둔다. */
+function dockGap(w: number, h: number) {
+  return w >= 760 && h >= 640 ? 78 : 26
+}
+
 function deckRects() {
   const w = window.innerWidth
   const h = window.innerHeight
@@ -35,7 +40,7 @@ function deckRects() {
   const left = Math.round(Math.min(Math.max(w * 0.3, 380), 560))
   return {
     narrow: false,
-    nav: { x: 30, y: top, w: left - 60, h: Math.max(300, h - top - 26) },
+    nav: { x: 30, y: top, w: left - 60, h: Math.max(300, h - top - dockGap(w, h) - 70) },
     util: { x: w - 40 - 110, y: 22, w: 110, h: 76 },
   }
 }
@@ -265,12 +270,12 @@ export function Workspace() {
               }
             return {
               top: 84,
-              bottom: 36,
+              bottom: dockGap(w, h) + 40,
               left: 40,
               right: 40,
               overviewLeft: Math.round(Math.min(Math.max(w * 0.3, 360), 560)),
               overviewTop: 64,
-              overviewBottom: 40,
+              overviewBottom: dockGap(w, h) + 4,
             }
           },
         })

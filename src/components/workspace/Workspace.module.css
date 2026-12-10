@@ -562,3 +562,10 @@
   clip-path: inset(50%);
   white-space: nowrap;
 }
+
+/* 맥 독이 덮는 창 아래 띠 — 넓은 화면에선 아래에 붙는 것들을 그 위로 */
+@media (min-width: 760px) and (min-height: 640px) {
+  .hint {
+    bottom: 86px;
+  }
+}

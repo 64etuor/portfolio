@@ -14,8 +14,9 @@ import s from './scene.module.css'
 
 // ─── engine factory ──────────────────────────────────────────────────────────
 
-export function createEngine(): Engine {
+export function createEngine(t: Engine['t']): Engine {
   return {
+    t,
     sw: 0,
     sh: 0,
     gw: 0,
@@ -137,7 +138,7 @@ export function setActive(e: Engine, index: number, refs: DomRefs) {
   refs.passEls.forEach((el, j) => {
     el.classList.toggle(s.active, j === index)
   })
-  if (refs.detailTxt) refs.detailTxt.innerHTML = PROGRAMS[index].desc
+  if (refs.detailTxt) refs.detailTxt.textContent = e.t.programs[index].note
 }
 
 export function retuneParams(e: Engine, p: WeldProgram, refs: DomRefs) {

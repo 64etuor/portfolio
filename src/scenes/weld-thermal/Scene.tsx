@@ -1,6 +1,6 @@
 'use client'
 
-import { useEffect, useRef } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { SceneHost } from '../_host/SceneHost'
 import { useSceneCanvas } from '../_host/useSceneCanvas'
 import { useSceneReady } from '../_host/useSceneReady'
@@ -8,13 +8,17 @@ import type { Frame, SceneProps } from '../_host/types'
 import { renderField, renderPath, renderBead, renderArc, renderThermal } from './draw'
 import { setText } from '../_host/dom-util'
 import { createEngine, ensureSize, bootstrap, arcUpdate, simulate, updateHUD, updateParams, beginPass, advancePass } from './runtime'
-import type { DomRefs } from './types'
+import type { DomRefs, Engine } from './types'
 import { WeldThermalView } from './view'
 import s from './scene.module.css'
-import './en'
+import { useCopy } from '../_host/copy'
+import { COPY } from './copy'
 
-export default function Scene({ running = true, onReady }: SceneProps) {
-  const engineRef = useRef(createEngine())
+export default function Scene({ locale, running = true, onReady }: SceneProps) {
+  // 언어가 바뀌면 LazyScene 이 새로 마운트한다 — 글자는 마운트 때 한 번 푼다
+  const t = useCopy(COPY, locale)
+  const engineRef = useRef<Engine | null>(null)
+  if (engineRef.current == null) engineRef.current = createEngine(t)
 
   const modeTxtRef = useRef<HTMLSpanElement | null>(null)
   const fiberTxtRef = useRef<HTMLSpanElement | null>(null)
@@ -54,9 +58,7 @@ export default function Scene({ running = true, onReady }: SceneProps) {
   const detailTxtRef = useRef<HTMLDivElement | null>(null)
   const passRefs = useRef<HTMLDivElement[]>([])
 
-  const domRefsRef = useRef<DomRefs | null>(null)
-  if (!domRefsRef.current) {
-    domRefsRef.current = {
+  const [domRefs] = useState<DomRefs>(() => ({
       get modeTxt() { return modeTxtRef.current },
       get fiberTxt() { return fiberTxtRef.current },
       get gasTxt() { return gasTxtRef.current },
@@ -94,14 +96,12 @@ export default function Scene({ running = true, onReady }: SceneProps) {
       get thermCv() { return thermCvRef.current },
       get detailTxt() { return detailTxtRef.current },
       get passEls() { return passRefs.current },
-    }
-  }
-  const domRefs = domRefsRef.current
+  }))
 
   useSceneReady(onReady)
 
   useEffect(() => {
-    const engine = engineRef.current
+    const engine = engineRef.current!
     const onMove = (event: PointerEvent) => {
       engine.mouseX = event.clientX
       engine.mouseY = event.clientY
@@ -117,7 +117,7 @@ export default function Scene({ running = true, onReady }: SceneProps) {
   }, [])
 
   const jumpTo = (index: number) => {
-    const engine = engineRef.current
+    const engine = engineRef.current!
     const refs = domRefs
     if (engine.gw > 0 && engine.gh > 0) beginPass(engine, index, refs)
     else engine.activePass = index
@@ -126,14 +126,14 @@ export default function Scene({ running = true, onReady }: SceneProps) {
   }
 
   const nudgeProgram = () => {
-    const engine = engineRef.current
+    const engine = engineRef.current!
     if (engine.gw > 0 && engine.gh > 0) advancePass(engine, domRefs)
     engine.arc.phase = 'reset'
     engine.arc.t = 0
   }
 
   const ref = useSceneCanvas((ctx: CanvasRenderingContext2D, fr: Frame) => {
-    const engine = engineRef.current
+    const engine = engineRef.current!
     const refs = domRefs
     ensureSize(engine, fr.w, fr.h)
     if (!engine.initialized) bootstrap(engine, refs)
@@ -166,6 +166,7 @@ export default function Scene({ running = true, onReady }: SceneProps) {
     <SceneHost className={`${s.stage} ${s.nosel}`} bg="#000">
       <WeldThermalView
         canvasRef={ref}
+        t={t}
         modeTxtRef={modeTxtRef}
         fiberTxtRef={fiberTxtRef}
         gasTxtRef={gasTxtRef}

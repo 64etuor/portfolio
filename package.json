@@ -15,7 +15,8 @@
     "ingest:projects": "tsx scripts/ingest-projects.ts",
     "gen:image-dims": "node scripts/gen-image-dims.mjs",
     "gen:previews": "tsx scripts/capture-previews.ts",
-    "gen:stills": "tsx scripts/capture-stills.ts"
+    "gen:stills": "tsx scripts/capture-stills.ts",
+    "check:copy": "tsx scripts/check-scene-copy.ts"
   },
   "dependencies": {
     "@fontsource/dm-mono": "^5.2.7",

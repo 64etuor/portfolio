@@ -15,7 +15,6 @@ import { PerspectivesView } from './view'
 import './en'
 // The side panels iframe the static /lab pages of these scenes; their English
 // projections are registered here so the same-origin iframe localizer can use them.
-import '../weld-thermal/en'
 import '../robot-pendant/en'
 import '../gcode-printer/en'
 import '../pid-scheme/en'

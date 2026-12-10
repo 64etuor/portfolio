@@ -1,5 +1,10 @@
 /* weld-thermal — shared constants, types, and static config */
 
+import type { Resolved } from '../_host/copy'
+import type { COPY } from './copy'
+
+export type WeldCopy = Resolved<typeof COPY>
+
 // ─── grid / thermal constants ─────────────────────────────────────────────────
 export const GRID_TARGET = 200
 export const AMB = 24
@@ -65,6 +70,8 @@ export interface ArcState {
 }
 
 export interface Engine {
+  /** 화면 글자 — 마운트 때의 언어로 풀어 둔 것 */
+  t: WeldCopy
   sw: number
   sh: number
   gw: number

@@ -67,7 +67,8 @@ export function LazyScene({
           stable node while lazy scene chunks suspend, resolve, and swap. */}
       <SceneLocalizedRoot locale={locale}>
         <Suspense fallback={loadingFallback}>
-          <Comp locale={locale} running={running} onReady={onReady} />
+          {/* 언어가 바뀌면 새로 마운트 — 장면은 마운트 때의 locale 로 글자(copy.ts)를 한 번 푼다 */}
+          <Comp key={locale} locale={locale} running={running} onReady={onReady} />
         </Suspense>
       </SceneLocalizedRoot>
     </ErrorBoundary>

@@ -502,37 +502,8 @@
   text-shadow: 0 2px 18px rgba(0, 0, 0, 0.88), 0 0 10px rgba(120, 220, 255, 0.16);
 }
 
-.identity h1 .sub {
-  display: block;
-  margin-top: 18px;
-  color: var(--hud);
-  font-size: 0.34em;
-  font-weight: 600;
-  line-height: 1.2;
-  letter-spacing: 0.02em;
-  text-shadow: 0 1px 8px rgba(0, 0, 0, 0.9);
-}
 
-.identity .tags {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 8px;
-  margin-top: 22px;
-  font-family: var(--mono);
-}
 
-.identity .tags span {
-  padding: 5px 10px;
-  color: var(--hud);
-  font-size: 11.5px;
-  letter-spacing: 0.02em;
-  text-shadow: 0 0 6px #000;
-  background: rgba(8, 16, 15, 0.4);
-  border: 1px solid var(--line);
-  border-radius: 3px;
-  -webkit-backdrop-filter: blur(2px);
-  backdrop-filter: blur(2px);
-}
 
 .passes {
   position: absolute;

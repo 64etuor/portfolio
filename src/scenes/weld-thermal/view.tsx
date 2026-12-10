@@ -4,9 +4,11 @@
 
 import type { RefObject, MutableRefObject, Ref } from 'react'
 import { PROGRAMS } from './data'
+import type { WeldCopy } from './types'
 import s from './scene.module.css'
 
 export interface WeldThermalViewRefs {
+  t: WeldCopy
   canvasRef: Ref<HTMLCanvasElement | null>
   modeTxtRef: RefObject<HTMLSpanElement | null>
   fiberTxtRef: RefObject<HTMLSpanElement | null>
@@ -53,6 +55,7 @@ interface WeldThermalViewProps extends WeldThermalViewRefs {
 }
 
 export function WeldThermalView({
+  t,
   canvasRef,
   modeTxtRef,
   fiberTxtRef,
@@ -192,7 +195,7 @@ export function WeldThermalView({
           <b ref={clockRef}>--:--:--.--</b>
         </div>
         <div>
-          <span className={s.lbl}>CELL</span> <b>LASER WELD / Nd:YAG · 정밀 접합</b>
+          <span className={s.lbl}>CELL</span> <b>LASER WELD / Nd:YAG</b>
         </div>
         <div>
           <span className={s.lbl}>CTRL</span> <b>CNC-AUTO</b> &nbsp; <span className={s.lbl}>UNIT</span> <b>LWPS-07</b>
@@ -212,7 +215,7 @@ export function WeldThermalView({
 
       <div className={s.doe}>
         <div className={s.doebtn} onClick={onNudgeProgram}>
-          &#9654; <span className={s.blink}>SEQ</span> 전도형 → 키홀 → 심·중첩 → DOE 프로그램 순환
+          &#9654; <span className={s.blink}>SEQ</span> NEXT PROGRAM
         </div>
         <div className={s.doestate} />
       </div>
@@ -228,30 +231,24 @@ export function WeldThermalView({
       <div className={s.identity}>
         <div className={s.ey}>Nd:YAG PULSED LASER WELDER · 1064nm</div>
         <h1>
-          LW-300<span className={s.sub}>Nd:YAG 1064nm 펄스 발진 · 전도형 / 키홀 / 심 · 패턴 용접</span>
+          LW-300
         </h1>
-        <div className={s.tags}>
-          <span>1064nm · 펄스 발진</span>
-          <span>전도형 ↔ 키홀 전이</span>
-          <span>펄스에너지·PRF·피크출력</span>
-          <span>심 용접 · 점 중첩(overlap)</span>
-          <span>패턴 경로 드로잉</span>
-          <span>디포커스·스폿 제어</span>
-        </div>
       </div>
 
       <div className={s.metrics}>
-        <div className={s.m}><span className={s.lab}>반복률 PRF &nbsp;</span><span className={`${s.num} ${s.up}`} ref={mtPrfRef}>15 Hz</span></div>
-        <div className={s.m}><span className={s.lab}>펄스 폭 &nbsp;</span><span className={`${s.num} ${s.dn}`} ref={mtPwRef}>4.0 ms</span></div>
-        <div className={s.m}><span className={s.lab}>용접 속도 &nbsp;</span><span className={`${s.num} ${s.dn}`} ref={mtTravelRef}>8.0 mm/s</span></div>
-        <div className={s.m}><span className={s.lab}>디포커스 &nbsp;</span><span className={`${s.num} ${s.up}`} ref={mtDefocusRef}>0.0 mm</span></div>
-        <div className={s.m}><span className={s.lab}>점 피치·중첩 &nbsp;</span><span className={`${s.num} ${s.dn}`} ref={mtPitchRef}>—</span></div>
-        <div className={s.m}><span className={s.lab}>심 진행 &nbsp;</span><span className={`${s.num} ${s.up}`} ref={mtBeadRef}>0 mm</span></div>
-        <div className={s.m}><span className={s.lab}>스패터 &nbsp;</span><span className={`${s.num} ${s.dn}`} ref={mtSpatterRef}>LOW</span></div>
+        <div className={s.m}><span className={s.lab}>{t.meters.prf} &nbsp;</span><span className={`${s.num} ${s.up}`} ref={mtPrfRef}>15 Hz</span></div>
+        <div className={s.m}><span className={s.lab}>{t.meters.pulse} &nbsp;</span><span className={`${s.num} ${s.dn}`} ref={mtPwRef}>4.0 ms</span></div>
+        <div className={s.m}><span className={s.lab}>{t.meters.travel} &nbsp;</span><span className={`${s.num} ${s.dn}`} ref={mtTravelRef}>8.0 mm/s</span></div>
+        <div className={s.m}><span className={s.lab}>{t.meters.defocus} &nbsp;</span><span className={`${s.num} ${s.up}`} ref={mtDefocusRef}>0.0 mm</span></div>
+        <div className={s.m}><span className={s.lab}>{t.meters.pitch} &nbsp;</span><span className={`${s.num} ${s.dn}`} ref={mtPitchRef}>—</span></div>
+        <div className={s.m}><span className={s.lab}>{t.meters.seam} &nbsp;</span><span className={`${s.num} ${s.up}`} ref={mtBeadRef}>0 mm</span></div>
+        <div className={s.m}><span className={s.lab}>{t.meters.spatter} &nbsp;</span><span className={`${s.num} ${s.dn}`} ref={mtSpatterRef}>LOW</span></div>
       </div>
 
       <div className={s.detail}>
-        <div className={s.desc} ref={detailTxtRef} dangerouslySetInnerHTML={{ __html: PROGRAMS[0].desc }} />
+        <div className={s.desc} ref={detailTxtRef} > 
+          {t.programs[0].note}
+        </div>
       </div>
 
       <div className={s.passes}>
@@ -265,8 +262,8 @@ export function WeldThermalView({
             onClick={() => onJumpTo(i)}
           >
             <div className={s.yr}>{program.yr}</div>
-            <div className={s.co}>{program.co}</div>
-            <div className={s.ro}>{program.ro}</div>
+            <div className={s.co}>{t.programs[i].name}</div>
+            <div className={s.ro}>{t.programs[i].path}</div>
             <div className={s.node} />
           </div>
         ))}

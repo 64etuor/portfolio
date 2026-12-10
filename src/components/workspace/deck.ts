@@ -9,17 +9,7 @@
 import * as THREE from 'three'
 import { clamp01, damp, smooth, Spring } from './anim'
 import { drawHeroEngrave, drawLegend, drawPrint, type KeyFace, type PrintCopy, type PrintLayout } from './keys/draw'
-import {
-  createPaneMaterials,
-  createResinMaterial,
-  createStudioEnvironment,
-  createSteelKeyUniforms,
-  disposeBrushed,
-  resinUniforms,
-  roundedShape,
-  type KeyUniforms,
-  type SteelKeyUniforms,
-} from './keys/materials'
+import { createResinMaterial, createStudioEnvironment, resinUniforms, roundedShape, type KeyUniforms } from './keys/materials'
 import { THEMES } from './keys/theme'
 
 export interface DeckKeySpec extends KeyFace {
@@ -32,8 +22,8 @@ export interface DeckKeySpec extends KeyFace {
 
 export type DeckRect = { x: number; y: number; w: number; h: number }
 
+/** 판이 있던 두께 — 판은 없어졌지만 키가 솟아오르는 바닥 · 화면 맞춤 깊이로 남는다 */
 const SHEET = 10
-const SHEET_BEVEL = 2.5
 const KEY_DEPTH = 24
 const FLOAT_GAP = 10
 const KEY_BEVEL = 6.5
@@ -68,9 +58,6 @@ interface Pane {
   tilt: THREE.Group
   w: number
   h: number
-  faceMat: THREE.MeshPhysicalMaterial
-  edgeMat: THREE.MeshPhysicalMaterial
-  steelU: SteelKeyUniforms
   print: THREE.Mesh<THREE.PlaneGeometry, THREE.MeshBasicMaterial> | null
   printCanvas: HTMLCanvasElement | null
   printTex: THREE.CanvasTexture | null
@@ -224,23 +211,7 @@ export function createDeck(renderer: THREE.WebGLRenderer, camera: THREE.Perspect
     const root = new THREE.Group()
     const tilt = new THREE.Group()
     root.add(tilt)
-    const b = SHEET_BEVEL
-    const geo = new THREE.ExtrudeGeometry(roundedShape(w - b * 2, h - b * 2, r - b), {
-      depth: SHEET - b * 2,
-      bevelEnabled: true,
-      bevelThickness: b,
-      bevelSize: b,
-      bevelSegments: 4,
-      curveSegments: 28,
-    })
-    geo.translate(0, 0, -(SHEET - b) - 0.5)
-    const steelU = createSteelKeyUniforms()
-    const [faceMat, edgeMat] = createPaneMaterials(steelU)
-    faceMat.envMap = env
-    edgeMat.envMap = env
-    const slab = new THREE.Mesh(geo, [faceMat, edgeMat])
-    slab.raycast = () => {}
-    tilt.add(slab)
+    // 받침판은 없다 — 키와 글자만 공중에 뜬다
     let print: Pane['print'] = null
     let printCanvas: HTMLCanvasElement | null = null
     let printTex: THREE.CanvasTexture | null = null
@@ -275,9 +246,6 @@ export function createDeck(renderer: THREE.WebGLRenderer, camera: THREE.Perspect
       tilt,
       w,
       h,
-      faceMat,
-      edgeMat,
-      steelU,
       print,
       printCanvas,
       printTex,
@@ -420,13 +388,6 @@ export function createDeck(renderer: THREE.WebGLRenderer, camera: THREE.Perspect
     const envK = themeNum((t) => t.env)
     for (const p of [nav, util]) {
       if (!p) continue
-      mix(p.faceMat.color, L.pane, D.pane)
-      p.edgeMat.color.copy(p.faceMat.color).offsetHSL(0, 0, 0.06)
-      p.faceMat.envMapRotation.copy(ENV_TILT)
-      p.edgeMat.envMapRotation.copy(ENV_TILT)
-      p.faceMat.envMapIntensity = 1.15 * envK
-      p.edgeMat.envMapIntensity = 1.5 * envK
-      p.steelU.uShadowK.value = themeNum((t) => t.haloIdle)
       for (const k of p.keys) {
         const ms = k.body.material as THREE.MeshPhysicalMaterial[]
         // 방 안은 스튜디오보다 사방이 밝다 — 윗면 반사를 줄여야 먹 글자가 씻겨 나가지 않는다
@@ -633,8 +594,7 @@ export function createDeck(renderer: THREE.WebGLRenderer, camera: THREE.Perspect
         p.root.visible = e > 0.002
         eTilt.set(-tiltY.x * 0.07 + off * 0.35 * Math.sign(away.y || 1), tiltX.x * 0.09 - off * 0.25 * Math.sign(away.x || 0), 0)
         p.tilt.quaternion.copy(qTilt.setFromEuler(eTilt)).multiply(p.base)
-        p.steelU.uKeyCount.value = p.keys.length
-        p.keys.forEach((k, i) => {
+        p.keys.forEach((k) => {
           // 판 위로 한 개씩 솟는다(처음 · 다시 돌아올 때) — 살짝 넘쳤다 앉는다
           const t = clamp01((clock - introAt - k.delay) / 0.5)
           const intro = reduced ? 1 : t <= 0 ? 0 : easeOutBack(t)
@@ -651,10 +611,6 @@ export function createDeck(renderer: THREE.WebGLRenderer, camera: THREE.Perspect
           k.group.position.z = z
           k.group.visible = intro > 0.01
           k.u.uOn.value = k.on
-          p.steelU.uKeyRect.value[i].set(k.cx, k.cy, k.w / 2, k.h / 2)
-          p.steelU.uKeyMeta.value[i].set(k.r, Math.max(0, z) / FLOAT_GAP, k.on, clamp01(intro))
-          // 판에 번지는 빛 — 밝은 낮의 강철 위에선 더 세게 비춰야 보인다
-          p.steelU.uKeyTone.value[i].copy(KEY_LIGHT).multiplyScalar(1 + 1.2 * (1 - smooth(dark)))
         })
       }
       return moving
@@ -663,7 +619,6 @@ export function createDeck(renderer: THREE.WebGLRenderer, camera: THREE.Perspect
       disposePane(nav)
       disposePane(util)
       env.dispose()
-      disposeBrushed()
     },
   }
 }

@@ -14,7 +14,7 @@ export interface GalleryCard {
   desc: LocalizedString
 }
 
-export type SkillAreaKey = 'planning' | 'smart-factory' | 'process' | 'quality' | 'ops' | 'ai'
+export type SkillAreaKey = 'planning' | 'smart-factory' | 'process' | 'data' | 'ops' | 'ai'
 
 export interface SkillArea {
   key: SkillAreaKey
@@ -62,31 +62,31 @@ export const SKILL_AREAS: SkillArea[] = [
   {
     key: 'smart-factory',
     label: copy('스마트팩토리', 'Smart factory'),
-    blurb: copy('ERP · MES · 데이터', 'ERP, MES, data'),
+    blurb: copy('ERP · MES', 'ERP, MES'),
     cards: [
       card('x-smart-factory', 'ERP · 스마트 팩토리 도입', 'ERP · Smart Factory Adoption', 'ERP', 'ERP', '과제 신청부터 PM · 요구사항까지. Ecount ERP · 바코드 입출고 · 태블릿 실적으로 수기 기록 대체.', 'From the program application through PM and requirements. Ecount ERP, barcode stock moves, and tablet logging replaced paper.'),
       card('x-mes-line', '신제품 라인 MES 자체 개발', 'New Line MES, Built In-house', 'MES', 'MES', '글라스울 파우치(배터리 화재 방지) 자동화 라인. 설비 예산에 없던 MES를 자체 개발, 프로토타입 3개월. PostgreSQL · Django · React · OPC UA.', 'Glass-wool pouch line (battery fire prevention). MES was missing from the equipment budget, so I built it; prototype in three months. PostgreSQL, Django, React, OPC UA.'),
-      card('x-excel-to-db', '엑셀 → DB 전환', 'Excel → Database', '데이터', 'Data', '담당자별 엑셀 8종을 DB 하나로, Power BI 자동 갱신. 사무 공수 하루 451분 감축.', 'Eight per-owner Excel files into one database, auto-refreshing Power BI. Office work cut by 451 minutes a day.'),
-      card('db-architecture', 'DB 모델링', 'DB Modeling', 'DB', 'DB', '엑셀 파편화 → 정규화 관계형 DB(26테이블 ERD).', 'Fragmented spreadsheets → normalized relational DB (26-table ERD).'),
     ],
   },
   {
     key: 'process',
     label: copy('공정기술', 'Process engineering'),
-    blurb: copy('용착 · 라인 · 설비', 'Welding, line, equipment'),
+    blurb: copy('용착 · 라인 · 설비 · 검사 · 추적성', 'Welding, line, equipment, inspection, traceability'),
     cards: [
       card('x-weld-doe', '초음파 용착 DOE', 'Ultrasonic Welding DOE', '용착', 'Welding', '진폭·가압력·시간 DOE. 용착 불량률 15% → 0%대, 재작업·폐기 연 6,800만원 절감.', 'DOE on amplitude, pressure, and weld time. Weld defects 15% → ~0%; ₩68M a year saved on rework and scrap.'),
       card('x-lob-balance', 'LOB 라인 밸런싱', 'LOB Line Balancing', '라인', 'Line', '지그로 병목 두 공정 단축: Neck C/T 16.72 → 12.76초, Function Test 55 → 28초. 라인 생산성 +24%.', 'Jigs cut two bottlenecks: Neck C/T 16.72 → 12.76 s, function test 55 → 28 s. Line productivity +24%.'),
       card('robot-pendant', '로봇 티칭 · 스팟 용접', 'Robot Teaching · Spot Welding', '설비', 'Equipment', '이랜텍. 티칭 펜던트로 스팟 용접 경로를 교시(PROG[SPOT_WLD]).', 'Elentec. Teaching a spot-weld path on the pendant (PROG[SPOT_WLD]).'),
+      card('x-vision-reverse', '비전 검사 · 셀 역삽 검출', 'Vision Inspection · Reversed Cells', '검사', 'Inspection', '배터리 모듈 셀 극성 역삽 검출. 유휴 비전 장비 4대 재활용, 약 400만원 절감.', 'Detects reversed cell polarity in battery modules. Four idle vision machines reused, ≈ ₩4M saved.'),
+      card('x-sn-trace', '공정 추적성 · S/N 관리', 'Process Traceability · S/N', '추적성', 'Traceability', '원자재 LOT → 조립 → 출하 S/N 계보 추적. 미등록 제품은 다음 공정 투입 차단. 2024 Core Value Award.', 'LOT → assembly → shipped S/N genealogy; unregistered units are blocked from later stations. 2024 Core Value Award.'),
     ],
   },
   {
-    key: 'quality',
-    label: copy('공정품질', 'Process quality'),
-    blurb: copy('검사 · 추적성', 'Inspection, traceability'),
+    key: 'data',
+    label: copy('데이터', 'Data'),
+    blurb: copy('DB 전환 · 모델링', 'Databases and modeling'),
     cards: [
-      card('x-vision-reverse', '비전 검사 · 셀 역삽 검출', 'Vision Inspection · Reversed Cells', '검사', 'Inspection', '배터리 모듈 셀 극성 역삽 검출. 유휴 비전 장비 4대 재활용, 약 400만원 절감.', 'Detects reversed cell polarity in battery modules. Four idle vision machines reused, ≈ ₩4M saved.'),
-      card('x-sn-trace', '공정 추적성 · S/N 관리', 'Process Traceability · S/N', '추적성', 'Traceability', '원자재 LOT → 조립 → 출하 S/N 계보 추적. 미등록 제품은 다음 공정 투입 차단. 2024 Core Value Award.', 'LOT → assembly → shipped S/N genealogy; unregistered units are blocked from later stations. 2024 Core Value Award.'),
+      card('x-excel-to-db', '엑셀 → DB 전환', 'Excel → Database', '데이터', 'Data', '담당자별 엑셀 8종을 DB 하나로, Power BI 자동 갱신. 사무 공수 하루 451분 감축.', 'Eight per-owner Excel files into one database, auto-refreshing Power BI. Office work cut by 451 minutes a day.'),
+      card('db-architecture', 'DB 모델링', 'DB Modeling', 'DB', 'DB', '엑셀 파편화 → 정규화 관계형 DB(26테이블 ERD).', 'Fragmented spreadsheets → normalized relational DB (26-table ERD).'),
     ],
   },
   {
@@ -142,19 +142,19 @@ export const AREA_META: Record<SkillAreaKey, { heading: LocalizedString; sub: Lo
     labelLine: copy('MRP · 원가 · SCM', 'MRP · Cost · SCM'),
   },
   'smart-factory': {
-    heading: copy('스마트팩토리 · ERP · MES · 데이터', 'Smart factory · ERP · MES · Data'),
-    sub: copy('ERP 도입, MES 자체 개발, 엑셀 → DB, DB 모델링.', 'ERP adoption, an in-house MES, Excel → DB, DB modeling.'),
-    labelLine: copy('ERP · MES · 엑셀→DB · DB', 'ERP · MES · Excel→DB · DB'),
+    heading: copy('스마트팩토리 · ERP · MES', 'Smart factory · ERP · MES'),
+    sub: copy('ERP 도입, MES 자체 개발.', 'ERP adoption, an in-house MES.'),
+    labelLine: copy('ERP · MES', 'ERP · MES'),
   },
   process: {
-    heading: copy('공정기술 · 용착 · 라인 · 설비', 'Process engineering · Welding · Line · Equipment'),
-    sub: copy('용착 DOE, 라인 밸런싱, 로봇 티칭.', 'Weld DOE, line balancing, robot teaching.'),
-    labelLine: copy('DOE · LOB · 로봇', 'DOE · LOB · Robot'),
+    heading: copy('공정기술 · 용착 · 라인 · 설비 · 품질', 'Process engineering · Welding · Line · Equipment · Quality'),
+    sub: copy('용착 DOE, 라인 밸런싱, 로봇 티칭, 비전 검사, S/N 추적.', 'Weld DOE, line balancing, robot teaching, vision inspection, S/N tracing.'),
+    labelLine: copy('DOE · LOB · 로봇 · 비전 · S/N', 'DOE · LOB · Robot · Vision · S/N'),
   },
-  quality: {
-    heading: copy('공정품질 · 검사 · 추적성', 'Process quality · Inspection · Traceability'),
-    sub: copy('비전 검사, S/N 추적.', 'Vision inspection, S/N tracing.'),
-    labelLine: copy('비전 · S/N', 'Vision · S/N'),
+  data: {
+    heading: copy('데이터 · DB 전환 · 모델링', 'Data · Database migration · Modeling'),
+    sub: copy('엑셀 → DB 전환, DB 모델링.', 'Excel → DB, DB modeling.'),
+    labelLine: copy('엑셀→DB · DB 모델링', 'Excel→DB · DB modeling'),
   },
   ops: {
     heading: copy('조직 운영 · 운영 OS · 의사결정', 'Operations · Operating OS · Decisions'),

@@ -24,7 +24,7 @@ export const PREVIEW_FRAMES: Record<ZoneId, { w: number; h: number }> = {
 export const PREVIEW_LO_SCALE = 0.25
 
 /** 사진을 다시 찍으면 올린다(브라우저 캐시 무효화) */
-export const PREVIEW_VERSION = 17
+export const PREVIEW_VERSION = 18
 
 /** 영역이 아닌 사진 — 프린터 옆 전체 이력서 더미의 맨 위 장(/resume 첫 쪽). iframe 이 켜지지 않으니 사진이 곧 실물이다 */
 export const STACK_SHOT = { id: 'stack', href: '/resume', w: 800, h: 1131 } as const

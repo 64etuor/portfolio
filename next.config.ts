@@ -72,8 +72,9 @@ const nextConfig: NextConfig = {
       { source: '/c/:comp*', destination: '/scenes', permanent: true },
       // 스킬 영역 재편 — 인프라 · PKM 은 「AI · 지식」 한 영역으로 합쳤다
       { source: '/skills/:area(infra|pkm)', destination: '/skills/ai', permanent: true },
-      // 「개발」 영역은 「제조 시스템」으로 바뀌었다
-      { source: '/skills/dev', destination: '/skills/systems', permanent: true },
+      // 영역 재편 — 개발 · 제조 시스템 → 스마트팩토리, PM → 조직 운영
+      { source: '/skills/:area(dev|systems)', destination: '/skills/smart-factory', permanent: true },
+      { source: '/skills/pm', destination: '/skills/ops', permanent: true },
     ]
   },
 

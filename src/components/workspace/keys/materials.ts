@@ -96,10 +96,13 @@ export function createResinMaterial(u: KeyUniforms, legend: THREE.Texture | null
   const material = new THREE.MeshPhysicalMaterial({
     color: 0xffffff,
     metalness: 0,
-    // 흰 자기(磁器) — 속이 비치지 않는 매끈한 흰 몸에 얇은 유약(클리어코트)이 한 겹
-    roughness: 0.38,
-    transmission: 0,
+    // 젖빛 유리 — 흰 몸이 뒤의 방을 뿌옇게 비쳐 보이고, 겉엔 매끈한 유약(클리어코트)이 한 겹
+    roughness: 0.32,
+    transmission: 0.82,
+    thickness: 18,
     ior: GLASS_IOR,
+    attenuationColor: new THREE.Color(0.97, 0.97, 0.96),
+    attenuationDistance: 120,
     sheen: 0.35,
     sheenRoughness: 0.5,
     sheenColor: new THREE.Color(1, 0.98, 0.95),

@@ -10,11 +10,12 @@ import { CSS3DObject, CSS3DRenderer } from 'three/examples/jsm/renderers/CSS3DRe
 import { RoomEnvironment } from 'three/examples/jsm/environments/RoomEnvironment.js'
 import { TV_FRAME_NAME } from '@/lib/tv-embed'
 import { PREVIEW_FRAMES, previewUrl, type PreviewQuality } from '@/lib/desk/previews'
+import { isZoneId } from '@/lib/desk/zones'
 import { buildRoom, SCREEN_R_FRAC, type Surface, type ZoneId } from './room'
 import type { FlagId } from './flag'
 import type { KnobId } from './knobs'
 import { drawChecklist, drawGantt, drawOnePager, drawResume, drawScreen } from './textures'
-import { clamp01, damp, easeInOut, Spring } from './anim'
+import { clamp01, damp, dampK, easeInOut, Spring } from './anim'
 import { createDeck, type DeckKeySpec, type DeckRect } from './deck'
 import type { PrintCopy } from './keys/draw'
 import { LIGHTING, type Lighting, type ThemeId } from './theme'
@@ -673,8 +674,6 @@ export async function createWorkspace(canvas: HTMLCanvasElement, cssHost: HTMLEl
   let downAt: { x: number; y: number; hit: string | null } | null = null
   /** 끌기 — 8px 넘게 움직이면 누름이 아니라 방 돌리기 */
   let drag: { x: number; y: number; ox: number; oy: number; on: boolean } | null = null
-  const isZone = (id: string | null): id is ZoneId => !!id && id in room.surfaces
-
   /** 'deck:<id>' · 'window' · 영역 id */
   function pick(): string | null {
     raycaster.setFromCamera(ndc, camera)
@@ -699,12 +698,12 @@ export async function createWorkspace(canvas: HTMLCanvasElement, cssHost: HTMLEl
   }
   function syncLit() {
     // 메뉴 포커스 > 포인터가 올라간 물건 > 지금 다가가 있는 물건 — 그 키에 불이 든다
-    deck.setLit(highlighted ?? (isZone(hover) ? hover : null) ?? zone)
+    deck.setLit(highlighted ?? (isZoneId(hover) ? hover : null) ?? zone)
     dirty = true
   }
   function setHoverHit(h: string | null) {
     const key = h?.startsWith('deck:') ? h.slice(5) : null
-    const target: HoverTarget | null = key ? (isZone(key) ? key : null) : (h as HoverTarget | null)
+    const target: HoverTarget | null = key ? (isZoneId(key) ? key : null) : (h as HoverTarget | null)
     if (key !== deckHover) {
       deckHover = key
       deck.setHover(key)
@@ -777,9 +776,9 @@ export async function createWorkspace(canvas: HTMLCanvasElement, cssHost: HTMLEl
     else if (d.hit === 'stack') opts.onStack?.()
     else if (d.hit.startsWith('deck:')) {
       const id = d.hit.slice(5)
-      if (isZone(id)) opts.onSelect?.(id)
+      if (isZoneId(id)) opts.onSelect?.(id)
       else opts.onDeck?.(id)
-    } else if (isZone(d.hit)) opts.onSelect?.(d.hit)
+    } else if (isZoneId(d.hit)) opts.onSelect?.(d.hit)
   }
   const onLeave = () => {
     if (drag?.on) return
@@ -958,7 +957,7 @@ export async function createWorkspace(canvas: HTMLCanvasElement, cssHost: HTMLEl
       moved = true
     }
     // 빛의 겨냥점은 팔보다 조금 빨리, 갓은 손목이 자리 잡는 동안 따라 돈다
-    const k = opts.reducedMotion ? 1 : 1 - Math.exp(-6 * dt)
+    const k = opts.reducedMotion ? 1 : dampK(6, dt)
     if (room.lampTarget.position.distanceToSquared(aimGoal) > 0.01) {
       room.lampTarget.position.lerp(aimGoal, k)
       room.lampTarget.updateMatrixWorld()
@@ -966,12 +965,12 @@ export async function createWorkspace(canvas: HTMLCanvasElement, cssHost: HTMLEl
     }
     if (moved) {
       aimHead(room.lampTarget.position)
-      const kh = opts.reducedMotion ? 1 : 1 - Math.exp(-9 * dt)
+      const kh = opts.reducedMotion ? 1 : dampK(9, dt)
       head.quaternion.slerp(aimQ, kh)
     } else {
       aimHead(room.lampTarget.position)
       if (head.quaternion.angleTo(aimQ) > 1e-4) {
-        head.quaternion.slerp(aimQ, opts.reducedMotion ? 1 : 1 - Math.exp(-9 * dt))
+        head.quaternion.slerp(aimQ, opts.reducedMotion ? 1 : dampK(9, dt))
         moved = true
       }
     }

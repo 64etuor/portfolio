@@ -77,6 +77,11 @@ export const DESK_ZONES: readonly DeskZone[] = [
   },
 ]
 
+const ZONE_IDS = new Set<string>(DESK_ZONES.map((z) => z.id))
+
+/** 방 안의 물건(영역)인가 — 창 · 책장 · 국기 · 이력서 더미 같은 「그 밖의 과녁」과 가른다. */
+export const isZoneId = (id: string | null | undefined): id is ZoneId => !!id && ZONE_IDS.has(id)
+
 const matches = (pathname: string, route: string) => (route.endsWith('/') ? pathname.startsWith(route) : pathname === route || pathname.startsWith(`${route}/`))
 
 /** 이 길이 속한 물건 — 가장 길게 맞는 규칙이 이긴다(/s/gantt-cpm 은 보드가 아니라 포스터). */

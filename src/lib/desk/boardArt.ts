@@ -2,26 +2,7 @@
 // 다가가면 3D 물건 위로 실제 페이지가 겹쳐 켜지므로, 둘이 한 장씩 같은 자리에 같은 모습이어야 이어 보인다.
 // 여기는 three 없이 캔버스만 쓴다(페이지에서도 싣는다).
 
-export const HAND = "'Nanum Pen Script', 'Pretendard Variable', cursive"
-const FONT_MONO = "'JetBrains Mono', 'Pretendard Variable', monospace"
-
-/** 결정적 난수(같은 씨앗 → 같은 그림) */
-function rng(seed: number) {
-  let s = seed >>> 0 || 1
-  return () => {
-    s ^= s << 13
-    s ^= s >>> 17
-    s ^= s << 5
-    return ((s >>> 0) % 100000) / 100000
-  }
-}
-
-export function canvas(w: number, h: number) {
-  const c = document.createElement('canvas')
-  c.width = w
-  c.height = h
-  return c
-}
+import { FONT_MONO, HAND, rng } from './canvas'
 
 /** 종이 결 — 아주 옅은 얼룩 · 섬유 점 */
 function grain(ctx: CanvasRenderingContext2D, w: number, h: number, seed: number, k = 1) {

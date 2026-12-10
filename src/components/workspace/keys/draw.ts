@@ -1,5 +1,6 @@
 // 캔버스 그림 — 판에 인쇄할 글자와 키 윗면의 각인 마스크.
 // 각인은 색이 아니라 마스크(흰 = 각인, 검정 = 수지)다: 꺼진/켜진 색은 셰이더가 테마 · 키 색으로 고른다.
+import { FONT_MONO, FONT_SERIF } from '@/lib/desk/canvas'
 
 type KeyIcon = 'film' | 'gantt' | 'scenes' | 'skills' | 'resume' | 'sun' | 'moon' | 'back' | 'open' | 'text'
 
@@ -32,9 +33,6 @@ export interface PrintColors {
   accent: string
   rim: string
 }
-
-const FONT_MONO = "'JetBrains Mono', 'Pretendard Variable', monospace"
-const FONT_SERIF = "'Playfair Display', 'Noto Serif KR', 'Pretendard Variable', serif"
 
 /** 자간을 준 한 줄(캔버스 letterSpacing 은 브라우저마다 달라 글자마다 찍는다). */
 function tracked(ctx: CanvasRenderingContext2D, text: string, x: number, y: number, track: number, align: 'left' | 'right' = 'left') {

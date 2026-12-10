@@ -2,25 +2,19 @@
 // 이력서 · 체크리스트). 미리보기는 실제 페이지가 아니라 그 물건이 무엇인지 알아보게 하는 인쇄물이다 — 다가가면
 // 그 자리에 실제 페이지(iframe)가 켜진다.
 
-export const FONT_MONO = "'JetBrains Mono', 'Pretendard Variable', monospace"
-export const FONT_SERIF = "'Playfair Display', 'Noto Serif KR', 'Pretendard Variable', serif"
+import * as THREE from 'three'
+import { canvas, FONT_MONO, FONT_SERIF, rng } from '@/lib/desk/canvas'
 
-/** 결정적 난수(같은 씨앗 → 같은 그림) */
-export function rng(seed: number) {
-  let s = seed >>> 0 || 1
-  return () => {
-    s ^= s << 13
-    s ^= s >>> 17
-    s ^= s << 5
-    return ((s >>> 0) % 100000) / 100000
+/** 캔버스 → 텍스처(색 그림이면 sRGB, 노멀 · 거칠기 같은 값 그림이면 선형). repeat 을 주면 반복해 깐다. */
+export function tex(c: HTMLCanvasElement, srgb = true, repeat?: [number, number], anisotropy = 16) {
+  const t = new THREE.CanvasTexture(c)
+  t.colorSpace = srgb ? THREE.SRGBColorSpace : THREE.NoColorSpace
+  t.anisotropy = anisotropy
+  if (repeat) {
+    t.wrapS = t.wrapT = THREE.RepeatWrapping
+    t.repeat.set(...repeat)
   }
-}
-
-function canvas(w: number, h: number) {
-  const c = document.createElement('canvas')
-  c.width = w
-  c.height = h
-  return c
+  return t
 }
 
 // ── 재질 ─────────────────────────────────────────────────────

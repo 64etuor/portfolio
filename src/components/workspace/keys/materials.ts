@@ -44,17 +44,13 @@ export function createStudioEnvironment(renderer: THREE.WebGLRenderer): THREE.Te
     ),
   )
   const emit = (w: number, h: number, color: number, k: number, pos: [number, number, number]) => {
-    const m = new THREE.Mesh(
-      new THREE.PlaneGeometry(w, h),
-      new THREE.MeshBasicMaterial({ color: new THREE.Color(color).multiplyScalar(k), side: THREE.DoubleSide }),
-    )
+    const m = new THREE.Mesh(new THREE.PlaneGeometry(w, h), new THREE.MeshBasicMaterial({ color: new THREE.Color(color).multiplyScalar(k), side: THREE.DoubleSide }))
     m.position.set(...pos)
     m.lookAt(0, 0, 0)
     scene.add(m)
   }
   // 창(2 × 3 칸, 살은 칸 사이 틈) — 왼쪽 위 앞
-  for (let i = 0; i < 2; i++)
-    for (let j = 0; j < 3; j++) emit(9, 7.5, 0xfffaf2, 1.6, [-20 + (i - 0.5) * 10, 26 + (j - 1) * 8.4, 40])
+  for (let i = 0; i < 2; i++) for (let j = 0; j < 3; j++) emit(9, 7.5, 0xfffaf2, 1.6, [-20 + (i - 0.5) * 10, 26 + (j - 1) * 8.4, 40])
   // 앞 위의 큰 소프트박스 — 강판 위쪽에서 아래로 가라앉는 빛의 쓸림(제품 사진의 그 그라데이션), 유리 윗모서리의 흰 줄
   emit(90, 26, 0xffffff, 1.25, [-8, 34, 40])
   emit(8, 60, 0xf4f6ff, 1.5, [46, 10, 22]) // 오른쪽 세로 스트립 — 유리 키 오른쪽 모서리의 긴 하이라이트
@@ -115,14 +111,12 @@ export function createResinMaterial(u: KeyUniforms, legend: THREE.Texture | null
   })
   material.onBeforeCompile = (shader) => {
     Object.assign(shader.uniforms, resinUniforms, u)
-    shader.vertexShader = shader.vertexShader
-      .replace('#include <common>', `#include <common>\nuniform vec2 uHalf;`)
-      .replace(
-        '#include <beginnormal_vertex>',
-        `#include <beginnormal_vertex>
+    shader.vertexShader = shader.vertexShader.replace('#include <common>', `#include <common>\nuniform vec2 uHalf;`).replace(
+      '#include <beginnormal_vertex>',
+      `#include <beginnormal_vertex>
         // 윗면은 아주 살짝 볼록 — 반사가 면을 따라 휘어 흐른다(평평한 판유리가 아니라 연마한 덩어리로 읽힌다)
         if (objectNormal.z > 0.985) objectNormal = normalize(objectNormal + vec3(position.xy / uHalf, 0.0) * 0.12);`,
-      )
+    )
     shader.fragmentShader = shader.fragmentShader
       .replace('#include <common>', `#include <common>\nuniform vec3 uResin, uGlyph, uTone; uniform float uOn, uDay;`)
       .replace(

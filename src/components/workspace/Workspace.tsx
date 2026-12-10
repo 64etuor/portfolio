@@ -11,7 +11,7 @@ import type { KnobId } from './knobs'
 import type { PrintCopy } from './keys/draw'
 import { KEY_TONE } from './keys/theme'
 import { LIGHTING } from './theme'
-import { DESK_ZONES } from '@/lib/desk/zones'
+import { DESK_ZONES, isZoneId } from '@/lib/desk/zones'
 import { setTheme, useDeskTheme } from '@/lib/desk/theme'
 import { takeReturn, type Return } from '@/lib/desk/handoff'
 import styles from './Workspace.module.css'
@@ -396,7 +396,7 @@ export function Workspace() {
     engineRef.current?.highlight(z)
   }
   const tagZone = lit ?? hover
-  const tagItem = tagZone && tagZone !== 'window' && tagZone !== 'flag' && tagZone !== 'shelf' && tagZone !== 'stack' ? nav.find((n) => n.zone === tagZone) : null
+  const tagItem = isZoneId(tagZone) ? nav.find((n) => n.zone === tagZone) : null
   const themeLabel = theme === 'light' ? (ko ? '밤으로' : 'Night') : ko ? '낮으로' : 'Day'
   const windowLabel = theme === 'light' ? (ko ? '밤으로' : 'Night') : ko ? '아침으로' : 'Morning'
 

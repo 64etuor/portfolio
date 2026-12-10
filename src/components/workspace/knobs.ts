@@ -1,5 +1,6 @@
 import * as THREE from 'three'
 import { RoundedBoxGeometry } from 'three/examples/jsm/geometries/RoundedBoxGeometry.js'
+import { dampK } from './anim'
 
 /**
  * 컴퓨터 턱의 조작부 — 필름을 다루는 단추는 화면 밖 어디에도 두지 않고 여기에만 둔다.
@@ -258,7 +259,7 @@ export function buildKnobs(spacing = 4.6): Knobs {
     },
     step(dt, reduced) {
       let moving = false
-      const ease = (rate: number) => (reduced ? 1 : 1 - Math.exp(-dt * rate))
+      const ease = (rate: number) => (reduced ? 1 : dampK(rate, dt))
       for (const k of keys) {
         // 누름: 끝까지 들어갔다가(0.6cm) 걸림 자리(0.35cm) 또는 제자리로
         if (k.pushGoal > 0 && k.push > 0.95) k.pushGoal = 0

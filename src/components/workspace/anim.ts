@@ -4,8 +4,11 @@ export const clamp01 = (v: number) => Math.min(1, Math.max(0, v))
 export const smooth = (k: number) => k * k * (3 - 2 * k)
 export const easeInOut = (k: number) => (k < 0.5 ? 4 * k * k * k : 1 - Math.pow(-2 * k + 2, 3) / 2)
 
+/** 지수 접근에서 이번 프레임에 남은 거리 중 다가갈 몫(rate = 1초에 e 배로 줄어드는 정도). */
+export const dampK = (rate: number, dt: number) => 1 - Math.exp(-rate * dt)
+
 /** 프레임 속도와 무관한 지수 접근(rate = 1초에 e 배로 줄어드는 정도). */
-export const damp = (v: number, target: number, rate: number, dt: number) => v + (target - v) * (1 - Math.exp(-rate * dt))
+export const damp = (v: number, target: number, rate: number, dt: number) => v + (target - v) * dampK(rate, dt)
 
 /**
  * 1차원 스프링 — 누름 · 들림 · 튀어 오름처럼 「손에 닿는」 움직임용. zeta < 1 이면 살짝 넘쳤다 돌아온다.

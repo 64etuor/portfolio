@@ -8,7 +8,8 @@
 // 「면(surface)」은 실제 페이지가 켜질 자리다: 자기 좌표 XY 평면, +z 가 앞(보는 쪽), 가운데가 원점.
 import * as THREE from 'three'
 import { RoundedBoxGeometry } from 'three/examples/jsm/geometries/RoundedBoxGeometry.js'
-import { drawBlob, drawCityView, drawPlanks, drawPlaster, drawWood, FONT_MONO, FONT_SERIF, rng } from './textures'
+import { drawBlob, drawCityView, drawPlanks, drawPlaster, drawWood, tex } from './textures'
+import { canvas, FONT_MONO, FONT_SERIF, rng } from '@/lib/desk/canvas'
 
 import type { ZoneId } from '@/lib/desk/zones'
 import { buildFlagpole, type Flagpole } from './flag'
@@ -90,17 +91,6 @@ const STACK_DX = 24.5
 const MUG = { x: 72, z: 37 }
 /** 뒷벽의 창(구멍) — 가운데 · 크기(cm) */
 const WIN = { x: 148, y: 160, w: 54, h: 82 }
-
-function tex(c: HTMLCanvasElement, srgb = true, repeat?: [number, number]) {
-  const t = new THREE.CanvasTexture(c)
-  t.colorSpace = srgb ? THREE.SRGBColorSpace : THREE.NoColorSpace
-  t.anisotropy = 16
-  if (repeat) {
-    t.wrapS = t.wrapT = THREE.RepeatWrapping
-    t.repeat.set(...repeat)
-  }
-  return t
-}
 
 function std(color: string | number, roughness = 0.6, metalness = 0, extra: THREE.MeshPhysicalMaterialParameters = {}) {
   return new THREE.MeshPhysicalMaterial({ color, roughness, metalness, ...extra })
@@ -1014,8 +1004,7 @@ export function buildRoom(): Room {
   pending.push(corkBoard.ready)
   const cork = corkBoard.group
   const boardAnchor = corkBoard.anchor
-  const boardCanvas = document.createElement('canvas')
-  boardCanvas.width = boardCanvas.height = 2
+  const boardCanvas = canvas(2, 2)
   const boardTex = keep(tex(boardCanvas))
   // 둘러볼 땐 비워 둔다(3D 로 꽂힌 물건이 보인다) — 다가가는 동안 엔진이 실제 페이지 사진을 그 위로 스미게 한다
   const boardPreview = previewPlane(KW, KH, std('#ffffff', 0.95, 0, { map: corkBoard.corkMat.map, transparent: true, opacity: 0 }))
@@ -1076,9 +1065,7 @@ export function buildRoom(): Room {
       // 줄 끝에 한 권쯤은 비스듬히 기대 둔다
       const lean = !isBlog && x + w > end - 9 && rb() > 0.4
       if (isBlog) {
-        const c = document.createElement('canvas')
-        c.width = 64
-        c.height = 512
+        const c = canvas(64, 512)
         const g = c.getContext('2d')!
         g.fillStyle = '#c4572f'
         g.fillRect(0, 0, 64, 512)

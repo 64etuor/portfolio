@@ -6,6 +6,8 @@
 // 천은 CPU 로 정점을 옮겨 그림자 · 음영이 함께 굽이친다 — 가만히 있을 땐 멈춘 주름, 포인터가 오면 일렁인다.
 
 import * as THREE from 'three'
+import { canvas } from '@/lib/desk/canvas'
+import { dampK } from './anim'
 
 export type FlagId = 'ko' | 'en'
 
@@ -52,9 +54,7 @@ function star(g: CanvasRenderingContext2D, cx: number, cy: number, r: number) {
 /** 성조기 — 미 연방 규격(4 U.S.C. §1, E.O. 10834)의 비례 그대로 */
 function drawUS(W: number) {
   const H = Math.round(W / RATIO.en)
-  const c = document.createElement('canvas')
-  c.width = W
-  c.height = H
+  const c = canvas(W, H)
   const g = c.getContext('2d')!
   const stripe = H / 13
   for (let i = 0; i < 13; i++) {
@@ -74,9 +74,7 @@ function drawUS(W: number) {
 /** 태극기 — 국기법 시행령의 비례(태극 지름 = 세로의 1/2, 괘 길이 = 지름의 1/2, 효 너비 = 지름의 1/12) */
 function drawKR(W: number) {
   const H = Math.round(W / RATIO.ko)
-  const c = document.createElement('canvas')
-  c.width = W
-  c.height = H
+  const c = canvas(W, H)
   const g = c.getContext('2d')!
   g.fillStyle = '#ffffff'
   g.fillRect(0, 0, W, H)
@@ -194,9 +192,8 @@ function drawWeave(n = 64, threads = 8) {
       const weft = Math.sin(fy * Math.PI) * (warpUp ? 0.45 : 1)
       h[y * n + x] = Math.max(warp, weft)
     }
-  const normal = document.createElement('canvas')
-  const rough = document.createElement('canvas')
-  normal.width = normal.height = rough.width = rough.height = n
+  const normal = canvas(n, n)
+  const rough = canvas(n, n)
   const ng = normal.getContext('2d')!
   const rg = rough.getContext('2d')!
   const ni = ng.createImageData(n, n)
@@ -461,7 +458,7 @@ export function buildFlagpole(initial: FlagId, anisotropy: number): Flagpole {
       // 일렁임 — 포인터가 오거나 감고 푸는 동안 · 펄럭임이 남은 동안만 흐른다(멈추면 그 자리 주름으로 굳는다)
       const goal = hovered ? 1.8 : 0.8
       const before = amp + flutter
-      amp += (goal - amp) * (reduced ? 1 : 1 - Math.exp(-4 * dt))
+      amp += (goal - amp) * (reduced ? 1 : dampK(4, dt))
       if (Math.abs(goal - amp) < 0.002) amp = goal
       flutter = reduced ? 0 : flutter * Math.exp(-2.6 * dt)
       if (flutter < 0.01) flutter = 0

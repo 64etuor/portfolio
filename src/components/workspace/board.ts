@@ -6,8 +6,9 @@
 // 그래서 내용 평면(anchor)은 핀 머리보다 앞, 틀 앞면과 같은 높이에 둔다 — 사진 · 구멍 · iframe 이 모든 물건을 덮는다.
 import * as THREE from 'three'
 import '@fontsource/nanum-pen-script/latin-400.css'
-import { drawCork, drawWood, rng } from './textures'
-import { BOARD_ITEMS, BOARD_STRING, canvas, drawItem, HAND, onItem, pinOf, PX, tacksOf } from '@/lib/desk/boardArt'
+import { drawCork, drawWood, tex } from './textures'
+import { canvas, HAND, rng } from '@/lib/desk/canvas'
+import { BOARD_ITEMS, BOARD_STRING, drawItem, onItem, pinOf, PX, tacksOf } from '@/lib/desk/boardArt'
 
 /** 깊이(벽 = 0, 앞 = +z) — 코르크 면 · 종이 · 내용 평면(핀 머리보다 앞) · 틀 두께 */
 const CORK_Z = 0.9
@@ -34,10 +35,7 @@ export interface CorkBoard {
 }
 
 function canvasTex(c: HTMLCanvasElement, keep: Keep) {
-  const t = keep(new THREE.CanvasTexture(c))
-  t.colorSpace = THREE.SRGBColorSpace
-  t.anisotropy = 8
-  return t
+  return keep(tex(c, true, undefined, 8))
 }
 
 /** 흐린 둥근 사각형 그늘(검정 + 알파) — 안쪽 사각형 크기 · 흐림 반경(px) */

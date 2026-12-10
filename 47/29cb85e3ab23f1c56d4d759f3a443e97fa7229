@@ -1,0 +1,35 @@
+src/components/workspace/Workspace.tsx
+  s_0c18dd2d544339::t_9a9cc04da153c1 66,197-198
+src/components/workspace/engine.ts
+  s_0c18dd2d544339::t_472ff403f274a1 521-525,527,532-545,1238,1240
+  s_0c18dd2d544339::t_60c4a56875ef43 556
+src/components/workspace/Workspace.module.css
+  s_0c18dd2d544339::t_9a9cc04da153c1 357-361
+src/components/workspace/room.ts
+  s_0c18dd2d544339::t_fb1a135d53eace 430-431
+  s_0c18dd2d544339::t_60c4a56875ef43 335,338-339,342,359-360,362
+  s_0c18dd2d544339::t_472ff403f274a1 41-42
+  s_0c18dd2d544339::t_9a9cc04da153c1 1352-1353
+  s_0c18dd2d544339::t_a93e1a0689aa73 113,115-116,129-151,332-334,336-337,340-341,343-347,358,361,363,365-366,368-369,396,429
+src/components/film/FilmControls.tsx
+  s_0c18dd2d544339::t_34fdd3a05ff2f7 49
+  s_0c18dd2d544339::t_3bb3d6e10ebc67 113-120
+src/app/cinematic.css
+  s_0c18dd2d544339::t_c16d9c8e8b9d15 298-299
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.6.19",
+  "base_commit_sha": "4729cb85e3ab23f1c56d4d759f3a443e97fa7229",
+  "prompts": {},
+  "sessions": {
+    "s_0c18dd2d544339": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "231cf9c9-9cc7-4c16-9fd8-73ae938842f8",
+        "model": "unknown"
+      },
+      "human_author": "64etuor <64etuor@gmail.com>"
+    }
+  }
+}

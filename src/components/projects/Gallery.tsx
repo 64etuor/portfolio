@@ -15,14 +15,9 @@ export function Gallery({ items }: { items: GalleryItem[] }) {
         const [width, height] = IMAGE_DIMS[g.src]
         return (
           <figure className="pj-fig" key={g.src}>
-            <Image
-              src={g.src}
-              alt={g.caption ?? ''}
-              width={width}
-              height={height}
-              sizes="(max-width: 960px) 100vw, 880px"
-              quality={70}
-            />
+            <a href={g.src} target="_blank" rel="noreferrer">
+              <Image src={g.src} alt={g.caption ?? ''} width={width} height={height} sizes="(max-width: 720px) 100vw, 440px" quality={70} />
+            </a>
             {g.caption ? <figcaption className="pj-cap">{g.caption}</figcaption> : null}
           </figure>
         )

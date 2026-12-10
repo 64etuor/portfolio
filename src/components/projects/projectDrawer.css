@@ -38,13 +38,24 @@
   color: var(--pj-ink);
   font-family: var(--font-sans);
   border-left: 1px solid var(--pj-line);
-  box-shadow: -24px 0 70px -24px rgba(0, 0, 0, 0.8);
+  /* 닫힌 서랍은 그림자도 걷고 숨긴다 — 화면 오른쪽 끝에 그림자가 번지지 않고, 초점도 들어가지 않게 */
+  box-shadow: none;
+  visibility: hidden;
   transform: translateX(100%);
-  transition: transform 0.32s cubic-bezier(0.22, 1, 0.36, 1);
+  transition:
+    transform 0.32s cubic-bezier(0.22, 1, 0.36, 1),
+    box-shadow 0.32s ease,
+    visibility 0s linear 0.32s;
   will-change: transform;
 }
 .pjd-drawer.pjd-open {
+  box-shadow: -24px 0 70px -24px rgba(0, 0, 0, 0.8);
+  visibility: visible;
   transform: translateX(0);
+  transition:
+    transform 0.32s cubic-bezier(0.22, 1, 0.36, 1),
+    box-shadow 0.32s ease,
+    visibility 0s;
 }
 
 .pjd-bar {

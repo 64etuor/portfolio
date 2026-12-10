@@ -1,11 +1,5 @@
-/** Tech-stack pills. */
+/** Tech stack — one quiet mono line, middot-separated. */
 export function StackTags({ stack }: { stack: string[] }) {
   if (!stack?.length) return null
-  return (
-    <ul className="pj-stack">
-      {stack.map((s) => (
-        <li key={s}>{s}</li>
-      ))}
-    </ul>
-  )
+  return <p className="pj-stack">{stack.join(' · ')}</p>
 }

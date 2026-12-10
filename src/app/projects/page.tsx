@@ -6,7 +6,7 @@ import { SiteFooter } from '@/components/SiteFooter'
 
 export const metadata: Metadata = pageMetadata({
   title: SITE.pages.projects.ko,
-  description: '공정·데이터 엔지니어링부터 로컬-퍼스트 AI 워크플로우까지 — 직접 기획·구현한 프로젝트 모음.',
+  description: '공정·데이터 엔지니어링, 로컬-퍼스트 AI 워크플로우 프로젝트.',
   path: '/projects',
 })
 
@@ -14,7 +14,7 @@ export default function ProjectsIndex() {
   return (
     <>
       <ProjectsIndexContent />
-      <SiteFooter />
+      <SiteFooter width={880} />
     </>
   )
 }

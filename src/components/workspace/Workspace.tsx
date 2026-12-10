@@ -14,6 +14,7 @@ import { LIGHTING } from './theme'
 import { DESK_ZONES, isZoneId } from '@/lib/desk/zones'
 import { setTheme, useDeskTheme } from '@/lib/desk/theme'
 import { takeReturn, type Return } from '@/lib/desk/handoff'
+import { holdHandoff } from '@/lib/desk/page-handoff'
 import { useFrameBridge, usePaperBox } from './hooks'
 import styles from './Workspace.module.css'
 
@@ -193,13 +194,21 @@ export function Workspace() {
   function back() {
     engineRef.current?.overview()
   }
+  function veilColor() {
+    const el = stageRef.current
+    return el ? getComputedStyle(el).getPropertyValue('--ws-veil').trim() || '#e7e1d6' : '#e7e1d6'
+  }
+  function holdVeil() {
+    holdHandoff(document.createElement('div'), 'veil', veilColor())
+  }
   /** 이미 화면을 꽉 덮은 채 섰다(종이) — 다시 파고들 것 없이 덮개만 내리고 페이지로 */
   function enterFull(z: ZoneId) {
     const engine = engineRef.current
     if (!engine || leavingRef.current) return
     leavingRef.current = true
-    setVeil('in')
-    window.setTimeout(() => router.push(engine.framePath(z)), 240)
+    // 3D 종이가 페이지의 종이와 같은 자리 · 같은 크기로 섰다 — 그 화면을 그대로 얹고 넘어가 밑에서 페이지가 떠오르게 한다
+    holdHandoff(engine.snapshot(), 'shot', veilColor())
+    router.push(engine.framePath(z))
   }
   function openFull(override?: string) {
     const z = latest.current.zone
@@ -209,14 +218,21 @@ export function Workspace() {
     const path = override ?? engine.framePath(z)
     // 필름은 검은 화면으로 이어진다 — 방 색으로 덮였다가 검게 바뀌면 끊겨 보인다
     setVeil(z === 'computer' ? 'dark' : 'in')
-    Promise.race([engine.dive(z), new Promise((r) => window.setTimeout(r, DIVE_MS + 300))]).then(() => router.push(path))
+    Promise.race([engine.dive(z), new Promise((r) => window.setTimeout(r, DIVE_MS + 300))]).then(() => {
+      // 필름은 검은 화면 그대로 이어진다. 나머지는 덮개를 body 로 옮겨 두고 넘어가 새 페이지 위에서 걷는다(덮개 → 바탕이 툭 바뀌지 않게)
+      if (z !== 'computer') holdVeil()
+      router.push(path)
+    })
   }
   /** 방 안의 다른 물건에서 바로 페이지로 — 덮개를 내리고 넘어간다(프린터 옆 전체 이력서) */
   function openPage(path: string) {
     if (leavingRef.current) return
     leavingRef.current = true
     setVeil('in')
-    window.setTimeout(() => router.push(path), 380)
+    window.setTimeout(() => {
+      holdVeil()
+      router.push(path)
+    }, 380)
   }
   function openBlog() {
     if (BLOG) window.open(BLOG, '_blank', 'noopener,noreferrer')

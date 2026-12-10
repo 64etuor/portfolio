@@ -110,6 +110,8 @@ export interface WorkspaceEngine {
   framePath(zone: ZoneId): string
   /** 페이지 속으로 파고든다(전체 화면으로 열기 직전) */
   dive(zone: ZoneId): Promise<void>
+  /** 지금 화면을 그대로 떠 둔 2D 캔버스 — 페이지로 넘어가는 동안 위에 얹어 두고 페이지가 그 밑에서 떠오르면 걷는다 */
+  snapshot(): HTMLCanvasElement
   dispose(): void
 }
 
@@ -191,7 +193,8 @@ export async function createWorkspace(canvas: HTMLCanvasElement, cssHost: HTMLEl
   /** 종이는 서는 자리가 곧 전체 화면 — 화면을 꽉 덮도록 다가가 서면 페이지로 넘어간다 */
   const arriveFull = (z: ZoneId) => {
     if (ctx.zone !== z) return
-    frames.arrive(z)
+    // iframe 은 켜지 않는다 — 곧 같은 자리 · 같은 크기의 실제 페이지가 이 화면을 이어받는다(사진 → 페이지)
+    ctx.arrived = true
     opts.onFull?.(z)
   }
   const print = createPrint(ctx, cam, arriveFull)
@@ -350,6 +353,15 @@ export async function createWorkspace(canvas: HTMLCanvasElement, cssHost: HTMLEl
       return new Promise<void>((resolve) => {
         cam.flyTo(() => cam.zonePose(z, 1, true), FLY_S.dive, resolve)
       })
+    },
+    snapshot() {
+      // 그린 직후 같은 작업 안에서 복사해야 버퍼가 남아 있다(preserveDrawingBuffer 없이)
+      renderer.render(scene, camera)
+      const out = document.createElement('canvas')
+      out.width = canvas.width
+      out.height = canvas.height
+      out.getContext('2d')?.drawImage(canvas, 0, 0)
+      return out
     },
     dispose() {
       cancelAnimationFrame(raf)

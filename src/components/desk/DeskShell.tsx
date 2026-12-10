@@ -5,6 +5,7 @@ import { useLayoutEffect, useRef, type ReactNode } from 'react'
 import { zoneForPath } from '@/lib/desk/zones'
 import { DeskBar } from './DeskBar'
 import { PaperPages } from './PaperPages'
+import { releaseHandoff } from '@/lib/desk/page-handoff'
 import './desk.css'
 
 /** 작업실 자체(/)와 컴퓨터 화면을 통째로 쓰는 필름(/film)은 틀 없이 그린다 */
@@ -37,13 +38,15 @@ export function DeskShell({ children }: { children: ReactNode }) {
   // 들어올 때 물건이 손에 들려 올라온다. 첫 문서 로드에는 하지 않는다(첫 페인트를 늦출 이유가 없다).
   useLayoutEffect(() => {
     delete document.documentElement.dataset.deskLeaving
+    // 작업실에서 넘어왔다 — 얹어 둔 마지막 화면을 걷는다. 그 화면 속 물건이 이미 이 자리에 있었으면(종이) 떠오르지 않고 그대로 선다
+    const handoff = pathname === '/' ? null : releaseHandoff()
     if (firstPaint.current) {
       firstPaint.current = false
       return
     }
     const el = main.current
     if (!el || !zone || matchMedia('(prefers-reduced-motion: reduce)').matches) return
-    if (document.documentElement.dataset.embed === 'tv') return
+    if (document.documentElement.dataset.embed === 'tv' || handoff === 'shot') return
     const anim = el.animate(
       immersive
         ? [

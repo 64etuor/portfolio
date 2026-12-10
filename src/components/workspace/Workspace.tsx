@@ -5,7 +5,7 @@ import { useRouter } from 'next/navigation'
 import { SITE } from '@content/site'
 import { PROFILE } from '@content/index'
 import { useLocale } from '../LocaleProvider'
-import { FILM_AFTER_BOOT, TV_BOOTED, TV_CMD, TV_MESSAGE, TV_PAGES, TV_STATE, type TvCommand, type TvExitReason, type TvPages, type TvState } from '@/lib/tv-embed'
+import { TV_CMD, type TvCommand } from '@/lib/tv-embed'
 import type { DeckKeySpec, HoverTarget, PreviewLabels, WorkspaceEngine, ZoneId } from './engine'
 import type { KnobId } from './knobs'
 import type { PrintCopy } from './keys/draw'
@@ -14,6 +14,7 @@ import { LIGHTING } from './theme'
 import { DESK_ZONES, isZoneId } from '@/lib/desk/zones'
 import { setTheme, useDeskTheme } from '@/lib/desk/theme'
 import { takeReturn, type Return } from '@/lib/desk/handoff'
+import { useFrameBridge, usePaperBox } from './hooks'
 import styles from './Workspace.module.css'
 
 const DIVE_MS = 600
@@ -77,7 +78,6 @@ export function Workspace() {
   const [sound, setSound] = useState(true)
   // 이력서 종이의 장 — 종이(iframe)가 알려 준다. 다가가 섰을 때 종이 옆 화살표로 넘긴다
   const [pages, setPages] = useState<{ at: number; total: number } | null>(null)
-  const [paperBox, setPaperBox] = useState<{ left: number; right: number; mid: number } | null>(null)
 
   const [heroPortfolio, heroItsMe, heroName, heroTagline] = SITE.landing.hero.map((value) => t(value))
   const nav = DESK_ZONES.map((z) => ({
@@ -316,57 +316,10 @@ export function Workspace() {
     }
   }, [])
 
-  // 페이지(iframe)와 주고받기 — 끝났다 · 홈으로(필름) / 재생 상태
-  useEffect(() => {
-    function onMessage(e: MessageEvent) {
-      if (e.origin !== window.location.origin) return
-      const data = e.data as { type?: string; reason?: TvExitReason } | TvState | null
-      if (data?.type === TV_MESSAGE) engineRef.current?.overview()
-      // 필름의 부팅이 화면 속에서 끝났다 — 그대로 크게 보기로 파고들어 다음 장면부터 이어 튼다
-      else if (data?.type === TV_BOOTED) {
-        if (latest.current.zone === 'computer') latest.current.openFull(`/film?from=${FILM_AFTER_BOOT}`)
-      } else if (data?.type === TV_PAGES) {
-        const p = data as TvPages
-        setPages({ at: p.at, total: p.total })
-      } else if (data?.type === TV_STATE) {
-        const st = data as TvState
-        setTransport({ on: st.transport, paused: !!st.paused })
-        if (st.transport)
-          sendFilm({
-            type: TV_CMD,
-            cmd: 'volume',
-            v: latest.current.sound ? 0.85 : 0,
-          })
-      }
-    }
-    function onKey(e: KeyboardEvent) {
-      if (e.key === 'Escape' && latest.current.zone) engineRef.current?.overview()
-      else if (latest.current.zone === 'paper' && (e.key === 'ArrowRight' || e.key === 'ArrowLeft')) {
-        e.preventDefault()
-        turnPage(e.key === 'ArrowRight' ? 1 : -1)
-      }
-    }
-    window.addEventListener('message', onMessage)
-    window.addEventListener('keydown', onKey)
-    return () => {
-      window.removeEventListener('message', onMessage)
-      window.removeEventListener('keydown', onKey)
-    }
-  }, [])
+  useFrameBridge({ engineRef, latest, setPages, setTransport, sendFilm, turnPage })
 
-  // 종이가 화면에서 차지하는 자리 — 화살표를 그 양옆에 둔다(CSS3D iframe 의 변환된 상자)
   const atPaper = zone === 'paper' && arrived
-  useEffect(() => {
-    if (!atPaper) return
-    const measure = () => {
-      const el = engineRef.current?.frameWindow('paper')?.frameElement as HTMLElement | null | undefined
-      const r = el?.getBoundingClientRect()
-      if (r && r.width > 0) setPaperBox({ left: r.left, right: r.right, mid: (r.top + r.bottom) / 2 })
-    }
-    measure()
-    window.addEventListener('resize', measure)
-    return () => window.removeEventListener('resize', measure)
-  }, [atPaper])
+  const paperBox = usePaperBox(atPaper, engineRef)
 
   useEffect(() => {
     nav.forEach((item) => router.prefetch(item.href))

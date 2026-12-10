@@ -4,7 +4,7 @@ import { TV_FRAME_NAME } from '@/lib/tv-embed'
 import { PREVIEW_FRAMES } from '@/lib/desk/previews'
 import { SCREEN_R_FRAC, type Surface, type ZoneId } from '../room'
 import { damp } from '../anim'
-import { FRAME_W, LIVE_FADE } from './constants'
+import { FADE_EPS, FADE_SNAP, FRAME_W, LIVE_FADE } from './constants'
 import type { Ctx } from './ctx'
 
 interface Frame {
@@ -154,8 +154,8 @@ export function createFrames(ctx: Ctx) {
     const m = s.preview.material
     m.opacity = (1 - k) * (z === 'board' ? ctx.boardShot : 1)
     m.transparent = true
-    s.preview.visible = m.opacity > 0.001
-    s.hole.visible = k > 0.001
+    s.preview.visible = m.opacity > FADE_EPS
+    s.hole.visible = k > FADE_EPS
     for (const x of s.extras) x.visible = k < 0.5
   }
 
@@ -203,9 +203,9 @@ export function createFrames(ctx: Ctx) {
       let moving = false
       for (const z of Object.keys(live) as ZoneId[]) {
         const goal = liveGoal[z] && frames[z]?.loaded ? 1 : 0
-        if (Math.abs(live[z] - goal) > 0.001) {
+        if (Math.abs(live[z] - goal) > FADE_EPS) {
           live[z] = opts.reducedMotion ? goal : damp(live[z], goal, LIVE_FADE, dt)
-          if (Math.abs(live[z] - goal) < 0.002) live[z] = goal
+          if (Math.abs(live[z] - goal) < FADE_SNAP) live[z] = goal
           setLiveVisuals(z, live[z])
           if (live[z] === 0) settle(z)
           moving = true

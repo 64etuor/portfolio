@@ -6,7 +6,7 @@ import type { FlagId } from '../flag'
 import type { ThemeId } from '../theme'
 import { damp } from '../anim'
 import { drawChecklist, drawGantt, drawOnePager, drawResume, drawScreen } from '../textures'
-import { DAYNIGHT_S } from './constants'
+import { BOARD_SHOT_RATE, DAYNIGHT_S, FADE_SNAP, LOCALE_FADE_S } from './constants'
 import type { Ctx } from './ctx'
 import type { Frames } from './frames'
 import type { PreviewLabels } from '.'
@@ -129,7 +129,7 @@ export function createShots(ctx: Ctx, frames: Frames) {
     },
     setLocale(next: FlagId) {
       shotLocale = next
-      shotFade = 0.6
+      shotFade = LOCALE_FADE_S
       syncShots()
     },
     /** 바뀌기 전 사진이 흐려 사라지는 중이면 true */
@@ -142,8 +142,8 @@ export function createShots(ctx: Ctx, frames: Frames) {
     stepBoard(dt: number) {
       const boardGoal = ctx.zone === 'board' ? 1 : 0
       if (ctx.boardShot === boardGoal) return false
-      ctx.boardShot = opts.reducedMotion ? boardGoal : damp(ctx.boardShot, boardGoal, 3.5, dt)
-      if (Math.abs(ctx.boardShot - boardGoal) < 0.002) ctx.boardShot = boardGoal
+      ctx.boardShot = opts.reducedMotion ? boardGoal : damp(ctx.boardShot, boardGoal, BOARD_SHOT_RATE, dt)
+      if (Math.abs(ctx.boardShot - boardGoal) < FADE_SNAP) ctx.boardShot = boardGoal
       frames.setLiveVisuals('board', frames.live.board)
       return true
     },

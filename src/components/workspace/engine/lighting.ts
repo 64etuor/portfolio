@@ -2,7 +2,7 @@
 import * as THREE from 'three'
 import { Spring } from '../anim'
 import { LIGHTING, type ThemeId } from '../theme'
-import { DAYNIGHT_S } from './constants'
+import { DAYNIGHT_S, SCREEN_ON_S } from './constants'
 import type { Ctx } from './ctx'
 
 export type Lights = ReturnType<typeof createLighting>
@@ -126,7 +126,7 @@ export function createLighting(ctx: Ctx, narrowDevice: boolean) {
         moving = true
       }
       if (screenPower < 1 && (!opts.start?.film || flying)) {
-        screenPower = Math.min(1, screenPower + dt / 1.2)
+        screenPower = Math.min(1, screenPower + dt / SCREEN_ON_S)
         applyLighting()
         moving = true
       }

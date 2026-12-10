@@ -2,7 +2,7 @@
 import * as THREE from 'three'
 import type { ZoneId } from '../room'
 import { clamp01, damp, easeInOut } from '../anim'
-import { FOV, VIEW_DIR } from './constants'
+import { BACK_DELAY_MS, FLY_S, FOV, ORBIT_RATE, ORBIT_RATE_REDUCED, PARALLAX_RATE, VIEW_DIR } from './constants'
 import type { Ctx, Pose } from './ctx'
 import type { Frames } from './frames'
 
@@ -185,10 +185,10 @@ export function createCamera(ctx: Ctx, frames: Frames, hasDrag: () => boolean) {
       deck.setShown(false, true)
       window.setTimeout(
         () => {
-          flyTo(overviewPose, film ? 2.4 : 1.5)
+          flyTo(overviewPose, film ? FLY_S.backFilm : FLY_S.back)
           deck.setShown(true)
         },
-        film ? 500 : 160,
+        film ? BACK_DELAY_MS.film : BACK_DELAY_MS.page,
       )
     } else {
       const start = { pos: end.pos.clone(), quat: end.quat.clone() }
@@ -197,7 +197,7 @@ export function createCamera(ctx: Ctx, frames: Frames, hasDrag: () => boolean) {
       start.quat.setFromRotationMatrix(tmpM)
       cur.pos.copy(start.pos)
       cur.quat.copy(start.quat)
-      flyTo(overviewPose, 1.8)
+      flyTo(overviewPose, FLY_S.intro)
     }
   }
 
@@ -243,8 +243,8 @@ export function createCamera(ctx: Ctx, frames: Frames, hasDrag: () => boolean) {
       const pgy = ctx.zone ? 0 : parallaxGoal.y
       const px0 = parallax.x
       const py0 = parallax.y
-      parallax.x = damp(parallax.x, opts.reducedMotion ? 0 : pgx, 2.5, dt)
-      parallax.y = damp(parallax.y, opts.reducedMotion ? 0 : pgy, 2.5, dt)
+      parallax.x = damp(parallax.x, opts.reducedMotion ? 0 : pgx, PARALLAX_RATE, dt)
+      parallax.y = damp(parallax.y, opts.reducedMotion ? 0 : pgy, PARALLAX_RATE, dt)
       if (Math.abs(parallax.x - px0) + Math.abs(parallax.y - py0) > 1e-5) moving = true
       right.set(1, 0, 0).applyQuaternion(cur.quat)
       upV.set(0, 1, 0).applyQuaternion(cur.quat)
@@ -257,8 +257,8 @@ export function createCamera(ctx: Ctx, frames: Frames, hasDrag: () => boolean) {
       if (ctx.zone && !hasDrag()) orbitGoal.set(0, 0)
       const ox0 = orbit.x
       const oy0 = orbit.y
-      orbit.x = damp(orbit.x, orbitGoal.x, opts.reducedMotion ? 30 : 7, dt)
-      orbit.y = damp(orbit.y, orbitGoal.y, opts.reducedMotion ? 30 : 7, dt)
+      orbit.x = damp(orbit.x, orbitGoal.x, opts.reducedMotion ? ORBIT_RATE_REDUCED : ORBIT_RATE, dt)
+      orbit.y = damp(orbit.y, orbitGoal.y, opts.reducedMotion ? ORBIT_RATE_REDUCED : ORBIT_RATE, dt)
       if (Math.abs(orbit.x - ox0) + Math.abs(orbit.y - oy0) > 1e-5) moving = true
       if (Math.abs(orbit.x) + Math.abs(orbit.y) > 1e-5) {
         orbitQ.setFromAxisAngle(Y_AXIS, orbit.x)

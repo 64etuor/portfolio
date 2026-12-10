@@ -16,7 +16,7 @@ import type { KnobId } from '../knobs'
 import { createDeck, type DeckKeySpec, type DeckRect } from '../deck'
 import type { PrintCopy } from '../keys/draw'
 import type { Lighting, ThemeId } from '../theme'
-import { FOV } from './constants'
+import { FLY_S, FOV, MAX_DT, STEAM_DT } from './constants'
 import type { Ctx } from './ctx'
 import { createLighting } from './lighting'
 import { createFrames } from './frames'
@@ -193,7 +193,7 @@ export async function createWorkspace(canvas: HTMLCanvasElement, cssHost: HTMLEl
   let steamAcc = 0
   function frame(now: number) {
     raf = requestAnimationFrame(frame)
-    const dt = Math.min(0.05, (now - last) / 1000)
+    const dt = Math.min(MAX_DT, (now - last) / 1000)
     last = now
     let moving = false
 
@@ -209,7 +209,7 @@ export async function createWorkspace(canvas: HTMLCanvasElement, cssHost: HTMLEl
     // 머그의 김 — 둘러볼 때만, 초당 30장으로(그 밖엔 멈춰 있어 다시 그리지 않는다)
     if (!ctx.zone && !cam.flying && !opts.reducedMotion) {
       steamAcc += dt
-      if (steamAcc >= 1 / 30) {
+      if (steamAcc >= STEAM_DT) {
         room.steam.step(steamAcc, camera)
         steamAcc = 0
         moving = true
@@ -294,13 +294,13 @@ export async function createWorkspace(canvas: HTMLCanvasElement, cssHost: HTMLEl
         // 처음 이력서로 갈 때: 먼저 프린터를 내려다보며 뽑혀 나오는 것을 보여 준다(다 나오면 다가간다)
         print.start()
         if (room.printer.k < 1) {
-          cam.flyTo(print.watchPose, 1.0)
+          cam.flyTo(print.watchPose, FLY_S.printWatch)
           return
         }
       }
       cam.flyTo(
         () => cam.zonePose(z),
-        1.05,
+        FLY_S.focus,
         () => frames.arrive(z),
       )
     },
@@ -313,7 +313,7 @@ export async function createWorkspace(canvas: HTMLCanvasElement, cssHost: HTMLEl
       deck.setShown(true)
       input.syncLit()
       opts.onZone?.(null, false)
-      cam.flyTo(cam.overviewPose, 1.0)
+      cam.flyTo(cam.overviewPose, FLY_S.overview)
     },
     frameWindow(z) {
       return frames.frames[z]?.iframe.contentWindow ?? null
@@ -330,7 +330,7 @@ export async function createWorkspace(canvas: HTMLCanvasElement, cssHost: HTMLEl
     dive(z) {
       // 크게 보기로: 비낀 각에서 정면으로 돌아서며 면이 화면을 꽉 덮을 때까지 다가간다(끝에서 검게 덮여 페이지로 이어진다)
       return new Promise<void>((resolve) => {
-        cam.flyTo(() => cam.zonePose(z, 1, true), 0.85, resolve)
+        cam.flyTo(() => cam.zonePose(z, 1, true), FLY_S.dive, resolve)
       })
     },
     dispose() {

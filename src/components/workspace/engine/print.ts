@@ -1,7 +1,7 @@
 // 이력서 출력 — 처음 이력서로 갈 때 한 번, 프린터에서 뽑혀 나와 책상에 앉는다.
 import * as THREE from 'three'
 import type { ZoneId } from '../room'
-import { PRINT_S } from './constants'
+import { FLY_S, PRINT_ARRIVE_DELAY_MS, PRINT_S } from './constants'
 import type { Cam } from './camera'
 import type { Ctx, Pose } from './ctx'
 
@@ -43,10 +43,10 @@ export function createPrint(ctx: Ctx, cam: Cam, arrive: (z: ZoneId) => void) {
               !ctx.arrived &&
               cam.flyTo(
                 () => cam.zonePose('paper'),
-                1.0,
+                FLY_S.printArrive,
                 () => arrive('paper'),
               ),
-            250,
+            PRINT_ARRIVE_DELAY_MS,
           )
       }
       return true

@@ -1,0 +1,275 @@
+// 카메라 — 둘러보기 · 물건 앞 자세, 그 사이의 비행, 포인터 시차 · 끌어 돌리기, 화면 크기.
+import * as THREE from 'three'
+import type { ZoneId } from '../room'
+import { clamp01, damp, easeInOut } from '../anim'
+import { FOV, VIEW_DIR } from './constants'
+import type { Ctx, Pose } from './ctx'
+import type { Frames } from './frames'
+
+export type Cam = ReturnType<typeof createCamera>
+
+/** `hasDrag` = 포인터로 방을 끌고 있다(누른 채) — 그동안은 다가가 있어도 돌린 각을 놓지 않는다 */
+export function createCamera(ctx: Ctx, frames: Frames, hasDrag: () => boolean) {
+  const { opts, room, camera, renderer, cssHost, deck } = ctx
+
+  // ── 카메라 자세 ────────────────────────────────────────────
+  const tmpV = new THREE.Vector3()
+  const tmpM = new THREE.Matrix4()
+
+  function lookPose(eye: THREE.Vector3, target: THREE.Vector3, up: THREE.Vector3): Pose {
+    tmpM.lookAt(eye, target, up)
+    return { pos: eye.clone(), quat: new THREE.Quaternion().setFromRotationMatrix(tmpM) }
+  }
+
+  /** 둘러보기: 방 상자를 화면의 비운 자리(오른쪽 칸) 안에 맞춘다. */
+  function overviewPose(): Pose {
+    const { vw, vh } = ctx
+    const ins = opts.insets()
+    const box = room.overview.clone()
+    if (ctx.narrow) {
+      box.min.x = -78
+      box.max.x = 52
+      box.min.y = 70
+    }
+    const center = box.getCenter(new THREE.Vector3())
+    const rect = { x0: ins.overviewLeft, x1: vw - ins.right, y0: ins.overviewTop, y1: vh - ins.overviewBottom }
+    const corners: THREE.Vector3[] = []
+    for (const x of [box.min.x, box.max.x]) for (const y of [box.min.y, box.max.y]) for (const z of [box.min.z, box.max.z]) corners.push(new THREE.Vector3(x, y, z))
+    const target = center.clone()
+    let dist = 400
+    let pose = lookPose(target.clone().addScaledVector(VIEW_DIR, dist), target, new THREE.Vector3(0, 1, 0))
+    const cam = camera.clone()
+    for (let i = 0; i < 8; i++) {
+      cam.position.copy(pose.pos)
+      cam.quaternion.copy(pose.quat)
+      cam.updateMatrixWorld()
+      let x0 = Infinity
+      let x1 = -Infinity
+      let y0 = Infinity
+      let y1 = -Infinity
+      for (const c of corners) {
+        tmpV.copy(c).project(cam)
+        const px = (tmpV.x * 0.5 + 0.5) * vw
+        const py = (-tmpV.y * 0.5 + 0.5) * vh
+        x0 = Math.min(x0, px)
+        x1 = Math.max(x1, px)
+        y0 = Math.min(y0, py)
+        y1 = Math.max(y1, py)
+      }
+      const k = Math.max((x1 - x0) / (rect.x1 - rect.x0), (y1 - y0) / (rect.y1 - rect.y0))
+      dist *= k
+      // 상자 가운데를 비운 자리 가운데로: 화면 오른쪽 · 아래로 옮기려면 카메라를 왼쪽 · 위로
+      const wpp = (2 * dist * Math.tan(THREE.MathUtils.degToRad(FOV / 2))) / vh
+      const right = new THREE.Vector3(1, 0, 0).applyQuaternion(pose.quat)
+      const up = new THREE.Vector3(0, 1, 0).applyQuaternion(pose.quat)
+      const dx = (rect.x0 + rect.x1) / 2 - (x0 + x1) / 2
+      const dy = (rect.y0 + rect.y1) / 2 - (y0 + y1) / 2
+      target.addScaledVector(right, -dx * wpp).addScaledVector(up, dy * wpp)
+      pose = lookPose(target.clone().addScaledVector(VIEW_DIR, dist), target, new THREE.Vector3(0, 1, 0))
+    }
+    return pose
+  }
+
+  /** 영역: 면을 정면으로, 위 막대 · 여백을 뺀 자리에 꼭 맞게. */
+  /**
+   * 영역 앞 자세. `cover` = 크게 보기로 파고드는 끝 — 정면에서 면이 화면을 꽉 덮는 거리(위 막대 · 여백 무시).
+   * 면에 `view`(비낀 각)가 있으면 그만큼 옆 · 위에서 본다 — 정면으로 붙으면 겹겹의 판이 납작해 보이므로.
+   */
+  function zonePose(zone: ZoneId, scale = 1, cover = false): Pose {
+    const { vw, vh } = ctx
+    // 이력서는 프린터에서 나오는 중일 수 있다 — 다가갈 자리는 종이가 앉을 자리
+    if (zone === 'paper' && room.printer.k < 1) return room.printer.rest(() => zonePose(zone, scale, cover))
+    const s = room.surfaces[zone]
+    s.anchor.updateWorldMatrix(true, false)
+    const center = new THREE.Vector3().setFromMatrixPosition(s.anchor.matrixWorld)
+    const q = new THREE.Quaternion().setFromRotationMatrix(new THREE.Matrix4().extractRotation(s.anchor.matrixWorld))
+    const t0 = Math.tan(THREE.MathUtils.degToRad(FOV / 2))
+    if (cover) {
+      const n = new THREE.Vector3(0, 0, 1).applyQuaternion(q)
+      const u = new THREE.Vector3(0, 1, 0).applyQuaternion(q)
+      const d = Math.min(s.h / 2 / t0, s.w / 2 / (t0 * (vw / vh))) * 0.97
+      const eye = center.clone().addScaledVector(n, d)
+      return lookPose(eye, center, u)
+    }
+    if (s.view) {
+      // 비낀 각: 면의 위축(세상 위)으로 돌고, 면의 오른축으로 내려다본다
+      const r0 = new THREE.Vector3(1, 0, 0).applyQuaternion(q)
+      q.premultiply(new THREE.Quaternion().setFromAxisAngle(r0, -s.view.pitch)).premultiply(new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(0, 1, 0), s.view.yaw))
+    }
+    const ins = opts.insets()
+    const normal = new THREE.Vector3(0, 0, 1).applyQuaternion(q)
+    const up = new THREE.Vector3(0, 1, 0).applyQuaternion(q)
+    const t = Math.tan(THREE.MathUtils.degToRad(FOV / 2))
+    const availW = vw - ins.left - ins.right
+    const availH = vh - ins.top - ins.bottom
+    // 화면 아래까지 함께 담을 물건(컴퓨터 턱의 다이얼) — 담는 높이를 늘리고 가운데를 그만큼 내린다
+    const below = s.frameBelow ?? 0
+    center.addScaledVector(up, -below / 2)
+    // 옆에 함께 담을 물건(이력서 옆 전체 이력서 더미) — 담는 폭을 늘리고 가운데를 그만큼 오른쪽으로
+    const side = s.frameRight ?? 0
+    center.addScaledVector(new THREE.Vector3(1, 0, 0).applyQuaternion(q), side / 2)
+    const dH = (s.h + below) / 2 / t / (availH / vh)
+    const dW = (s.w + side) / 2 / (t * (vw / vh)) / (availW / vw)
+    const d = Math.max(dH, dW) * scale * (s.view ? 1.2 : 1)
+    const wpp = (2 * d * t) / vh
+    const right = new THREE.Vector3(1, 0, 0).applyQuaternion(q)
+    // 비운 자리의 가운데에 오도록 카메라를 비낀다(위 막대가 있으면 화면이 조금 아래로)
+    const shiftY = ((ins.top - ins.bottom) / 2) * wpp
+    const shiftX = ((ins.left - ins.right) / 2) * wpp
+    const eye = center.clone().addScaledVector(normal, d).addScaledVector(up, shiftY).addScaledVector(right, -shiftX)
+    const target = eye.clone().addScaledVector(normal, -d)
+    return lookPose(eye, target, up)
+  }
+
+  // ── 카메라 비행 ────────────────────────────────────────────
+  const cur: Pose = { pos: new THREE.Vector3(), quat: new THREE.Quaternion() }
+  let fly: { from: Pose; to: () => Pose; t: number; dur: number; arc: number; done?: () => void } | null = null
+  const parallax = new THREE.Vector2()
+  const parallaxGoal = new THREE.Vector2()
+  // 둘러볼 때 배경을 끌면 방을 조금 돌려 본다(가로 · 세로 각, 라디안) — 물건 앞으로 다가가면 제자리로
+  const orbit = new THREE.Vector2()
+  const orbitGoal = new THREE.Vector2()
+  const orbitPivot = room.overview.getCenter(new THREE.Vector3())
+  const orbitQ = new THREE.Quaternion()
+  const orbitQ2 = new THREE.Quaternion()
+  const Y_AXIS = new THREE.Vector3(0, 1, 0)
+
+  function flyTo(to: () => Pose, dur: number, done?: () => void) {
+    const from = { pos: cur.pos.clone(), quat: cur.quat.clone() }
+    const end = to()
+    const dist = from.pos.distanceTo(end.pos)
+    fly = { from, to, t: 0, dur: opts.reducedMotion ? 0.001 : dur * (0.75 + Math.min(0.5, dist / 900)), arc: Math.min(40, dist * 0.12), done }
+  }
+
+  function resize() {
+    const r = cssHost.getBoundingClientRect()
+    ctx.vw = Math.max(1, r.width)
+    ctx.vh = Math.max(1, r.height)
+    renderer.setSize(ctx.vw, ctx.vh, false)
+    frames.setSize(ctx.vw, ctx.vh)
+    camera.aspect = ctx.vw / ctx.vh
+    camera.updateProjectionMatrix()
+    const nextNarrow = ctx.vw < 760
+    if (nextNarrow !== ctx.narrow) {
+      ctx.narrow = nextNarrow
+      frames.rebuild()
+    }
+    if (!fly) {
+      const p = ctx.zone ? zonePose(ctx.zone) : overviewPose()
+      cur.pos.copy(p.pos)
+      cur.quat.copy(p.quat)
+    }
+    resizeDeck()
+    ctx.dirty = true
+  }
+  function resizeDeck() {
+    const r = opts.deckRects()
+    deck.layout(r.nav, r.util, r.narrow)
+    ctx.dirty = true
+  }
+
+  // ── 시작 자세 ──────────────────────────────────────────────
+  /** `powerOn` = 화면을 바로 켠다(움직임 줄이기면 물러나는 비행이 없다) */
+  function start(powerOn: () => void) {
+    const end = overviewPose()
+    if (opts.reducedMotion) {
+      cur.pos.copy(end.pos)
+      cur.quat.copy(end.quat)
+      powerOn()
+    } else if (opts.start) {
+      // 방금 보던 물건 바로 앞(크게 열기로 파고든 자리)에서 뒤로 물러난다. 필름이면 화면이 꺼졌다 다시 켜진다
+      const { zone: from, film } = opts.start
+      const start = zonePose(from, film ? 0.62 : 0.45)
+      cur.pos.copy(start.pos)
+      cur.quat.copy(start.quat)
+      deck.setShown(false, true)
+      window.setTimeout(
+        () => {
+          flyTo(overviewPose, film ? 2.4 : 1.5)
+          deck.setShown(true)
+        },
+        film ? 500 : 160,
+      )
+    } else {
+      const start = { pos: end.pos.clone(), quat: end.quat.clone() }
+      start.pos.addScaledVector(new THREE.Vector3(0, 0, -1).applyQuaternion(end.quat), -70).add(new THREE.Vector3(0, 14, 0))
+      tmpM.lookAt(start.pos, end.pos.clone().addScaledVector(new THREE.Vector3(0, 0, -1).applyQuaternion(end.quat), 300), new THREE.Vector3(0, 1, 0))
+      start.quat.setFromRotationMatrix(tmpM)
+      cur.pos.copy(start.pos)
+      cur.quat.copy(start.quat)
+      flyTo(overviewPose, 1.8)
+    }
+  }
+
+  const camPos = new THREE.Vector3()
+  const right = new THREE.Vector3()
+  const upV = new THREE.Vector3()
+
+  return {
+    lookPose,
+    overviewPose,
+    zonePose,
+    flyTo,
+    resize,
+    resizeDeck,
+    start,
+    parallaxGoal,
+    orbitGoal,
+    /** 날고 있나 */
+    get flying() {
+      return fly !== null
+    },
+    /** 비행 · 시차 · 끌어 돌린 각 → 카메라 자리 */
+    step(dt: number) {
+      let moving = false
+      if (fly) {
+        fly.t += dt
+        const k = clamp01(fly.t / fly.dur)
+        const e = easeInOut(k)
+        const to = fly.to()
+        cur.pos.lerpVectors(fly.from.pos, to.pos, e)
+        cur.pos.y += Math.sin(Math.PI * e) * fly.arc
+        cur.quat.slerpQuaternions(fly.from.quat, to.quat, e)
+        moving = true
+        if (k >= 1) {
+          const done = fly.done
+          fly = null
+          done?.()
+        }
+      }
+
+      // 둘러볼 때만: 포인터를 따라 아주 조금 시차
+      const pgx = ctx.zone ? 0 : parallaxGoal.x
+      const pgy = ctx.zone ? 0 : parallaxGoal.y
+      const px0 = parallax.x
+      const py0 = parallax.y
+      parallax.x = damp(parallax.x, opts.reducedMotion ? 0 : pgx, 2.5, dt)
+      parallax.y = damp(parallax.y, opts.reducedMotion ? 0 : pgy, 2.5, dt)
+      if (Math.abs(parallax.x - px0) + Math.abs(parallax.y - py0) > 1e-5) moving = true
+      right.set(1, 0, 0).applyQuaternion(cur.quat)
+      upV.set(0, 1, 0).applyQuaternion(cur.quat)
+      camPos
+        .copy(cur.pos)
+        .addScaledVector(right, parallax.x * 6)
+        .addScaledVector(upV, parallax.y * 3)
+      camera.quaternion.copy(cur.quat)
+      // 끌어 돌린 각: 방 가운데를 축으로 카메라를 돌린다(가로는 세계 위축, 세로는 카메라 오른축)
+      if (ctx.zone && !hasDrag()) orbitGoal.set(0, 0)
+      const ox0 = orbit.x
+      const oy0 = orbit.y
+      orbit.x = damp(orbit.x, orbitGoal.x, opts.reducedMotion ? 30 : 7, dt)
+      orbit.y = damp(orbit.y, orbitGoal.y, opts.reducedMotion ? 30 : 7, dt)
+      if (Math.abs(orbit.x - ox0) + Math.abs(orbit.y - oy0) > 1e-5) moving = true
+      if (Math.abs(orbit.x) + Math.abs(orbit.y) > 1e-5) {
+        orbitQ.setFromAxisAngle(Y_AXIS, orbit.x)
+        orbitQ2.setFromAxisAngle(right, orbit.y)
+        orbitQ.multiply(orbitQ2)
+        camPos.sub(orbitPivot).applyQuaternion(orbitQ).add(orbitPivot)
+        camera.quaternion.premultiply(orbitQ)
+      }
+      camera.position.copy(camPos)
+      camera.updateMatrixWorld()
+      return moving
+    },
+  }
+}

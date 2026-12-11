@@ -418,6 +418,8 @@ export function buildHolo(kit: Kit, at: { x: number; z: number }) {
       liveReady = false
       liveObj.visible = true
       liveFrame.src = `/s/${cards[popIdx].slug}?holo`
+      // CSS3D 층은 그릴 때에만 iframe 을 문서에 붙인다 — 멈춰 있던 작업실을 한 번 그려야 불러오기 시작한다
+      anim = true
     }
     const liveGoal = wantLive && liveReady ? 1 : 0
     live = reduced ? liveGoal : liveGoal + (live - liveGoal) * Math.exp(-(liveGoal > live ? LIVE_IN : LIVE_OUT) * dt)

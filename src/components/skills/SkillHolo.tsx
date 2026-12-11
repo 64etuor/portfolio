@@ -97,7 +97,8 @@ export function SkillHolo({
       }, BIG_CLOSE_MS)
       return () => window.clearTimeout(t)
     }
-    if (big == null && want != null) {
+    // 작업실 클립보드(iframe) 안에서는 이 투영기가 숨는다 — 큰 화면(재생 페이지)은 작업실의 투영기가 띄운다
+    if (big == null && want != null && !isInTv()) {
       const t = window.setTimeout(() => setBig(want), BIG_DELAY_MS)
       return () => window.clearTimeout(t)
     }

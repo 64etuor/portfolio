@@ -54,29 +54,33 @@ export const SCENE_CATALOG = [
   { key: '38-ending-catchphrase', file: f('38-ending-catchphrase'), slug: 'ending-catchphrase', title: l('엔딩 · 미래를 만드는 사람', 'Ending · The People Who Make the Future'), bg: '#020202', filmBeat: true, gallery: true },
 
   // ── 프로젝트 + 경력 — 프로젝트(자기주도) ──
-  { key: 'pipeline-dag', file: f('pipeline-dag'), slug: 'pipeline-dag', title: l('Notion OS — 조직 운영 시스템', 'Notion OS — Organizational Operating System'), bg: '#0c0e12', id: '03', domain: l('프로젝트', 'Project'), gallery: true },
   { key: 'x-work-radar-rails', file: f('x-work-radar-rails'), slug: 'work-radar', title: l('Work Radar · 결정 레일과 자동화 레일', 'Work Radar · Decision Rail and Automation Rail'), bg: '#050706', id: '13', domain: l('프로젝트', 'Project'), gallery: true },
 
   // ── 프로젝트 + 경력 — 경력(제조 3社) ──
-  { key: 'instrument-rack', file: f('instrument-rack'), slug: 'instrument-rack', title: l('생산관리 · 원가 제1원칙', 'Production Operations · Cost First Principles'), bg: '#0b0d0f', id: '20', domain: l('제조·원가', 'Manufacturing · Cost'), gallery: true },
   { key: 'x-weld-doe', file: f('x-weld-doe'), slug: 'weld-doe', title: l('초음파 용착 DOE', 'Ultrasonic Welding DOE'), bg: '#060508', id: '18', domain: l('제조·용착', 'Manufacturing · Welding'), gallery: true },
   { key: 'x-lob-balance', file: f('x-lob-balance'), slug: 'line-balance', title: l('LOB 라인 밸런싱', 'LOB Line Balancing'), bg: '#050607', id: '10', domain: l('제조·라인', 'Manufacturing · Line'), gallery: true },
-  { key: 'scada-hmi', file: f('scada-hmi'), slug: 'scada-hmi', title: l('SCM · 재고 최적화', 'SCM · Inventory Optimisation'), bg: '#0e1217', id: '15', domain: l('물류·SCM', 'Logistics · SCM'), gallery: true },
+  { key: 'x-robot-teach', file: f('x-robot-teach'), slug: 'robot-teaching', title: l('로봇 티칭 · 스팟 용접', 'Robot Teaching · Spot Welding'), bg: '#05070a', id: '35', domain: l('설비·로봇', 'Equipment · Robotics'), gallery: true },
   { key: 'gantt-cpm', file: f('gantt-cpm'), slug: 'gantt-cpm', title: l('프로젝트 타임라인 — 회사별 프로젝트', 'Project Timeline — Projects by Company'), bg: '#0c0f14', id: '17', domain: l('경력 종합', 'Career Overview'), gallery: true },
   { key: 'x-mes-line', file: f('x-mes-line'), slug: 'mes-line', title: l('신제품 라인 MES 자체 개발', 'New Line MES, Built In-house'), bg: '#04070a', id: '01', domain: l('제조·MES', 'Manufacturing · MES'), gallery: true },
   { key: 'x-sn-trace', file: f('x-sn-trace'), slug: 'sn-trace', title: l('공정 추적성 · S/N 관리', 'Process Traceability · S/N Tracking'), bg: '#05060a', id: '04', domain: l('품질·추적성', 'Quality · Traceability'), gallery: true },
   { key: 'x-excel-to-db', file: f('x-excel-to-db'), slug: 'excel-to-db', title: l('엑셀 → DB 전환', 'Excel → Database'), bg: '#06070a', id: '08', domain: l('데이터·DB', 'Data · Database'), gallery: true },
   { key: 'x-vision-reverse', file: f('x-vision-reverse'), slug: 'vision-inspection', title: l('비전 검사 · 셀 역삽 검출', 'Vision Inspection · Reversed-cell Detection'), bg: '#040506', id: '12', domain: l('품질·검사', 'Quality · Inspection'), gallery: true },
-  { key: 'robot-pendant', file: f('robot-pendant'), slug: 'robot-pendant', title: l('설비·로봇 티칭', 'Equipment · Robot Teaching'), bg: '#0c0e12', id: '16', domain: l('설비', 'Equipment'), gallery: true },
-  { key: 'db-architecture', file: f('db-architecture'), slug: 'db-architecture', title: l('DB 모델링', 'Database Modelling'), bg: '#0c0f14', id: '22', domain: l('데이터·DB', 'Data · Database'), gallery: true },
 
-  // ── 제조 시스템 ──
+  // ── 제조 시스템 · 설계 ──
   { key: 'x-smart-factory', file: f('x-smart-factory'), slug: 'smart-factory', title: l('스마트 팩토리 도입', 'Smart Factory Adoption'), bg: '#05070a', id: '06', domain: l('제조·스마트팩토리', 'Manufacturing · Smart Factory'), gallery: true },
   { key: 'x-mrp', file: f('x-mrp'), slug: 'mrp', title: l('MRP · 자재소요계획', 'MRP · Material Requirements Planning'), bg: '#06080a', id: '27', domain: l('제조·생산계획', 'Manufacturing · Planning'), gallery: true },
+  { key: 'x-cost', file: f('x-cost'), slug: 'cost', title: l('원가 · 제1원칙 분해', 'Cost · First-Principles Breakdown'), bg: '#05070a', id: '29', domain: l('생산관리·원가', 'Production · Cost'), gallery: true },
+  { key: 'x-scm', file: f('x-scm'), slug: 'scm', title: l('창고물류 SCM · 재고', 'Warehouse SCM · Inventory'), bg: '#050607', id: '31', domain: l('물류·SCM', 'Logistics · SCM'), gallery: true },
+  { key: 'x-hw-design', file: f('x-hw-design'), slug: 'hardware-design', title: l('하드웨어 설계 · 키오스크', 'Hardware Design · Kiosk'), bg: '#050708', id: '34', domain: l('설계·하드웨어', 'Design · Hardware'), gallery: true },
 
-  // ── AI · 지식 ──
-  { key: 'agent-governance', file: f('agent-governance'), slug: 'agent-governance', title: l('Boule 거버넌스', 'Boule Governance'), bg: '#0a0d0f', id: '23', domain: l('AI 거버넌스', 'AI Governance'), gallery: true },
-  { key: 'decision-os', file: f('decision-os'), slug: 'decision-os', title: l('Decision OS', 'Decision OS'), bg: '#0a0d12', id: '25', domain: l('의사결정', 'Decision-making'), gallery: true },
+  // ── 개발 · 인프라 · 데이터 ──
+  { key: 'x-devops', file: f('x-devops'), slug: 'devops', title: l('인프라 · DevOps', 'Infrastructure · DevOps'), bg: '#05070a', id: '28', domain: l('개발·인프라', 'Dev · Infrastructure'), gallery: true },
+  { key: 'x-db-model', file: f('x-db-model'), slug: 'db-model', title: l('DB 모델링', 'Database Modelling'), bg: '#05070a', id: '32', domain: l('데이터·DB', 'Data · Database'), gallery: true },
+
+  // ── 조직 운영 · AI ──
+  { key: 'x-notion-os', file: f('x-notion-os'), slug: 'notion-os', title: l('Notion OS — 조직 운영 시스템', 'Notion OS — Organisational Operating System'), bg: '#05060a', id: '30', domain: l('조직 운영', 'Operations'), gallery: true },
+  { key: 'x-decision-os', file: f('x-decision-os'), slug: 'decision-os', title: l('Decision OS', 'Decision OS'), bg: '#05070a', id: '33', domain: l('의사결정', 'Decision-making'), gallery: true },
+  { key: 'x-boule', file: f('x-boule'), slug: 'boule', title: l('Boule · 에이전트 거버넌스', 'Boule · Agent Governance'), bg: '#04070a', id: '36', domain: l('AI·거버넌스', 'AI · Governance'), gallery: true },
   { key: 'x-kip-evidence', file: f('x-kip-evidence'), slug: 'kip-evidence', title: l('KIP · 출처를 붙이는 RAG', 'KIP · RAG That Cites Its Sources'), bg: '#05060a', id: '26', domain: l('지식·RAG', 'Knowledge · RAG'), gallery: true },
 ] as const satisfies readonly SceneEntry[]
 

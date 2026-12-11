@@ -15,16 +15,16 @@ export const DIM: RGB = PALETTE_DIM
 export const FIELD: Screen[] = [
   { file: 'x-weld-doe.html', tag: 'ULTRASONIC' },
   { file: 'x-lob-balance.html', tag: 'LOB' },
-  { file: 'robot-pendant.html', tag: 'SPOT' },
+  { file: 'x-robot-teach.html', tag: 'SPOT' },
   { file: 'x-vision-reverse.html', tag: 'VISION' },
-  { file: 'instrument-rack.html', tag: 'COST' },
+  { file: 'x-cost.html', tag: 'COST' },
 ]
 export const DEV: Screen[] = [
   { file: 'x-mes-line.html', tag: 'MES' },
   { file: 'x-mrp.html', tag: 'MRP' },
-  { file: 'db-architecture.html', tag: 'SCHEMA' },
-  { file: 'agent-governance.html', tag: 'GOVERN' },
-  { file: 'decision-os.html', tag: 'DECISION' },
+  { file: 'x-db-model.html', tag: 'SCHEMA' },
+  { file: 'x-devops.html', tag: 'DEVOPS' },
+  { file: 'x-boule.html', tag: 'GOVERN' },
 ]
 
 export const SYSTOK = [

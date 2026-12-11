@@ -162,16 +162,16 @@ test.describe('instrument and scene routes', () => {
     await sceneSnapshot(page, '/s/weld-doe', 'scene-weld-doe.png');
   });
 
-  test('/s/robot-pendant', async ({ page }) => {
-    await sceneSnapshot(page, '/s/robot-pendant', 'scene-robot-pendant.png');
+  test('/s/robot-teaching', async ({ page }) => {
+    await sceneSnapshot(page, '/s/robot-teaching', 'scene-robot-teaching.png');
   });
 
-  test('/s/db-architecture', async ({ page }) => {
-    await sceneSnapshot(page, '/s/db-architecture', 'scene-db-architecture.png');
+  test('/s/db-model', async ({ page }) => {
+    await sceneSnapshot(page, '/s/db-model', 'scene-db-model.png');
   });
 
-  test('/s/agent-governance', async ({ page }) => {
-    await sceneSnapshot(page, '/s/agent-governance', 'scene-agent-governance.png');
+  test('/s/boule', async ({ page }) => {
+    await sceneSnapshot(page, '/s/boule', 'scene-boule.png');
   });
 
   test('/s/vision-inspection', async ({ page }) => {

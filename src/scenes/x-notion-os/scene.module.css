@@ -1,0 +1,225 @@
+/* x-notion-os HUD — 타이틀 · 코어/조각 라벨 · 모듈 라벨(클릭) · 히어로 지표 · 힌트 */
+.hud {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  font-family: var(--font-mono), 'JetBrains Mono', 'Pretendard Variable', monospace;
+  color: var(--scene-phos, #d7d7d7);
+  z-index: 2;
+  overflow: hidden;
+  container-type: size;
+  --teal: #4fe0c4;
+  --amber: #e8a35c;
+}
+
+.head {
+  position: absolute;
+  left: 44px;
+  top: 38px;
+}
+.title {
+  font-family: var(--font-sans);
+  font-size: 22px;
+  letter-spacing: var(--track-heading);
+  line-height: var(--lh-tight);
+  font-weight: 600;
+}
+
+/* 3D 앵커 — runtime 이 transform 으로 투영 좌표에 둔다(좌상단 = 앵커점). */
+.anchor {
+  position: absolute;
+  left: 0;
+  top: 0;
+  opacity: 0;
+  will-change: transform, opacity;
+}
+
+.scattered,
+.core {
+  position: absolute;
+  transform: translate(-50%, 0);
+  white-space: nowrap;
+  font-size: 10.5px;
+  letter-spacing: 0.04em;
+}
+.scattered {
+  transform: translate(-50%, -28px);
+  color: #8d8d8d;
+}
+.core {
+  color: var(--teal);
+  text-shadow: 0 0 12px rgba(79, 224, 196, 0.4);
+}
+.hud[data-locale='en'] .scattered,
+.hud[data-locale='en'] .core {
+  text-transform: uppercase;
+  letter-spacing: 0.16em;
+}
+
+/* 모듈 라벨 — 버튼(키보드 · 클릭). 궤도에선 이름만, 선택되면 핵심 항목이 펼쳐진다. */
+.mod {
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: none;
+  font: inherit;
+  color: inherit;
+  cursor: pointer;
+  text-align: left;
+}
+.mod:focus-visible .modName {
+  outline: 1px solid var(--teal);
+  outline-offset: 4px;
+}
+.modName {
+  position: absolute;
+  left: 0;
+  bottom: 0;
+  transform: translate(-50%, 0);
+  white-space: nowrap;
+  font-size: 11px;
+  letter-spacing: 0.02em;
+  color: #bfc4c6;
+  transition:
+    transform 0.5s cubic-bezier(0.22, 1, 0.36, 1),
+    color 0.4s ease;
+}
+.modName i {
+  font-style: normal;
+  margin-right: 7px;
+  color: #4a4f55;
+}
+.keys {
+  position: absolute;
+  left: 0;
+  top: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  padding-left: 14px;
+  border-left: 1px solid rgba(232, 163, 92, 0.7);
+  white-space: nowrap;
+  font-size: 11.5px;
+  letter-spacing: 0.02em;
+  color: #e6e6e6;
+  opacity: 0;
+  transform: translate(10px, 6px);
+  transition:
+    opacity 0.45s ease,
+    transform 0.55s cubic-bezier(0.22, 1, 0.36, 1);
+}
+.keys span:first-child {
+  color: var(--amber);
+}
+.mod[data-on='1'] .modName {
+  transform: translate(14px, -8px);
+  color: #f0f0f0;
+  font-size: 13px;
+  font-weight: 600;
+}
+.mod[data-on='1'] .keys {
+  opacity: 1;
+  transform: translate(14px, 6px);
+  transition-delay: 0.12s;
+}
+
+.hero {
+  position: absolute;
+  left: 44px;
+  bottom: 56px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  opacity: 0;
+  will-change: transform, opacity;
+}
+.heroRow {
+  display: flex;
+  align-items: baseline;
+  gap: 10px;
+}
+.heroNum {
+  font-family: var(--font-sans);
+  font-size: 44px;
+  line-height: 1;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  color: #ececec;
+  text-shadow: 0 0 18px rgba(79, 224, 196, 0.35);
+}
+.heroUnit {
+  font-family: var(--font-sans);
+  font-size: 15px;
+  color: #d0d0d0;
+}
+.hero small {
+  font-size: 11px;
+  letter-spacing: 0.02em;
+  color: var(--scene-phos-dim, #8d8d8d);
+}
+
+.hint {
+  position: absolute;
+  right: 44px;
+  bottom: 56px;
+  font-size: 10.5px;
+  letter-spacing: 0.06em;
+  color: #6f7477;
+  opacity: 0;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .modName,
+  .keys {
+    transition: none;
+  }
+}
+
+@media (max-width: 760px) {
+  .head {
+    left: 18px;
+    top: 18px;
+  }
+  .title {
+    font-size: 17px;
+  }
+  .hero {
+    left: 18px;
+    bottom: 18px;
+  }
+  .heroNum {
+    font-size: 30px;
+  }
+  .hint {
+    right: 18px;
+    bottom: 18px;
+  }
+}
+
+/* 갤러리 카드(작은 컨테이너): 타이틀 + 히어로만 */
+@container (max-width: 699px) {
+  .anchor,
+  .hint {
+    display: none;
+  }
+  .head {
+    left: 16px;
+    top: 14px;
+  }
+  .title {
+    font-size: 18px;
+  }
+  .hero {
+    left: 16px;
+    bottom: 14px;
+  }
+  .heroNum {
+    font-size: 26px;
+  }
+  .heroUnit {
+    font-size: 12px;
+  }
+  .hero small {
+    font-size: 10px;
+  }
+}

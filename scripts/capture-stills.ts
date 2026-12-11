@@ -14,7 +14,7 @@ import { chromium } from '@playwright/test'
 import { SCENES_GALLERY, SKILL_AREAS } from '../src/components/gallery/data'
 import { catalogEntry } from '../src/scenes/catalog'
 import { loaderFor } from '../src/scenes/loaders'
-import { STILL_SIZE, STILL_SETTLE_MS, stillFile, type StillLocale } from '../src/lib/desk/stills'
+import { STILL_SIZE, STILL_SETTLE_MS, STILL_FREEZE_T, stillFile, type StillLocale } from '../src/lib/desk/stills'
 import { TV_FRAME_NAME } from '../src/lib/tv-embed'
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), '..')
@@ -60,7 +60,7 @@ async function main() {
               f.src = src
               document.body.appendChild(f)
             }),
-          [TV_FRAME_NAME, `/s/${slug}`, w, h] as const,
+          [TV_FRAME_NAME, `/s/${slug}${key in STILL_FREEZE_T ? `?t=${STILL_FREEZE_T[key]}` : ''}`, w, h] as const,
         )
         const frame = page.frames().find((f) => f.name() === TV_FRAME_NAME)!
         await frame.addStyleTag({ content: HIDE_DEV })

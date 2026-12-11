@@ -49,7 +49,14 @@ const nextConfig: NextConfig = {
       'weld-thermal': 'weld-doe',
       'gcode-printer': 'line-balance',
       'ide-coding': 'mes-line',
-      'pid-scheme': 'db-architecture',
+      'pid-scheme': 'db-model',
+      // 2D 씬 → three.js 재제작
+      'instrument-rack': 'cost',
+      'scada-hmi': 'scm',
+      'robot-pendant': 'robot-teaching',
+      'db-architecture': 'db-model',
+      'pipeline-dag': 'notion-os',
+      'agent-governance': 'boule',
     }
     const promoted: Record<string, string> = {
       'x-work-radar-rails': 'work-radar',
@@ -62,6 +69,15 @@ const nextConfig: NextConfig = {
       'x-excel-to-db': 'excel-to-db',
       'x-lob-balance': 'line-balance',
       'x-mrp': 'mrp',
+      'x-devops': 'devops',
+      'x-cost': 'cost',
+      'x-scm': 'scm',
+      'x-robot-teach': 'robot-teaching',
+      'x-db-model': 'db-model',
+      'x-notion-os': 'notion-os',
+      'x-decision-os': 'decision-os',
+      'x-boule': 'boule',
+      'x-hw-design': 'hardware-design',
     }
     const all = { ...retired, ...promoted }
     return [
@@ -72,9 +88,8 @@ const nextConfig: NextConfig = {
       { source: '/c/:comp*', destination: '/scenes', permanent: true },
       // 스킬 영역 재편 — 인프라 · PKM 은 「AI · 지식」 한 영역으로 합쳤다
       { source: '/skills/:area(infra|pkm)', destination: '/skills/ai', permanent: true },
-      // 영역 재편 — 제조 시스템 → 스마트팩토리, PM → 조직 운영, 공정품질 → 공정기술, 데이터 → 개발
-      { source: '/skills/systems', destination: '/skills/smart-factory', permanent: true },
-      { source: '/skills/data', destination: '/skills/dev', permanent: true },
+      // 영역 재편 — 제조 시스템 · 스마트팩토리 · 데이터 → 개발, PM → 조직 운영, 공정품질 → 공정기술
+      { source: '/skills/:area(systems|smart-factory|data)', destination: '/skills/dev', permanent: true },
       { source: '/skills/pm', destination: '/skills/ops', permanent: true },
       { source: '/skills/quality', destination: '/skills/process', permanent: true },
     ]

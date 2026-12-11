@@ -47,14 +47,17 @@ npm run gen:resume   # content/ → public/resume.json 생성
   `29-lost-in-translation` · `41-perspectives` · `30-collision` · `31-cost-cascade` ·
   `32-the-connector` · `36-bridge-experts` · `37-cross-domain` → `38-ending-catchphrase`.
   SCENE 09 뒤에 `work-radar`·`kip-evidence`, SCENE 10 뒤에 `smart-factory`·`excel-to-db`·`mes-line` 삽입.
-- **React 전용 프로젝트 씬(10, `src/scenes/x-*`, `public/lab` 원본 없음)**: smart-factory · mes-line ·
-  excel-to-db · vision-inspection · sn-trace · weld-doe · line-balance · mrp · kip-evidence · work-radar.
-- **2D 씬(8)**: gantt-cpm · instrument-rack · scada-hmi · pipeline-dag · robot-pendant · db-architecture ·
-  agent-governance · decision-os.
+- **React 전용 three.js 씬(19, `src/scenes/x-*`, `public/lab` 원본 없음)** — 파일 구조 표준은 `src/scenes/_host/CONVENTIONS.md`:
+  - 공정·현장: weld-doe · line-balance · robot-teaching · vision-inspection · sn-trace · mes-line.
+  - 제조 시스템·설계: smart-factory · mrp · cost · scm · hardware-design.
+  - 개발·데이터: devops · db-model · excel-to-db.
+  - 조직 운영·AI: notion-os · decision-os · boule · work-radar · kip-evidence.
+- **2D 씬(1)**: gantt-cpm (커리어 정본).
 - 은퇴(→ 대체): radar-sonar→work-radar · graphrag→kip-evidence · mes-console→mes-line ·
   digital-twin→smart-factory · sonar-waterfall→weld-doe · cmm-metrology·oscilloscope→vision-inspection ·
   ai-latent→sn-trace · weld-thermal→weld-doe · gcode-printer→line-balance · ide-coding→mes-line ·
-  pid-scheme→db-architecture. 관점 묶음(/c/…)은 /scenes 로.
+  pid-scheme·db-architecture→db-model · instrument-rack→cost · scada-hmi→scm · robot-pendant→robot-teaching ·
+  pipeline-dag→notion-os · agent-governance→boule · decision-os(2D)→decision-os(3D). 관점 묶음(/c/…)은 /scenes 로.
 
 ## SSOT (단일 출처)
 

@@ -18,6 +18,15 @@ const SCENE_LOADERS = {
   'x-weld-doe': () => import('./x-weld-doe/Scene'),
   'x-lob-balance': () => import('./x-lob-balance/Scene'),
   'x-mrp': () => import('./x-mrp/Scene'),
+  'x-robot-teach': () => import('./x-robot-teach/Scene'),
+  'x-boule': () => import('./x-boule/Scene'),
+  'x-hw-design': () => import('./x-hw-design/Scene'),
+  'x-devops': () => import('./x-devops/Scene'),
+  'x-decision-os': () => import('./x-decision-os/Scene'),
+  'x-db-model': () => import('./x-db-model/Scene'),
+  'x-scm': () => import('./x-scm/Scene'),
+  'x-cost': () => import('./x-cost/Scene'),
+  'x-notion-os': () => import('./x-notion-os/Scene'),
   'x-kip-evidence': () => import('./x-kip-evidence/Scene'),
   'x-work-radar-rails': () => import('./x-work-radar-rails/Scene'),
   '28-gap-reality': () => import('./28-gap-reality/Scene'),
@@ -31,14 +40,7 @@ const SCENE_LOADERS = {
   '38-ending-catchphrase': () => import('./38-ending-catchphrase/Scene'),
   '41-perspectives': () => import('./41-perspectives/Scene'),
   '42-era-shift': () => import('./42-era-shift/Scene'),
-  'agent-governance': () => import('./agent-governance/Scene'),
-  'db-architecture': () => import('./db-architecture/Scene'),
-  'decision-os': () => import('./decision-os/Scene'),
   'gantt-cpm': () => import('./gantt-cpm/Scene'),
-  'instrument-rack': () => import('./instrument-rack/Scene'),
-  'pipeline-dag': () => import('./pipeline-dag/Scene'),
-  'robot-pendant': () => import('./robot-pendant/Scene'),
-  'scada-hmi': () => import('./scada-hmi/Scene'),
 } satisfies Record<string, SceneLoader>
 
 /** 정본 씬 키 = 로더 키 = 씬 디렉토리명 = public/lab basename(.html 제거). */
@@ -46,7 +48,7 @@ export type SceneKey = keyof typeof SCENE_LOADERS
 
 export { SCENE_LOADERS }
 
-/** "pipeline-dag.html" | "pipeline-dag" → loader (없으면 undefined). */
+/** "x-mrp.html" | "x-mrp" → loader (없으면 undefined). */
 export function loaderFor(fileOrName: string): SceneLoader | undefined {
   return (SCENE_LOADERS as Record<string, SceneLoader>)[fileOrName.replace(/\.html$/, '')]
 }

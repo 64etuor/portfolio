@@ -1,0 +1,266 @@
+/* x-boule HUD — 제목 · 상태 · 히어로 수치 + 3D 앵커 라벨(runtime 이 transform/opacity 만 쓴다). */
+.hud {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  overflow: hidden;
+  color: #d7d7d7;
+  font-family: var(--font-mono, 'JetBrains Mono'), 'JetBrains Mono', 'Pretendard Variable', monospace;
+  font-size: 12px;
+  letter-spacing: 0.02em;
+  container-type: size;
+  --teal: #4fe0c4;
+  --cyan: #5ec8e0;
+  --amber: #e6a64b;
+  --rust: #e0644f;
+  --human: #f3e7cf;
+  --dim: #8d8d8d;
+}
+
+.hud::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(ellipse at 50% 50%, transparent 58%, rgba(0, 0, 0, 0.55) 100%);
+}
+
+/* 제목 · 상태 */
+.head {
+  position: absolute;
+  left: 32px;
+  top: 26px;
+  z-index: 1;
+}
+
+.title {
+  font-size: 11px;
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+  color: var(--teal);
+}
+
+.status {
+  display: grid;
+  grid-template-columns: auto auto;
+  gap: 4px 14px;
+  margin: 14px 0 0;
+  font-size: 10px;
+}
+
+.status dt {
+  color: var(--dim);
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+}
+
+.status dd {
+  margin: 0;
+  color: #cfe9e4;
+  transition: color 0.4s ease;
+}
+
+.status dd[data-tone='rust'] {
+  color: var(--rust);
+}
+
+.status dd[data-tone='amber'] {
+  color: var(--amber);
+}
+
+.status dd[data-tone='teal'] {
+  color: var(--teal);
+}
+
+/* 히어로 수치 */
+.hero {
+  position: absolute;
+  left: 32px;
+  bottom: 28px;
+  z-index: 1;
+}
+
+.heroLabel {
+  font-size: 10px;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--dim);
+}
+
+.hud[data-locale='ko'] .heroLabel {
+  letter-spacing: 0.04em;
+  text-transform: none;
+}
+
+.heroNum {
+  margin-top: 2px;
+  font-size: 56px;
+  font-weight: 300;
+  line-height: 1;
+  color: var(--teal);
+  font-variant-numeric: tabular-nums;
+  text-shadow: 0 0 22px rgba(79, 224, 196, 0.35);
+}
+
+.heroNum small {
+  margin-left: 6px;
+  font-size: 14px;
+  color: var(--dim);
+}
+
+.tally {
+  display: flex;
+  gap: 16px;
+  margin-top: 10px;
+  font-size: 10px;
+  color: var(--dim);
+}
+
+.tally b {
+  margin-left: 4px;
+  font-weight: 500;
+  color: #e6ecea;
+  font-variant-numeric: tabular-nums;
+}
+
+.bounds {
+  margin-top: 6px;
+  font-size: 10px;
+  letter-spacing: 0.12em;
+  color: rgba(141, 141, 141, 0.75);
+}
+
+/* 3D 앵커 라벨 */
+.anchor {
+  position: absolute;
+  left: 0;
+  top: 0;
+  opacity: 0;
+  will-change: transform, opacity;
+}
+
+.anchor > span {
+  position: absolute;
+  white-space: nowrap;
+  transform: translate(-50%, -50%);
+}
+
+.stage {
+  font-size: 9px;
+  letter-spacing: 0.2em;
+  color: #9fd8cd;
+}
+
+.gate {
+  padding: 2px 7px;
+  border: 1px solid rgba(230, 166, 75, 0.45);
+  background: rgba(10, 8, 4, 0.55);
+  font-size: 9px;
+  letter-spacing: 0.1em;
+  color: var(--amber);
+}
+
+/* 이름 라벨은 앵커(노드 위) 아래 끝에 맞춰 노드 위로 띄운다 */
+.anchor > .agent,
+.anchor > .human {
+  transform: translate(-50%, -100%);
+}
+
+.agent {
+  font-size: 10px;
+  letter-spacing: 0.06em;
+  color: #b9d6d0;
+  transition: color 0.35s ease;
+}
+
+.agent[data-hot='1'],
+[data-hot='1'] > .agent {
+  color: var(--amber);
+}
+
+.human {
+  font-size: 10px;
+  letter-spacing: 0.14em;
+  color: var(--human);
+}
+
+.hint {
+  padding: 3px 8px;
+  border: 1px solid rgba(243, 231, 207, 0.45);
+  background: rgba(8, 8, 6, 0.6);
+  font-size: 10px;
+  color: var(--human);
+  animation: breathe 1.6s ease-in-out infinite;
+}
+
+.ledger {
+  font-size: 9px;
+  letter-spacing: 0.12em;
+  color: #9fc8d4;
+}
+
+.breach {
+  padding: 2px 7px;
+  background: rgba(14, 5, 4, 0.6);
+  border: 1px solid currentColor;
+  font-size: 10px;
+  letter-spacing: 0.06em;
+}
+
+.breach[data-tone='rust'] {
+  color: var(--rust);
+}
+
+.breach[data-tone='teal'] {
+  color: var(--teal);
+}
+
+.kill {
+  transform: translate(-50%, 0) !important;
+  font-size: 10px;
+  letter-spacing: 0.14em;
+  color: rgba(224, 100, 79, 0.8);
+}
+
+.kill[data-on='1'] {
+  color: var(--rust);
+}
+
+@keyframes breathe {
+  50% {
+    opacity: 0.55;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .hint {
+    animation: none;
+  }
+}
+
+/* 갤러리 카드 · 좁은 화면: 3D 라벨은 핵심만 */
+@container (max-width: 699px) {
+  .head {
+    left: 16px;
+    top: 14px;
+  }
+  .status {
+    display: none;
+  }
+  .hero {
+    left: 16px;
+    bottom: 14px;
+  }
+  .heroNum {
+    font-size: 36px;
+  }
+  .tally,
+  .bounds,
+  .stage,
+  .agent,
+  .ledger {
+    display: none;
+  }
+  [data-hot='1'] > .agent {
+    display: inline;
+  }
+}

@@ -16,8 +16,22 @@ export const STILL_SETTLE_MS: Record<string, number> = {
   'x-kip-evidence': 8500,
 }
 
+/** 정지 프레임(?t=초)으로 찍는 three.js 씬 — 소프트웨어 GL 에서 셰이더 컴파일이 늦어도 같은 장면이 찍힌다 */
+export const STILL_FREEZE_T: Record<string, number> = {
+  'x-mrp': 4.2,
+  'x-cost': 4.2,
+  'x-scm': 4.2,
+  'x-robot-teach': 4.2,
+  'x-hw-design': 4.2,
+  'x-devops': 4.2,
+  'x-db-model': 4.2,
+  'x-notion-os': 4.6,
+  'x-decision-os': 4.2,
+  'x-boule': 4.2,
+}
+
 /** 다시 찍으면 올린다(브라우저 캐시 무효화) */
-export const STILL_VERSION = 5
+export const STILL_VERSION = 6
 
 export const stillFile = (key: string, locale: StillLocale) => `${key}.${locale}.webp`
 

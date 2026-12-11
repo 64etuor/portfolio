@@ -14,7 +14,7 @@ export interface GalleryCard {
   desc: LocalizedString
 }
 
-export type SkillAreaKey = 'planning' | 'smart-factory' | 'process' | 'dev' | 'ops' | 'ai'
+export type SkillAreaKey = 'planning' | 'process' | 'dev' | 'ops' | 'ai'
 
 export interface SkillArea {
   key: SkillAreaKey
@@ -55,27 +55,19 @@ export const SKILL_AREAS: SkillArea[] = [
     blurb: copy('소요량 · 원가 · 재고', 'Requirements, cost, inventory'),
     cards: [
       card('x-mrp', '생산계획 · MRP', 'Production Planning · MRP', 'MRP', 'MRP', 'MPS → BOM 전개 → 순소요량 → 리드타임만큼 앞당긴 발주. 안전재고 아래로 떨어지는 품목부터.', 'MPS → BOM explosion → net requirements → orders offset by lead time. Items dropping below safety stock first.'),
-      card('instrument-rack', '원가 제1원칙 해부 보드', 'Cost First-Principles Board', '원가', 'Cost', 'Capa · 공수 · 자재 · 재고 흐름으로 OPEX를 제1원칙까지 분해. 운영경비 −85%의 근거.', 'OPEX broken down to first principles through capacity, labor, materials, and stock flow. The basis for a −85% cut in operating cost.'),
-      card('scada-hmi', '창고물류 SCM · 재고', 'Warehouse SCM · Inventory', 'SCM', 'SCM', '창고물류 이관 개선 TF. 재고회전율 +17%.', 'Warehouse-transfer improvement task force. Inventory turnover +17%.'),
-    ],
-  },
-  {
-    key: 'smart-factory',
-    label: copy('스마트팩토리', 'Smart Factory'),
-    blurb: copy('ERP · MES', 'ERP, MES'),
-    cards: [
-      card('x-smart-factory', 'ERP · 스마트 팩토리 도입', 'ERP · Smart Factory Adoption', 'ERP', 'ERP', '과제 신청부터 PM · 요구사항까지. Ecount ERP · 바코드 입출고 · 태블릿 실적으로 수기 기록 대체.', 'From the program application through PM and requirements. Ecount ERP, barcode stock moves, and tablet logging replaced paper.'),
-      card('x-mes-line', '신제품 라인 MES 자체 개발', 'New Line MES, Built In-house', 'MES', 'MES', '글라스울 파우치(배터리 화재 방지) 자동화 라인. 설비 예산에 없던 MES를 자체 개발, 프로토타입 3개월. PostgreSQL · Django · React · OPC UA.', 'Glass-wool pouch line (battery fire prevention). MES was missing from the equipment budget, so I built it; prototype in three months. PostgreSQL, Django, React, OPC UA.'),
+      card('x-cost', '원가 · 제1원칙 분해', 'Cost · First-Principles Breakdown', '원가', 'Cost', 'Capa · 공수 · 자재 · 재고 흐름으로 OPEX를 제1원칙까지 분해. 운영경비 −85%의 근거.', 'OPEX broken down to first principles through capacity, labor, materials, and stock flow. The basis for a −85% cut in operating cost.'),
+      card('x-scm', '창고물류 SCM · 재고', 'Warehouse SCM · Inventory', 'SCM', 'SCM', '창고물류 이관 개선 TF. 재고회전율 +17%.', 'Warehouse-transfer improvement task force. Inventory turnover +17%.'),
     ],
   },
   {
     key: 'process',
     label: copy('공정기술', 'Process Tech'),
-    blurb: copy('용착 · 라인 · 설비 · 검사 · 추적성', 'Welding, line, equipment, inspection, traceability'),
+    blurb: copy('용착 · 라인 · 설비 · 설계 · 검사 · 추적성', 'Welding, line, equipment, design, inspection, traceability'),
     cards: [
       card('x-weld-doe', '초음파 용착 DOE', 'Ultrasonic Welding DOE', '용착', 'Welding', '진폭·가압력·시간 DOE. 용착 불량률 15% → 0%대, 재작업·폐기 연 6,800만원 절감.', 'DOE on amplitude, pressure, and weld time. Weld defects 15% → ~0%; ₩68M a year saved on rework and scrap.'),
       card('x-lob-balance', 'LOB 라인 밸런싱', 'LOB Line Balancing', '라인', 'Line', '지그로 병목 두 공정 단축: Neck C/T 16.72 → 12.76초, Function Test 55 → 28초. 라인 생산성 +24%.', 'Jigs cut two bottlenecks: Neck C/T 16.72 → 12.76 s, function test 55 → 28 s. Line productivity +24%.'),
-      card('robot-pendant', '로봇 티칭 · 스팟 용접', 'Robot Teaching · Spot Welding', '설비', 'Equipment', '이랜텍. 티칭 펜던트로 스팟 용접 경로를 교시(PROG[SPOT_WLD]).', 'Elentec. Teaching a spot-weld path on the pendant (PROG[SPOT_WLD]).'),
+      card('x-robot-teach', '로봇 티칭 · 스팟 용접', 'Robot Teaching · Spot Welding', '설비', 'Equipment', '이랜텍. 티칭 펜던트로 스팟 용접 경로를 교시(PROG[SPOT_WLD]).', 'Elentec. Teaching a spot-weld path on the pendant (PROG[SPOT_WLD]).'),
+      card('x-hw-design', '키오스크 HW 기구 설계', 'Kiosk Hardware Design', '설계', 'Design', '프로토타입을 마친 키오스크 하드웨어를 양산 설계로(2026.11~). 부품 통합 · 스냅핏 · 체결점 축소로 양산성 · 조립성 · 원가를 설계한다.', 'Kiosk hardware from prototype into production design (Nov 2026–). Part consolidation, snap-fits, and fewer fasteners, designed for manufacturability, assembly, and cost.'),
       card('x-vision-reverse', '비전 검사 · 셀 역삽 검출', 'Vision Inspection · Reversed Cells', '검사', 'Inspection', '배터리 모듈 셀 극성 역삽 검출. 유휴 비전 장비 4대 재활용, 약 400만원 절감.', 'Detects reversed cell polarity in battery modules. Four idle vision machines reused, ≈ ₩4M saved.'),
       card('x-sn-trace', '공정 추적성 · S/N 관리', 'Process Traceability · S/N', '추적성', 'Traceability', '원자재 LOT → 조립 → 출하 S/N 계보 추적. 미등록 제품은 다음 공정 투입 차단. 2024 Core Value Award.', 'LOT → assembly → shipped S/N genealogy; unregistered units are blocked from later stations. 2024 Core Value Award.'),
     ],
@@ -83,10 +75,13 @@ export const SKILL_AREAS: SkillArea[] = [
   {
     key: 'dev',
     label: copy('개발', 'Dev'),
-    blurb: copy('데이터 · DB · 소프트웨어', 'Data, databases, software'),
+    blurb: copy('인프라 · 데이터 분석 · 개발 · DevOps', 'Infra, data analytics, software, DevOps'),
     cards: [
-      card('x-excel-to-db', '엑셀 → DB 전환', 'Excel → Database', '데이터', 'Data', '담당자별 엑셀 8종을 DB 하나로, Power BI 자동 갱신. 사무 공수 하루 451분 감축.', 'Eight per-owner Excel files into one database, auto-refreshing Power BI. Office work cut by 451 minutes a day.'),
-      card('db-architecture', 'DB 모델링', 'DB Modeling', 'DB', 'DB', '엑셀 파편화 → 정규화 관계형 DB(26테이블 ERD).', 'Fragmented spreadsheets → normalized relational DB (26-table ERD).'),
+      card('x-devops', '인프라 · DevOps', 'Infrastructure · DevOps', 'DevOps', 'DevOps', '단일 EC2 → ECS Fargate Multi-AZ. 무중단 롤링 배포 · 자동 복구, Terraform으로 전부 코드화, Sentry · CloudWatch 관제 · 예산 알람.', 'Single EC2 → ECS Fargate across two AZs. Zero-downtime rolling deploys and self-healing, all of it in Terraform, with Sentry, CloudWatch, and budget alarms.'),
+      card('x-mes-line', '신제품 라인 MES 자체 개발', 'New Line MES, Built In-house', 'MES', 'MES', '글라스울 파우치(배터리 화재 방지) 자동화 라인. 설비 예산에 없던 MES를 자체 개발, 프로토타입 3개월. PostgreSQL · Django · React · OPC UA.', 'Glass-wool pouch line (battery fire prevention). MES was missing from the equipment budget, so I built it; prototype in three months. PostgreSQL, Django, React, OPC UA.'),
+      card('x-smart-factory', 'ERP · 스마트 팩토리 도입', 'ERP · Smart Factory Adoption', 'ERP', 'ERP', '과제 신청부터 PM · 요구사항까지. Ecount ERP · 바코드 입출고 · 태블릿 실적으로 수기 기록 대체.', 'From the program application through PM and requirements. Ecount ERP, barcode stock moves, and tablet logging replaced paper.'),
+      card('x-excel-to-db', '엑셀 → DB 전환', 'Excel → Database', '데이터 분석', 'Data analytics', '담당자별 엑셀 8종을 DB 하나로, Power BI 자동 갱신. 사무 공수 하루 451분 감축.', 'Eight per-owner Excel files into one database, auto-refreshing Power BI. Office work cut by 451 minutes a day.'),
+      card('x-db-model', 'DB 모델링', 'DB Modeling', 'DB', 'DB', '엑셀 파편화 → 정규화 관계형 DB(26테이블 ERD).', 'Fragmented spreadsheets → normalized relational DB (26-table ERD).'),
     ],
   },
   {
@@ -94,8 +89,8 @@ export const SKILL_AREAS: SkillArea[] = [
     label: copy('조직 운영', 'Ops'),
     blurb: copy('운영 OS · 의사결정', 'Operating OS, decisions'),
     cards: [
-      card('pipeline-dag', 'Notion OS · DAG', 'Notion OS · DAG', '운영 OS', 'Operating OS', 'Notion 조직 운영 OS를 노드 그래프로. SSOT · 백로그 · PRD · Decision · OKR · Runbook · 연계, 7개 하위 시스템.', 'A Notion operating system for the team, drawn as a node graph. Seven subsystems: SSOT, backlog, PRD, decisions, OKR, runbooks, integrations.'),
-      card('decision-os', 'Decision OS', 'Decision OS', '의사결정', 'Decision-making', '결정론적 Gate → Score → Cap, append-only 장부.', 'Deterministic Gate → Score → Cap with an append-only ledger.'),
+      card('x-notion-os', 'Notion OS · 조직 운영', 'Notion OS · Team Operations', '운영 OS', 'Operating OS', 'Notion 조직 운영 OS. SSOT · 백로그 · PRD · Decision · OKR · Runbook · 연계, 7개 하위 시스템.', 'A Notion operating system for the team. Seven subsystems: SSOT, backlog, PRD, decisions, OKR, runbooks, integrations.'),
+      card('x-decision-os', 'Decision OS', 'Decision OS', '의사결정', 'Decision-making', '결정론적 Gate → Score → Cap, append-only 장부.', 'Deterministic Gate → Score → Cap with an append-only ledger.'),
     ],
   },
   {
@@ -104,7 +99,7 @@ export const SKILL_AREAS: SkillArea[] = [
     blurb: copy('에이전트 · 자동화 · RAG', 'Agents, automation, RAG'),
     cards: [
       card('x-work-radar-rails', 'Work Radar · 두 레일', 'Work Radar · Two Rails', 'AI 워크플로우', 'AI workflow', '일정·PR·백로그 신호는 자동 수집, 승격은 사람이 결정. 자동화는 샌드박스 제안 레일에서만.', 'Calendar, PR, and backlog signals are collected automatically; a person decides what gets promoted. Automation runs only in a sandboxed proposal rail.'),
-      card('agent-governance', 'AI 에이전트 거버넌스', 'AI Agent Governance', '거버넌스', 'Governance', 'Boule Control Room. 에이전트 자율성 · 권한 · 감사.', 'Boule Control Room. Agent autonomy, permissions, audit.'),
+      card('x-boule', 'Boule · 에이전트 거버넌스', 'Boule · Agent Governance', '거버넌스', 'Governance', '에이전트는 닫힌 권한 봉투 안에서만. 외부 쓰기는 사람 승인 1회, 킬 스위치 · 감사 로그는 append-only.', 'Agents act only inside a closed permission envelope. External writes need one human approval; kill switch and append-only audit log.'),
       card('x-kip-evidence', 'KIP · 출처를 붙이는 RAG', 'KIP · RAG That Cites Its Sources', 'RAG', 'RAG', '사내 문서(HWP·PDF·PPTX·XLSX)를 한 색인으로 묶은 RAG. 답변 문장마다 원문 위치(파일·페이지·블록)를 붙인다.', 'RAG over internal documents (HWP, PDF, PPTX, XLSX) in one index. Every answer sentence cites file, page, and block.'),
     ],
   },
@@ -141,20 +136,15 @@ export const AREA_META: Record<SkillAreaKey, { heading: LocalizedString; sub: Lo
     sub: copy('MRP, 원가 분해, 창고 SCM.', 'MRP, cost breakdown, warehouse SCM.'),
     labelLine: copy('MRP · 원가 · SCM', 'MRP · Cost · SCM'),
   },
-  'smart-factory': {
-    heading: copy('스마트팩토리 · ERP · MES', 'Smart factory · ERP · MES'),
-    sub: copy('ERP 도입, MES 자체 개발.', 'ERP adoption, an in-house MES.'),
-    labelLine: copy('ERP · MES', 'ERP · MES'),
-  },
   process: {
     heading: copy('공정기술 · 용착 · 라인 · 설비 · 품질', 'Process Tech · Welding · Line · Equipment · Quality'),
     sub: copy('용착 DOE, 라인 밸런싱, 로봇 티칭, 비전 검사, S/N 추적.', 'Weld DOE, line balancing, robot teaching, vision inspection, S/N tracing.'),
     labelLine: copy('DOE · LOB · 로봇 · 비전 · S/N', 'DOE · LOB · Robot · Vision · S/N'),
   },
   dev: {
-    heading: copy('개발 · 데이터 · DB', 'Dev · Data · Databases'),
-    sub: copy('엑셀 → DB 전환, DB 모델링.', 'Excel → DB, DB modeling.'),
-    labelLine: copy('엑셀→DB · DB 모델링', 'Excel→DB · DB modeling'),
+    heading: copy('개발 · 인프라 · 데이터 · DevOps', 'Dev · Infrastructure · Data · DevOps'),
+    sub: copy('클라우드 인프라 · IaC, MES 자체 개발, ERP 도입, 데이터 분석, DB 모델링.', 'Cloud infrastructure and IaC, an in-house MES, ERP adoption, data analytics, DB modeling.'),
+    labelLine: copy('DevOps · MES · ERP · 데이터 분석 · DB', 'DevOps · MES · ERP · Analytics · DB'),
   },
   ops: {
     heading: copy('조직 운영 · 운영 OS · 의사결정', 'Operations · Operating OS · Decisions'),

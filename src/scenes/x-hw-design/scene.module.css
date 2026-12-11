@@ -1,0 +1,245 @@
+/* x-hw-design — HUD 오버레이: 제목 · 히어로 수치 · 보조 수치 · 콜아웃 · 치수 라벨 · 토글. x-weld-doe 타입 스케일. */
+
+.vignette {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background:
+    radial-gradient(ellipse 75% 70% at 52% 50%, transparent 55%, rgba(3, 4, 5, 0.75) 100%),
+    linear-gradient(to bottom, rgba(5, 7, 8, 0.55), transparent 22%, transparent 75%, rgba(5, 7, 8, 0.7));
+}
+
+.hud {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  font-family: 'JetBrains Mono', 'Pretendard Variable', monospace;
+  color: #d7d7d7;
+  font-size: 12px;
+  letter-spacing: 0.02em;
+  container-type: size;
+}
+
+.titleBox {
+  position: absolute;
+  left: clamp(18px, 3.2vw, 52px);
+  top: clamp(16px, 4.5vh, 44px);
+}
+.title {
+  font-family: var(--font-sans);
+  font-size: clamp(18px, 1.75vw, 26px);
+  letter-spacing: var(--track-heading);
+  font-weight: 600;
+}
+.spec {
+  margin-top: 4px;
+  font-size: 13px;
+  color: #4fe0c4;
+}
+
+/* ── 히어로: 부품 수 ── */
+.heroBox {
+  position: absolute;
+  left: clamp(18px, 3.2vw, 52px);
+  bottom: clamp(18px, 5vh, 48px);
+}
+.heroLabel {
+  font-size: 11px;
+  color: #8d8d8d;
+}
+.hero {
+  margin-top: 2px;
+  font-size: clamp(44px, 5vw, 76px);
+  font-weight: 600;
+  letter-spacing: 0;
+  line-height: 1.05;
+  font-variant-numeric: tabular-nums;
+  transition:
+    color 0.5s,
+    text-shadow 0.5s;
+}
+.hero[data-state='proto'] {
+  color: #d7d7d7;
+  text-shadow: 0 0 18px rgba(215, 215, 215, 0.2);
+}
+.hero[data-state='mid'] {
+  color: #e8a466;
+  text-shadow: 0 0 20px rgba(217, 138, 61, 0.35);
+}
+.hero[data-state='prod'] {
+  color: #4fe0c4;
+  text-shadow: 0 0 26px rgba(79, 224, 196, 0.55);
+}
+.heroFrom {
+  margin-top: 4px;
+  font-size: 12px;
+  color: #8d8d8d;
+  font-variant-numeric: tabular-nums;
+  opacity: 0;
+}
+
+/* ── 보조 수치 ── */
+.stats {
+  position: absolute;
+  right: clamp(18px, 3.2vw, 52px);
+  bottom: clamp(18px, 5vh, 48px);
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 8px;
+  opacity: 0;
+}
+.statRow {
+  display: flex;
+  align-items: baseline;
+  gap: 12px;
+}
+.statLabel {
+  font-size: 10.5px;
+  color: #8d8d8d;
+}
+.statVal {
+  min-width: 9ch;
+  text-align: right;
+  font-size: clamp(13px, 1.15vw, 17px);
+  color: #d7d7d7;
+  font-variant-numeric: tabular-nums;
+}
+
+/* ── 콜아웃: 리더선 + 풍선 번호 + 부품명 ── */
+.callout {
+  position: absolute;
+  left: 0;
+  top: 0;
+  opacity: 0;
+  will-change: transform, opacity;
+}
+.callout > span {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  transform: translate(0, -50%);
+  white-space: nowrap;
+  font-size: 10.5px;
+  color: #b9c6c4;
+}
+.callout > span::before {
+  content: '';
+  width: 18px;
+  height: 1px;
+  background: rgba(79, 224, 196, 0.6);
+}
+.callout i {
+  font-style: normal;
+  font-size: 9.5px;
+  color: #4fe0c4;
+  border: 1px solid rgba(79, 224, 196, 0.6);
+  border-radius: 50%;
+  width: 18px;
+  height: 18px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+.callout b {
+  font-weight: 400;
+}
+
+.dim {
+  position: absolute;
+  left: 0;
+  top: 0;
+  opacity: 0;
+  font-size: 10.5px;
+  color: #a9bcba;
+  font-variant-numeric: tabular-nums;
+  will-change: transform, opacity;
+  translate: -50% -50%;
+}
+
+/* ── 토글 ── */
+.controls {
+  position: absolute;
+  right: clamp(18px, 3.2vw, 52px);
+  top: clamp(16px, 4.5vh, 44px);
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 8px;
+}
+.seg {
+  display: flex;
+  pointer-events: auto;
+  border: 1px solid rgba(141, 141, 141, 0.3);
+  background: rgba(5, 7, 8, 0.55);
+}
+.seg button {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 1px;
+  padding: 5px 11px;
+  font: inherit;
+  font-size: 11px;
+  color: #8d8d8d;
+  background: transparent;
+  border: 0;
+  cursor: pointer;
+  transition:
+    color 0.3s,
+    background-color 0.3s,
+    box-shadow 0.3s;
+}
+.seg button + button {
+  border-left: 1px solid rgba(141, 141, 141, 0.3);
+}
+.seg button small {
+  font-size: 9.5px;
+  color: #6c6c6c;
+  font-variant-numeric: tabular-nums;
+}
+.seg button:hover {
+  color: #d7d7d7;
+}
+.seg button[aria-pressed='true'] {
+  color: #4fe0c4;
+  background: rgba(79, 224, 196, 0.08);
+  box-shadow: inset 0 -1px 0 #4fe0c4;
+}
+.seg button:focus-visible {
+  outline: 1px solid #4fe0c4;
+  outline-offset: -1px;
+}
+.hint {
+  font-size: 10px;
+  color: #6c6c6c;
+}
+
+/* 갤러리 카드(~512×288): 제목 + 부품 수만 */
+@container (max-width: 699px) {
+  .titleBox {
+    left: 14px;
+    top: 12px;
+  }
+  .spec,
+  .stats,
+  .heroFrom,
+  .callout,
+  .dim,
+  .controls {
+    display: none;
+  }
+  .title {
+    font-size: 17px;
+  }
+  .heroBox {
+    left: 14px;
+    bottom: 12px;
+  }
+  .heroLabel {
+    font-size: 10px;
+  }
+  .hero {
+    font-size: 36px;
+  }
+}

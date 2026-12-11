@@ -31,28 +31,37 @@
   height: 100%;
   display: block;
   opacity: 0;
-  transition: opacity 0.9s ease;
+  transition: opacity 0.35s ease;
   touch-action: manipulation;
 }
 .root[data-ready='1'] .canvas {
   opacity: 1;
 }
+/* 돌아온 길은 덮개 · 떠 둔 페이지 화면이 이미 덮고 있다 — 캔버스는 바로 서서, 덮개가 걷힐 때 밝은 바탕이 비치지 않게 */
+.root[data-return='1'] .canvas {
+  transition: none;
+}
 
-/* 첫 화면 — 둘러보기 시점의 방 사진(scripts/capture-room-poster.ts)을 흐리게. 낮밤은 첫 페인트 전에 맞춰지는 html[data-theme] 를 따른다.
-   3D 가 서면 캔버스가 위로 0.9s 스미고, 그 뒤 사진은 걷혀 합성에서 빠진다. 3D 를 못 쓰면(html) 바로 걷는다 */
+/* 첫 화면 — 3D 가 서는 첫 장면을 그대로 찍어 둔 방 사진(scripts/capture-room-poster.ts, 판 없이 방만).
+   방이 다 서면 같은 장면의 캔버스가 위로 0.35s 스미고 거기서 카메라가 날기 시작한다 — 사진과 3D 의 이음매가 보이지 않게.
+   낮밤은 첫 페인트 전에 맞춰지는 html[data-theme], 구도는 화면 비율(16:10 · 16:9 · 세로)을 따른다. 3D 를 못 쓰면(html) 바로 걷는다 */
 .poster {
   position: absolute;
   inset: 0;
   background: center / cover no-repeat url('/room/poster.light.wide.webp');
-  filter: blur(14px) saturate(0.92);
-  transform: scale(1.05);
   pointer-events: none;
-  transition:
-    opacity 0.6s ease 0.9s,
-    visibility 0s linear 1.5s;
+  transition: visibility 0s linear 0.4s;
 }
 :global(html[data-theme='dark']) .poster {
   background-image: url('/room/poster.dark.wide.webp');
+}
+@media (min-aspect-ratio: 17/10) {
+  .poster {
+    background-image: url('/room/poster.light.hd.webp');
+  }
+  :global(html[data-theme='dark']) .poster {
+    background-image: url('/room/poster.dark.hd.webp');
+  }
 }
 @media (orientation: portrait) {
   .poster {
@@ -63,7 +72,6 @@
   }
 }
 .root:not([data-ready='load']) .poster {
-  opacity: 0;
   visibility: hidden;
 }
 

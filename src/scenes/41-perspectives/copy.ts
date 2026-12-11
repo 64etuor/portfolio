@@ -1,6 +1,6 @@
 // 41-perspectives — 화면 글자(KO/EN). 표준: ../_host/copy.ts
 // 양쪽 선언 · 관점 이름 · 패널 이름 · 레일 양끝 · 떠다니는 현장 낱말만.
-// 패널 안 iframe(/lab/*.html)은 정적 한국어 페이지 — 여기서 번역하지 않는다.
+// 패널 안 사진은 언어별 스틸(/stills/*.{ko,en}.webp) — 여기서 번역하지 않는다.
 
 import { l } from '../_host/copy'
 
@@ -33,15 +33,33 @@ export const COPY = {
   },
   // FIELD · DEV 패널과 같은 순서
   panels: {
-    field: [l('초음파 용착', 'Ultrasonic welding'), l('라인 밸런싱', 'Line balancing'), l('스팟 용접 티칭', 'Spot-weld teaching'), l('비전 검사', 'Vision inspection'), l('원가 분해', 'Cost breakdown')],
+    field: [
+      l('초음파 용착', 'Ultrasonic welding'),
+      l('라인 밸런싱', 'Line balancing'),
+      l('스팟 용접 티칭', 'Spot-weld teaching'),
+      l('비전 검사', 'Vision inspection'),
+      l('원가 분해', 'Cost breakdown'),
+    ],
     dev: [l('MES', 'MES'), l('MRP', 'MRP'), l('DB 모델링', 'DB modelling'), l('인프라 · DevOps', 'Infra · DevOps'), l('에이전트 거버넌스', 'Agent governance')],
   },
   rail: { field: l('현장', 'Field'), system: l('시스템', 'System') },
   // 캔버스 — 현장 쪽에 떠다니는 낱말 (시스템 쪽은 원래 코드 낱말)
   fieldTokens: [
-    l('공정', 'process'), l('설비', 'equipment'), l('치수', 'dimension'), l('공차', 'tolerance'),
-    l('불량', 'defect'), l('작업표준', 'work standard'), l('양산', 'mass production'), l('셋업', 'setup'),
-    l('수율', 'yield'), l('가공', 'machining'), l('조립', 'assembly'), l('검사', 'inspection'),
-    l('치공구', 'jigs & fixtures'), l('사이클타임', 'cycle time'), l('설비보전', 'maintenance'), l('라인밸런싱', 'line balancing'),
+    l('공정', 'process'),
+    l('설비', 'equipment'),
+    l('치수', 'dimension'),
+    l('공차', 'tolerance'),
+    l('불량', 'defect'),
+    l('작업표준', 'work standard'),
+    l('양산', 'mass production'),
+    l('셋업', 'setup'),
+    l('수율', 'yield'),
+    l('가공', 'machining'),
+    l('조립', 'assembly'),
+    l('검사', 'inspection'),
+    l('치공구', 'jigs & fixtures'),
+    l('사이클타임', 'cycle time'),
+    l('설비보전', 'maintenance'),
+    l('라인밸런싱', 'line balancing'),
   ],
 }

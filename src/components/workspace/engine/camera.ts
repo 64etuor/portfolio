@@ -248,10 +248,8 @@ export function createCamera(ctx: Ctx, frames: Frames, hasDrag: () => boolean) {
         }
         deck.setShown(true)
       }
-      // 필름 끝(검은 화면)에서 온 길은 기다릴 화면이 없어 바로
-      void (film ? Promise.resolve() : Promise.race([ready, new Promise((r) => window.setTimeout(r, 6000))])).then(() =>
-        window.setTimeout(back, film ? BACK_DELAY_MS.film : BACK_DELAY_MS.page),
-      )
+      // 방이 다 선 뒤에 물러난다(필름 끝은 그때까지 검은 덮개가 덮고 있다)
+      void Promise.race([ready, new Promise((r) => window.setTimeout(r, 6000))]).then(() => window.setTimeout(back, film ? BACK_DELAY_MS.film : BACK_DELAY_MS.page))
     } else {
       const start = { pos: end.pos.clone(), quat: end.quat.clone() }
       start.pos.addScaledVector(new THREE.Vector3(0, 0, -1).applyQuaternion(end.quat), -70).add(new THREE.Vector3(0, 14, 0))
@@ -259,7 +257,15 @@ export function createCamera(ctx: Ctx, frames: Frames, hasDrag: () => boolean) {
       start.quat.setFromRotationMatrix(tmpM)
       cur.pos.copy(start.pos)
       cur.quat.copy(start.quat)
-      flyTo(overviewPose, FLY_S.intro)
+      // 방이 다 서고(첫 방 사진이 걷히는 그때) 날기 시작한다 — 사진(방만, 판 없이)과 같은 첫 장면에서 이어지고,
+      // 판은 그때 들어와 히어로를 새기고 키가 솟는다
+      hold = () => start
+      deck.setShown(false, true)
+      void Promise.race([ready, new Promise((r) => window.setTimeout(r, 8000))]).then(() => {
+        hold = null
+        flyTo(overviewPose, FLY_S.intro)
+        deck.setShown(true)
+      })
     }
   }
 

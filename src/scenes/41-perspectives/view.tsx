@@ -7,20 +7,11 @@ import { DEV, FIELD } from './constants'
 import type { COPY } from './copy'
 import type { ProcNode, Screen } from './types'
 import s from './scene.module.css'
+import { stillUrl, type StillLocale } from '@/lib/desk/stills'
 
 type Copy = Resolved<typeof COPY>
 
-function ProcPanel({
-  item,
-  title,
-  nodesRef,
-  index,
-}: {
-  item: Screen
-  title: string
-  nodesRef: React.MutableRefObject<ProcNode[]>
-  index: number
-}) {
+function ProcPanel({ item, title, nodesRef, index, locale }: { locale: StillLocale; item: Screen; title: string; nodesRef: React.MutableRefObject<ProcNode[]>; index: number }) {
   return (
     <div
       className={s.proc}
@@ -39,11 +30,15 @@ function ProcPanel({
           nodesRef.current[index].scr = el
         }}
       >
-        <iframe
-          scrolling="no"
-          title={title}
+        {/* 장면을 미리 찍어 둔 스틸 — 장면을 iframe 으로 열 개 돌리면 하나 열릴 때마다 0.2~0.3s 씩 멈춘다. 천천히 흐르는 카메라로 살아 있게 */}
+        {/* eslint-disable-next-line @next/next/no-img-element -- 정적 스틸(이미 960px webp), 최적화 파이프라인을 거칠 이유가 없다 */}
+        <img
+          src={stillUrl(item.file, locale)}
+          alt=""
+          decoding="async"
+          draggable={false}
           ref={(el) => {
-            nodesRef.current[index].iframe = el
+            nodesRef.current[index].img = el
           }}
         />
       </div>
@@ -53,6 +48,7 @@ function ProcPanel({
 
 interface PerspectivesViewProps {
   copy: Copy
+  locale: StillLocale
   canvasRef: React.Ref<HTMLCanvasElement>
   fieldHeroRef: React.MutableRefObject<HTMLDivElement | null>
   devHeroRef: React.MutableRefObject<HTMLDivElement | null>
@@ -66,6 +62,7 @@ interface PerspectivesViewProps {
 
 export function PerspectivesView({
   copy,
+  locale,
   canvasRef,
   fieldHeroRef,
   devHeroRef,
@@ -74,7 +71,7 @@ export function PerspectivesView({
   fieldProcRefs,
   devProcRefs,
   vlabelRef,
-  puckRef
+  puckRef,
 }: PerspectivesViewProps) {
   // Callback refs for the blurred ("dim") words — same slots in both languages.
   const fieldDim = (i: number) => (el: HTMLSpanElement | null) => {
@@ -111,13 +108,19 @@ export function PerspectivesView({
 
       <div className={`${s.hero} ${s.fieldHero}`} ref={fieldHeroRef}>
         <h1 className={`${s.l1} ${s.kr}`}>
-          {copy.field.l1.pre}<em>{copy.field.l1.em}</em>{copy.field.l1.post}
+          {copy.field.l1.pre}
+          <em>{copy.field.l1.em}</em>
+          {copy.field.l1.post}
         </h1>
         <h2 className={`${s.l2} ${s.kr}`}>
           {copy.field.l2.a}
-          <span className={s.dim} ref={fieldDim(0)}>{copy.field.l2.dim0}</span>
+          <span className={s.dim} ref={fieldDim(0)}>
+            {copy.field.l2.dim0}
+          </span>
           {copy.field.l2.b}
-          <span className={s.dim} ref={fieldDim(1)}>{copy.field.l2.dim1}</span>
+          <span className={s.dim} ref={fieldDim(1)}>
+            {copy.field.l2.dim1}
+          </span>
           {copy.field.l2.c}
           <span className={s.strange}>{copy.field.l2.strange}</span>
           {copy.field.l2.d}
@@ -126,13 +129,19 @@ export function PerspectivesView({
 
       <div className={`${s.hero} ${s.devHero}`} ref={devHeroRef}>
         <h1 className={`${s.l1} ${s.kr}`}>
-          {copy.dev.l1.pre}<em>{copy.dev.l1.em}</em>{copy.dev.l1.post}
+          {copy.dev.l1.pre}
+          <em>{copy.dev.l1.em}</em>
+          {copy.dev.l1.post}
         </h1>
         <h2 className={`${s.l2} ${s.kr}`}>
           {copy.dev.l2.a}
-          <span className={s.dim} ref={devDim(0)}>{copy.dev.l2.dim0}</span>
+          <span className={s.dim} ref={devDim(0)}>
+            {copy.dev.l2.dim0}
+          </span>
           {copy.dev.l2.b}
-          <span className={s.dim} ref={devDim(1)}>{copy.dev.l2.dim1}</span>
+          <span className={s.dim} ref={devDim(1)}>
+            {copy.dev.l2.dim1}
+          </span>
           {copy.dev.l2.c}
           <span className={s.strange}>{copy.dev.l2.strange}</span>
           {copy.dev.l2.d}
@@ -141,12 +150,12 @@ export function PerspectivesView({
 
       <div className={`${s.procs} ${s.fieldProcs}`}>
         {FIELD.map((item, index) => (
-          <ProcPanel item={item} title={copy.panels.field[index]} nodesRef={fieldProcRefs} index={index} key={item.file} />
+          <ProcPanel item={item} title={copy.panels.field[index]} nodesRef={fieldProcRefs} index={index} locale={locale} key={item.file} />
         ))}
       </div>
       <div className={`${s.procs} ${s.devProcs}`}>
         {DEV.map((item, index) => (
-          <ProcPanel item={item} title={copy.panels.dev[index]} nodesRef={devProcRefs} index={index} key={item.file} />
+          <ProcPanel item={item} title={copy.panels.dev[index]} nodesRef={devProcRefs} index={index} locale={locale} key={item.file} />
         ))}
       </div>
 
@@ -162,7 +171,6 @@ export function PerspectivesView({
           <span className={s.puck} ref={puckRef} />
         </div>
       </div>
-
     </SceneHost>
   )
 }

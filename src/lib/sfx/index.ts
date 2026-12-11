@@ -34,5 +34,3 @@ if (process.env.NODE_ENV === 'development' && typeof window !== 'undefined') {
   w.__sfx = sfx
   w.__filmMusic = filmMusic
 }
-
-export { BOOT_SEQUENCE, playSequence } from './sequences'

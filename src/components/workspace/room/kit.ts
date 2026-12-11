@@ -1,0 +1,130 @@
+// 방을 짓는 공용 도구 — 재질 · 메시 · 꼴 · 미리보기 평면 · 접지 그늘, 그리고 방 하나가 함께 쓰는 정리 목록 · 사진 로더.
+import * as THREE from 'three'
+import { drawBlob, tex } from '../textures'
+import { DESK_Y } from './constants'
+
+export function std(color: string | number, roughness = 0.6, metalness = 0, extra: THREE.MeshPhysicalMaterialParameters = {}) {
+  return new THREE.MeshPhysicalMaterial({ color, roughness, metalness, ...extra })
+}
+
+export function mesh(geo: THREE.BufferGeometry, mat: THREE.Material | THREE.Material[], cast = true, receive = true) {
+  const m = new THREE.Mesh(geo, mat)
+  m.castShadow = cast
+  m.receiveShadow = receive
+  return m
+}
+
+/** 둥근 사각형 꼴(가운데 원점). */
+export function rounded(w: number, h: number, r: number, cx = 0, cy = 0) {
+  const s = new THREE.Shape()
+  const x = cx - w / 2
+  const y = cy - h / 2
+  s.moveTo(x + r, y)
+  s.lineTo(x + w - r, y)
+  s.absarc(x + w - r, y + r, r, -Math.PI / 2, 0, false)
+  s.lineTo(x + w, y + h - r)
+  s.absarc(x + w - r, y + h - r, r, 0, Math.PI / 2, false)
+  s.lineTo(x + r, y + h)
+  s.absarc(x + r, y + h - r, r, Math.PI / 2, Math.PI, false)
+  s.lineTo(x, y + r)
+  s.absarc(x + r, y + r, r, Math.PI, Math.PI * 1.5, false)
+  return s
+}
+
+/** 두 둥근 사각형 테두리를 잇는 띠(경사진 우물 벽) — a 는 za, b 는 zb 깊이 */
+export function loftRing(a: THREE.Shape, b: THREE.Shape, za: number, zb: number, n = 160) {
+  const pa = a.getSpacedPoints(n)
+  const pb = b.getSpacedPoints(n)
+  const pos: number[] = []
+  const uv: number[] = []
+  for (let i = 0; i <= n; i++) {
+    pos.push(pa[i % n].x, pa[i % n].y, za, pb[i % n].x, pb[i % n].y, zb)
+    uv.push(i / n, 0, i / n, 1)
+  }
+  const idx: number[] = []
+  for (let i = 0; i < n; i++) {
+    const o = i * 2
+    idx.push(o, o + 2, o + 1, o + 1, o + 2, o + 3)
+  }
+  const g = new THREE.BufferGeometry()
+  g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3))
+  g.setAttribute('uv', new THREE.Float32BufferAttribute(uv, 2))
+  g.setIndex(idx)
+  g.computeVertexNormals()
+  return g
+}
+
+/** 실제 페이지가 켜질 구멍 — 색 0 · 알파 0 을 그대로 쓴다(앞의 물건은 깊이로 정상적으로 가린다). */
+export function holeMesh(w: number, h: number, r = 0) {
+  const m = new THREE.Mesh(
+    r > 0 ? new THREE.ShapeGeometry(rounded(w, h, r), 6) : new THREE.PlaneGeometry(w, h),
+    new THREE.MeshBasicMaterial({ color: 0x000000, transparent: false, opacity: 0, blending: THREE.NoBlending }),
+  )
+  m.visible = false
+  m.renderOrder = 1
+  return m
+}
+
+/** 미리보기 평면 — 실제 페이지가 켜지면 투명도로 사라진다. */
+export function previewPlane(w: number, h: number, mat: THREE.MeshStandardMaterial | THREE.MeshPhysicalMaterial, geo?: THREE.BufferGeometry) {
+  const m = new THREE.Mesh(geo ?? new THREE.PlaneGeometry(w, h), mat)
+  m.receiveShadow = true
+  m.renderOrder = 2
+  return m
+}
+
+/** 접지 그늘(바닥면에 눕힌 알파 얼룩). */
+export function blob(blobTex: THREE.Texture, w: number, d: number, opacity = 0.55) {
+  const m = new THREE.Mesh(new THREE.PlaneGeometry(w, d), new THREE.MeshBasicMaterial({ map: blobTex, transparent: true, opacity, depthWrite: false, color: 0x000000 }))
+  m.rotation.x = -Math.PI / 2
+  m.renderOrder = 1
+  return m
+}
+
+export type Kit = ReturnType<typeof createKit>
+
+/** 방 하나의 짓기 상태 — 물건마다의 빌더가 같은 root 에 얹고, 같은 목록에 정리할 것을 맡긴다. */
+export function createKit(root: THREE.Group) {
+  const disposables: { dispose(): void }[] = []
+  const keep = <T extends { dispose(): void }>(x: T) => {
+    disposables.push(x)
+    return x
+  }
+  const blobTex = keep(tex(drawBlob(), false))
+  // 실사 재질(Poly Haven, CC0 — public/textures). 그리는 동안은 캔버스로 만든 결이 먼저 깔리고,
+  // 사진이 오면 그 자리에 바꿔 끼운다(room.ready 가 끝나면 엔진이 한 번 다시 그린다).
+  const loader = new THREE.TextureLoader()
+  const pending: Promise<void>[] = []
+  const photo = (url: string, srgb: boolean, set: (t: THREE.Texture) => void, opts: { repeat?: [number, number]; rotation?: number } = {}) => {
+    pending.push(
+      loader
+        .loadAsync(url)
+        .then((t) => {
+          keep(t)
+          t.colorSpace = srgb ? THREE.SRGBColorSpace : THREE.NoColorSpace
+          t.anisotropy = 16
+          if (opts.repeat || opts.rotation) {
+            t.wrapS = t.wrapT = THREE.RepeatWrapping
+            if (opts.repeat) t.repeat.set(...opts.repeat)
+            if (opts.rotation) {
+              t.center.set(0.5, 0.5)
+              t.rotation = opts.rotation
+            }
+          }
+          set(t)
+        })
+        .catch(() => {
+          /* 사진을 못 받으면 캔버스 결 그대로 */
+        }),
+    )
+  }
+
+  const onDesk = (o: THREE.Object3D, x: number, z: number, rotY = 0) => {
+    o.position.set(x, DESK_Y, z)
+    o.rotation.y = rotY
+    root.add(o)
+    return o
+  }
+
+  return { root, disposables, keep, blobTex, pending, photo, onDesk }
+}

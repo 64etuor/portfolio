@@ -1,4 +1,4 @@
-export type Screen = { file: string; title: string; tag: string }
+export type Screen = { file: string; tag: string }
 export type Token = {
   t: string
   side: 'F' | 'S'

@@ -14,9 +14,6 @@ const nextConfig: NextConfig = {
     // 3840 is unused by these layouts and only adds optimizer variants.
     deviceSizes: [640, 750, 828, 1080, 1200, 1920, 2048],
   },
-  // Spline runtime ships ESM-only exports (no `require`/`default` condition);
-  // transpiling lets Next resolve it cleanly from the client component.
-  transpilePackages: ['@splinetool/react-spline', '@splinetool/runtime'],
   typescript: { ignoreBuildErrors: false },
   // 32개 포팅 씬은 의도적 명령형 스타일(raw JSX 따옴표·react-compiler 힌트 등)이라
   // 기존 lint 위반이 다수 — 배포(build)를 막지 않게 빌드 중 lint 게이트는 끈다.
@@ -49,6 +46,17 @@ const nextConfig: NextConfig = {
       'cmm-metrology': 'vision-inspection',
       oscilloscope: 'vision-inspection',
       'ai-latent': 'sn-trace',
+      'weld-thermal': 'weld-doe',
+      'gcode-printer': 'line-balance',
+      'ide-coding': 'mes-line',
+      'pid-scheme': 'db-model',
+      // 2D 씬 → three.js 재제작
+      'instrument-rack': 'cost',
+      'scada-hmi': 'scm',
+      'robot-pendant': 'robot-teaching',
+      'db-architecture': 'db-model',
+      'pipeline-dag': 'notion-os',
+      'agent-governance': 'boule',
     }
     const promoted: Record<string, string> = {
       'x-work-radar-rails': 'work-radar',
@@ -60,12 +68,31 @@ const nextConfig: NextConfig = {
       'x-sn-trace': 'sn-trace',
       'x-excel-to-db': 'excel-to-db',
       'x-lob-balance': 'line-balance',
+      'x-mrp': 'mrp',
+      'x-devops': 'devops',
+      'x-cost': 'cost',
+      'x-scm': 'scm',
+      'x-robot-teach': 'robot-teaching',
+      'x-db-model': 'db-model',
+      'x-notion-os': 'notion-os',
+      'x-decision-os': 'decision-os',
+      'x-boule': 'boule',
+      'x-hw-design': 'hardware-design',
     }
     const all = { ...retired, ...promoted }
     return [
       ...Object.entries(all).map(([from, to]) => ({ source: `/s/${from}`, destination: `/s/${to}`, permanent: true })),
       ...Object.entries(all).map(([from, to]) => ({ source: `/lab/${from}.html`, destination: `/s/${to}`, permanent: true })),
       { source: '/candidates', destination: '/scenes', permanent: true },
+      // 관점 묶음(/c/…)은 걷어냈다 — 장면 보드로
+      { source: '/c/:comp*', destination: '/scenes', permanent: true },
+      // 스킬 영역 재편 — 인프라 · PKM 은 「AI · 지식」 한 영역으로 합쳤다
+      { source: '/skills/:area(infra|pkm)', destination: '/skills/ai', permanent: true },
+      // 영역 재편 — 제조 시스템 · 스마트팩토리 · 데이터 → 개발, PM → 조직 운영, 공정품질 → 공정기술
+      { source: '/skills/:area(systems|smart-factory|data)', destination: '/skills/dev', permanent: true },
+      { source: '/skills/pm', destination: '/skills/ops', permanent: true },
+      { source: '/skills/planning', destination: '/skills/manufacturing', permanent: true },
+      { source: '/skills/quality', destination: '/skills/process', permanent: true },
     ]
   },
 
@@ -73,31 +100,27 @@ const nextConfig: NextConfig = {
     const isDev = process.env.NODE_ENV !== 'production'
     // CSP notes:
     //   script-src: 'unsafe-inline' kept — scenes use dangerouslySetInnerHTML +
-    //     inline <script> blocks; Spline loads WASM via blob: workers.
+    //     inline <script> blocks.
     //     esm.sh / cdn.jsdelivr.net serve Three.js / D3 in lab HTML pages.
     //     Vercel Speed Insights injects an inline script bootstrapper.
     //   style-src: 'unsafe-inline' kept — scenes apply styles via style props /
-    //     dangerouslySetInnerHTML; Spline injects inline styles at runtime.
+    //     dangerouslySetInnerHTML.
     //   font-src: data: covers base64-embedded font faces; cdn.jsdelivr.net
     //     serves Pretendard variable font across all lab pages.
     //   img-src: blob: for canvas.toBlob() snapshots; data: for inline SVG/PNG.
-    //   connect-src: prod.spline.design + *.spline.design for WASM / scene assets;
-    //     *.vercel-insights.com for Speed Insights beacon.
-    //   worker-src: blob: required — Spline spawns WASM workers via blob: URLs.
+    //   connect-src: *.vercel-insights.com for Speed Insights beacon.
+    //   worker-src: blob: kept for blob:-URL workers.
     //   frame-ancestors: SAMEORIGIN (mirrors X-Frame-Options below).
     const csp = [
       "default-src 'self'",
-      // 'wasm-unsafe-eval': Spline 런타임이 WebAssembly(물리/렌더)를 컴파일 — 없으면 CSP 가 차단해 랜딩 로봇이 안 뜬다.
       // 'unsafe-eval'(dev 전용): Next dev 의 Fast Refresh(react-refresh)가 eval 을 써서, 없으면 dev 페이지가 통째로 깨진다.
       //   프로덕션 빌드는 eval 을 쓰지 않으므로 prod CSP 에서는 제외(엄격 유지).
-      `script-src 'self' 'unsafe-inline' 'wasm-unsafe-eval'${isDev ? " 'unsafe-eval'" : ''} https://esm.sh https://cdn.jsdelivr.net https://prod.spline.design https://*.vercel-insights.com https://va.vercel-scripts.com`,
+      `script-src 'self' 'unsafe-inline'${isDev ? " 'unsafe-eval'" : ''} https://esm.sh https://cdn.jsdelivr.net https://*.vercel-insights.com https://va.vercel-scripts.com`,
       "style-src 'self' 'unsafe-inline'",
       "font-src 'self' data: https://cdn.jsdelivr.net",
       "img-src 'self' data: blob:",
       "media-src 'self' data: blob:", // 일부 씬이 data:video/mp4 를 인라인 임베드
-
-      // unpkg.com: Spline 런타임이 modelling-wasm(process.wasm)을 unpkg 에서 fetch — 없으면 랜딩 로봇이 안 뜬다.
-      "connect-src 'self' https://prod.spline.design https://*.spline.design https://unpkg.com https://*.vercel-insights.com",
+      "connect-src 'self' https://*.vercel-insights.com",
       "frame-ancestors 'self'",
       "worker-src 'self' blob:",
     ].join('; ')
@@ -111,7 +134,6 @@ const nextConfig: NextConfig = {
       { source: '/fonts/:path*', headers: [assetCache] },
       { source: '/brand/:path*', headers: [assetCache] },
       { source: '/lab/assets/:path*', headers: [assetCache] },
-      { source: '/spline/:path*', headers: [assetCache] },
       // two segments = public/projects/<slug>/<file> screenshots; /projects/<slug> pages have one.
       { source: '/projects/:slug/:file', headers: [assetCache] },
       { source: '/:file(favicon.ico|favicon.svg|icons.svg|apple-touch-icon.png|icon-192.png|icon-512.png|site.webmanifest)', headers: [assetCache] },

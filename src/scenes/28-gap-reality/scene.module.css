@@ -55,20 +55,6 @@
   text-shadow: 0 0 4px rgba(255, 255, 255, 0.14);
 }
 
-.eyebrow {
-  position: absolute;
-  left: 5.4%;
-  top: 12.2%;
-  font-size: clamp(10px, 0.82vw, 15px);
-  letter-spacing: 0.42em;
-  color: var(--scene-phos-dim);
-  text-shadow: none;
-}
-.eyebrow b {
-  color: #5fb5c2;
-  text-shadow: 0 0 8px rgba(95, 181, 194, 0.4);
-}
-
 .s1 {
   position: absolute;
   left: 5.2%;
@@ -79,6 +65,7 @@
   line-height: 1.34;
   color: var(--scene-phos);
   letter-spacing: -0.01em;
+  white-space: pre-line;
 }
 .s1 em {
   font-style: normal;
@@ -97,6 +84,7 @@
   line-height: 1.22;
   color: var(--scene-phos);
   letter-spacing: -0.02em;
+  white-space: pre-line;
 }
 .s2 em {
   font-style: normal;
@@ -116,53 +104,4 @@
 .s2 .void {
   color: #5fb5c2;
   text-shadow: 0 0 14px rgba(95, 181, 194, 0.45);
-}
-
-/* legend */
-.legend {
-  position: absolute;
-  z-index: 20;
-  right: 4.5%;
-  bottom: 6.2%;
-  display: flex;
-  gap: 20px;
-  align-items: center;
-  pointer-events: none;
-  font-size: clamp(9px, 0.74vw, 12.5px);
-  color: var(--scene-phos-dim);
-  letter-spacing: 0.06em;
-}
-.legend .it {
-  display: flex;
-  align-items: center;
-  gap: 7px;
-}
-.legend .dot {
-  width: 9px;
-  height: 9px;
-  border-radius: 50%;
-}
-.legend .exp {
-  background: var(--scene-phos);
-  box-shadow: 0 0 7px rgba(215, 215, 215, 0.6);
-}
-.legend .real {
-  background: #5fb5c2;
-  box-shadow: 0 0 8px rgba(95, 181, 194, 0.7);
-}
-.legend .bar {
-  width: 3px;
-  height: 13px;
-  background: #5fb5c2;
-  opacity: 0.8;
-}
-.legend small {
-  color: var(--scene-phos-deep);
-  margin-left: 3px;
-}
-
-/* 한글이 들어가는 요소는 자간 0.02em 이하 — EN 로케일(라틴 전용)은 위의 넓은 자간 유지 */
-.eyebrow:lang(ko),
-.legend:lang(ko) {
-  letter-spacing: 0.02em;
 }

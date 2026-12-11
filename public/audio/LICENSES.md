@@ -41,5 +41,7 @@ faded and normalized (`.omc/score/v3/sprite.mjs`).
 | glitch | Glitch Transition 1 | AleXZavesa | https://pixabay.com/sound-effects/glitch-transition-1-463623/ |
 | riser | Short Sweep 01 - BRVHRTZ | BRVHRTZ | https://pixabay.com/sound-effects/film-special-effects-short-sweep-01-brvhrtz-224283/ |
 
-The `cut`, `boot`, `reject`, `pulse` and `crack` sounds are synthesized in `src/lib/sfx/engine.ts`.
+The sprite still contains every key above, but only `tick`, `type`, `whoosh`, `swish`, `impact` and `thud` are played.
+All other sounds (`beep`, `data`, `scan`, `lock`, `confirm`, `chime`, `chime2`, `pop`, `glitch`, `riser`, plus `cut`, `boot`,
+`reject`, `pulse` and `crack`) are synthesized in `src/lib/sfx/engine.ts`.
 That file also has a synthesized fallback for every sample, used if the sprite fails to load.

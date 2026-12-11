@@ -1,0 +1,41 @@
+Skip to content
+SK-01 · SKILLS
+Skills checklist
+DOC
+SK-01
+REV.
+2026.12
+AREAS
+05
+WORKS
+19
+NO.
+AREA
+QTY
+CHECK
+01
+Mfg Ops
+Planning, cost, inventory
+03
+02
+Process Tech
+Welding, line, equipment, design, inspection, traceability
+06
+03
+Dev
+Infra, data analytics, software, DevOps
+05
+04
+Ops
+Operating OS, decisions
+02
+05
+AI
+Agents, automation, RAG
+03
+Open an area to list its works and project their scenes.
+TOTAL
+19
+
+--- images ---
+

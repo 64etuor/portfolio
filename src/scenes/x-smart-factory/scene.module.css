@@ -200,41 +200,14 @@
   top: 34px;
   max-width: 520px;
 }
-.kicker {
-  font-size: 11px;
-  letter-spacing: 0.32em;
-  color: #4fe0c4;
-  margin-bottom: 8px;
-}
 .title {
-  margin: 0 0 8px;
+  margin: 0;
   font-size: 30px;
   font-weight: 600;
   letter-spacing: var(--track-heading);
   line-height: var(--lh-tight);
   color: #eeeeee;
   font-family: var(--font-sans);
-}
-.meta {
-  font-size: 12px;
-  color: #8d8d8d;
-  letter-spacing: 0.02em;
-  line-height: 1.6;
-  font-family: var(--font-sans);
-}
-.period {
-  color: #d7d7d7;
-  font-family: var(--font-mono);
-  font-variant-numeric: tabular-nums;
-}
-.role {
-  margin-top: 8px;
-  font-size: 11px;
-  letter-spacing: 0.02em;
-  font-family: var(--font-sans);
-  color: #b0b0b0;
-  padding-left: 8px;
-  border-left: 1px solid rgba(79, 224, 196, 0.6);
 }
 
 .systems {
@@ -274,28 +247,6 @@
   box-shadow: 0 0 10px rgba(79, 224, 196, 0.6);
 }
 
-.phases {
-  position: absolute;
-  right: 40px;
-  bottom: 36px;
-  width: 560px;
-  height: 22px;
-}
-.phase {
-  position: absolute;
-  right: 0;
-  bottom: 0;
-  white-space: nowrap;
-  font-size: 13px;
-  letter-spacing: 0.02em;
-  font-family: var(--font-sans);
-  color: #d7d7d7;
-}
-.phaseFinal {
-  color: #bdf5e8;
-  text-shadow: 0 0 12px rgba(79, 224, 196, 0.45);
-}
-
 @media (max-width: 760px) {
   .head {
     left: 18px;
@@ -306,18 +257,7 @@
   }
   .systems {
     left: 18px;
-    bottom: 54px;
-  }
-  .phases {
-    right: 18px;
     bottom: 18px;
-    width: auto;
-  }
-  .phase {
-    font-size: 11px;
-    white-space: normal;
-    width: 86vw;
-    text-align: right;
   }
   .card {
     min-width: 150px;
@@ -325,12 +265,10 @@
   }
 }
 
-/* 갤러리 카드(작은 컨테이너): 타이틀 + 최종 단계 문구만 */
+/* 갤러리 카드(작은 컨테이너): 타이틀만 */
 @container (max-width: 699px) {
   .anchor,
-  .systems,
-  .meta,
-  .role {
+  .systems {
     display: none;
   }
   .head {
@@ -338,28 +276,9 @@
     top: 14px;
     max-width: calc(100% - 32px);
   }
-  .kicker {
-    font-size: 9px;
-    letter-spacing: 0.2em;
-    margin-bottom: 5px;
-  }
   .title {
     font-size: 20px;
     margin: 0;
-  }
-  .phases {
-    left: 16px;
-    right: 16px;
-    bottom: 14px;
-    width: auto;
-    height: auto;
-  }
-  .phase {
-    font-size: 11px;
-    line-height: var(--lh-snug);
-    white-space: normal;
-    width: 100%;
-    text-align: right;
   }
 }
 

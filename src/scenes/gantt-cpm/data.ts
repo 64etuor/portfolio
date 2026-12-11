@@ -1,4 +1,4 @@
-// gantt-cpm.html DATA 이식 — 커리어 타임라인(CPM) 정본.
+// gantt-cpm.html DATA 이식 — 프로젝트 타임라인(CPM) 정본.
 // gantt = career-timeline CANON: 회사 lane/프로젝트 막대 수치·라벨·카피는 원본 그대로 유지.
 
 export const COLORS = {
@@ -11,8 +11,13 @@ export const COLORS = {
 } as const
 
 export const T0 = new Date(2020, 6, 1) // 2020-07
-export const T1 = new Date(2026, 8, 1) // 2026-09 (headroom for ongoing)
-export const TODAY = new Date(2026, 5, 15) // 2026-06-15
+
+/**
+ * 오늘 — 고정 날짜가 아니라 보는 날의 날짜(자정 기준). 장면은 브라우저에서만 그려지므로 모듈을 읽는 순간의 날짜를 쓴다.
+ * 진행 중인 줄의 막대 · 기간(개월)과 「오늘」 선, 축 끝(T1)이 모두 이 값을 따른다.
+ */
+const now = new Date()
+export const TODAY = new Date(now.getFullYear(), now.getMonth(), now.getDate())
 
 function ym(y: number, m: number) {
   return new Date(y, m - 1, 1)
@@ -358,7 +363,7 @@ export const PROJECTS: Row[] = [
     built:
       '삼성전자 상생협력 아카데미 연계로 구매·영업·제조·생산관리 4직능 TF를 구성해 3개월간 프로젝트를 리딩하고, 면책 구역 지정과 재고 이관 전산 프로세스를 직접 개선해 재고회전율 17%를 높임.',
     rewind: 'elentec',
-    scene: 'scada-hmi',
+    scene: 'scm',
     desc:
       '삼성전자 상생협력 아카데미 제조 리더 양성 과정 연계. 삼성전자 멘토링을 지원받아 구매·영업·제조·생산관리 TF를 구성, 3개월간 프로젝트를 리딩하며 면책 구역 지정과 제조-영업 재고 이관 전산 프로세스를 개선.',
     metrics: [
@@ -560,7 +565,7 @@ export const PROJECTS: Row[] = [
     built:
       'Notion 중심의 조직 운영 OS를 혼자 기획·설계·구축해 SSOT 거버넌스·백로그·PRD·Decision OS·OKR·Runbook·GitHub 연계 등 7개 하위 시스템을 현재까지 운영·고도화 중.',
     rewind: 'startup',
-    scene: 'pipeline-dag', // 전용 씬(Notion OS DAG) — 회사 기본 되감기(pid-scheme) 대신 이쪽으로 직행.
+    scene: 'notion-os', // 전용 씬(Notion OS)
     desc:
       '문서·의사결정·목표·개발 실행·운영 지식을 Notion 중심으로 연결한 조직 운영 OS를 혼자 기획·설계·구축하고 현재까지 운영·고도화 중. SSOT 거버넌스, 개발문서 허브, Jira 대체 백로그·에픽·PRD, Decision OS(Ledger·Action·Boost/Drag), OKR/KPI 체크인, 운영·보안 Runbook, GitHub·Drive·AI 연계와 Google Workspace 세팅까지 전부 직접 구성.',
     metrics: [
@@ -659,6 +664,8 @@ export const PROJECTS: Row[] = [
     co: '스타트업 · 하드웨어',
     color: COLORS.mir,
     role: '키오스크 HW 프로토타입 설계',
+    rewind: 'startup',
+    scene: 'hardware-design', // 전용 씬(키오스크 HW 분해도)
     start: ym(2025, 12),
     end: ym(2026, 3),
     pct: 100,
@@ -678,6 +685,31 @@ export const PROJECTS: Row[] = [
     stack: ['기구설계', 'HW 프로토타입', '외주관리'],
   },
   {
+    id: 'p-kiosk-hw-mp',
+    tier: 1,
+    parent: 'mir',
+    co: '스타트업 · 하드웨어',
+    color: COLORS.mir,
+    role: '키오스크 HW 양산 설계',
+    rewind: 'startup',
+    scene: 'hardware-design', // 전용 씬(키오스크 HW 분해도)
+    start: ym(2026, 11),
+    end: ym(2026, 11),
+    pct: 20,
+    crit: false,
+    deps: ['p-kiosk-hw'],
+    slack: 0,
+    ongoing: true,
+    problem: '프로토타입으로 매장 조건을 검증한 뒤, 여러 매장에 설치할 수 있도록 양산 가능한 설계가 필요해졌음.',
+    built: '프로토타입 기구를 양산성·조립성·원가 기준으로 다시 설계하고, 제작 협력사와 양산 사양을 맞추는 중.',
+    desc: '프로토타입을 마친 키오스크 하드웨어를 2026년 11월부터 양산 설계로 전환. 양산성·조립성·원가 기준으로 기구 설계를 다듬고 제작 협력사와 양산 사양을 조율 중.',
+    metrics: [
+      { k: '단계', v: '양산 설계', cls: '', c: '2026.11 ~' },
+      { k: '기준', v: '양산성·원가', cls: '', c: '조립성 포함' },
+    ],
+    stack: ['기구설계', '양산 설계', '협력사 관리'],
+  },
+  {
     id: 'p-infra',
     tier: 1,
     parent: 'mir',
@@ -695,7 +727,7 @@ export const PROJECTS: Row[] = [
     built:
       'ECS Fargate Multi-AZ·Terraform IaC·ALB·ECR·SSM·Sentry·CloudWatch 전체 인프라와 관제 체계를 직접 설계·구축해 무중단 롤링 배포·자동 페일오버·예산 알람을 확보함.',
     rewind: 'startup',
-    scene: 'pid-scheme',
+    scene: 'devops', // 전용 씬(인프라 · DevOps 콘솔)
     desc:
       '백엔드 런타임을 단일 EC2에서 컨테이너 오케스트레이션(ECS Fargate·Multi-AZ)으로 이전해 무중단 롤링 배포·자동 페일오버·셀프힐을 확보. 로드밸런싱·컨테이너 레지스트리·런타임 시크릿·검색엔진 등 서비스 구성과 에러 추적·로그·메트릭·예산 알람 기반 관제까지 IaC(Terraform)로 전면 코드화 — 전부 직접 설계·구축.',
     metrics: [
@@ -743,7 +775,7 @@ export const PROJECTS: Row[] = [
     parent: 'mir',
     co: '개인 프로젝트',
     color: COLORS.self,
-    role: 'KIP — 근거 우선 지식 패브릭 스타터킷',
+    role: 'KIP — 출처까지 함께 답하는 사내 문서 검색 (RAG)',
     start: ym(2026, 8),
     end: ym(2026, 8),
     pct: 40,
@@ -758,7 +790,7 @@ export const PROJECTS: Row[] = [
     rewind: 'epilogue',
     scene: 'kip-evidence',
     desc:
-      '회사 문서를 모아 검색하되 답변의 근거가 된 원문 위치를 항상 함께 제시하는 agent-first 지식 패브릭. semantic search는 lexical 대비 이득을 평가로 입증하기 전까지 비활성으로 두는 등, 목표 문구와 구현 현황을 문서상 분리해 과대 표기를 구조적으로 막았다.',
+      '회사 문서를 모아 검색하되 답변의 근거가 된 원문 위치를 항상 함께 제시하는 RAG(검색 증강 생성) 시스템. semantic search는 lexical 대비 이득을 평가로 입증하기 전까지 비활성으로 두는 등, 목표 문구와 구현 현황을 문서상 분리해 과대 표기를 구조적으로 막았다.',
     metrics: [
       { k: '진입 경로', v: 'CLI·REST·MCP', cls: '', c: '동일 retrieval service' },
       { k: '파싱', v: '19.2x', cls: 'g', c: 'public PDF 6종 · 동기화 3.23x' },
@@ -776,6 +808,16 @@ export const ROWS: Row[] = (() => {
     for (const p of PROJECTS) if (p.parent === c.id) out.push(p)
   })
   return out
+})()
+
+/** 막대가 끝나는 날 — 진행 중인 줄은 적힌 끝(예정)과 오늘 중 늦은 쪽까지 */
+export const barEnd = (t: Row) => (t.ongoing && t.end < TODAY ? TODAY : t.end)
+
+/** 축 끝 — 가장 늦은 막대 끝(오늘 포함)의 다음 달부터 두 달 여유, 달 첫날로 */
+export const T1 = (() => {
+  const last = Math.max(TODAY.getTime(), ...ROWS.map((r) => barEnd(r).getTime()))
+  const d = new Date(last)
+  return new Date(d.getFullYear(), d.getMonth() + 3, 1)
 })()
 
 // MILESTONES (diamonds) — anchored on company rows
@@ -868,10 +910,10 @@ export const SKILLS: SkillGroup[] = [
 ]
 
 export const REWIND_ROUTES: Record<string, string> = {
-  eunseong: '/s/instrument-rack',
-  elentec: '/s/weld-thermal',
+  eunseong: '/s/cost',
+  elentec: '/s/line-balance',
   solaredge: '/s/mes-line',
-  startup: '/s/pid-scheme',
+  startup: '/s/notion-os',
   epilogue: '/s/work-radar',
 }
 

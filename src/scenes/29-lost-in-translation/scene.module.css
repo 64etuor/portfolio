@@ -112,24 +112,6 @@
   text-shadow: none;
 }
 
-/* eyebrow */
-.eyebrow {
-  position: absolute;
-  z-index: 14;
-  left: 5.4%;
-  top: 12.2%;
-  font-family: 'JetBrains Mono', 'Pretendard Variable', monospace;
-  font-size: clamp(10px, 0.82vw, 15px);
-  letter-spacing: 0.42em;
-  color: var(--scene-phos-dim);
-  text-shadow: none;
-}
-.eyebrow b {
-  color: #cda35f;
-  text-shadow: 0 0 8px rgba(205, 163, 95, 0.4);
-  font-weight: 700;
-}
-
 /* central axis */
 .axis {
   position: absolute;
@@ -366,7 +348,6 @@
 }
 
 /* 한글이 들어가는 요소는 자간 0.02em 이하 — EN 로케일(라틴 전용)은 위의 넓은 자간 유지 */
-.eyebrow:lang(ko),
 .gaugeLab:lang(ko),
 .phase:lang(ko),
 .lyr:lang(ko) {

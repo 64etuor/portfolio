@@ -1,0 +1,78 @@
+// 미리 찍어 둔 사진이 지금 코드와 맞는지 검사한다 — 어긋나면 실패(CI 차단).
+//   npm run check:assets
+//
+// 1. 장면 스틸: 카드가 있는 장면마다 ko · en 사진과 장부 항목이 있고, 찍을 때의 장면 소스 해시가 지금과 같다.
+//    소스가 바뀌었는데 다시 안 찍었으면 → STILL_STALE=1 npm run gen:stills
+// 2. 작업실 미리보기: 영역 × 낮 · 밤 × ko · en 사진과 지문이 있고 장부 해시가 파일과 같다.
+//    (페이지 글자가 바뀌었는지는 e2e tests/desk-previews.spec.ts 가 실제 페이지와 대조한다)
+// 3. 주인 없는 사진(지운 장면 · 영역의 남은 파일)과 없는 장면을 가리키는 설정이 없다.
+
+import { existsSync, readdirSync } from 'node:fs'
+import { join } from 'node:path'
+import { STILL_FREEZE_T, STILL_SETTLE_MS, stillFile } from '../src/lib/desk/stills'
+import { previewFile } from '../src/lib/desk/previews'
+import {
+  PREVIEWS_DIR,
+  PREVIEW_TARGETS,
+  PREVIEW_TEXT_DIR,
+  STILLS_DIR,
+  STILL_KEYS,
+  fileHash,
+  previewTextPath,
+  readManifest,
+  sceneSourceHash,
+} from './lib/assets'
+
+const errors: string[] = []
+const m = readManifest()
+
+// 1. 스틸
+const stale: string[] = []
+for (const key of STILL_KEYS) {
+  const entry = m.stills[key]
+  if (!entry) {
+    errors.push(`스틸 장부에 없음: ${key}`)
+    stale.push(key)
+    continue
+  }
+  if (entry.src !== sceneSourceHash(key)) stale.push(key)
+  for (const locale of ['ko', 'en'] as const) {
+    const f = join(STILLS_DIR, stillFile(key, locale))
+    if (!existsSync(f)) errors.push(`스틸 파일 없음: ${f}`)
+    else if (fileHash(f) !== entry[locale]) errors.push(`스틸 파일이 장부와 다름(찍고 장부를 안 썼거나 손으로 바꿈): ${stillFile(key, locale)}`)
+  }
+}
+if (stale.length) errors.push(`장면 소스가 스틸을 찍은 뒤 바뀜 → STILL_ONLY=${stale.join(',')} npm run gen:stills`)
+for (const k of Object.keys(m.stills)) if (!STILL_KEYS.includes(k)) errors.push(`스틸 장부에 카드 없는 장면: ${k}`)
+for (const f of readdirSync(STILLS_DIR)) {
+  const key = f.replace(/\.(ko|en)\.webp$/, '')
+  if (!STILL_KEYS.includes(key)) errors.push(`주인 없는 스틸 파일: public/stills/${f}`)
+}
+for (const k of [...Object.keys(STILL_FREEZE_T), ...Object.keys(STILL_SETTLE_MS)])
+  if (k !== 'default' && !STILL_KEYS.includes(k)) errors.push(`stills.ts 설정에 카드 없는 장면: ${k}`)
+
+// 2. 미리보기
+const expected = new Set<string>()
+for (const t of PREVIEW_TARGETS)
+  for (const locale of ['ko', 'en'] as const) {
+    if (t.id !== 'computer' && !existsSync(previewTextPath(t.id, locale))) errors.push(`미리보기 지문 없음: ${t.id}.${locale} → PREVIEW_ONLY=${t.id} npm run gen:previews`)
+    if (t.id !== 'computer') expected.add(`${t.id}.${locale}.txt`)
+    for (const theme of ['light', 'dark'] as const) {
+      for (const q of ['hi', 'lo'] as const) {
+        const name = previewFile(t.id, theme, locale, q)
+        expected.add(name)
+        if (!existsSync(join(PREVIEWS_DIR, name))) errors.push(`미리보기 파일 없음: ${name}`)
+      }
+      const hi = join(PREVIEWS_DIR, previewFile(t.id, theme, locale, 'hi'))
+      const want = m.previews[`${t.id}.${theme}.${locale}`]
+      if (existsSync(hi) && fileHash(hi) !== want) errors.push(`미리보기 파일이 장부와 다름: ${previewFile(t.id, theme, locale, 'hi')}`)
+    }
+  }
+for (const f of readdirSync(PREVIEWS_DIR)) if (!f.startsWith(".") && !expected.has(f)) errors.push(`주인 없는 미리보기 파일: public/previews/${f}`)
+if (existsSync(PREVIEW_TEXT_DIR)) for (const f of readdirSync(PREVIEW_TEXT_DIR)) if (!expected.has(f)) errors.push(`주인 없는 지문: tests/fixtures/previews/${f}`)
+
+if (errors.length) {
+  console.error(`✗ 미리 찍은 사진이 코드와 어긋남 (${errors.length})\n` + errors.map((e) => `  - ${e}`).join('\n'))
+  process.exit(1)
+}
+console.log(`✓ 스틸 ${STILL_KEYS.length}장면 · 미리보기 ${PREVIEW_TARGETS.length}곳 — 장부와 소스가 맞다`)

@@ -1,20 +1,13 @@
-import { SkillsHubContent } from '@/components/gallery/SkillsHubContent'
+import { SkillsIndex } from '@/components/skills/SkillsIndex'
 import { SITE } from '@content/site'
 import { pageMetadata } from '../seo'
-import { SiteFooter } from '@/components/SiteFooter'
 
 export const metadata = pageMetadata({
   title: SITE.pages.skills.ko,
-  description:
-    'Twenty hands-on portfolio pieces grouped across PM, process, development, infrastructure, and PKM.',
+  description: '19 works across manufacturing operations, process tech & hardware design, development (infra, data, DevOps), operations, and AI — each one a playable scene.',
   path: '/skills',
 })
 
 export default function SkillsHubPage() {
-  return (
-    <>
-      <SkillsHubContent />
-      <SiteFooter width={1360} />
-    </>
-  )
+  return <SkillsIndex />
 }

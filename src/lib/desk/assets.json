@@ -1,0 +1,185 @@
+{
+  "stills": {
+    "05-bios-boot": {
+      "src": "4419414a7e",
+      "ko": "b703553874",
+      "en": "b703553874"
+    },
+    "28-gap-reality": {
+      "src": "01449ff13d",
+      "ko": "5c1f98e536",
+      "en": "66ca4b2d7f"
+    },
+    "29-lost-in-translation": {
+      "src": "24febf2eb6",
+      "ko": "796cff9976",
+      "en": "7a199bae31"
+    },
+    "30-collision": {
+      "src": "64ad436afc",
+      "ko": "c7dbaf1eb2",
+      "en": "601fbd3c4f"
+    },
+    "31-cost-cascade": {
+      "src": "564bb9e47e",
+      "ko": "2f60e749e2",
+      "en": "cb9386cd32"
+    },
+    "32-the-connector": {
+      "src": "49db413a24",
+      "ko": "ab46b03f1c",
+      "en": "6d0152eccd"
+    },
+    "33-ax-era": {
+      "src": "bf5f49eeab",
+      "ko": "9aefafd8e3",
+      "en": "019ee96699"
+    },
+    "36-bridge-experts": {
+      "src": "dc5fda762f",
+      "ko": "3cab26ad52",
+      "en": "f26e24640b"
+    },
+    "37-cross-domain": {
+      "src": "236aa01afb",
+      "ko": "c084657216",
+      "en": "c435fd4e33"
+    },
+    "38-ending-catchphrase": {
+      "src": "749ff56173",
+      "ko": "f571482efa",
+      "en": "872fd52190"
+    },
+    "41-perspectives": {
+      "src": "fe17106cde",
+      "ko": "b898c4abaf",
+      "en": "a07be7cd07"
+    },
+    "42-era-shift": {
+      "src": "5cbbe5d4e5",
+      "ko": "b3294b436d",
+      "en": "f76b1a2a28"
+    },
+    "x-boule": {
+      "src": "c9ae1222fd",
+      "ko": "facdae244d",
+      "en": "fc57999353"
+    },
+    "x-cost": {
+      "src": "cb5cdfe9de",
+      "ko": "589dd4792e",
+      "en": "c53f8bd1ef"
+    },
+    "x-db-model": {
+      "src": "e5241a61c3",
+      "ko": "56b3f824aa",
+      "en": "bc2da758fb"
+    },
+    "x-decision-os": {
+      "src": "239165766b",
+      "ko": "73ff111d3a",
+      "en": "b63a12abb6"
+    },
+    "x-devops": {
+      "src": "086ec41763",
+      "ko": "77d131e929",
+      "en": "0e4980e156"
+    },
+    "x-excel-to-db": {
+      "src": "5fe2c026fa",
+      "ko": "fce440517a",
+      "en": "13ab14deda"
+    },
+    "x-hw-design": {
+      "src": "a5f996718a",
+      "ko": "1c7c69f9b3",
+      "en": "4fbf3d39d2"
+    },
+    "x-kip-evidence": {
+      "src": "477d2deae1",
+      "ko": "07e7d68fec",
+      "en": "25535b3a6d"
+    },
+    "x-lob-balance": {
+      "src": "cf8f5ee648",
+      "ko": "4e99f0c8f2",
+      "en": "0b62e82a05"
+    },
+    "x-mes-line": {
+      "src": "175a2fc6ca",
+      "ko": "19d20c52ca",
+      "en": "24571292ab"
+    },
+    "x-mrp": {
+      "src": "c74ac5b740",
+      "ko": "5f95a2cd5c",
+      "en": "8acd880dde"
+    },
+    "x-notion-os": {
+      "src": "b4b5e3fe49",
+      "ko": "f59dc3b4dc",
+      "en": "47c946288f"
+    },
+    "x-robot-teach": {
+      "src": "81ba762e14",
+      "ko": "dbcd8bbc91",
+      "en": "12b0ab17a3"
+    },
+    "x-scm": {
+      "src": "170f80ba80",
+      "ko": "08d2d3d7b8",
+      "en": "f80de12df4"
+    },
+    "x-smart-factory": {
+      "src": "f0a26d3b41",
+      "ko": "613d5572d4",
+      "en": "a74173184b"
+    },
+    "x-sn-trace": {
+      "src": "4ea48ed078",
+      "ko": "e2d0aab6e5",
+      "en": "c706537e69"
+    },
+    "x-vision-reverse": {
+      "src": "f47eb70cd5",
+      "ko": "4bc485fa1f",
+      "en": "8fcae64128"
+    },
+    "x-weld-doe": {
+      "src": "cdb500eed1",
+      "ko": "76275bc378",
+      "en": "1404e7c969"
+    },
+    "x-work-radar-rails": {
+      "src": "3bb038b040",
+      "ko": "4da1caf1e2",
+      "en": "c92b31c959"
+    }
+  },
+  "previews": {
+    "board.dark.en": "d5f9f64323",
+    "board.dark.ko": "68abfadd90",
+    "board.light.en": "73797a0537",
+    "board.light.ko": "9dfcf9de64",
+    "clipboard.dark.en": "59807ceba4",
+    "clipboard.dark.ko": "11ee54a2c5",
+    "clipboard.light.en": "db17b992c3",
+    "clipboard.light.ko": "0a7d20a83f",
+    "computer.dark.en": "a16a3a31bf",
+    "computer.dark.ko": "a16a3a31bf",
+    "computer.light.en": "3d3ca564d6",
+    "computer.light.ko": "3d3ca564d6",
+    "paper.dark.en": "741bd9071c",
+    "paper.dark.ko": "855ebbf243",
+    "paper.light.en": "25da899739",
+    "paper.light.ko": "e24ccfcad5",
+    "poster.dark.en": "05132699e9",
+    "poster.dark.ko": "456564ccc4",
+    "poster.light.en": "11b6420f53",
+    "poster.light.ko": "96dacdfd85",
+    "stack.dark.en": "3790265455",
+    "stack.dark.ko": "5125bbb9dd",
+    "stack.light.en": "01c9387e7d",
+    "stack.light.ko": "9c05fe7e63"
+  }
+}

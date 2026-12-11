@@ -8,6 +8,8 @@ import { type RGB, rgba, mix } from '../_host/color'
 import { clamp, smoothstep } from '../_host/math'
 import { useSceneReady } from '../_host/useSceneReady'
 import s from './scene.module.css'
+import { useCopy } from '../_host/copy'
+import { COPY } from './copy'
 
 const ACC: RGB = [82, 230, 207]
 const ACCH: RGB = [199, 251, 241]
@@ -40,12 +42,21 @@ function buildStreaks() {
   return streaks
 }
 
-export default function Scene({ running = true, onReady, locale = 'ko' }: SceneProps) {
+/** '[acc|잇는] 사람' → 강조 조각마다 span */
+function marked(src: string) {
+  const parts = src.split(/\[(\w+)\|([^\]]*)\]/)
+  return parts.map((part, i) => {
+    if (i % 3 === 0) return part
+    if (i % 3 === 1) return null
+    return <span key={i} className={s[parts[i - 1]]}>{part}</span>
+  })
+}
+
+export default function Scene({ running = true, onReady, locale }: SceneProps) {
+  const copy = useCopy(COPY, locale)
   const heroRef = useRef<HTMLDivElement | null>(null)
   const l1Ref = useRef<HTMLDivElement | null>(null)
   const l2Ref = useRef<HTMLDivElement | null>(null)
-  const statusRef = useRef<HTMLSpanElement | null>(null)
-  const lastStatusRef = useRef('')
   const streaksRef = useRef<Streak[]>([])
   useSceneReady(onReady)
 
@@ -69,15 +80,6 @@ export default function Scene({ running = true, onReady, locale = 'ko' }: SceneP
     const open = smooth(8.7, 11.3, c) * (1 - smooth(12.3, 12.9, c))
     const diss = smooth(10.5, 12.2, c)
     const textScale = 1 + open * 0.17
-
-    let status = '신호 정렬'
-    if (c >= 8.7) status = '다음으로 →'
-    else if (c >= 6.0) status = '결정'
-    else if (c >= 3.2) status = '수렴'
-    if (status !== lastStatusRef.current) {
-      lastStatusRef.current = status
-      if (statusRef.current) statusRef.current.textContent = status
-    }
 
     if (heroRef.current) heroRef.current.style.opacity = master.toFixed(3)
     if (l1Ref.current) {
@@ -182,52 +184,15 @@ export default function Scene({ running = true, onReady, locale = 'ko' }: SceneP
     >
       <canvas ref={ref} className={s.c} />
 
-      <div className={s.kicker}>
-        <span>엔딩 · 수렴</span>
-        <span className={s.sep}>/</span>
-        <span className={s.dot} />
-        <span ref={statusRef} className={`${s.status} ${s.kr}`}>
-          신호 정렬
-        </span>
-        <span className={s.sep}>/</span>
-        <span>THE MAKERS</span>
-      </div>
-
       {/* 초기 opacity:0 — rAF 가 master(=0→상승)로 덮어쓰기 전 첫 페인트에 글자가
           전부 보였다가 등장 효과가 재생되는 FOUC 방지 (37-cross-domain 와 동일 패턴). */}
       <div className={s.hero} ref={heroRef} style={{ opacity: 0 }}>
-        {locale === 'en' ? (
-          <>
-            <div className={`${s.l1} ${s.kr}`} ref={l1Ref}>
-              The one who <span className={s.acc}>connects</span> manufacturing and <span className={s.mono}>IT</span>,
-            </div>
-            <div className={`${s.l2} ${s.kr}`} ref={l2Ref}>
-              the one who builds <span className={s.acc}>the future</span>.
-            </div>
-          </>
-        ) : (
-          <>
-            <div className={`${s.l1} ${s.kr}`} ref={l1Ref}>
-              제조와 <span className={s.mono}>IT</span>를 <span className={s.acc}>잇는</span> 사람,
-            </div>
-            <div className={`${s.l2} ${s.kr}`} ref={l2Ref}>
-              <span className={s.acc}>미래</span>를 만드는 사람.
-            </div>
-          </>
-        )}
-      </div>
-
-      <div className={`${s.frame} ${s.tl}`}>FINALE</div>
-      <div className={`${s.frame} ${s.tr}`}>CONVERGENCE</div>
-      <div className={`${s.frame} ${s.bl}`}>제조 × IT</div>
-      <div className={`${s.frame} ${s.br}`}>NEXT ↗</div>
-
-      <div className={s.footer}>
-        <span>
-          <b>FIELD</b> ⟶ ⟵ <b>TECH</b>
-        </span>
-        <span className={s.sep}>·</span>
-        <span className={s.go}>다음으로 ↗</span>
+        <div className={`${s.l1} ${s.kr}`} ref={l1Ref}>
+          {marked(copy.l1)}
+        </div>
+        <div className={`${s.l2} ${s.kr}`} ref={l2Ref}>
+          {marked(copy.l2)}
+        </div>
       </div>
 
     </SceneHost>

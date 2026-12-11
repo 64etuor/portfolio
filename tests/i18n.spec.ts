@@ -30,7 +30,8 @@ test('language choice persists and updates shared gallery content', async ({ pag
   await expect(page.locator('html')).toHaveAttribute('lang', 'en')
   await expect(page).toHaveTitle('Scenes · Film Narrative — Lab')
   await expect(page.getByRole('heading', { name: 'Scenes · Film Narrative' })).toBeVisible()
-  await expect(page.getByRole('link', { name: 'Open full screen ↗' }).first()).toBeVisible()
+  // 코르크 보드의 폴라로이드 — 링크 이름이 장면 제목(언어를 따른다)
+  await expect(page.getByRole('link', { name: 'Ending · The Makers' })).toBeVisible()
 
   await page.reload({ waitUntil: 'domcontentloaded' })
   await expect(page.locator('html')).toHaveAttribute('lang', 'en')
@@ -60,11 +61,11 @@ test('English locale renders résumé and project source data in English', async
   }
 })
 
-test('film Home control returns to the landing immediately', async ({ page }) => {
+test('film Desk control returns to the workspace immediately', async ({ page }) => {
   await page.addInitScript(() => localStorage.setItem('pf-locale', 'en'))
   await page.goto('/film', { waitUntil: 'domcontentloaded' })
 
-  await page.getByRole('button', { name: 'HOME →' }).click()
+  await page.getByRole('button', { name: '← Desk' }).click()
   await page.waitForURL((url) => url.pathname === '/')
 })
 
@@ -88,7 +89,7 @@ test('project screenshots stay in English mode with English captions', async ({ 
   expect(alts.join(' ')).not.toMatch(HANGUL)
 })
 
-test('switching language live updates projects and the career gantt without reload', async ({ page }) => {
+test('switching language live updates projects and the project timeline without reload', async ({ page }) => {
   await page.addInitScript(() => {
     if (sessionStorage.getItem('i18n-live')) return
     // Start from no preference so the wait below observes the provider's own write
@@ -100,15 +101,15 @@ test('switching language live updates projects and the career gantt without relo
   await page.waitForFunction(() => localStorage.getItem('pf-locale') === 'ko')
   await expect(page.getByRole('heading', { level: 1 })).toContainText('출처까지')
   await page.getByRole('button', { name: /^EN/ }).click()
-  await expect(page.getByRole('heading', { level: 1 })).toContainText('Evidence-first')
+  await expect(page.getByRole('heading', { level: 1 })).toContainText('Cites Its Sources')
   expect(await page.locator('main').innerText()).not.toMatch(HANGUL)
 
   await page.goto('/s/gantt-cpm', { waitUntil: 'domcontentloaded' })
-  await expect(page.getByText('Career Timeline & Project Impact Board')).toBeVisible()
-  await expect(page).toHaveTitle('Career Timeline — Experience + Projects · Scene')
+  await expect(page.getByRole('heading', { name: 'Project Timeline', exact: true })).toBeVisible()
+  await expect(page).toHaveTitle('Project Timeline — Projects by Company · Scene')
   await expect.poll(async () => (await page.locator('#main svg').first().textContent()) ?? '').toContain('SolarEdge')
   await page.getByRole('button', { name: /^KO/ }).click()
-  await expect(page.getByText('커리어 타임라인 & 프로젝트 임팩트 보드')).toBeVisible()
+  await expect(page.getByRole('heading', { name: '프로젝트 타임라인', exact: true })).toBeVisible()
   await expect.poll(async () => (await page.locator('#main svg').first().textContent()) ?? '').toContain('솔라엣지')
 })
 

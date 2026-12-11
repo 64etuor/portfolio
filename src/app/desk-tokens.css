@@ -1,0 +1,158 @@
+/* 작업실 팔레트 — 사이트 전체의 낮 · 밤.
+ *
+ * 정본은 여기 하나다. 홈(3D 작업실)의 글자 층, 페이지 위 막대, 페이지 바탕(책상 · 벽 · 종이), 그리고
+ * globals.css 의 셸 토큰(--bg · --ink · --accent …)을 쓰는 모든 페이지가 이 값을 따른다.
+ * html[data-theme] 는 루트 레이아웃의 부트 스크립트가 첫 페인트 전에 맞춘다(src/lib/desk/theme.ts).
+ *
+ * --desk-*  : 작업실 고유 토큰(벽 · 책상 · 종이 · 코르크 · 빛)
+ * 셸 토큰    : 기존 페이지 CSS 가 참조하는 이름 — 값만 작업실 팔레트로 바꿔 끼운다(페이지 CSS 는 손대지 않는다)
+ */
+
+:root,
+html[data-theme='light'] {
+  color-scheme: light;
+  /* 방 */
+  --desk-wall: #e9e3d8;
+  --desk-wood: #c49a6c;
+  --desk-wood-2: #a67a4d;
+  --desk-cork: #c29262;
+  /* 사진 재질에 곱하는 빛 — 낮은 그대로, 밤은 스탠드 빛만큼 */
+  --desk-wood-tint: #ffffff;
+  --desk-cork-tint: #ffffff;
+  --desk-paper-blend: multiply;
+  --desk-frame: #2a2622;
+  --desk-board: #8d5f3c;
+  /* 종이 · 글자 */
+  --desk-paper: #fbf8f1;
+  --desk-paper-2: #f3eee4;
+  --desk-ink: #1f1c18;
+  --desk-ink-2: #3f3a33;
+  /* 보조 글자 · 보조 강조 — 벽(--desk-wall) · 덮개 위에서도 WCAG AA(4.5:1) 이상 */
+  --desk-muted: #5f584e;
+  --desk-accent: #b4532f;
+  --desk-accent-cool: #285f69;
+  --desk-line: rgba(31, 28, 24, 0.13);
+  --desk-veil: #e7e1d6;
+  /* 빛: 낮은 왼쪽 위 창에서 드는 햇빛 */
+  --desk-light: radial-gradient(ellipse 90% 70% at 8% 0%, rgba(255, 246, 226, 0.55), transparent 62%);
+  --desk-shadow: 0 1px 1px rgba(60, 40, 20, 0.08), 0 14px 28px -10px rgba(60, 40, 20, 0.28), 0 40px 80px -30px rgba(60, 40, 20, 0.35);
+  --desk-pill: color-mix(in oklab, var(--desk-paper) 80%, transparent);
+
+  /* 셸 토큰(globals.css) — 종이 위의 먹 */
+  --bg: var(--desk-paper);
+  --panel: var(--desk-paper-2);
+  --ink: var(--desk-ink);
+  --muted: var(--desk-muted);
+  --accent: var(--desk-accent);
+  --line: var(--desk-line);
+  --accent-cool: var(--desk-accent-cool);
+  --bg-deep: var(--desk-paper);
+  --ink-hi: #15130f;
+  --ink-2: var(--desk-ink-2);
+  --ink-3: #5a544b;
+  --ink-deep: rgba(31, 28, 24, 0.32);
+  --page-wash: transparent;
+  --scan-opacity: 0;
+  --vignette-opacity: 0;
+  --surface-1: rgba(255, 255, 255, 0.5);
+  --surface-2: rgba(255, 255, 255, 0.85);
+  --shadow-lift: 0 16px 34px -18px rgba(60, 40, 20, 0.4), 0 2px 6px rgba(60, 40, 20, 0.12);
+  --shell-btn-hover-bg: rgba(31, 28, 24, 0.05);
+  --shell-btn-hover-glow: none;
+}
+
+html[data-theme='dark'] {
+  color-scheme: dark;
+  --desk-wall: #1b1815;
+  --desk-wood: #3a2c20;
+  --desk-wood-2: #2a1f16;
+  --desk-cork: #5b432d;
+  --desk-wood-tint: #4a3a2e;
+  --desk-cork-tint: #4b3b2e;
+  /* 밤 종이: 섬유 타일을 overlay 로 — 어두운 바탕에선 곱하기처럼 작용해 종이는 어둡게 남고 결만 보인다(soft-light 는 회색으로 들떠 글자 대비가 무너졌다) */
+  --desk-paper-blend: overlay;
+  --desk-frame: #0e0d0c;
+  --desk-board: #3f2a1b;
+  --desk-paper: #201d19;
+  --desk-paper-2: #191714;
+  --desk-ink: #efe8dc;
+  --desk-ink-2: #cfc6b7;
+  /* 밤 보조 글자 — 밤 종이(섬유 overlay 후 약 #48423b) 위에서도 AA */
+  --desk-muted: #bab2a5;
+  --desk-accent: #f0b36a;
+  --desk-accent-cool: #7cc3cc;
+  --desk-line: rgba(239, 232, 220, 0.12);
+  --desk-veil: #0b0b0d;
+  /* 빛: 밤엔 오른쪽 위 스탠드 하나 — 따뜻한 웅덩이 */
+  --desk-light: radial-gradient(ellipse 70% 60% at 88% 0%, rgba(255, 196, 120, 0.16), transparent 65%);
+  --desk-shadow: 0 1px 1px rgba(0, 0, 0, 0.4), 0 18px 36px -12px rgba(0, 0, 0, 0.6), 0 50px 90px -30px rgba(0, 0, 0, 0.7);
+  --desk-pill: color-mix(in oklab, var(--desk-paper) 78%, transparent);
+
+  --bg: var(--desk-paper);
+  --panel: var(--desk-paper-2);
+  --ink: var(--desk-ink);
+  --muted: var(--desk-muted);
+  --accent: var(--desk-accent);
+  --line: var(--desk-line);
+  --accent-cool: var(--desk-accent-cool);
+  --bg-deep: var(--desk-paper);
+  --ink-hi: #fbf6ec;
+  --ink-2: var(--desk-ink-2);
+  --ink-3: #b3aa9c;
+  --ink-deep: rgba(239, 232, 220, 0.3);
+  --page-wash: transparent;
+  --scan-opacity: 0;
+  --vignette-opacity: 0;
+  --surface-1: rgba(255, 255, 255, 0.025);
+  --surface-2: rgba(255, 255, 255, 0.05);
+  --shadow-lift: 0 18px 40px -18px rgba(0, 0, 0, 0.75), 0 2px 8px rgba(0, 0, 0, 0.35);
+  --shell-btn-hover-bg: rgba(255, 255, 255, 0.06);
+  --shell-btn-hover-glow: none;
+}
+
+/* 화면 속 — 컴퓨터 모니터 안(씬 · 컴포지션 · 필름)은 낮이어도 꺼진 방 안의 화면이라 늘 어둡다.
+ * 페이지 셸이 [data-screen] 로 감싸면 원래의 다크 셸 값이 그대로 돌아온다. */
+[data-screen] {
+  color-scheme: dark;
+  --bg: #0b0d10;
+  --panel: #14171c;
+  --ink: #e9e9ec;
+  --muted: #8b909a;
+  --accent: #e07a5f;
+  --line: rgba(233, 233, 236, 0.12);
+  --accent-cool: #5fb5c2;
+  --bg-deep: #070809;
+  --ink-hi: #f3f4f6;
+  --ink-2: #c4c8ce;
+  --ink-3: #b2b6bd;
+  --ink-deep: #4a4f57;
+  --surface-1: rgba(255, 255, 255, 0.022);
+  --surface-2: rgba(255, 255, 255, 0.045);
+  --shell-btn-hover-bg: rgba(255, 255, 255, 0.06);
+  --page-wash: radial-gradient(ellipse 130% 120% at 50% 0%, #0c0f14 0%, #070809 62%, #000 100%);
+  color: var(--ink);
+}
+
+/* 낮 ⇄ 밤 — 창 밖이 저무는 속도(작업실 1.2초)에 맞춰 바탕 · 글자가 함께 넘어간다 */
+/* (svg 안쪽은 빼 둔다 — 해 ⇄ 달 그림은 자기 transform 전환으로 움직인다) */
+html.desk-theme-shift,
+html.desk-theme-shift body,
+html.desk-theme-shift body *:not(svg *) {
+  transition:
+    background-color 0.9s ease,
+    border-color 0.9s ease,
+    color 0.9s ease,
+    fill 0.9s ease !important;
+}
+@media (prefers-reduced-motion: reduce) {
+  html.desk-theme-shift,
+  html.desk-theme-shift body,
+  html.desk-theme-shift body *:not(svg *) {
+    transition: none !important;
+  }
+}
+
+body {
+  background: var(--desk-veil);
+  color: var(--desk-ink);
+}

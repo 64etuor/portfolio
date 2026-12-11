@@ -12,8 +12,3 @@ export function copy(ko: string, en: string): LocalizedString {
 export function resolveCopy(value: LocalizedString, locale: Locale): string {
   return value[locale]
 }
-
-/** Replaces named placeholders without scattering locale-specific templates. */
-export function formatCopy(value: LocalizedString, locale: Locale, values: Record<string, string | number>): string {
-  return resolveCopy(value, locale).replace(/\{(\w+)\}/g, (token, key: string) => (key in values ? String(values[key]) : token))
-}

@@ -3,18 +3,20 @@
 import { SceneHost } from '../_host/SceneHost'
 import { useThreeScene } from '../_host/three/useThreeScene'
 import type { SceneProps } from '../_host/types'
-import { BOTTLENECKS, HUD } from './data'
+import { useCopy } from '../_host/copy'
+import { COPY } from './copy'
+import { BOTTLENECKS } from './data'
 import { BG, setupLob } from './runtime'
 import s from './scene.module.css'
 
 // LOB 라인 밸런싱 — 공정별 C/T 타워, Jig 로 병목 타워를 절삭해 라인을 균형화.
 // HUD 의 움직이는 값은 runtime 이 data-h 속성으로 찾아 imperative 로 갱신한다.
 export default function Scene({ running = true, onReady, locale }: SceneProps) {
-  const L = locale === 'en' ? HUD.en : HUD.ko
-  const ref = useThreeScene(setupLob, { running, onReady, background: BG, fov: 38, far: 120, exposure: 1.05 })
+  const L = useCopy(COPY, locale)
+  const ref = useThreeScene((ctx) => setupLob(ctx, L), { running, onReady, background: BG, fov: 38, far: 120, exposure: 1.05 })
 
   return (
-    <SceneHost bg={BG} film={false} label={`${L.title} · ${L.heroLabel} +24%`}>
+    <SceneHost bg={BG} film={false} label={L.aria}>
       <div ref={ref} style={{ position: 'absolute', inset: 0 }} />
       <div className={s.hud} aria-hidden data-lob-hud="" data-locale={locale === 'en' ? 'en' : 'ko'}>
         {BOTTLENECKS.map((b) => {
@@ -58,16 +60,7 @@ export default function Scene({ running = true, onReady, locale }: SceneProps) {
         </div>
 
         <header className={s.head}>
-          <div className={s.kicker}>{L.kicker}</div>
           <div className={s.title}>{L.title}</div>
-          <ol className={s.beats}>
-            {L.beats.map((txt, k) => (
-              <li key={k} data-on={k === 0 ? '1' : '0'} data-h={`beat-${k}`}>
-                <span className={s.beatNo}>0{k + 1}</span>
-                {txt}
-              </li>
-            ))}
-          </ol>
         </header>
 
         <div className={s.hero} data-h="hero">

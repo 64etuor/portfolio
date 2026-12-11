@@ -13,7 +13,6 @@ import {
   loadAddons,
   loadFonts,
   makeAtlas,
-  paintAtlas,
   makeDb,
   makeDial,
   makeDot,
@@ -25,6 +24,8 @@ import {
 } from './build'
 import { DAY_MIN, N_MAIN, SAVED_MIN, SLABS, T, TILE_SCALE } from './data'
 import { REPORT_H, makeReport, type VisualKind } from './report'
+import type { Resolved } from '../_host/copy'
+import type { COPY } from './copy'
 
 export const BG = '#05070a'
 
@@ -32,7 +33,6 @@ export const BG = '#05070a'
 function hudLookup(root: HTMLElement | null) {
   const q = (k: string) => (root?.querySelector(`[data-k="${k}"]`) as HTMLElement | null) ?? null
   return {
-    phases: [0, 1, 2, 3].map((i) => q(`phase${i}`)),
     hero: q('hero'),
     count: q('count'),
     arc: root?.querySelector('[data-k="arc"]') as SVGCircleElement | null,
@@ -60,9 +60,9 @@ function sampleLut(lut: Float32Array, u: number, out: THREE_NS.Vector3) {
   out.set(lut[o] + (lut[o + 3] - lut[o]) * f, lut[o + 1] + (lut[o + 4] - lut[o + 1]) * f, lut[o + 2] + (lut[o + 5] - lut[o + 2]) * f)
 }
 
-export async function setupScene(ctx: ThreeContext, hudRoot: () => HTMLElement | null): Promise<ThreeSetupResult> {
+export async function setupScene(ctx: ThreeContext, hudRoot: () => HTMLElement | null, t: Resolved<typeof COPY>): Promise<ThreeSetupResult> {
   const { THREE, scene, camera } = ctx
-  const [A, envRT] = await Promise.all([loadAddons(), roomEnvironment(ctx), loadFonts()])
+  const [A, envRT] = await Promise.all([loadAddons(), roomEnvironment(ctx), loadFonts(t)])
   scene.fog = new THREE.Fog(BG, 15, 40)
 
   // 환경맵(유리 슬랩·금속 랙 반사) + 키/림 — 낮은 세기, 팔레트 청색 림.
@@ -76,16 +76,14 @@ export async function setupScene(ctx: ThreeContext, hudRoot: () => HTMLElement |
   const fat: InstanceType<typeof A.LineMaterial>[] = []
 
   const dot = makeDot(THREE)
-  // Sheet names are baked into the atlas; repaint it when the page language changes.
-  const pageEn = () => document.documentElement.lang === 'en'
-  let atlasEn = pageEn()
-  const atlas = makeAtlas(THREE, atlasEn)
+  // 시트 이름은 아틀라스에 굽는다 — 언어가 바뀌면 장면이 새로 마운트된다.
+  const atlas = makeAtlas(THREE, t)
   const sheets = makeSheets(THREE, atlas)
   const db = makeDb(THREE, A, fat, dot)
   const dial = makeDial(THREE, A, fat, dot)
   const dust = makeDust(THREE, dot)
   // 리포트는 슬랩 스택 위, 카메라가 거의 정면으로 읽는 높이. 오른쪽은 −451 HUD.
-  const report = makeReport(THREE, A.RoundedBox, new THREE.Color(COL.teal))
+  const report = makeReport(THREE, A.RoundedBox, new THREE.Color(COL.teal), t.report)
   report.group.position.set(-1.35, 4.72, -0.42)
   report.group.scale.setScalar(0.9)
   report.group.updateMatrixWorld(true)
@@ -294,7 +292,7 @@ export async function setupScene(ctx: ThreeContext, hudRoot: () => HTMLElement |
       refreshN = f < 0.09 ? -1 : n
       refreshFlash = gauss(f - 0.05, 0.045)
     }
-    report.paint(progress, pageEn(), refreshN)
+    report.paint(progress, refreshN)
     for (let i = 0; i < report.visuals.length; i++) {
       const v = report.visuals[i]
       const t0 = T.dash + GROUP_AT[v.def.group]
@@ -389,17 +387,6 @@ export async function setupScene(ctx: ThreeContext, hudRoot: () => HTMLElement |
 
   function updateHud(t: number) {
     if (!hud.hero || !hud.hero.isConnected) hud = hudLookup(hudRoot())
-    const at = T.phaseAt
-    for (let k = 0; k < 4; k++) {
-      const inn = k === 0 ? 1 : seg(t, at[k], at[k] + 0.4)
-      const out = k === 3 ? 1 : 1 - seg(t, at[k + 1] - 0.1, at[k + 1] + 0.2)
-      const el = hud.phases[k]
-      if (el) {
-        const o = inn * out
-        setStyle(el, 'opacity', o.toFixed(3))
-        setStyle(el, 'transform', `translate3d(0, ${((1 - inn) * 10).toFixed(1)}px, 0)`)
-      }
-    }
     const hOp = seg(t, T.dial - 0.2, T.dial + 0.4)
     if (hud.hero) setStyle(hud.hero, 'opacity', hOp.toFixed(3))
     const f = easeOutCubic(seg(t, T.dial, T.dialEnd))
@@ -428,11 +415,6 @@ export async function setupScene(ctx: ThreeContext, hudRoot: () => HTMLElement |
       scene.environment = null
     },
     update(t) {
-      if (pageEn() !== atlasEn) {
-        atlasEn = pageEn()
-        paintAtlas(atlas.image as HTMLCanvasElement, atlasEn)
-        atlas.needsUpdate = true
-      }
       updateCamera(t)
       updateSheets(t)
       updateDb(t)

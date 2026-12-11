@@ -9,6 +9,10 @@ import type * as THREE_NS from 'three'
 import type { Three } from '../_host/three/types'
 import { FONT_SANS } from '../_host/fonts'
 import { mulberry32 } from '../_host/random'
+import type { Resolved } from '../_host/copy'
+import type { COPY } from './copy'
+
+type RT = Resolved<typeof COPY.report>
 
 const MONO = "'JetBrains Mono', 'Pretendard Variable', monospace"
 const SANS = FONT_SANS
@@ -20,9 +24,6 @@ export const PAGE_W = 960
 export const PAGE_H = 516
 export const REPORT_W = PAGE_W * RPX
 export const REPORT_H = PAGE_H * RPX
-
-type L = { ko: string; en: string }
-const tr = (l: L, en: boolean) => (en ? l.en : l.ko)
 
 // ─────────────────────────── 팔레트(Power BI 다크 리포트 + 씬 팔레트) ───────────────────────────
 const C = {
@@ -45,7 +46,7 @@ const C = {
 }
 
 // ─────────────────────────── 장식용 운영 데이터 ───────────────────────────
-type Kpi = { label: L; value: number; digits: number; unit: L; scale?: number; note: L; ok: boolean; spark: number[] }
+type Kpi = { value: number; digits: number; ok: boolean; spark: number[] }
 function series(seed: number, n: number, base: number, amp: number, drift = 0) {
   const r = mulberry32(seed)
   const out: number[] = []
@@ -71,46 +72,30 @@ const DAILY_TARGET = 600
 
 const KPIS: Kpi[] = [
   {
-    label: { ko: '생산량 · 일평균', en: 'Output · daily avg' },
     value: 612,
     digits: 0,
-    unit: { ko: 'EA', en: 'EA' },
-    note: { ko: '목표 600', en: 'Target 600' },
     ok: true,
     spark: DAILY.slice(14),
   },
   {
-    label: { ko: 'FPY · 직행률', en: 'FPY · first pass yield' },
     value: 97.6,
     digits: 1,
-    unit: { ko: '%', en: '%' },
-    note: { ko: '목표 97.0%', en: 'Target 97.0%' },
     ok: true,
     spark: series(31, 16, 97.4, 0.9),
   },
   {
-    label: { ko: '불량률', en: 'Defect rate' },
     value: 0.42,
     digits: 2,
-    unit: { ko: '%', en: '%' },
-    note: { ko: '관리 상한 0.50%', en: 'Limit 0.50%' },
     ok: true,
     spark: series(47, 16, 0.45, 0.16),
   },
   {
-    label: { ko: 'OPEX · 월', en: 'OPEX · month' },
-    value: 1.18,
-    digits: 2,
-    unit: { ko: '억원', en: 'B KRW' },
-    scale: 1,
-    note: { ko: '예산 1.25억원', en: 'Budget 0.125B' },
+    value: 118,
+    digits: 0,
     ok: true,
-    spark: series(59, 16, 1.2, 0.08),
+    spark: series(59, 16, 120, 8),
   },
 ]
-// EN OPEX 는 B KRW 로 0.118 표기
-const kpiValue = (k: Kpi, en: boolean) => (k.unit.en === 'B KRW' && en ? k.value / 10 : k.value)
-const kpiDigits = (k: Kpi, en: boolean) => (k.unit.en === 'B KRW' && en ? 3 : k.digits)
 
 const LINES = [
   { name: 'L1', day: 112, night: 76 },
@@ -118,14 +103,8 @@ const LINES = [
   { name: 'L3', day: 88, night: 54 },
   { name: 'L4', day: 74, night: 44 },
 ]
-const PARETO: Array<{ name: L; n: number }> = [
-  { name: { ko: '납땜', en: 'Solder' }, n: 38 },
-  { name: { ko: '커넥터', en: 'Connector' }, n: 24 },
-  { name: { ko: '스크래치', en: 'Scratch' }, n: 15 },
-  { name: { ko: '라벨', en: 'Label' }, n: 9 },
-  { name: { ko: '기능 NG', en: 'Func. NG' }, n: 6 },
-  { name: { ko: '기타', en: 'Other' }, n: 4 },
-]
+// 이름은 copy.ts report.paretoNames(같은 순서)
+const PARETO: Array<{ n: number }> = [{ n: 38 }, { n: 24 }, { n: 15 }, { n: 9 }, { n: 6 }, { n: 4 }]
 type WoState = 'done' | 'run' | 'late' | 'wait'
 const WO: Array<[string, string, number, number, WoState]> = [
   ['WO-2311-041', 'ASSY-0440', 1200, 1188, 'done'],
@@ -135,61 +114,17 @@ const WO: Array<[string, string, number, number, WoState]> = [
   ['WO-2311-045', 'ASSY-0650', 400, 296, 'late'],
   ['WO-2311-046', 'ASSY-0500', 900, 0, 'wait'],
 ]
-const WO_STATE: Record<WoState, { l: L; c: string }> = {
-  done: { l: { ko: '완료', en: 'Done' }, c: C.teal },
-  run: { l: { ko: '진행', en: 'Running' }, c: C.blue },
-  late: { l: { ko: '지연', en: 'Delayed' }, c: C.amber },
-  wait: { l: { ko: '대기', en: 'Queued' }, c: C.sub },
-}
-
-const TXT = {
-  title: { ko: '공정 데이터 대시보드', en: 'Process Data Dashboard' },
-  subtitle: { ko: '생산 · 품질 · 원가 통합 리포트 · 2023년 11월', en: 'Production · quality · cost report · Nov 2023' },
-  period: { ko: '기간', en: 'Period' },
-  periodV: { ko: '2023-11-01 ~ 11-30', en: '2023-11-01 – 11-30' },
-  line: { ko: '라인', en: 'Line' },
-  proc: { ko: '공정', en: 'Process' },
-  all: { ko: '전체', en: 'All' },
-  tabs: [
-    { ko: '생산현황', en: 'Production' },
-    { ko: '불량현황', en: 'Defects' },
-    { ko: 'KPI', en: 'KPI' },
-  ],
-  refresh: { ko: '마지막 새로 고침', en: 'Last refresh' },
-  refreshing: { ko: '새로 고침 중…', en: 'Refreshing…' },
-  gw: { ko: 'On-premises Gateway', en: 'On-premises Gateway' },
-  trend: { ko: '일별 생산량 · 목표 대비', en: 'Daily output vs target' },
-  output: { ko: '생산량', en: 'Output' },
-  target: { ko: '목표', en: 'Target' },
-  stacked: { ko: '라인 · 교대별 생산량', en: 'Output by line · shift' },
-  day: { ko: '주간', en: 'Day' },
-  night: { ko: '야간', en: 'Night' },
-  pareto: { ko: '불량 유형 파레토', en: 'Defect Pareto' },
-  count: { ko: '건수', en: 'Count' },
-  cum: { ko: '누적 %', en: 'Cum. %' },
-  wo: { ko: '워크오더 현황', en: 'Work orders' },
-  woCols: [
-    { ko: 'WO', en: 'WO' },
-    { ko: '품목', en: 'Item' },
-    { ko: '계획', en: 'Plan' },
-    { ko: '실적', en: 'Actual' },
-    { ko: '달성률', en: 'Attain.' },
-    { ko: '상태', en: 'Status' },
-  ],
-}
+const WO_COLOR: Record<WoState, string> = { done: C.teal, run: C.blue, late: C.amber, wait: C.sub }
 
 /** 캔버스에 구울 모든 글자(폰트 서브셋 선로딩용). */
-export function reportText() {
+export function reportText(t: RT) {
   const parts: string[] = []
   const walk = (o: unknown) => {
     if (typeof o === 'string') parts.push(o)
     else if (Array.isArray(o)) o.forEach(walk)
     else if (o && typeof o === 'object') Object.values(o).forEach(walk)
   }
-  walk(TXT)
-  walk(KPIS.map((k) => [k.label, k.unit, k.note]))
-  walk(PARETO.map((p) => p.name))
-  walk(Object.values(WO_STATE).map((s) => s.l))
+  walk(t)
   parts.push('0123456789.,%~–:⟳▾·▲▼ WO-ASSY')
   return parts.join(' ')
 }
@@ -314,19 +249,19 @@ function hGrid(g: G, x0: number, x1: number, y0: number, y1: number, lo: number,
 }
 
 // ─────────────────────────── 비주얼 ───────────────────────────
-function drawKpi(g: G, w: number, h: number, k: Kpi, p: number, en: boolean) {
+function drawKpi(g: G, w: number, h: number, k: Kpi, p: number, kt: RT['kpis'][number]) {
   cardBase(g, w, h, '')
   // 상단 액센트 바
   g.fillStyle = k.ok ? C.blue : C.amber
   g.fillRect(1, 1, 3, h - 2)
-  text(g, tr(k.label, en), 14, 18, `500 10px ${SANS}`, C.sub)
-  const v = kpiValue(k, en) * eo(sg(p, 0, 0.85))
-  const d = kpiDigits(k, en)
+  text(g, kt.label, 14, 18, `500 10px ${SANS}`, C.sub)
+  const v = k.value * eo(sg(p, 0, 0.85))
+  const d = k.digits
   g.font = `650 27px ${SANS}`
   const s = fmt(v, d)
   text(g, s, 14, 50, `650 27px ${SANS}`, '#f1f4f6')
   const vw = g.measureText(s).width
-  text(g, tr(k.unit, en), 14 + vw + 4, 50, `500 11px ${SANS}`, C.sub)
+  text(g, kt.unit, 14 + vw + 4, 50, `500 11px ${SANS}`, C.sub)
   // 목표 + 상태 점
   const na = sg(p, 0.5, 0.9)
   g.globalAlpha = na
@@ -334,7 +269,7 @@ function drawKpi(g: G, w: number, h: number, k: Kpi, p: number, en: boolean) {
   g.beginPath()
   g.arc(17.5, 64.5, 2.6, 0, Math.PI * 2)
   g.fill()
-  text(g, tr(k.note, en), 24, 68, `500 9px ${SANS}`, C.sub)
+  text(g, kt.note, 24, 68, `500 9px ${SANS}`, C.sub)
   g.globalAlpha = 1
   // 스파크라인(오른쪽)
   const sx0 = w * 0.6
@@ -385,13 +320,13 @@ function drawKpi(g: G, w: number, h: number, k: Kpi, p: number, en: boolean) {
   }
 }
 
-function drawTrend(g: G, w: number, h: number, p: number, en: boolean) {
-  cardBase(g, w, h, tr(TXT.trend, en))
+function drawTrend(g: G, w: number, h: number, p: number, t: RT) {
+  cardBase(g, w, h, t.trend)
   legend(
     g,
     [
-      [tr(TXT.output, en), C.blue, 'line'],
-      [tr(TXT.target, en), C.amber, 'dash'],
+      [t.output, C.blue, 'line'],
+      [t.target, C.amber, 'dash'],
     ],
     w - 30,
     19,
@@ -469,13 +404,13 @@ function drawTrend(g: G, w: number, h: number, p: number, en: boolean) {
   if (last >= 1 && last !== mx && Math.abs(last - mx) > 2) lab(last)
 }
 
-function drawStacked(g: G, w: number, h: number, p: number, en: boolean) {
-  cardBase(g, w, h, tr(TXT.stacked, en))
+function drawStacked(g: G, w: number, h: number, p: number, t: RT) {
+  cardBase(g, w, h, t.stacked)
   legend(
     g,
     [
-      [tr(TXT.day, en), C.blue, 'dot'],
-      [tr(TXT.night, en), C.blueDeep, 'dot'],
+      [t.day, C.blue, 'dot'],
+      [t.night, C.blueDeep, 'dot'],
     ],
     w - 30,
     19,
@@ -515,13 +450,13 @@ function drawStacked(g: G, w: number, h: number, p: number, en: boolean) {
   })
 }
 
-function drawPareto(g: G, w: number, h: number, p: number, en: boolean) {
-  cardBase(g, w, h, tr(TXT.pareto, en))
+function drawPareto(g: G, w: number, h: number, p: number, t: RT) {
+  cardBase(g, w, h, t.pareto)
   legend(
     g,
     [
-      [tr(TXT.count, en), C.amber, 'dot'],
-      [tr(TXT.cum, en), C.phos, 'line'],
+      [t.count, C.amber, 'dot'],
+      [t.cum, C.phos, 'line'],
     ],
     w - 30,
     19,
@@ -562,7 +497,7 @@ function drawPareto(g: G, w: number, h: number, p: number, en: boolean) {
     g.fillRect(cx - bw / 2, y1 - bh, bw, bh)
     g.globalAlpha = 1
     if (e > 0.6) text(g, String(d.n), cx, y1 - bh - 4, `600 8.5px ${MONO}`, C.text, 'center')
-    text(g, tr(d.name, en), cx, h - 10, `500 8.5px ${SANS}`, C.axis, 'center')
+    text(g, t.paretoNames[i], cx, h - 10, `500 8.5px ${SANS}`, C.axis, 'center')
     cum += d.n
     cpts.push([cx, y1 - (cum / total) * (y1 - y0), Math.round((cum / total) * 100)])
   })
@@ -587,8 +522,8 @@ function drawPareto(g: G, w: number, h: number, p: number, en: boolean) {
   g.globalAlpha = 1
 }
 
-function drawTable(g: G, w: number, h: number, p: number, en: boolean) {
-  cardBase(g, w, h, tr(TXT.wo, en))
+function drawTable(g: G, w: number, h: number, p: number, t: RT) {
+  cardBase(g, w, h, t.wo)
   const x0 = 10
   const x1 = w - 10
   const top = 30
@@ -599,12 +534,12 @@ function drawTable(g: G, w: number, h: number, p: number, en: boolean) {
   g.fillStyle = 'rgba(255,255,255,0.05)'
   g.fillRect(x0, top, x1 - x0, rh)
   const hf = `600 9px ${SANS}`
-  text(g, tr(TXT.woCols[0], en), cols[0], top + 12.5, hf, C.text)
-  text(g, tr(TXT.woCols[1], en), cols[1], top + 12.5, hf, C.text)
-  text(g, tr(TXT.woCols[2], en), cols[2], top + 12.5, hf, C.text, 'right')
-  text(g, tr(TXT.woCols[3], en), cols[3], top + 12.5, hf, C.text, 'right')
-  text(g, tr(TXT.woCols[4], en), cols[4], top + 12.5, hf, C.text)
-  text(g, tr(TXT.woCols[5], en), cols[5], top + 12.5, hf, C.text)
+  text(g, t.woCols[0], cols[0], top + 12.5, hf, C.text)
+  text(g, t.woCols[1], cols[1], top + 12.5, hf, C.text)
+  text(g, t.woCols[2], cols[2], top + 12.5, hf, C.text, 'right')
+  text(g, t.woCols[3], cols[3], top + 12.5, hf, C.text, 'right')
+  text(g, t.woCols[4], cols[4], top + 12.5, hf, C.text)
+  text(g, t.woCols[5], cols[5], top + 12.5, hf, C.text)
   g.fillStyle = C.blue
   g.fillRect(x0, top + rh - 1, x1 - x0, 1)
   const barX = cols[4]
@@ -639,18 +574,17 @@ function drawTable(g: G, w: number, h: number, p: number, en: boolean) {
     g.globalAlpha = a
     text(g, `${(pct * 100 * bp).toFixed(1)}%`, barX + 4, cy, `600 8.5px ${MONO}`, '#eef3f5')
     // 상태 아이콘
-    const st = WO_STATE[r[4]]
-    g.fillStyle = st.c
+    g.fillStyle = WO_COLOR[r[4]]
     g.beginPath()
     g.arc(cols[5] + 3, cy - 3, 3, 0, Math.PI * 2)
     g.fill()
-    text(g, tr(st.l, en), cols[5] + 10, cy, `500 9px ${SANS}`, C.text)
+    text(g, t.woState[r[4]], cols[5] + 10, cy, `500 9px ${SANS}`, C.text)
     g.globalAlpha = 1
   })
 }
 
 /** 페이지 배경: 헤더(로고·제목·슬라이서) + 페이지 탭 + 새로 고침 스탬프. refreshN<0 이면 '새로 고침 중'. */
-function drawPage(g: G, en: boolean, refreshN: number) {
+function drawPage(g: G, t: RT, refreshN: number) {
   const W = PAGE_W
   const H = PAGE_H
   rr(g, 1, 1, W - 2, H - 2, 9)
@@ -679,26 +613,26 @@ function drawPage(g: G, en: boolean, refreshN: number) {
     g.fill()
   })
   g.globalAlpha = 1
-  text(g, tr(TXT.title, en), 42, 27, `700 15px ${SANS}`, C.title)
-  text(g, tr(TXT.subtitle, en), 42, 42, `500 9.5px ${SANS}`, C.sub)
+  text(g, t.title, 42, 27, `700 15px ${SANS}`, C.title)
+  text(g, t.subtitle, 42, 42, `500 9.5px ${SANS}`, C.sub)
   // 슬라이서
-  const sl: Array<[L, L, number]> = [
-    [TXT.period, TXT.periodV, 150],
-    [TXT.line, TXT.all, 92],
-    [TXT.proc, TXT.all, 92],
+  const sl: Array<[string, string, number]> = [
+    [t.period, t.periodV, 150],
+    [t.line, t.all, 92],
+    [t.proc, t.all, 92],
   ]
   let sx = W - M
   for (let i = sl.length - 1; i >= 0; i--) {
     const [lab, val, sw] = sl[i]
     sx -= sw
-    text(g, tr(lab, en), sx, 15, `600 8.5px ${SANS}`, C.sub)
+    text(g, lab, sx, 15, `600 8.5px ${SANS}`, C.sub)
     rr(g, sx + 0.5, 20.5, sw - 1, 22, 3)
     g.fillStyle = 'rgba(255,255,255,0.04)'
     g.fill()
     g.strokeStyle = 'rgba(255,255,255,0.16)'
     g.lineWidth = 1
     g.stroke()
-    text(g, tr(val, en), sx + 8, 35, `500 9.5px ${i === 0 ? MONO : SANS}`, C.text)
+    text(g, val, sx + 8, 35, `500 9.5px ${i === 0 ? MONO : SANS}`, C.text)
     // ▾ 셰브론
     g.strokeStyle = C.sub
     g.lineWidth = 1.2
@@ -712,8 +646,7 @@ function drawPage(g: G, en: boolean, refreshN: number) {
   // 페이지 탭
   const ty = PAGE_H - 22
   let tx = M
-  TXT.tabs.forEach((tb, i) => {
-    const s = tr(tb, en)
+  t.tabs.forEach((s, i) => {
     g.font = `600 9.5px ${SANS}`
     const tw = g.measureText(s).width + 20
     if (i === 0) {
@@ -729,15 +662,15 @@ function drawPage(g: G, en: boolean, refreshN: number) {
   // 새로 고침 스탬프
   const right = W - M
   let stamp: string
-  if (refreshN < 0) stamp = tr(TXT.refreshing, en)
+  if (refreshN < 0) stamp = t.refreshing
   else {
     const mins = 7 * 60 + 30 * refreshN
     const hh = String(Math.floor(mins / 60) % 24).padStart(2, '0')
     const mm = String(mins % 60).padStart(2, '0')
-    stamp = `${tr(TXT.refresh, en)}  2023-11-30 ${hh}:${mm}`
+    stamp = `${t.refresh}  2023-11-30 ${hh}:${mm}`
   }
   g.font = `500 9px ${SANS}`
-  const gw = `  ·  ${tr(TXT.gw, en)}`
+  const gw = `  ·  ${t.gw}`
   const gwW = g.measureText(gw).width
   text(g, gw, right, ty + 12, `500 9px ${SANS}`, C.blue, 'right')
   g.font = `500 9px ${MONO}`
@@ -782,7 +715,7 @@ void main() {
   float m = 1.0 - smoothstep(front - 0.08, front, vUv.y);
   float band = exp(-pow((vUv.y - (front - 0.04)) / 0.02, 2.0)) * (1.0 - step(1.0, uReveal)) * step(0.001, uReveal);
   vec3 c = tx.rgb * uMul;
-  // 갱신 플래시: 가장자리 링 + 아주 옅은 면
+  // refresh flash: edge ring + faint fill
   vec2 q = abs(vUv - 0.5);
   float edge = smoothstep(0.47, 0.5, max(q.x, q.y));
   c += uEdge * uFlash * (0.08 + 0.6 * edge) * tx.a;
@@ -810,7 +743,7 @@ export interface Report {
   bezelMat: THREE_NS.MeshStandardMaterial
   visuals: VisualMesh[]
   /** 상태가 바뀐 경우에만 다시 그린다(결정적). progress = 비주얼별 0..1 */
-  paint(progress: number[], en: boolean, refreshN: number): void
+  paint(progress: number[], refreshN: number): void
 }
 
 function makeLayer(THREE: Three, w: number, h: number, mul: number, edge: THREE_NS.Color) {
@@ -849,7 +782,7 @@ function draw(cv: HTMLCanvasElement, fn: (g: G) => void) {
   fn(g)
 }
 
-export function makeReport(THREE: Three, RoundedBox: new (w: number, h: number, d: number, s: number, r: number) => THREE_NS.BufferGeometry, edge: THREE_NS.Color): Report {
+export function makeReport(THREE: Three, RoundedBox: new (w: number, h: number, d: number, s: number, r: number) => THREE_NS.BufferGeometry, edge: THREE_NS.Color, t: RT): Report {
   const group = new THREE.Group()
   // 페이지(유리 캔버스) + 뒤 베젤(두께감)
   const pageL = makeLayer(THREE, PAGE_W, PAGE_H, 0.92, edge)
@@ -868,26 +801,26 @@ export function makeReport(THREE: Three, RoundedBox: new (w: number, h: number, 
   })
   const page = { mesh: pageL.mesh, mat: pageL.mat, tex: pageL.tex, cv: pageL.cv, key: '' }
 
-  function paint(progress: number[], en: boolean, refreshN: number) {
-    const pk = `${en ? 1 : 0}|${refreshN}`
+  function paint(progress: number[], refreshN: number) {
+    const pk = String(refreshN)
     if (pk !== page.key) {
       page.key = pk
-      draw(page.cv, (g) => drawPage(g, en, refreshN))
+      draw(page.cv, (g) => drawPage(g, t, refreshN))
       page.tex.needsUpdate = true
     }
     visuals.forEach((v, i) => {
       // 진행도 1/72 양자화 — 애니메이션 중에만 다시 그린다
       const q = Math.round(clamp01(progress[i]) * 72) / 72
-      const key = `${en ? 1 : 0}|${q}`
+      const key = String(q)
       if (key === v.key) return
       v.key = key
       const { w, h, kind } = v.def
       draw(v.cv, (g) => {
-        if (kind.startsWith('kpi')) drawKpi(g, w, h, KPIS[Number(kind[3])], q, en)
-        else if (kind === 'trend') drawTrend(g, w, h, q, en)
-        else if (kind === 'stacked') drawStacked(g, w, h, q, en)
-        else if (kind === 'pareto') drawPareto(g, w, h, q, en)
-        else drawTable(g, w, h, q, en)
+        if (kind.startsWith('kpi')) drawKpi(g, w, h, KPIS[Number(kind[3])], q, t.kpis[Number(kind[3])])
+        else if (kind === 'trend') drawTrend(g, w, h, q, t)
+        else if (kind === 'stacked') drawStacked(g, w, h, q, t)
+        else if (kind === 'pareto') drawPareto(g, w, h, q, t)
+        else drawTable(g, w, h, q, t)
       })
       v.tex.needsUpdate = true
     })

@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useState } from 'react'
 import { prepare, resetPretextCache } from '@/lib/pretext'
+import { ACCENT, DIM, onThemeChange, syncPalette } from './dragonHeroPalette'
 
 /**
  * PretextHeading — a section heading (`// EXPERIENCE`) drawn on a tiny canvas
@@ -17,8 +18,6 @@ import { prepare, resetPretextCache } from '@/lib/pretext'
  */
 
 const MARK = '//'
-const DIM = '#8d8d8d'
-const ACCENT = '#5fb5c2'
 
 type Glyph = { ch: string; x: number; w: number; accent: boolean }
 
@@ -31,7 +30,8 @@ export function PretextHeading({ label, id }: { label: string; id?: string }) {
     if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return
     const canvas = canvasRef.current
     if (!canvas) return
-    const c = canvas.getContext('2d')
+    // 작은 머리글 — CPU 캔버스로(가루 전환이 화소를 읽을 때 GPU 되읽기로 화면이 걸리지 않게)
+    const c = canvas.getContext('2d', { willReadFrequently: true })
     if (!c) return
     // Reveal the canvas (and clip the text) BEFORE measuring, so the canvas has
     // a real box; setEnhanced keeps the class on subsequent React renders.
@@ -103,8 +103,8 @@ export function PretextHeading({ label, id }: { label: string; id?: string }) {
         }
         c.globalAlpha = Math.max(0, Math.min(1, alpha))
         c.fillStyle = g.accent ? ACCENT : DIM
-        c.shadowColor = g.accent ? 'rgba(95,181,194,0.5)' : 'transparent'
-        c.shadowBlur = g.accent ? 6 : 0
+        c.shadowColor = g.accent ? ACCENT : 'transparent'
+        c.shadowBlur = g.accent ? 4 : 0
         c.fillText(g.ch, g.x, y)
       }
       c.globalAlpha = 1
@@ -133,8 +133,13 @@ export function PretextHeading({ label, id }: { label: string; id?: string }) {
       if (!raf) raf = requestAnimationFrame(tick)
     }
 
+    syncPalette(canvas)
     layout()
     draw()
+    const offTheme = onThemeChange(() => {
+      syncPalette(canvas)
+      draw()
+    })
 
     // Entrance on scroll-in (once).
     const io = new IntersectionObserver(
@@ -182,6 +187,7 @@ export function PretextHeading({ label, id }: { label: string; id?: string }) {
     }
 
     return () => {
+      offTheme()
       io.disconnect()
       cancelAnimationFrame(raf)
       cancelAnimationFrame(resizeRaf)

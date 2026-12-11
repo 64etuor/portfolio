@@ -1,7 +1,8 @@
 'use client'
 
-import { useCallback, useEffect, useState, type CSSProperties } from 'react'
+import { useCallback, useEffect, useRef, useState, type CSSProperties } from 'react'
 import { useRouter } from 'next/navigation'
+import { exitTv, isInTv, postTvState, TV_BOOTED, TV_CMD, type TvCommand } from '@/lib/tv-embed'
 import { ACTS } from './acts'
 import { FILM_SCHEDULE, FILM_TOTAL_MS, firstShotOfAct } from './schedule'
 import { SceneSlot } from './SceneSlot'
@@ -81,6 +82,19 @@ export function Film() {
   // Master clock — the only source of truth for "what shot should be on screen".
   const { shotIdx, filmT, rewindToShot, source: clockSource } = useFilmClock({ paused, reduced, ended, ready, onFilmEnd })
 
+  // 홈의 컴퓨터 화면에서 넘어온 길(?from=N): 그 장면부터 이어 튼다 — 부팅은 화면 속에서 이미 봤다
+  useEffect(() => {
+    const from = Number(new URLSearchParams(window.location.search).get('from'))
+    if (Number.isInteger(from) && from > 0) rewindToShot(from)
+  }, [rewindToShot])
+  // 화면 속(TV)에서는 부팅이 끝나면 홈에 알린다 — 홈이 크게 보기로 파고든다(한 번만)
+  const bootPosted = useRef(false)
+  useEffect(() => {
+    if (shotIdx < 1 || bootPosted.current || !isInTv()) return
+    bootPosted.current = true
+    window.parent.postMessage({ type: TV_BOOTED }, window.location.origin)
+  }, [shotIdx])
+
   // Scene-synced sound cues + the background score, driven by the same master clock.
   useFilmSoundCues({ filmT, paused, ended, clock: clockSource })
 
@@ -108,7 +122,7 @@ export function Film() {
 
   // Skip exits the film immediately. The landing is the portfolio's home and
   // avoids making visitors wait through the closing beat before they can leave.
-  const skipToHome = useCallback(() => router.replace('/'), [router])
+  const skipToHome = useCallback(() => (isInTv() ? exitTv('home') : router.replace('/')), [router])
 
   // Keyboard: space = play/pause, ArrowLeft = rewind one beat.
   useEffect(() => {
@@ -124,6 +138,29 @@ export function Film() {
     window.addEventListener('keydown', onKey)
     return () => window.removeEventListener('keydown', onKey)
   }, [rewindBeat])
+
+  // Inside the home's TV the film's own buttons are hidden — the TV's hardware keys drive it instead.
+  // Report the transport state up, take rewind / play-pause commands down.
+  useEffect(() => {
+    if (isInTv()) postTvState({ transport: true, paused })
+  }, [paused])
+  useEffect(() => {
+    if (!isInTv()) return
+    const onMessage = (e: MessageEvent) => {
+      if (e.origin !== window.location.origin || e.source !== window.parent) return
+      const data = e.data as TvCommand | null
+      if (data?.type !== TV_CMD) return
+      if (data.cmd === 'toggle-pause') setPaused((p) => !p)
+      else if (data.cmd === 'rewind') rewindBeat()
+    }
+    window.addEventListener('message', onMessage)
+    return () => window.removeEventListener('message', onMessage)
+  }, [rewindBeat])
+  // 테이프를 뺐다는 알림은 정말 내려갈 때만 — 위 구독은 rewindBeat가 바뀔 때마다 다시 걸리므로 거기 두면 재생 중에도 '꺼짐'이 올라간다
+  useEffect(() => {
+    if (!isInTv()) return
+    return () => postTvState({ transport: false })
+  }, [])
 
   if (!ready) return <div style={{ position: 'fixed', inset: 0, background: '#050505' }} />
 
@@ -188,7 +225,7 @@ export function Film() {
                 // (Outgoing uses a plain opacity transition — a keyframe here would also
                 // play on a never-shown staged slot at load and flash it.)
                 opacity: isVisible ? 1 : 0,
-                animation: isVisible ? 'film-materialize 720ms cubic-bezier(.2,.7,.2,1) both' : 'none',
+                animation: isVisible ? 'film-materialize 720ms var(--ease-out) both' : 'none',
                 transition: 'opacity 380ms ease',
                 zIndex: isVisible ? 2 : 1,
               }}
@@ -233,14 +270,7 @@ export function Film() {
       />
 
       {/* Controls: rewind + play/pause + return-home */}
-      <FilmControls
-        paused={paused}
-        onRewind={rewindBeat}
-        onTogglePause={() => setPaused((p) => !p)}
-        onSkip={skipToHome}
-        beat={beat}
-        filmT={filmT}
-      />
+      <FilmControls paused={paused} onRewind={rewindBeat} onTogglePause={() => setPaused((p) => !p)} onSkip={skipToHome} beat={beat} filmT={filmT} />
 
       {/* Outro iris — at the end, the frame collapses into a point, then routes home */}
       {ended && (

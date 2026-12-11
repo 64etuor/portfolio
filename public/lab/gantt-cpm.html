@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-<title>박양하 · 커리어 타임라인 & 프로젝트 임팩트 보드 · 간트 + 크리티컬 패스 + 스코어카드</title>
+<title>박양하 · 프로젝트 타임라인 & 임팩트 보드 · 간트 + 크리티컬 패스 + 스코어카드</title>
 <link rel="stylesheet" href="/fonts/lab.css">
 <style>
   :root{
@@ -322,7 +322,7 @@ footer .r a:hover{color:var(--crit)}
   <header class="mast">
     <div class="mast-l">
       <div class="kicker">CAREER TIMELINE · CRITICAL PATH METHOD · PROJECT PORTFOLIO</div>
-      <h1><span class="nm">박양하</span> &nbsp;<span class="sub">커리어 타임라인 &amp; 프로젝트 임팩트 보드</span></h1>
+      <h1><span class="nm">박양하</span> &nbsp;<span class="sub">프로젝트 타임라인 &amp; 임팩트 보드</span></h1>
       <div class="role-row">
         <span class="role-pill lead">생산운영 PM · 공정기술 엔지니어</span>
         <span class="role-pill lead">데이터 · AI 시스템 빌더</span>
@@ -364,10 +364,10 @@ footer .r a:hover{color:var(--crit)}
     <!-- GANTT -->
     <section class="board" id="boardWrap">
       <div class="board-hd">
-        <h2><span class="ix">GANTT</span> 커리어 타임라인 · 회사 5社 + 프로젝트 16건 + 부트캠프 3종 · 마일스톤</h2>
+        <h2><span class="ix">GANTT</span> 프로젝트 타임라인 · 회사 5社 + 프로젝트 16건 + 부트캠프 3종 · 마일스톤</h2>
         <div class="board-meta mono">2020 Q3 → 2026 Q3 · 회사=크리티컬 패스 · 프로젝트=병렬 · Today 2026.06</div>
       </div>
-      <svg id="gantt" role="img" aria-label="커리어 간트 차트"></svg>
+      <svg id="gantt" role="img" aria-label="프로젝트 타임라인 간트 차트"></svg>
     </section>
 
     <!-- SCORECARD RAIL -->
@@ -409,7 +409,7 @@ footer .r a:hover{color:var(--crit)}
 
 
   <footer>
-    <div class="l mono">PARK YANGHA · 커리어 타임라인 &amp; 프로젝트 임팩트 · GANTT v17 · CPM · 제조 3社 + 데이터·SW·AI 보강 · 프로젝트 16건</div>
+    <div class="l mono">PARK YANGHA · 프로젝트 타임라인 &amp; 임팩트 · GANTT v17 · CPM · 제조 3社 + 데이터·SW·AI 보강 · 프로젝트 16건</div>
     <div class="r mono">회사 = 크리티컬 패스 · 프로젝트 = 병렬(Float) · 부트캠프 = 역량 보강</div>
   </footer>
 </div>
@@ -468,14 +468,15 @@ footer .r a:hover{color:var(--crit)}
 <script>
 /* ============================================================
    DATA — real career, modeled as a CPM project plan
-   time axis: 2020-07 .. 2026-07
+   time axis: 2020-07 .. (오늘 · 진행 중 막대 끝) + 두 달
 ============================================================ */
 const COLORS = {
   eun:'#e0704e', elen:'#3fa8c0', sol:'#5588e8', mir:'#9470e0', bridge:'#8fa0b4', self:'#46c79a'
 };
 const T0 = new Date(2020,6,1);   // 2020-07
-const T1 = new Date(2026,8,1);   // 2026-09 (headroom for ongoing)
-const TODAY = new Date(2026,5,15); // 2026-06-15
+// 오늘 = 보는 날(자정 기준). 축 끝(T1)은 데이터를 읽은 뒤 정한다(아래 ROWS 다음).
+const TODAY = (()=>{ const n=new Date(); return new Date(n.getFullYear(),n.getMonth(),n.getDate()); })();
+let T1 = new Date(2026,8,1);
 
 function ym(y,m){return new Date(y,m-1,1);}
 
@@ -622,7 +623,7 @@ const PROJECTS = [
     start:ym(2023,3), end:ym(2023,5), pct:100, crit:false, deps:[], slack:4,
     problem:'제조·영업 간 재고 이관 프로세스가 전산화되어 있지 않아 재고 정확도가 낮고 과잉·부족 재고가 반복되었음.',
     built:'삼성전자 상생협력 아카데미 연계로 구매·영업·제조·생산관리 4직능 TF를 구성해 3개월간 프로젝트를 리딩하고, 면책 구역 지정과 재고 이관 전산 프로세스를 직접 개선해 재고회전율 17%를 높임.',
-    rewind:'elentec', scene:'scada-hmi',
+    rewind:'elentec', scene:'scm',
     desc:'삼성전자 상생협력 아카데미 제조 리더 양성 과정 연계. 삼성전자 멘토링을 지원받아 구매·영업·제조·생산관리 TF를 구성, 3개월간 프로젝트를 리딩하며 면책 구역 지정과 제조-영업 재고 이관 전산 프로세스를 개선.',
     metrics:[
       {k:'재고회전율', v:'+17%', cls:'g', c:'프로젝트 KPI'},
@@ -707,7 +708,7 @@ const PROJECTS = [
     start:ym(2025,10), end:ym(2026,8), pct:60, crit:false, deps:[], slack:0, ongoing:true,
     problem:'문서·의사결정·목표·개발 실행·운영 지식이 분산되어 있어 조직 운영의 단일 정보 소스(SSOT)가 없었고 빠른 실행에 마찰이 있었음.',
     built:'Notion 중심의 조직 운영 OS를 혼자 기획·설계·구축해 SSOT 거버넌스·백로그·PRD·Decision OS·OKR·Runbook·GitHub 연계 등 7개 하위 시스템을 현재까지 운영·고도화 중.',
-    rewind:'startup', scene:'pipeline-dag',
+    rewind:'startup', scene:'notion-os',
     desc:'문서·의사결정·목표·개발 실행·운영 지식을 Notion 중심으로 연결한 조직 운영 OS를 혼자 기획·설계·구축하고 현재까지 운영·고도화 중. SSOT 거버넌스, 개발문서 허브, Jira 대체 백로그·에픽·PRD, Decision OS(Ledger·Action·Boost/Drag), OKR/KPI 체크인, 운영·보안 Runbook, GitHub·Drive·AI 연계와 Google Workspace 세팅까지 전부 직접 구성.',
     metrics:[
       {k:'설계', v:'7개 하위 시스템', cls:'', c:'문서·백로그·PRD·Decision·OKR·Runbook·연계'},
@@ -749,6 +750,7 @@ const PROJECTS = [
     ],
     stack:['Electron','React','TypeScript','IPC'] },
   { id:'p-kiosk-hw', tier:1, parent:'mir', co:'스타트업 · 하드웨어', color:COLORS.mir, role:'키오스크 HW 프로토타입 설계',
+    rewind:'startup', scene:'hardware-design',
     start:ym(2025,12), end:ym(2026,3), pct:100, crit:false, deps:[], slack:0,
     problem:'뷰티 매장 환경에 맞는 키오스크 하드웨어가 시중에 없어 매장 운영 조건에 맞는 프로토타입을 직접 기획·제작해야 했음.',
     built:'키오스크 HW 프로토타입을 직접 기획·기구 설계하고 외주 제작을 관리하며 매장 설치 환경에서의 사용성·조건을 검토함.',
@@ -758,11 +760,22 @@ const PROJECTS = [
       {k:'관리', v:'외주 제작', cls:'', c:'제작·운영 검토'}
     ],
     stack:['기구설계','HW 프로토타입','외주관리'] },
+  { id:'p-kiosk-hw-mp', tier:1, parent:'mir', co:'스타트업 · 하드웨어', color:COLORS.mir, role:'키오스크 HW 양산 설계',
+    rewind:'startup', scene:'hardware-design',
+    start:ym(2026,11), end:ym(2026,11), pct:20, crit:false, deps:['p-kiosk-hw'], slack:0, ongoing:true,
+    problem:'프로토타입으로 매장 조건을 검증한 뒤, 여러 매장에 설치할 수 있도록 양산 가능한 설계가 필요해졌음.',
+    built:'프로토타입 기구를 양산성·조립성·원가 기준으로 다시 설계하고, 제작 협력사와 양산 사양을 맞추는 중.',
+    desc:'프로토타입을 마친 키오스크 하드웨어를 2026년 11월부터 양산 설계로 전환. 양산성·조립성·원가 기준으로 기구 설계를 다듬고 제작 협력사와 양산 사양을 조율 중.',
+    metrics:[
+      {k:'단계', v:'양산 설계', cls:'', c:'2026.11 ~'},
+      {k:'기준', v:'양산성·원가', cls:'', c:'조립성 포함'}
+    ],
+    stack:['기구설계','양산 설계','협력사 관리'] },
   { id:'p-infra', tier:1, parent:'mir', co:'스타트업 · 인프라', color:COLORS.mir, role:'인프라·관제 — ECS·Terraform·관측성',
     start:ym(2026,2), end:ym(2026,6), pct:100, crit:false, deps:[], slack:0,
     problem:'백엔드가 단일 EC2에서 운영되어 장애 시 수동 복구가 필요했고 배포 중 다운타임·비용 가시성 부재·에러 추적 불가 문제가 있었음.',
     built:'ECS Fargate Multi-AZ·Terraform IaC·ALB·ECR·SSM·Sentry·CloudWatch 전체 인프라와 관제 체계를 직접 설계·구축해 무중단 롤링 배포·자동 페일오버·예산 알람을 확보함.',
-    rewind:'startup', scene:'pid-scheme',
+    rewind:'startup', scene:'devops',
     desc:'백엔드 런타임을 단일 EC2에서 컨테이너 오케스트레이션(ECS Fargate·Multi-AZ)으로 이전해 무중단 롤링 배포·자동 페일오버·셀프힐을 확보. 로드밸런싱·컨테이너 레지스트리·런타임 시크릿·검색엔진 등 서비스 구성과 에러 추적·로그·메트릭·예산 알람 기반 관제까지 IaC(Terraform)로 전면 코드화 — 전부 직접 설계·구축.',
     metrics:[
       {k:'런타임', v:'ECS Fargate', cls:'g', c:'Multi-AZ 무중단 배포'},
@@ -783,12 +796,12 @@ const PROJECTS = [
       {k:'안전', v:'human gate', cls:'g', c:'외부 write Rust 경계'}
     ],
     stack:['Tauri 2','Rust','SQLite','React','TypeScript','MCP','Calendar API'] },
-  { id:'p-kip', slug:'kip', tier:1, parent:'mir', co:'개인 프로젝트', color:COLORS.self, role:'KIP — 근거 우선 지식 패브릭 스타터킷',
+  { id:'p-kip', slug:'kip', tier:1, parent:'mir', co:'개인 프로젝트', color:COLORS.self, role:'KIP — 출처까지 함께 답하는 사내 문서 검색 (RAG)',
     start:ym(2026,8), end:ym(2026,8), pct:40, crit:false, deps:[], slack:0, ongoing:true,
     problem:'NAS·한글문서·스캔 PDF·발표자료·메신저에 지식이 흩어져 있어, RAG를 붙여도 답의 출처를 확인할 수 없으면 업무에 쓸 수 없었음.',
     built:'색인·검색 서비스를 하나로 두고 CLI(버전 고정 JSON)·REST/OpenAPI·MCP 세 진입 경로가 동일 의미론을 공유하게 설계. 모든 응답에 원문 locator를 동반하고, hybrid PDF 백엔드로 파싱 19.2배·동기화 3.23배를 얻으면서 lexical Recall@10 1.0000을 유지함.',
     rewind:'epilogue', scene:'kip-evidence',
-    desc:'회사 문서를 모아 검색하되 답변의 근거가 된 원문 위치를 항상 함께 제시하는 agent-first 지식 패브릭. semantic search는 lexical 대비 이득을 평가로 입증하기 전까지 비활성으로 두는 등, 목표 문구와 구현 현황을 문서상 분리해 과대 표기를 구조적으로 막았다.',
+    desc:'회사 문서를 모아 검색하되 답변의 근거가 된 원문 위치를 항상 함께 제시하는 RAG(검색 증강 생성) 시스템. semantic search는 lexical 대비 이득을 평가로 입증하기 전까지 비활성으로 두는 등, 목표 문구와 구현 현황을 문서상 분리해 과대 표기를 구조적으로 막았다.',
     metrics:[
       {k:'진입 경로', v:'CLI·REST·MCP', cls:'', c:'동일 retrieval service'},
       {k:'파싱', v:'19.2x', cls:'g', c:'public PDF 6종 · 동기화 3.23x'},
@@ -805,6 +818,10 @@ COMPANIES.forEach(c=>{
 });
 
 // MILESTONES (diamonds) — anchored on company rows
+// 진행 중인 줄은 오늘까지 막대를 늘이고, 축 끝은 가장 늦은 끝의 두 달 뒤 달 첫날로
+ROWS.forEach(r=>{ if(r.ongoing && r.end<TODAY) r.end=TODAY; });
+T1 = (()=>{ const d=new Date(Math.max(TODAY.getTime(), ...ROWS.map(r=>r.end.getTime()))); return new Date(d.getFullYear(), d.getMonth()+3, 1); })();
+
 const MILES = [
   { at:ym(2022,11), label:'IATF16949 · 운영경비 −85%', row:'eun' },
   { at:ym(2023,9),  label:'생산성 +24% · C/T −49%', row:'elen' },
@@ -1174,10 +1191,10 @@ document.head.appendChild(styleDim);
 ============================================================ */
 const detail=document.getElementById('detail');
 const REWIND_ROUTES={
-  eunseong:'/s/instrument-rack',
-  elentec:'/s/weld-thermal',
+  eunseong:'/s/cost',
+  elentec:'/s/line-balance',
   solaredge:'/s/mes-line',
-  startup:'/s/pid-scheme',
+  startup:'/s/notion-os',
   epilogue:'/s/work-radar'
 };
 const REPLAY_STEPS=[

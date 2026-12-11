@@ -1,0 +1,632 @@
+/* x-devops HUD — 3D 위의 얇은 글자 층. 위치 · 투명도는 runtime(hud.ts)이 쓰고, 여기선 모양만. */
+
+.vignette {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background:
+    radial-gradient(ellipse 80% 72% at 50% 52%, transparent 58%, rgba(3, 4, 6, 0.72) 100%),
+    linear-gradient(to bottom, rgba(5, 7, 10, 0.55), transparent 18%, transparent 78%, rgba(5, 7, 10, 0.78));
+}
+
+.hud {
+  --teal: #4fe0c4;
+  --steel: #8aa4bb;
+  --amber: #e8a35c;
+  --red: #ff6a5c;
+  /* 글자 색은 어두운 받침(#1a2228 정도) 위에서도 4.5:1 이상 */
+  --dim: #959ca1;
+  --deep: #80888e;
+  --line: rgba(255, 255, 255, 0.09);
+  --ease: cubic-bezier(0.22, 1, 0.36, 1);
+  --pad-x: clamp(16px, 3vw, 46px);
+  --pad-y: clamp(14px, 3.6vh, 34px);
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  font-family: var(--font-mono), 'JetBrains Mono', 'Pretendard Variable', monospace;
+  font-variant-numeric: tabular-nums;
+  color: #d7d7d7;
+  font-size: 12px;
+  letter-spacing: 0.02em;
+  container-type: size;
+}
+
+/* ── 머리 ── */
+.head {
+  position: absolute;
+  left: var(--pad-x);
+  top: var(--pad-y);
+  opacity: 0;
+}
+.title {
+  font-family: var(--font-sans);
+  font-size: clamp(18px, 1.75vw, 26px);
+  letter-spacing: var(--track-heading);
+  line-height: var(--lh-tight);
+  font-weight: 600;
+}
+.meta {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  margin-top: 7px;
+  font-size: 11px;
+  color: var(--dim);
+  white-space: nowrap;
+}
+.env {
+  padding: 0 6px;
+  border: 1px solid rgba(79, 224, 196, 0.45);
+  border-radius: 2px;
+  color: var(--teal);
+  font-size: 11px;
+  line-height: 16px;
+}
+
+/* ── 막 레일 · 버튼 ── */
+.control {
+  position: absolute;
+  right: var(--pad-x);
+  top: var(--pad-y);
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 10px;
+  opacity: 0;
+}
+.acts {
+  display: flex;
+  gap: 14px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  font-family: var(--font-sans);
+  font-size: 11px;
+  color: var(--deep);
+  white-space: nowrap;
+}
+.acts li {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  transition: color 400ms var(--ease);
+}
+.acts i {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  border: 1px solid currentColor;
+  transition:
+    background-color 400ms var(--ease),
+    box-shadow 400ms var(--ease);
+}
+.acts li[data-on='run'] {
+  color: #e4e4e4;
+}
+.acts li[data-on='run'] i {
+  background: var(--amber);
+  border-color: var(--amber);
+  box-shadow: 0 0 10px rgba(232, 163, 92, 0.6);
+}
+.acts li[data-on='done'] {
+  color: #b9bec2;
+}
+.acts li[data-on='done'] i {
+  background: var(--teal);
+  border-color: var(--teal);
+}
+.actions {
+  display: flex;
+  gap: 8px;
+}
+.btn {
+  position: relative;
+  overflow: hidden;
+  pointer-events: auto;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  height: 30px;
+  padding: 0 12px;
+  font: inherit;
+  font-family: var(--font-sans);
+  font-size: 12px;
+  color: #d7d7d7;
+  background: rgba(10, 14, 17, 0.62);
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  border-radius: 3px;
+  cursor: pointer;
+  backdrop-filter: blur(4px);
+  transition:
+    background-color 200ms var(--ease),
+    border-color 200ms var(--ease),
+    opacity 300ms var(--ease);
+}
+.btn:focus-visible {
+  outline: 1px solid var(--teal);
+  outline-offset: 2px;
+}
+.btn i {
+  width: 7px;
+  height: 7px;
+  border-radius: 1px;
+}
+.btn[data-k='deploy'] i {
+  width: 0;
+  height: 0;
+  border-radius: 0;
+  border-left: 7px solid var(--teal);
+  border-top: 4px solid transparent;
+  border-bottom: 4px solid transparent;
+}
+.btn[data-k='bad'] i {
+  background: var(--amber);
+}
+.btn[data-k='fail'] i {
+  background: var(--red);
+}
+.btn[data-k='deploy']:hover:not(:disabled) {
+  border-color: rgba(79, 224, 196, 0.5);
+  background: rgba(79, 224, 196, 0.12);
+}
+.btn[data-k='bad']:hover:not(:disabled) {
+  border-color: rgba(232, 163, 92, 0.5);
+  background: rgba(232, 163, 92, 0.08);
+}
+.btn[data-k='fail']:hover:not(:disabled) {
+  border-color: rgba(255, 106, 92, 0.5);
+  background: rgba(255, 106, 92, 0.08);
+}
+.btn:disabled {
+  opacity: 0.34;
+  cursor: default;
+}
+/* 사용자 막 — 누른 버튼은 흐려지지 않고 밑줄이 막의 진행을 채운다. 앞 막의 꼬리를 기다리는 동안은 숨 쉰다 */
+.btn::after {
+  content: '';
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 2px;
+  background: currentColor;
+  transform-origin: left center;
+  transform: scaleX(var(--p, 0));
+  opacity: 0;
+}
+.btn[data-run='1'],
+.btn[data-run='q'] {
+  opacity: 1;
+  border-color: rgba(255, 255, 255, 0.28);
+}
+.btn[data-run='1']::after {
+  opacity: 0.85;
+}
+.btn[data-run='q']::after {
+  opacity: 0.85;
+  animation: queued 1.1s ease-in-out infinite alternate;
+}
+.btn[data-k='deploy']::after {
+  color: var(--teal);
+}
+.btn[data-k='bad']::after {
+  color: var(--amber);
+}
+.btn[data-k='fail']::after {
+  color: var(--red);
+}
+@keyframes queued {
+  from {
+    opacity: 0.35;
+  }
+  to {
+    opacity: 0.95;
+  }
+}
+
+/* ── 박자 기록 ── */
+.log {
+  position: absolute;
+  left: var(--pad-x);
+  bottom: var(--pad-y);
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  /* 크기를 글자와 무관하게 고정 — 3D 라벨이 피할 사각형을 한 번만 잰다 */
+  width: min(46cqw, 520px);
+  opacity: 0;
+}
+.row {
+  display: flex;
+  gap: 12px;
+  height: 15px;
+  font-size: 11px;
+  line-height: 1.35;
+  color: #c4c9cc;
+  white-space: nowrap;
+  opacity: 0;
+  transform: translateY(5px);
+  transition:
+    opacity 450ms var(--ease),
+    transform 450ms var(--ease),
+    color 450ms var(--ease);
+}
+.row[data-on='1'] {
+  opacity: 1;
+  transform: none;
+}
+.row time {
+  flex: none;
+  min-width: 38px;
+  color: var(--deep);
+}
+.row time:empty {
+  display: none;
+}
+.row span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.row[data-tone='bad'] {
+  color: #ff8f84;
+}
+.row[data-tone='ok'] {
+  color: var(--teal);
+}
+
+/* ── 지표 ── */
+.metrics {
+  position: absolute;
+  right: var(--pad-x);
+  bottom: var(--pad-y);
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 18px;
+  width: min(44cqw, 560px);
+  opacity: 0;
+}
+.tile {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  padding-top: 7px;
+  border-top: 1px solid var(--line);
+  min-width: 0;
+  transition: border-color 400ms var(--ease);
+}
+.tileHead {
+  font-family: var(--font-sans);
+  font-size: 11px;
+  color: var(--dim);
+  white-space: nowrap;
+}
+.tileVal {
+  display: flex;
+  align-items: baseline;
+  gap: 4px;
+  white-space: nowrap;
+}
+.tileVal b {
+  font-size: 17px;
+  font-weight: 500;
+  color: #e6e6e6;
+  transition: color 400ms var(--ease);
+}
+.tileVal small {
+  font-size: 11px;
+  color: var(--dim);
+}
+.tileSub {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 11px;
+  color: var(--deep);
+  white-space: nowrap;
+}
+.tile[data-st='warn'] .tileVal b {
+  color: var(--amber);
+}
+.tile[data-st='alarm'] {
+  border-color: rgba(255, 106, 92, 0.6);
+}
+.tile[data-st='alarm'] .tileVal b {
+  color: var(--red);
+}
+.chip {
+  padding: 0 5px;
+  line-height: 15px;
+  border: 1px solid rgba(79, 224, 196, 0.4);
+  border-radius: 2px;
+  color: var(--teal);
+  font-size: 11px;
+  transition:
+    color 300ms var(--ease),
+    border-color 300ms var(--ease),
+    background-color 300ms var(--ease);
+}
+[data-st='alarm'] .chip {
+  color: #fff;
+  border-color: var(--red);
+  background: rgba(255, 106, 92, 0.5);
+}
+.gauge {
+  position: relative;
+  height: 3px;
+  margin: 3px 0 1px;
+  background: rgba(255, 255, 255, 0.07);
+}
+.gauge span {
+  position: absolute;
+  left: 0;
+  top: 0;
+  bottom: 0;
+  background: var(--teal);
+  transition: width 600ms var(--ease);
+}
+.costTile .gauge span {
+  background: var(--steel);
+}
+
+/* ── 3D 앵커 — transform 으로 투영 좌표에 배치(좌상단 = 앵커점) ── */
+.anchor {
+  position: absolute;
+  left: 0;
+  top: 0;
+  opacity: 0;
+  will-change: transform, opacity;
+}
+.anchor > span {
+  position: absolute;
+  white-space: nowrap;
+}
+.tagDim {
+  transform: translate(-50%, -130%);
+  font-size: 11px;
+  color: var(--deep);
+}
+.tagUp {
+  transform: translate(0, -130%);
+  font-size: 11px;
+  letter-spacing: 0.08em;
+  color: #6f8a96;
+}
+.az {
+  transform: translate(0, -50%);
+  font-size: 12px;
+  letter-spacing: 0.08em;
+  color: var(--teal);
+  transition: color 400ms var(--ease);
+}
+[data-imp='1'] > .az {
+  color: var(--red);
+}
+.tier {
+  transform: translate(-100%, -50%);
+  font-size: 11px;
+  color: var(--deep);
+}
+.alb {
+  transform: translate(-50%, 0);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 1px;
+}
+.alb b {
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  color: #c9cfd2;
+}
+.alb small {
+  font-size: 11px;
+  color: var(--teal);
+}
+.alb small.minorText {
+  font-size: 11px;
+  color: var(--dim);
+}
+.legacy {
+  transform: translate(-50%, -140%);
+  font-size: 11px;
+  color: #b3b9bd;
+}
+.nat {
+  transform: translate(-50%, -130%);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  font-size: 11px;
+  color: var(--dim);
+}
+.nat b {
+  font-weight: 500;
+  transition: color 300ms var(--ease);
+}
+.nat small {
+  font-size: 11px;
+  color: #ff8f84;
+}
+[data-down='1'] > .nat b {
+  color: var(--red);
+}
+.alarmTag {
+  transform: translate(calc(-100% - 6px), -50%);
+  font-size: 11px;
+  color: var(--dim);
+  transition: color 300ms var(--ease);
+}
+[data-on='1'] > .alarmTag {
+  color: var(--red);
+}
+.db {
+  transform: translate(-50%, 0);
+  display: flex;
+  gap: 6px;
+  align-items: baseline;
+}
+.db b {
+  font-size: 11px;
+  color: var(--dim);
+}
+.db small {
+  font-size: 11px;
+  color: var(--steel);
+  transition: color 300ms var(--ease);
+}
+[data-role='primary'] .db small {
+  color: var(--teal);
+}
+[data-role='down'] .db small {
+  color: var(--red);
+}
+[data-role='promote'] .db small,
+[data-role='rebuild'] .db small {
+  color: var(--amber);
+}
+.ci {
+  transform: translate(-50%, 0);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  font-size: 11px;
+  color: var(--deep);
+  transition: color 300ms var(--ease);
+}
+[data-st='run'] > .ci {
+  color: var(--amber);
+}
+[data-st='ok'] > .ci {
+  color: #b9c1c5;
+}
+.img {
+  transform: translate(-50%, 0);
+  font-size: 11px;
+  color: #9fb4bf;
+  transition: color 300ms var(--ease);
+}
+[data-bad='1'] > .img {
+  color: var(--red);
+  text-decoration: line-through;
+}
+.task {
+  transform: translate(-50%, 0);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0;
+  line-height: 1.2;
+}
+.task b {
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--teal);
+  transition: color 300ms var(--ease);
+}
+.task small {
+  font-size: 11px;
+  letter-spacing: 0.04em;
+  color: var(--dim);
+  transition: color 300ms var(--ease);
+}
+[data-st='prov'] > .task b,
+[data-st='pend'] > .task b,
+[data-st='run'] > .task b {
+  color: var(--amber);
+}
+[data-st='pend'] > .task small,
+[data-st='run'] > .task small {
+  color: #b78a5c;
+}
+[data-st='drain'] > .task b,
+[data-st='drain'] > .task small,
+[data-st='gone'] > .task b {
+  color: var(--steel);
+}
+[data-st='fail'] > .task b,
+[data-st='fail'] > .task small {
+  color: var(--red);
+}
+.tf {
+  transform: translate(-50%, -150%);
+  padding: 2px 7px;
+  font-size: 11px;
+  color: #cfd5d8;
+  background: rgba(6, 9, 11, 0.72);
+  border: 1px solid rgba(79, 224, 196, 0.35);
+  border-radius: 2px;
+}
+.tf i {
+  margin-right: 6px;
+  font-style: normal;
+  font-weight: 700;
+  color: var(--teal);
+}
+.tf[data-op='~'] {
+  border-color: rgba(232, 163, 92, 0.45);
+}
+.tf[data-op='~'] i {
+  color: var(--amber);
+}
+.tf[data-op='-'] {
+  border-color: rgba(255, 106, 92, 0.45);
+}
+.tf[data-op='-'] i {
+  color: var(--red);
+}
+
+/* 작은 화면(홀로그램 900×562 · 카드) — 보조 라벨을 걷고 글자를 줄인다 */
+@container (max-width: 1000px) {
+  .minor,
+  .minorText,
+  .task small,
+  .costTile {
+    display: none;
+  }
+  .metrics {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 12px;
+    width: min(44cqw, 380px);
+  }
+  .tileVal b {
+    font-size: 15px;
+  }
+  .tileSub {
+    display: none;
+  }
+  .row {
+    font-size: 11px;
+  }
+  .btn {
+    height: 26px;
+    padding: 0 9px;
+    font-size: 11px;
+  }
+  .acts {
+    gap: 10px;
+  }
+}
+@container (max-width: 699px) {
+  .meta,
+  .acts,
+  .log {
+    display: none;
+  }
+  .metrics {
+    width: calc(100cqw - 2 * var(--pad-x));
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .btn[data-run='q']::after {
+    animation: none;
+  }
+  .row,
+  .gauge span,
+  .acts li,
+  .acts i {
+    transition: none;
+  }
+}

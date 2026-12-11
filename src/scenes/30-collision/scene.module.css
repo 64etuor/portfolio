@@ -78,11 +78,6 @@
   letter-spacing: 1.5px;
   text-shadow: 0 0 6px rgba(0, 0, 0, 0.6);
 }
-.hudTr {
-  top: 26px;
-  right: 34px;
-  text-align: right;
-}
 .hudBl {
   bottom: 24px;
   left: 34px;
@@ -100,25 +95,6 @@
   font-size: 13px;
   color: #e2e2e2;
   margin-top: 3px;
-}
-
-/* canonical scene eyebrow */
-.eyebrow {
-  position: absolute;
-  z-index: 45;
-  left: 5.4%;
-  top: 12.2%;
-  pointer-events: none;
-  font-family: 'JetBrains Mono', 'Pretendard Variable', monospace;
-  font-size: clamp(10px, 0.82vw, 15px);
-  letter-spacing: 0.42em;
-  color: var(--scene-phos-dim);
-  text-shadow: none;
-}
-.eyebrow b {
-  color: #4ab3cc;
-  text-shadow: 0 0 8px rgba(74, 179, 204, 0.4);
-  font-weight: 700;
 }
 
 /* side banners */
@@ -144,14 +120,6 @@
   color: #4ab3cc;
   text-align: right;
   text-shadow: 0 0 12px rgba(74, 179, 204, 0.3);
-}
-.sideEn {
-  font-family: 'JetBrains Mono', 'Pretendard Variable', monospace;
-  font-weight: 400;
-  font-size: 9px;
-  letter-spacing: 2px;
-  color: var(--scene-phos-dim);
-  margin-top: 4px;
 }
 
 /* phase readout bottom-center */
@@ -186,8 +154,6 @@
 }
 
 /* 한글이 들어가는 요소는 자간 0.02em 이하 — EN 로케일(라틴 전용)은 위의 넓은 자간 유지 */
-.eyebrow:lang(ko),
-.hudTr .hudK:lang(ko),
 .side:lang(ko) {
   letter-spacing: 0.02em;
 }

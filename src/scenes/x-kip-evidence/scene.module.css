@@ -34,13 +34,6 @@
   color: var(--teal);
 }
 
-.sub {
-  margin-top: 6px;
-  font-size: 11px;
-  color: var(--dim);
-  letter-spacing: 0.12em;
-}
-
 /* 질의 바 */
 .query {
   position: absolute;
@@ -138,13 +131,6 @@
   text-transform: uppercase;
 }
 
-.coreLabel i {
-  font-style: normal;
-  color: var(--dim);
-  font-size: 10px;
-  letter-spacing: 0.08em;
-}
-
 .tableTag {
   transform: translate(0, -170%);
   padding: 2px 7px;
@@ -231,35 +217,6 @@
   font-size: calc(var(--u) * 3.4);
 }
 
-/* 단계 캡션 */
-.captions {
-  position: absolute;
-  left: 32px;
-  bottom: 34px;
-  width: 560px;
-  height: 24px;
-}
-
-.cap {
-  position: absolute;
-  left: 0;
-  bottom: 0;
-  opacity: 0;
-  font-family: 'Pretendard Variable', sans-serif;
-  font-size: 15px;
-  color: #e4e9e8;
-  letter-spacing: 0.01em;
-  white-space: nowrap;
-}
-
-.capIdx {
-  font-family: var(--font-mono, 'JetBrains Mono'), 'JetBrains Mono', 'Pretendard Variable', monospace;
-  color: var(--teal);
-  font-size: 11px;
-  margin-right: 12px;
-  letter-spacing: 0.15em;
-}
-
 /* 측정 지표 */
 .metrics {
   position: absolute;
@@ -316,10 +273,8 @@
   font-weight: 600;
   letter-spacing: var(--track-kr, 0);
 }
-.hud[data-locale='ko'] .sub,
 .hud[data-locale='ko'] .qLabel,
 .hud[data-locale='ko'] .surf,
-.hud[data-locale='ko'] .coreLabel i,
 .hud[data-locale='ko'] .tableTag,
 .hud[data-locale='ko'] .cardHead,
 .hud[data-locale='ko'] .cardMeta,
@@ -333,11 +288,9 @@
     left: 14px;
     top: 12px;
   }
-  .sub,
   .query,
   .anchor,
   .card,
-  .captions,
   .metric:not(.headline) {
     display: none;
   }

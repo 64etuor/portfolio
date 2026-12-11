@@ -1,0 +1,147 @@
+// 빛과 낮 · 밤 — 해 · 하늘 · 채움빛 · 스탠드 · 모니터 불빛, 그리고 그 모두를 한 값(0 낮 · 1 밤)으로 잇는 전환.
+import * as THREE from 'three'
+import { Spring } from '../anim'
+import { LIGHTING, type ThemeId } from '../theme'
+import { DAYNIGHT_S, SCREEN_ON_S } from './constants'
+import type { Ctx } from './ctx'
+
+export type Lights = ReturnType<typeof createLighting>
+
+export function createLighting(ctx: Ctx, narrowDevice: boolean) {
+  const { opts, scene, room, deck, renderer } = ctx
+
+  // ── 빛 ────────────────────────────────────────────────────
+  const hemi = new THREE.HemisphereLight('#ffffff', '#000000', 1)
+  scene.add(hemi)
+  const sun = new THREE.DirectionalLight('#ffffff', 1)
+  sun.position.set(-420, 320, 250)
+  sun.target.position.set(10, 90, 30)
+  sun.castShadow = true
+  // 해 그림자는 방 전체를 덮어 텍셀이 크다 — 넓은 화면에선 4096 으로 창살 그림자 가장자리를 또렷하게
+  sun.shadow.mapSize.setScalar(narrowDevice ? 2048 : 4096)
+  sun.shadow.bias = -0.0004
+  sun.shadow.normalBias = 0.8
+  {
+    const c = sun.shadow.camera
+    c.left = -260
+    c.right = 260
+    c.top = 260
+    c.bottom = -200
+    c.near = 100
+    c.far = 1200
+  }
+  scene.add(sun, sun.target)
+  const fill = new THREE.DirectionalLight('#ffffff', 0.25)
+  fill.position.set(300, 120, 400)
+  scene.add(fill)
+  const lamp = new THREE.SpotLight('#ffd6a0', 0, 0, 0.78, 0.7, 0)
+  room.lampHead.getWorldPosition(lamp.position)
+  lamp.target = room.lampTarget
+  lamp.castShadow = true
+  lamp.shadow.mapSize.setScalar(narrowDevice ? 1024 : 2048)
+  lamp.shadow.bias = -0.0006
+  lamp.shadow.normalBias = 0.5
+  lamp.shadow.camera.near = 2
+  lamp.shadow.camera.far = 400
+  scene.add(lamp)
+  // 모니터 불빛 — 거리 제곱으로 사라진다(cm 단위라 세기가 크다): 키보드 · 책상 앞만 푸르게 적신다
+  const glow = new THREE.PointLight('#9cc8ff', 0, 0, 2)
+  glow.position.copy(room.screenGlowAt)
+  scene.add(glow)
+
+  // ── 테마 ──────────────────────────────────────────────────
+  /** 0 = 낮, 1 = 밤 — 창 밖이 노을을 지나 천천히 넘어가도록 한 값으로 모든 빛을 잇는다 */
+  let dayNight = opts.theme === 'dark' ? 1 : 0
+  let dayNightGoal = dayNight
+  const cA = new THREE.Color()
+  const cB = new THREE.Color()
+  const mixC = (target: THREE.Color, a: string, b: string, k: number) => target.copy(cA.set(a)).lerp(cB.set(b), k)
+  const mixN = (a: number, b: number, k: number) => a + (b - a) * k
+  /** 블라인드: 낮 · 밤이 정한 길이 + 창에 포인터가 오면 살짝 흔들려 내려오는 몫 */
+  let blindBase = 0
+  const winHover = new Spring(0, 180, 0.35)
+  /** 스탠드: 낮 · 밤이 정한 밝기 — 호버 하이라이트는 그 위에 얹는다(frame) */
+  let lampBase = 0
+  /** 0 낮 · 1 밤 — 낮엔 햇빛을 이겨야 하니 하이라이트를 더 세게 */
+  let nightE = 0
+  let bulbBase = 0
+  function applyLighting() {
+    const a = LIGHTING.light
+    const b = LIGHTING.dark
+    const k = dayNight
+    const e = k * k * (3 - 2 * k)
+    // 창 밖이 먼저 저물고(노을), 방 안 불은 조금 늦게 켜진다
+    room.sky.uniforms.uT.value = k
+    room.steam.setNight(e)
+    room.setPaperNight(e)
+    blindBase = 0.06 + 0.34 * e
+    deck.setDark(e)
+    mixC(sun.color, a.sun, b.sun, e)
+    sun.intensity = mixN(a.sunK, b.sunK, e)
+    mixC(hemi.color, a.sky, b.sky, e)
+    mixC(hemi.groundColor, a.ground, b.ground, e)
+    hemi.intensity = mixN(a.hemiK, b.hemiK, e)
+    fill.intensity = mixN(a.hemiK, b.hemiK, e) * 0.25
+    scene.environmentIntensity = mixN(a.envK, b.envK, e)
+    lampBase = mixN(a.lampK, b.lampK, e) * 3
+    nightE = e
+    bulbBase = mixN(a.bulbK, b.bulbK, e)
+    glow.intensity = mixN(a.screenK, b.screenK, e) * 900
+    renderer.toneMappingExposure = mixN(a.exposure, b.exposure, e)
+    const sp = room.surfaces.computer.preview.material as THREE.MeshPhysicalMaterial
+    sp.emissiveIntensity = (0.75 + 0.35 * e) * screenPower
+  }
+  /** 모니터 화면의 전원(0 꺼짐 · 1 켜짐) — 필름에서 돌아오면 꺼진 채로 시작해 물러나는 동안 켜진다 */
+  let screenPower = opts.start?.film ? 0 : 1
+
+  return {
+    /** 스탠드 전구의 빛(엔진의 스탠드가 겨누고 세기를 얹는다) */
+    lamp,
+    applyLighting,
+    get lampBase() {
+      return lampBase
+    },
+    get nightE() {
+      return nightE
+    },
+    get bulbBase() {
+      return bulbBase
+    },
+    /** 화면을 바로 켠다(움직임 줄이기) */
+    powerOn() {
+      screenPower = 1
+    },
+    setTheme(theme: ThemeId) {
+      dayNightGoal = theme === 'dark' ? 1 : 0
+    },
+    /** 낮 · 밤이 넘어가는 중 · 화면이 켜지는 중이면 true. `flying` = 카메라가 날고 있다 */
+    step(dt: number, flying: boolean) {
+      let moving = false
+      if (dayNight !== dayNightGoal) {
+        const step = opts.reducedMotion ? 1 : dt / DAYNIGHT_S
+        dayNight = dayNightGoal > dayNight ? Math.min(dayNightGoal, dayNight + step) : Math.max(dayNightGoal, dayNight - step)
+        applyLighting()
+        // 블라인드가 움직이는 동안은 그림자도 따라 굽는다
+        ctx.shadowsDirty = true
+        moving = true
+      }
+      if (screenPower < 1 && (!opts.start?.film || flying)) {
+        screenPower = Math.min(1, screenPower + dt / SCREEN_ON_S)
+        applyLighting()
+        moving = true
+      }
+      return moving
+    },
+    /** 창에 포인터가 오면 블라인드가 흔들린다 */
+    stepBlind(dt: number) {
+      let moving = false
+      winHover.target = !ctx.zone && ctx.hover === 'window' ? 1 : 0
+      if (winHover.step(dt, opts.reducedMotion)) {
+        ctx.shadowsDirty = true
+        moving = true
+      }
+      room.setBlind(blindBase + 0.035 * winHover.x)
+      return moving
+    },
+  }
+}

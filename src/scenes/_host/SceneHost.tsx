@@ -33,7 +33,7 @@ function useFitWidth(hostRef: React.RefObject<HTMLDivElement | null>) {
       }
       // 스케일 대상 = "초과 콘텐츠를 담은 가장 바깥 요소". 클리핑 컨테이너(overflow!=visible)는
       // 자신을 스케일하면 이미 잘린 내용을 줄이게 되므로, 클리퍼를 타고 내려가 실제 콘텐츠 요소를 찾는다.
-      // (robot-pendant: wrap 자신이 고정폭 스테이지 / cmm-metrology: 클리퍼 안쪽 손자 / pid-scheme: .stage)
+      // (wrap 자신이 고정폭 스테이지이거나, 클리퍼 안쪽 자식·손자가 스테이지인 경우)
       let stage: HTMLElement = wrap
       let descended = false
       for (let depth = 0; depth < 5; depth++) {
@@ -53,7 +53,7 @@ function useFitWidth(hostRef: React.RefObject<HTMLDivElement | null>) {
       }
       const natural = stage.scrollWidth || stage.offsetWidth
       // ── WRITE ──
-      // descended=false → firstElementChild 자신이 초과폭 스테이지(예: robot-pendant .device).
+      // descended=false → firstElementChild 자신이 초과폭 스테이지.
       // 클리핑 컨텍스트가 없어 정렬을 일반화할 수 없으니(좌상단 origin 이 중앙정렬 스테이지를 구석으로 보냄)
       // 스케일하지 않고 원래대로 둔다(SceneHost overflow:hidden 이 클립). 클리퍼를 타고 내려간 경우만 안전하게 스케일.
       if (!descended || natural <= cw + 1 || stage.tagName === 'CANVAS') {

@@ -10,6 +10,8 @@ import { PALETTE_WARM, PALETTE_COLD_BLUE } from '../_host/palette'
 import { clamp, lerp } from '../_host/math'
 import type { Frame, SceneProps } from '../_host/types'
 import s from './scene.module.css'
+import { useCopy } from '../_host/copy'
+import { COPY } from './copy'
 
 /* ════════════════════════════════════════════════════════════════
    SCENE 06 · 충돌 — LEXICAL COLLISION  (30-collision.html 이식)
@@ -19,18 +21,8 @@ import s from './scene.module.css'
 
 const LOOP = 12.0 // seconds, seamless loop
 
-// ---------- message text ----------
-// The hero line is laid out and shattered glyph by glyph, so it cannot go
-// through the shared text dictionary — each locale supplies its own copy.
-const LINES = {
-  ko: { l1: '서로 다른 언어를 사용하는 순간,', l2: '요구사항은 왜곡되고 프로젝트는 멀어집니다.' },
-  en: { l1: 'The moment we speak different languages,', l2: 'requirements distort and the project drifts apart.' },
-} as const
-
 // ---------- token armies ----------
-const KO = ['공정', '불량률', '금형', '양산', '치수', '납기', '현장', '설비', '타발', '검사', '로트', '수율']
-// The field army in English (same order/count as KO).
-const FIELD_EN = ['process', 'defect rate', 'tooling', 'ramp-up', 'dimension', 'lead time', 'shop floor', 'equipment', 'stamping', 'inspection', 'lot', 'yield']
+// 현업 쪽 낱말은 copy.ts(field), 개발 쪽은 원래 영어
 const EN = ['deploy', 'schema', 'async', 'refactor', 'commit', 'build', 'endpoint', 'latency', 'cache', 'rollback', 'queue', 'nullable']
 
 // ---------- color helpers ----------
@@ -148,7 +140,8 @@ for (let i = 0; i < 90; i++) {
   })
 }
 
-export default function Scene({ running = true, onReady, locale = 'ko' }: SceneProps) {
+export default function Scene({ running = true, onReady, locale }: SceneProps) {
+  const copy = useCopy(COPY, locale)
   // HUD DOM refs (mutated inside draw — no re-render)
   const phaseNameRef = useRef<HTMLSpanElement | null>(null)
   const dot0Ref = useRef<HTMLSpanElement | null>(null)
@@ -166,8 +159,6 @@ export default function Scene({ running = true, onReady, locale = 'ko' }: SceneP
   const tokensRef = useRef<Token[]>([])
   const heroFontRef = useRef(64)
   const line1FontRef = useRef(26)
-  // Locale the glyph/army layout was built for — a switch rebuilds it next frame.
-  const layoutLocaleRef = useRef<string | null>(null)
 
   useSceneReady(onReady)
 
@@ -185,10 +176,10 @@ export default function Scene({ running = true, onReady, locale = 'ko' }: SceneP
 
     // ---- lazy layout on first frame or when size changes ----
     // We re-layout whenever glyphs array is empty or heroFont doesn't match
-    const { l1: LINE1, l2: LINE2 } = LINES[locale]
-    const needsLayout = glyphsRef.current.length === 0 || layoutLocaleRef.current !== locale
+    const LINE1 = copy.line1
+    const LINE2 = copy.line2
+    const needsLayout = glyphsRef.current.length === 0
     if (needsLayout) {
-      layoutLocaleRef.current = locale
       // layoutHero
       const glyphs: Glyph[] = []
       const targetW = W * 0.80
@@ -253,7 +244,7 @@ export default function Scene({ running = true, onReady, locale = 'ko' }: SceneP
           })
         })
       }
-      build(locale === 'en' ? FIELD_EN : KO, -1)
+      build(copy.field, -1)
       build(EN, +1)
       tokensRef.current = tokens
     }
@@ -494,14 +485,6 @@ export default function Scene({ running = true, onReady, locale = 'ko' }: SceneP
       <canvas ref={ref} className={s.c} />
       <div className={s.flicker} />
 
-      <div className={s.eyebrow}>
-        <b>SCENE 06</b> · 충돌 — LEXICAL COLLISION
-      </div>
-
-      <div className={`${s.hud} ${s.hudTr}`}>
-        <div className={s.hudK}>요구사항 무결성</div>
-        <div className={s.hudV}>REQUIREMENT INTEGRITY</div>
-      </div>
       <div className={`${s.hud} ${s.hudBl}`}>
         <div className={s.hudK}>CONTACT</div>
         <div className={s.hudV} ref={hudContactRef}>STAND-OFF</div>
@@ -511,14 +494,8 @@ export default function Scene({ running = true, onReady, locale = 'ko' }: SceneP
         <div className={s.hudV} ref={hudDriftRef}>000</div>
       </div>
 
-      <div className={`${s.side} ${s.sideL}`}>
-        현업 · 제조
-        <div className={s.sideEn}>FIELD / MANUFACTURING</div>
-      </div>
-      <div className={`${s.side} ${s.sideR}`}>
-        개발 · 시스템
-        <div className={s.sideEn}>DEV / SYSTEM</div>
-      </div>
+      <div className={`${s.side} ${s.sideL}`}>{copy.sideField}</div>
+      <div className={`${s.side} ${s.sideR}`}>{copy.sideDev}</div>
 
       <div className={s.phasebar}>
         <span className={s.dot} ref={dot0Ref} />

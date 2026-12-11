@@ -1,0 +1,116 @@
+// 스탠드: 고른 것 쪽으로 팔 전체가 움직여 비춘다.
+// 포인터가 물건 · 창 · 책장 · 유리 키에 걸리면 받침이 그쪽으로 돌고, 팔이 펴지거나 접혀 손목이 그 앞으로 가고,
+// 갓이 마지막에 겨눈다. 각 관절은 무게가 다른 스프링이라 받침 → 팔 → 갓 순으로 살짝 늦게 따라온다.
+// 빛은 좁고 밝아진다(낮엔 그때만 켜진다).
+import * as THREE from 'three'
+import { dampK, Spring } from '../anim'
+import type { Ctx } from './ctx'
+import type { Lights } from './lighting'
+import type { HoverTarget } from '.'
+
+export function createLamp(ctx: Ctx, lights: Lights) {
+  const { opts, room } = ctx
+  const { lamp } = lights
+  const book = room.shelf.book
+  const rig = room.lampRig
+  const head = rig.head
+  const restAim = room.lampTarget.position.clone()
+  const aimGoal = new THREE.Vector3()
+  const aimQ = new THREE.Quaternion()
+  const parentQ = new THREE.Quaternion()
+  const headW = new THREE.Vector3()
+  const dirL = new THREE.Vector3()
+  const localT = new THREE.Vector3()
+  const DOWN = new THREE.Vector3(0, -1, 0)
+  const spotK = new Spring(0, 90, 0.8)
+  // 받침(무겁다) · 팔 · 높이 — 겨냥점에서 손목 자리를 정한다
+  const yawS = new Spring(0, 34, 0.82)
+  const reachS = new Spring(0, 42, 0.78)
+  const liftS = new Spring(0, 42, 0.78)
+  function armGoal(target: THREE.Vector3) {
+    rig.root.updateWorldMatrix(true, false)
+    localT.copy(target)
+    rig.root.worldToLocal(localT)
+    const R = Math.hypot(localT.x, localT.z)
+    let yaw = Math.atan2(-localT.z, localT.x)
+    // 가장 가까운 쪽으로 돈다(한 바퀴 돌아가지 않게)
+    while (yaw - yawS.x > Math.PI) yaw -= Math.PI * 2
+    while (yaw - yawS.x < -Math.PI) yaw += Math.PI * 2
+    const dy = localT.y - rig.shoulderY
+    yawS.target = yaw
+    // 멀리 있는 것은 팔을 뻗고, 벽 높은 곳은 손목을 들어 올린다
+    reachS.target = THREE.MathUtils.clamp(R * 0.45, 12, 38)
+    liftS.target = THREE.MathUtils.clamp(38 + dy * 0.3, 28, 50)
+  }
+  function aimHead(target: THREE.Vector3) {
+    rig.root.updateMatrixWorld(true)
+    head.getWorldPosition(headW)
+    head.parent!.getWorldQuaternion(parentQ).invert()
+    dirL.subVectors(target, headW).normalize().applyQuaternion(parentQ)
+    aimQ.setFromUnitVectors(DOWN, dirL)
+  }
+  // 첫 자세: 쉬는 겨냥점(책상 앞 종이 쪽)
+  armGoal(restAim)
+  yawS.x = yawS.target
+  reachS.x = reachS.target
+  liftS.x = liftS.target
+  rig.pose(yawS.x, reachS.x, liftS.x)
+  aimHead(restAim)
+  head.quaternion.copy(aimQ)
+  rig.root.updateMatrixWorld(true)
+  room.lampHead.getWorldPosition(lamp.position)
+  function aimPoint(t: HoverTarget, out: THREE.Vector3) {
+    if (t === 'window') return out.copy(ctx.windowTop).setY(ctx.windowTop.y - 40)
+    if (t === 'shelf') return book.getWorldPosition(out)
+    if (t === 'flag') return room.flag.aimAt(out)
+    if (t === 'stack') return room.stack.top.getWorldPosition(out)
+    const s = room.surfaces[t]
+    s.anchor.updateWorldMatrix(true, false)
+    return out.setFromMatrixPosition(s.anchor.matrixWorld)
+  }
+
+  return {
+    step(dt: number) {
+      const t = ctx.zone ? null : (ctx.highlighted ?? ctx.hover)
+      spotK.target = t ? 1 : 0
+      let moved = spotK.step(dt, opts.reducedMotion)
+      if (t) aimPoint(t, aimGoal)
+      else aimGoal.copy(restAim)
+      armGoal(aimGoal)
+      const armMoved = [yawS.step(dt, opts.reducedMotion), reachS.step(dt, opts.reducedMotion), liftS.step(dt, opts.reducedMotion)].some(Boolean)
+      if (armMoved) {
+        rig.pose(yawS.x, reachS.x, liftS.x)
+        moved = true
+      }
+      // 빛의 겨냥점은 팔보다 조금 빨리, 갓은 손목이 자리 잡는 동안 따라 돈다
+      const k = opts.reducedMotion ? 1 : dampK(6, dt)
+      if (room.lampTarget.position.distanceToSquared(aimGoal) > 0.01) {
+        room.lampTarget.position.lerp(aimGoal, k)
+        room.lampTarget.updateMatrixWorld()
+        moved = true
+      }
+      if (moved) {
+        aimHead(room.lampTarget.position)
+        const kh = opts.reducedMotion ? 1 : dampK(9, dt)
+        head.quaternion.slerp(aimQ, kh)
+      } else {
+        aimHead(room.lampTarget.position)
+        if (head.quaternion.angleTo(aimQ) > 1e-4) {
+          head.quaternion.slerp(aimQ, opts.reducedMotion ? 1 : dampK(9, dt))
+          moved = true
+        }
+      }
+      if (moved) {
+        rig.root.updateMatrixWorld(true)
+        room.lampHead.getWorldPosition(lamp.position)
+        ctx.shadowsDirty = true
+      }
+      const s = spotK.x
+      lamp.intensity = lights.lampBase + (9 - 4.5 * lights.nightE) * s
+      lamp.angle = 0.78 - 0.36 * s
+      lamp.penumbra = 0.7 - 0.2 * s
+      room.bulb.emissiveIntensity = Math.max(lights.bulbBase, 2.6 * s)
+      return moved
+    },
+  }
+}

@@ -7,10 +7,30 @@
 
 import type { DragonConfig } from './dragonHeroTypes'
 
-export const PHOS = '#d7d7d7'
-export const PHOS_HI = '#e6ebf0'
-export const DIM = '#8d8d8d'
-export const ACCENT = '#5fb5c2' // restrained teal — replaces the demo's fire-orange
+// 잉크 — 페이지 셸 토큰(낮 · 밤)을 따른다. 아래 값은 토큰을 읽기 전의 기본(다크 CRT) 값이고,
+// syncPalette() 가 캔버스가 놓인 자리의 --ink-hi · --ink-2 · --muted · --accent-cool 로 바꿔 끼운다.
+// (ES 모듈의 live binding — 그리는 쪽은 import 한 이름을 그대로 쓰면 늘 지금 값을 본다.)
+export let PHOS = '#d7d7d7'
+export let PHOS_HI = '#e6ebf0'
+export let DIM = '#8d8d8d'
+export let ACCENT = '#5fb5c2' // restrained teal — replaces the demo's fire-orange
+
+/** 캔버스가 놓인 자리의 셸 토큰으로 잉크를 맞춘다 — 그리기 전 · 낮/밤이 바뀐 뒤에 부른다. */
+export function syncPalette(at: Element) {
+  const cs = getComputedStyle(at)
+  const read = (name: string, fallback: string) => cs.getPropertyValue(name).trim() || fallback
+  PHOS = read('--ink-2', PHOS)
+  PHOS_HI = read('--ink-hi', PHOS_HI)
+  DIM = read('--muted', DIM)
+  ACCENT = read('--accent-cool', ACCENT)
+}
+
+/** html[data-theme] 가 바뀔 때마다 부른다(작업실의 창 · 위 막대 단추 · 다른 문서). */
+export function onThemeChange(cb: () => void): () => void {
+  const mo = new MutationObserver(cb)
+  mo.observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] })
+  return () => mo.disconnect()
+}
 
 // Original dragon scale glyphs — kept verbatim from the playground.
 export const DRAGON_CHARS =

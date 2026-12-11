@@ -28,6 +28,16 @@ jobs:
       - name: Typecheck
         run: npx tsc --noEmit
 
+      # 장면 글자는 copy.ts 에만 · 미리 찍은 사진(스틸 · 작업실 미리보기)이 소스와 맞는지 — 차단 게이트
+      - name: Scene copy
+        run: npm run check:copy
+
+      - name: Hand-synced sources (gantt mirror · scene links)
+        run: npm run check:sync
+
+      - name: Prebaked assets
+        run: npm run check:assets
+
       # 기존 씬 lint 위반 다수(의도적 명령형 스타일) — advisory 로만 두고 파이프라인을 막지 않는다.
       # 타입(tsc)·빌드가 실제 차단 게이트.
       - name: Lint (advisory)

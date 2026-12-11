@@ -113,15 +113,6 @@
   white-space: nowrap;
   display: block;
 }
-.clabelTag {
-  display: block;
-  margin-top: 9px;
-  font-size: 11px;
-  letter-spacing: 0.32em;
-  text-transform: uppercase;
-  color: #c2553a;
-  text-shadow: 0 0 8px rgba(194, 85, 58, 0.5);
-}
 .ticks {
   display: flex;
   gap: 4px;
@@ -188,34 +179,6 @@
 }
 @keyframes blink { 50% { opacity: 0; } }
 
-/* bottom subline */
-.subline {
-  bottom: 6.5%;
-  left: 50%;
-  transform: translateX(-50%);
-  text-align: center;
-  width: 90%;
-  font-family: 'Pretendard Variable', sans-serif;
-  font-weight: 500;
-  font-size: clamp(13px, 1.5vw, 20px);
-  letter-spacing: 0.01em;
-  color: var(--scene-phos-dim);
-  opacity: 0;
-  transition: opacity 0.7s ease;
-}
-.subline.show {
-  opacity: 0.95;
-}
-.subline b {
-  color: var(--scene-phos);
-  font-weight: 700;
-}
-.sublineArr {
-  color: #c2553a;
-  font-weight: 700;
-  padding: 0 0.35em;
-}
-
 /* corner frame ticks */
 .frame {
   position: absolute;
@@ -231,35 +194,6 @@
   right: 32px;
   text-align: right;
 }
-.frameBl {
-  bottom: 26px;
-  left: 32px;
-}
-.frameBr {
-  bottom: 26px;
-  right: 32px;
-  text-align: right;
-}
-
-/* canonical eyebrow */
-.eyebrow {
-  position: absolute;
-  z-index: 34;
-  left: 5.4%;
-  top: 12.2%;
-  pointer-events: none;
-  font-family: 'JetBrains Mono', 'Pretendard Variable', monospace;
-  font-size: clamp(10px, 0.82vw, 15px);
-  letter-spacing: 0.42em;
-  color: var(--scene-phos-dim);
-  text-shadow: none;
-  text-transform: none;
-}
-.eyebrow b {
-  color: #c2553a;
-  text-shadow: 0 0 8px rgba(194, 85, 58, 0.4);
-  font-weight: 700;
-}
 
 @media (max-width: 760px) {
   .frame {
@@ -272,7 +206,6 @@
 }
 
 /* 한글이 들어가는 요소는 자간 0.02em 이하 — EN 로케일(라틴 전용)은 위의 넓은 자간 유지 */
-.eyebrow:lang(ko),
 .origintag:lang(ko) {
   letter-spacing: 0.02em;
 }

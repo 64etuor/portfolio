@@ -207,6 +207,15 @@ const ROW_EN: Record<string, RowEn> = {
     metrics: [['Design', 'Mechanical prototype', 'Kiosk hardware'], ['Management', 'Outsourced build', 'Fabrication · operations review']],
     stack: ['Mechanical design', 'Hardware prototyping', 'Vendor management'],
   },
+  'p-kiosk-hw-mp': {
+    co: 'Startup · Hardware',
+    role: 'Kiosk Hardware — Production Design',
+    problem: 'Once the prototype had proven itself in stores, the kiosk needed a design that could be built in volume for many stores.',
+    built: 'Reworking the prototype for manufacturability, assembly, and cost, and aligning production specs with the fabrication partner.',
+    desc: 'Since November 2026 the kiosk hardware has moved from prototype to production design: the mechanical design is being refined for manufacturability, assembly, and cost, and production specs are being aligned with the fabrication partner.',
+    metrics: [['Stage', 'Production design', 'Nov 2026 –'], ['Criteria', 'Manufacturability · cost', 'Incl. assembly']],
+    stack: ['Mechanical design', 'Production design', 'Partner management'],
+  },
   'p-infra': {
     co: 'Startup · Infrastructure',
     role: 'Infrastructure & Monitoring — ECS · Terraform · Observability',
@@ -227,10 +236,10 @@ const ROW_EN: Record<string, RowEn> = {
   },
   'p-kip': {
     co: 'Independent Project',
-    role: 'KIP — Evidence-first Knowledge Fabric Starter Kit',
+    role: 'KIP — Internal Document Search That Cites Its Sources (RAG)',
     problem: 'Knowledge was scattered across NAS shares, HWP files, scanned PDFs, slides, and chat; a RAG answer is useless at work if its source cannot be checked.',
     built: 'One indexing and retrieval service behind CLI (versioned JSON), REST/OpenAPI, and MCP with identical semantics. Every answer carries a source locator; a hybrid PDF backend made parsing 19.2× and sync 3.23× faster while lexical Recall@10 stayed at 1.0000.',
-    desc: 'An agent-first knowledge fabric that always returns the source location behind each answer. Semantic search stays off until evaluation proves it beats lexical search, and goals and implementation status are documented separately to prevent overclaiming.',
+    desc: 'A RAG (retrieval-augmented generation) system that always returns the source location behind each answer. Semantic search stays off until evaluation proves it beats lexical search, and goals and implementation status are documented separately to prevent overclaiming.',
     metrics: [['Entry points', 'CLI · REST · MCP', 'One retrieval service'], ['Parsing', '19.2x', '6 public PDFs · sync 3.23x'], ['Retrieval', 'Recall@10 1.0', 'MRR 0.9861 · zero ACL leaks']],
     stack: ['Python 3.12', 'PostgreSQL 18', 'FastAPI', 'Typer', 'MCP', 'Docker'],
   },

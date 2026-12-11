@@ -3,6 +3,8 @@
 import { SceneHost } from '../_host/SceneHost'
 import { useThreeScene } from '../_host/three/useThreeScene'
 import type { SceneProps } from '../_host/types'
+import { useCopy } from '../_host/copy'
+import { COPY } from './copy'
 import { COLORS } from './data'
 import { Hud } from './Hud'
 import { createSetup } from './runtime'
@@ -11,6 +13,7 @@ import { createSetup } from './runtime'
 const setup = createSetup()
 
 export default function Scene({ running = true, onReady, locale = 'ko' }: SceneProps) {
+  const t = useCopy(COPY, locale)
   const ref = useThreeScene(setup, {
     running,
     onReady,
@@ -21,9 +24,9 @@ export default function Scene({ running = true, onReady, locale = 'ko' }: SceneP
     bloom: { strength: 0.85, radius: 0.6, threshold: 0.62 },
   })
   return (
-    <SceneHost bg={COLORS.bg} film={false} label={locale === 'en' ? 'Smart factory adoption' : '스마트 팩토리 도입'}>
+    <SceneHost bg={COLORS.bg} film={false} label={t.title}>
       <div ref={ref} style={{ position: 'absolute', inset: 0 }} />
-      <Hud locale={locale} />
+      <Hud t={t} />
     </SceneHost>
   )
 }

@@ -25,8 +25,11 @@ npm install          # 의존성 설치
 npm run dev          # 개발 서버 (http://localhost:3000)
 npm run build        # 타입체크 + 프로덕션 빌드
 npm run lint         # eslint (빌드 비차단)
-npm run test:e2e     # Playwright (smoke · i18n · film-cut · visual)
+npm run test:e2e     # Playwright (smoke · i18n · film-cut · desk-previews · visual)
 npm run gen:resume   # content/ → public/resume.json 생성
+npm run check        # 커밋 전 가드(CI 차단): 장면 글자 · 간트 정본↔lab 거울 · 장면 링크 · 미리 찍은 사진
+npm run gen:stills   # 갤러리 카드 스틸 (STILL_STALE=1 → 소스가 바뀐 장면만) · PREVIEW_BASE 로 개발 서버 지정
+npm run gen:previews # 작업실 물건 위 미리보기 사진 + 페이지 지문(tests/fixtures/previews)
 ```
 
 ## 라우트
@@ -38,7 +41,6 @@ npm run gen:resume   # content/ → public/resume.json 생성
 | `/scenes` | 필름 서사 갤러리 (12장, 뷰포트 진입 시 재생) |
 | `/skills`, `/skills/[area]` | 영역별 실작업 갤러리 (pm · process · dev · infra · pkm) |
 | `/s/[scene]` | 단독 씬 (전체화면) — 은퇴 씬 슬러그는 `next.config.ts` 에서 리다이렉트 |
-| `/c/[comp]` | 씬 조합 — overview · project-career · skill · manufacturing-data · knowledge |
 | `/projects`, `/projects/[slug]` | 프로젝트 상세 (12건) |
 | `/resume` | 이력서 (`public/resume.json` 렌더, EN 은 `portfolio-en.ts`) |
 
@@ -48,14 +50,17 @@ npm run gen:resume   # content/ → public/resume.json 생성
   `29-lost-in-translation` · `41-perspectives` · `30-collision` · `31-cost-cascade` ·
   `32-the-connector` · `36-bridge-experts` · `37-cross-domain` → `38-ending-catchphrase`.
   SCENE 09 뒤에 `work-radar`·`kip-evidence`, SCENE 10 뒤에 `smart-factory`·`excel-to-db`·`mes-line` 삽입.
-- **three.js 프로젝트 씬(9, `src/scenes/x-*`, `public/lab` 원본 없음)**: smart-factory · mes-line ·
-  excel-to-db · vision-inspection · sn-trace · weld-doe · line-balance · kip-evidence · work-radar.
-- **2D 데모 씬(12)**: gantt-cpm · instrument-rack · scada-hmi · pipeline-dag · weld-thermal ·
-  robot-pendant · pid-scheme · db-architecture · ide-coding · agent-governance · decision-os ·
-  gcode-printer(parked).
+- **React 전용 three.js 씬(19, `src/scenes/x-*`, `public/lab` 원본 없음)** — 파일 구조 표준은 `src/scenes/_host/CONVENTIONS.md`:
+  - 공정·현장: weld-doe · line-balance · robot-teaching · vision-inspection · sn-trace · mes-line.
+  - 제조 시스템·설계: smart-factory · mrp · cost · scm · hardware-design.
+  - 개발·데이터: devops · db-model · excel-to-db.
+  - 조직 운영·AI: notion-os · decision-os · boule · work-radar · kip-evidence.
+- **2D 씬(1)**: gantt-cpm (커리어 정본).
 - 은퇴(→ 대체): radar-sonar→work-radar · graphrag→kip-evidence · mes-console→mes-line ·
   digital-twin→smart-factory · sonar-waterfall→weld-doe · cmm-metrology·oscilloscope→vision-inspection ·
-  ai-latent→sn-trace.
+  ai-latent→sn-trace · weld-thermal→weld-doe · gcode-printer→line-balance · ide-coding→mes-line ·
+  pid-scheme·db-architecture→db-model · instrument-rack→cost · scada-hmi→scm · robot-pendant→robot-teaching ·
+  pipeline-dag→notion-os · agent-governance→boule · decision-os(2D)→decision-os(3D). 관점 묶음(/c/…)은 /scenes 로.
 
 ## SSOT (단일 출처)
 
@@ -67,6 +72,7 @@ npm run gen:resume   # content/ → public/resume.json 생성
 | `content/resume.ts` | `toResumeData(PROFILE)` → `gen:resume` 가 `public/resume.json` 생성 |
 | `content/site.ts` | 공용 UI 카피(KO/EN)·내비·도메인 |
 | `src/scenes/catalog.ts` | 씬 카탈로그 — registry/loaders/gallery/`/s` params 파생, `SceneKey` 리터럴 타입 |
+| `src/lib/desk/assets.json` | 미리 찍은 사진 장부 — 스틸의 장면 소스 해시 · 사진 해시(?v=). `gen:*` 가 쓰고 `check:assets` 가 검사 |
 | `src/components/film/acts.ts` | 필름 비트·씬별 지속시간(ms) — 마스터 시계(`useFilmClock`)가 컷·효과음 동기 |
 
 ## 구조
@@ -87,7 +93,6 @@ src/
     catalog.ts         씬 SSOT · loaders.ts · registry.ts
     _host/             씬 런타임 — useSceneCanvas · SceneHost · localize · three/ 공용 유틸
     <name>/            씬별 Scene.tsx (+ data.ts · en.ts · scene.module.css)
-  compositions/        /c 조합 정의
 content/               콘텐츠 SSOT (profile · projects · i18n · site · resume)
 public/lab/            2D 씬의 원본 자기완결형 HTML (헤더 "단독 보기"로 열림)
 scripts/               gen-resume · ingest-projects · gen-image-dims

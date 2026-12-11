@@ -65,7 +65,7 @@
 .desc { padding: 6px 18px 14px; font-size: var(--fs-sm); color: var(--muted); line-height: var(--lh-body); min-height: 38px; }
 
 /* preview area — now mounts the live React scene (was a static iframe thumbnail). */
-/* transform → fixed-position 씬 패널(pid-scheme/pipeline-dag/agent-governance 등)의 컨테이닝 블록이 되어
+/* transform → fixed-position 씬 패널의 컨테이닝 블록이 되어
    프리뷰 카드 밖(뷰포트)으로 새지 않게 가둔다. overflow:hidden 으로 카드 안에서 클립. */
 .frameWrap { position: relative; aspect-ratio: 16 / 10; background: #000; overflow: hidden; border-top: 1px solid var(--line); transform: translateZ(0); }
 .placeholder {
@@ -75,53 +75,227 @@
 
 .actions { display: flex; gap: 8px; padding: 12px 18px 14px; }
 .actions a {
-  font-family: var(--font-sans); font-size: var(--fs-sm); font-weight: 600; color: #c9cdd3;
+  font-family: var(--font-sans); font-size: var(--fs-sm); font-weight: 600; color: var(--ink-2);
   border: 1px solid var(--line); border-radius: 8px; padding: 7px 12px;
   transition: border-color 0.18s var(--ease-out), color 0.18s var(--ease-out), background 0.18s var(--ease-out);
 }
 .actions a:hover { border-color: var(--accent); color: var(--ink); background: color-mix(in oklab, var(--accent) 10%, transparent); }
 .cardFilm .actions a:hover { border-color: var(--film); background: color-mix(in oklab, var(--film) 10%, transparent); }
 
-/* Skills overview — area cards (light, no preview) */
-.areas { display: grid; grid-template-columns: repeat(auto-fit, minmax(232px, 1fr)); gap: 16px; }
-.area {
-  position: relative; display: flex; flex-direction: column;
-  min-height: 196px;
-  border: 1px solid var(--line); border-radius: var(--radius-card);
-  background: linear-gradient(180deg, var(--surface-2), var(--surface-1)), var(--bg-deep);
-  padding: 22px 22px 20px; overflow: hidden;
-  transition: border-color 0.24s var(--ease-out), transform 0.24s var(--ease-out), box-shadow 0.24s var(--ease-out);
-}
-/* 상단 액센트 헤어라인 — 호버에서 왼쪽부터 그어진다 */
-.area::before {
-  content: ""; position: absolute; left: 0; right: 0; top: 0; height: 2px;
-  background: linear-gradient(90deg, var(--accent), transparent 85%);
-  transform: scaleX(0); transform-origin: left;
-  transition: transform 0.4s var(--ease-out);
-}
-.area:hover { border-color: color-mix(in oklab, var(--accent) 45%, var(--line)); transform: translateY(-3px); box-shadow: var(--shadow-lift); }
-.area:hover::before, .area:focus-visible::before { transform: scaleX(1); }
-.ac { position: absolute; top: 24px; right: 22px; font-family: var(--font-mono); font-size: var(--fs-xs); letter-spacing: var(--track-label); font-variant-numeric: tabular-nums; color: var(--accent); }
-.an { padding-right: 34px; font-family: var(--font-display); font-size: var(--fs-xl); font-weight: 600; line-height: var(--lh-tight); letter-spacing: var(--track-heading); color: var(--ink-hi); }
-.ad { margin-top: 10px; color: var(--muted); font-size: var(--fs-sm); line-height: var(--lh-body); }
-.al { margin-top: auto; padding-top: 18px; padding-right: 22px; font-family: var(--font-mono); font-size: var(--fs-xs); line-height: 1.6; letter-spacing: 0.02em; color: #8a94a0; } /* ≥4.5:1 on the card */
-.go {
-  position: absolute; right: 20px; bottom: 19px;
-  font-family: var(--font-mono); font-size: var(--fs-sm); color: var(--accent);
-  opacity: 0; transform: translateX(-6px);
-  transition: opacity 0.24s var(--ease-out), transform 0.24s var(--ease-out);
-}
-.area:hover .go, .area:focus-visible .go { opacity: 1; transform: none; }
-@media (hover: none) { .go { opacity: 0.7; transform: none; } }
-@media (max-width: 640px) { .area { min-height: 0; } }
 .footer {
   margin-top: 44px; padding-top: 18px; border-top: 1px solid var(--line);
-  font-family: var(--font-mono); color: #7f8791; font-size: var(--fs-xs); letter-spacing: 0.02em; font-variant-numeric: tabular-nums;
+  font-family: var(--font-mono); color: var(--muted); font-size: var(--fs-xs); letter-spacing: 0.02em; font-variant-numeric: tabular-nums;
 }
 /* 태그는 KO 에서 한글('원가', '운영 OS' 등) — 넓은 자간은 EN 라틴 라벨에만 */
 .tag:lang(ko) { letter-spacing: var(--track-kr); }
 
-/* page entrance — reveal from black so it doesn't pop in after the landing transition */
-@keyframes gallery-enter { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: none; } }
-.page { animation: gallery-enter 600ms cubic-bezier(0.2, 0.7, 0.2, 1) both; }
-@media (prefers-reduced-motion: reduce) { .page { animation: none; } .area, .area::before, .go { transition: none; } .area:hover { transform: none; } }
+/* 들어오는 움직임은 작업실 셸(DeskShell)이 맡는다 — 물건이 손에 들려 올라온다 */
+@media (prefers-reduced-motion: reduce) { .page { animation: none; } }
+
+/* 압정 자리 — 코르크 보드에서만 그린다 */
+.fix { display: none; }
+
+/* ── 작업실: 코르크 보드(/scenes) — 3D 보드의 drawPolaroid 처럼 사진 + 손글씨 한 줄, 그 밖엔 아무것도 ──
+   판(코르크 결)은 작업실 셸의 바탕(desk.css)이 그리고, 여기는 꽂힌 종이만 그린다.
+   빛: 낮은 왼쪽 위 창(그림자는 오른쪽 아래로), 밤은 오른쪽 위 스탠드(그림자는 왼쪽 아래로) → --sx 부호 하나로 뒤집는다. */
+:global(.desk-object[data-surface='cork']) .page {
+  --sx: 1;
+  --shade: 46 26 10;
+  /* 인화지 흰색 — 3D 보드의 drawPolaroid(#f6f4ee)와 같은 종이 */
+  --polaroid: #f6f4ee;
+  --polaroid-ink: #23201b;
+  --rim: clamp(9px, 0.9vw, 13px);
+  --spring: cubic-bezier(0.34, 1.42, 0.52, 1);
+  --rest-shadow:
+    0 0 0 0.5px rgb(var(--shade) / 0.16),
+    calc(var(--sx) * 1px) 1px 1px rgb(var(--shade) / 0.32),
+    calc(var(--sx) * 5px) 7px 9px -4px rgb(var(--shade) / 0.34),
+    calc(var(--sx) * 14px) 20px 28px -12px rgb(var(--shade) / 0.42);
+  --lift-shadow:
+    0 0 0 0.5px rgb(var(--shade) / 0.1),
+    calc(var(--sx) * 4px) 6px 8px -2px rgb(var(--shade) / 0.2),
+    calc(var(--sx) * 22px) 32px 40px -12px rgb(var(--shade) / 0.42),
+    calc(var(--sx) * 44px) 60px 80px -28px rgb(var(--shade) / 0.38);
+  background: transparent;
+  min-height: 0;
+  padding-top: clamp(18px, 2.6vw, 34px);
+}
+/* 밤 — 스탠드 불빛 아래의 종이는 흰색이 아니라 따뜻하게 가라앉은 색(코르크 틴트를 섞는다) */
+:global(html[data-theme='dark'] .desk-object[data-surface='cork']) .page {
+  --sx: -1;
+  --shade: 0 0 0;
+  --polaroid: color-mix(in oklab, #f6f4ee 74%, var(--desk-cork-tint));
+  --polaroid-ink: #1c1915;
+}
+
+/* 압정 — 위에서 본 둥근 머리(창 쪽 하이라이트) + 빛 반대쪽 코르크로 늘어진 그림자 */
+:global(.desk-object[data-surface='cork']) .fix {
+  display: block;
+  position: absolute;
+  z-index: 8;
+  left: var(--pin-x, 50%);
+  top: calc(var(--rim, 12px) / 2 - 9px);
+  width: 18px;
+  height: 18px;
+  margin-left: -9px;
+  pointer-events: none;
+}
+:global(.desk-object[data-surface='cork']) .fix::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  background:
+    radial-gradient(circle at 34% 30%, rgba(255, 255, 255, 0.95) 0 1.4px, rgba(255, 255, 255, 0.35) 2.8px, transparent 5px),
+    radial-gradient(circle at 42% 38%, color-mix(in oklab, var(--pin, #c8452c) 82%, #fff) 0, var(--pin, #c8452c) 45%, color-mix(in oklab, var(--pin, #c8452c) 55%, #000) 100%);
+  box-shadow:
+    inset -1px -2px 3px rgba(0, 0, 0, 0.32),
+    0 0 0 0.5px rgba(0, 0, 0, 0.25),
+    calc(var(--sx, 1) * 1px) 1px 1px rgba(0, 0, 0, 0.35);
+}
+:global(.desk-object[data-surface='cork']) .fix::after {
+  content: '';
+  position: absolute;
+  z-index: -1;
+  left: 50%;
+  top: 50%;
+  width: 24px;
+  height: 8px;
+  border-radius: 50%;
+  background: rgb(var(--shade, 46 26 10) / 0.5);
+  filter: blur(2.5px);
+  transform-origin: 0 50%;
+  /* 낮 40° 오른쪽 아래 · 밤 140° 왼쪽 아래 */
+  transform: translateY(-50%) rotate(calc(90deg - var(--sx, 1) * 50deg));
+}
+
+/* 제목 — 압정 하나로 꽂은 작은 이름표. 제목 한 줄 + 짧은 한 줄 */
+:global(.desk-object[data-surface='cork']) .head {
+  --pin: #c8452c;
+  --pin-x: 50%;
+  --rim: 12px;
+  position: relative;
+  width: fit-content;
+  max-width: 100%;
+  margin: 0 0 clamp(30px, 3.4vw, 46px);
+  padding: 16px 22px 12px;
+  border-radius: 2px;
+  background: linear-gradient(165deg, rgba(255, 255, 255, 0.35), transparent 40%, rgb(var(--shade) / 0.04)), var(--desk-paper);
+  box-shadow: var(--rest-shadow);
+  rotate: -0.8deg;
+}
+:global(.desk-object[data-surface='cork']) .h1 { display: flex; align-items: baseline; flex-wrap: wrap; gap: 4px 12px; }
+:global(.desk-object[data-surface='cork']) .eyebrow { margin: 0; }
+:global(.desk-object[data-surface='cork']) .title { font-size: var(--fs-xl); }
+:global(.desk-object[data-surface='cork']) .sub { margin-top: 6px; font-size: var(--fs-sm); line-height: 1.45; }
+
+/* 보드 위 배치 — 줄은 맞추되 한 장 한 장 손으로 꽂은 만큼 기울고 어긋난다 */
+:global(.desk-object[data-surface='cork']) .board {
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: clamp(34px, 3.6vw, 52px) clamp(22px, 2.6vw, 40px);
+  padding: 8px clamp(0px, 1vw, 12px) 12px;
+  align-items: start;
+}
+@media (max-width: 1100px) {
+  :global(.desk-object[data-surface='cork']) .board { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+}
+@media (max-width: 860px) {
+  :global(.desk-object[data-surface='cork']) .board { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+
+/* 폴라로이드 — 두꺼운 흰 테 + 넓은 아래 띠(캡션 한 줄) */
+:global(.desk-object[data-surface='cork']) .polaroid {
+  position: relative;
+  overflow: visible;
+  padding: 0;
+  border: 0;
+  border-radius: 2px;
+  background:
+    linear-gradient(162deg, rgba(255, 255, 255, 0.6) 0%, rgba(255, 255, 255, 0) 34%, rgba(255, 255, 255, 0) 72%, rgb(var(--shade) / 0.07) 100%),
+    var(--polaroid);
+  color: var(--polaroid-ink);
+  box-shadow: var(--rest-shadow);
+  /* 압정 자리를 축으로 돈다 — 들려도 압정은 제자리 */
+  transform-origin: var(--pin-x) calc(var(--rim) / 2);
+  rotate: var(--tilt);
+  translate: var(--nudge-x) var(--nudge-y);
+  transition:
+    rotate 0.6s var(--spring),
+    translate 0.6s var(--spring),
+    scale 0.6s var(--spring),
+    box-shadow 0.45s var(--ease-out);
+}
+:global(.desk-object[data-surface='cork']) .polaroid:hover,
+:global(.desk-object[data-surface='cork']) .polaroid:has(:focus-visible) {
+  z-index: 5;
+  rotate: 0deg;
+  translate: var(--nudge-x) calc(var(--nudge-y) - 8px);
+  scale: 1.045;
+  border-color: transparent;
+  box-shadow: var(--lift-shadow);
+}
+/* 카드 전체가 링크 — 사진 + 캡션 */
+:global(.desk-object[data-surface='cork']) .shot {
+  display: block;
+  padding: var(--rim) var(--rim) 0;
+  border-radius: inherit;
+}
+:global(.desk-object[data-surface='cork']) .shot:focus-visible { outline: 2px solid #b4532f; outline-offset: 4px; }
+:global(.desk-object[data-surface='cork']) .polaroid .frameWrap {
+  margin: 0;
+  border: 0;
+  border-radius: 1px;
+}
+/* 사진 속 장면은 누를 수 없게(누르면 링크) — 포인터는 SceneFrame 껍데기가 받아 호버 재생은 그대로 */
+:global(.desk-object[data-surface='cork']) .polaroid .frameWrap > div > * { pointer-events: none; }
+/* 「호버 시 재생」 알약은 사진에 군더더기 — 숨긴다(정지 · 호버 재생 동작은 그대로) */
+:global(.desk-object[data-surface='cork']) .polaroid .frameWrap > div > div[aria-hidden]:last-child { display: none; }
+/* 인화면 — 테두리 안으로 살짝 꺼진 사진 + 광택 한 줄기 */
+:global(.desk-object[data-surface='cork']) .polaroid .frameWrap::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: 6;
+  pointer-events: none;
+  border-radius: inherit;
+  background: linear-gradient(128deg, rgba(255, 255, 255, 0.13) 0%, rgba(255, 255, 255, 0.03) 30%, transparent 46%);
+  box-shadow: inset 0 0 0 1px rgba(0, 0, 0, 0.45), inset 0 2px 4px rgba(0, 0, 0, 0.55), inset 0 0 22px rgba(0, 0, 0, 0.3);
+}
+/* 캡션 — 아래 띠에 펜으로 적은 짧은 제목 한 줄 */
+:global(.desk-object[data-surface='cork']) .caption {
+  margin: 0;
+  padding: 0.5em 2px 0.55em;
+  overflow: hidden;
+  font-family: 'Reenie Beanie', var(--font-sans);
+  font-size: clamp(1.5rem, 1.85vw, 1.9rem);
+  font-weight: 400;
+  line-height: 1.1;
+  letter-spacing: 0;
+  color: var(--polaroid-ink);
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+/* 휴대폰 — 한 줄, 기울기는 절반 · 옆으로 어긋남은 없이(가로 넘침 방지) */
+@media (max-width: 600px) {
+  :global(.desk-object[data-surface='cork']) .page { overflow-x: clip; }
+  :global(.desk-object[data-surface='cork']) .board { grid-template-columns: minmax(0, 1fr); gap: 40px; padding: 8px 6px 12px; }
+  :global(.desk-object[data-surface='cork']) .polaroid { rotate: calc(var(--tilt) * 0.5); translate: 0 0; }
+  :global(.desk-object[data-surface='cork']) .polaroid:hover,
+  :global(.desk-object[data-surface='cork']) .polaroid:has(:focus-visible) { rotate: 0deg; translate: 0 -6px; scale: 1.02; }
+}
+
+/* 작업실 안 화면(iframe) — 판을 꽉 채운다. 벽 보드(1024 폭)에서도 네 장씩 */
+:global(html[data-embed='tv'] .desk-object[data-surface='cork']) .page { padding: 22px 28px 28px; }
+:global(html[data-embed='tv'] .desk-object[data-surface='cork']) .board { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 34px 24px; }
+:global(html[data-embed='tv']) .page { background: transparent; }
+
+@media (prefers-reduced-motion: reduce) {
+  :global(.desk-object[data-surface='cork']) .polaroid { transition: none; }
+}
+
+/* 코르크 보드의 스틸 — 사진 칸을 꽉 채운다 */
+.still { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; display: block; transition: opacity 300ms var(--ease-out); }
+/* 아직 받는 중 — 비워 두었다가 받아지면 스며 선다(GalleryGrid Still) */
+.still[data-wait] { opacity: 0; transition: none; }
+@media (prefers-reduced-motion: reduce) { .still { transition: none; } }

@@ -15,6 +15,8 @@ import { mulberry32 } from '../_host/random'
 import { clamp } from '../_host/math'
 import type { Frame, SceneProps } from '../_host/types'
 import s from './scene.module.css'
+import { useCopy } from '../_host/copy'
+import { COPY } from './copy'
 
 /* ---- single source of truth: origin + 3 targets (fractional) ---- */
 const ORIGIN_F = { x: 0.50, y: 0.305 }
@@ -108,10 +110,10 @@ function resolve(tl: number): PhaseState {
   return { ph, frac, p, intensity, charge }
 }
 
-export default function Scene({ running = true, onReady }: SceneProps) {
+export default function Scene({ locale, running = true, onReady }: SceneProps) {
+  const copy = useCopy(COPY, locale)
   /* ---- overlay DOM refs ---- */
   const headlineRef = useRef<HTMLHeadingElement | null>(null)
-  const sublineRef = useRef<HTMLParagraphElement | null>(null)
   const origintagRef = useRef<HTMLDivElement | null>(null)
   const labelsRef = useRef<(HTMLDivElement | null)[]>([null, null, null])
 
@@ -310,10 +312,6 @@ export default function Scene({ running = true, onReady }: SceneProps) {
       headlineRef.current.classList.toggle(s.show, showHead)
     }
 
-    // subline — after all branches landed
-    if (sublineRef.current) {
-      sublineRef.current.classList.toggle(s.show, ph === 'hold' && st.frac > 0.18)
-    }
 
     // terminal labels — slam when their trunk reaches target
     if (ph === 'rupture' || ph === 'hold') {
@@ -490,41 +488,31 @@ export default function Scene({ running = true, onReady }: SceneProps) {
       <canvas ref={ref} className={s.c} />
 
       {/* chrome */}
-      <div className={`${s.eyebrow} ${s.kr}`}><b>SCENE 07</b> · 비용 — COST CASCADE</div>
       <div className={`${s.frame} ${s.frameTr}`}>FRACTURE&nbsp;PROPAGATION</div>
-      <div className={`${s.frame} ${s.frameBl}`}>ORIGIN&nbsp;→&nbsp;3&nbsp;BRANCH</div>
-      <div className={`${s.frame} ${s.frameBr}`}>∞&nbsp;SEAMLESS&nbsp;LOOP</div>
 
       {/* typography overlay */}
       <h1 ref={headlineRef} className={`${s.ov} ${s.headline} ${s.kr}`}>
-        커뮤니케이션 오류는 곧 <em>비용</em>이 됩니다.
+        {copy.headline.pre}<em>{copy.headline.em}</em>{copy.headline.post}
       </h1>
 
       <div ref={origintagRef} className={`${s.ov} ${s.origintag} ${s.kr}`} style={ORIGIN_TAG_POS}>
         <span className={s.origintagT}>ORIGIN</span>
-        결함점 · 커뮤니케이션 오류<span className={s.blink}> ▮</span>
+        {copy.origin}<span className={s.blink}> ▮</span>
       </div>
 
       {/* three terminal labels */}
       <div ref={(el) => { labelsRef.current[0] = el }} className={`${s.clabel} ${s.kr}`} style={LABEL_POS[0]}>
-        <span className={s.clabelBig}>일정 지연</span>
-        <span className={s.clabelTag}>Schedule&nbsp;Slip</span>
+        <span className={s.clabelBig}>{copy.costs[0]}</span>
         <span className={s.ticks}><i /><i /><i /><i /></span>
       </div>
       <div ref={(el) => { labelsRef.current[1] = el }} className={`${s.clabel} ${s.kr}`} style={LABEL_POS[1]}>
-        <span className={s.clabelBig}>기능 미스매치</span>
-        <span className={s.clabelTag}>Spec&nbsp;Mismatch</span>
+        <span className={s.clabelBig}>{copy.costs[1]}</span>
         <span className={s.ticks}><i /><i /><i /><i /></span>
       </div>
       <div ref={(el) => { labelsRef.current[2] = el }} className={`${s.clabel} ${s.kr}`} style={LABEL_POS[2]}>
-        <span className={s.clabelBig}>현장 불만족</span>
-        <span className={s.clabelTag}>Site&nbsp;Dissatisfaction</span>
+        <span className={s.clabelBig}>{copy.costs[2]}</span>
         <span className={s.ticks}><i /><i /><i /><i /></span>
       </div>
-
-      <p ref={sublineRef} className={`${s.ov} ${s.subline} ${s.kr}`}>
-        한 점의 어긋남이<span className={s.sublineArr}>→</span><b>세 갈래의 비용</b>으로 이어집니다.
-      </p>
 
       <div className={s.shell} />
     </SceneHost>

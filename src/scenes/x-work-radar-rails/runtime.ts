@@ -51,9 +51,6 @@ export async function setupWorkRadar(ctx: ThreeContext): Promise<ThreeSetupResul
   const q = (k: string) => root?.querySelector<HTMLElement>(`[data-k="${k}"]`) ?? null
   const labels = Object.fromEntries(LABEL_KEYS.map((k) => [k, q(k)])) as Record<LabelKey, HTMLElement | null>
   const hudEls = {
-    h1: q('h1'),
-    h2: q('h2'),
-    line2: q('line2'),
     log: [0, 1, 2, 3].map((i) => q(`log${i}`)),
   }
 
@@ -604,12 +601,7 @@ export async function setupWorkRadar(ctx: ThreeContext): Promise<ThreeSetupResul
     else label('proposal', hidden, 0)
     for (let i = 0; i < 3; i++) label(`pad${i}` as LabelKey, tA.copy(padP[i]).add(tB.set(0.75, 0.1, 0)), 0.8)
 
-    // ── HUD 헤드라인/로그 ──
-    fade(hudEls.h1, 0.55 + 0.45 * seg(t, 0, 0.8))
-    const h2 = seg(t, 3.35, 4.0)
-    fade(hudEls.h2, h2, (1 - h2) * 8)
-    const l2 = seg(t, 5.1, 5.8)
-    fade(hudEls.line2, l2, (1 - l2) * 8)
+    // ── HUD 로그 ──
     hudEls.log.forEach((el, i) => {
       const a = TL.log[i]
       fade(el, win(tc, a, a + 0.25, PERIOD - 0.45, PERIOD - 0.05))

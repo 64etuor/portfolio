@@ -3,15 +3,16 @@
 import { SceneHost } from '../_host/SceneHost'
 import { useThreeScene } from '../_host/three/useThreeScene'
 import type { SceneProps } from '../_host/types'
-import { BG, COPY } from './data'
+import { useCopy } from '../_host/copy'
+import { COPY } from './copy'
+import { BG } from './data'
 import { setupWeldDoe } from './runtime'
 import s from './scene.module.css'
 
 // 초음파 용착 DOE — 진폭 × 가압력 응답 곡면 위에서 불량률 15% → 0%대.
 export default function Scene({ running = true, onReady, locale = 'ko' }: SceneProps) {
-  const loc = locale === 'en' ? 'en' : 'ko'
-  const c = COPY[loc]
-  const ref = useThreeScene(setupWeldDoe, {
+  const c = useCopy(COPY, locale)
+  const ref = useThreeScene((ctx) => setupWeldDoe(ctx, c), {
     running,
     onReady,
     background: BG,
@@ -23,9 +24,8 @@ export default function Scene({ running = true, onReady, locale = 'ko' }: SceneP
     <SceneHost bg={BG} film={false} label={c.aria}>
       <div ref={ref} style={{ position: 'absolute', inset: 0 }} />
       <div className={s.vignette} aria-hidden />
-      <div className={s.hud} data-hud="root" data-locale={loc} aria-hidden>
+      <div className={s.hud} data-hud="root" aria-hidden>
         <div className={s.titleBox} data-hud="title">
-          <div className={s.kicker}>{c.kicker}</div>
           <div className={s.title}>{c.title}</div>
           <div className={s.factors}>{c.factors}</div>
           <div className={s.slider}>

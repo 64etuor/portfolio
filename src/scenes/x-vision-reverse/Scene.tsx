@@ -3,15 +3,17 @@
 import { SceneHost } from '../_host/SceneHost'
 import { useThreeScene } from '../_host/three/useThreeScene'
 import type { SceneProps } from '../_host/types'
-import { HEADER, HUD_LINES, MACHINES, OK_CELLS, OK_LABEL, REUSE_TAG, REVERSED_LABEL, pick, type Lang } from './data'
+import { useCopy } from '../_host/copy'
+import { COPY } from './copy'
+import { MACHINES, OK_CELLS, OK_LABEL } from './data'
 import { createSetup } from './runtime'
 import s from './scene.module.css'
 
 const setup = createSetup()
 
-// 배터리 모듈 셀 역삽 비전 검사 → 유휴 비전 M/C 4대 재활용.
+// 배터리 모듈 셀 역삽 비전 검사 · 유휴 비전 M/C 4대 재활용.
 export default function Scene({ running = true, onReady, locale }: SceneProps) {
-  const lang: Lang = locale === 'en' ? 'en' : 'ko'
+  const t = useCopy(COPY, locale)
   const ref = useThreeScene(setup, {
     running,
     onReady,
@@ -21,12 +23,12 @@ export default function Scene({ running = true, onReady, locale }: SceneProps) {
     bloom: { strength: 0.55, radius: 0.5, threshold: 1.0 },
   })
   return (
-    <SceneHost bg="#040506" film={false} label={pick(HEADER, lang)}>
+    <SceneHost bg="#040506" film={false} label={t.header}>
       <div ref={ref} style={{ position: 'absolute', inset: 0 }} />
       <div className={s.hud} aria-hidden>
         <div className={s.header}>
           <span className={s.dot} />
-          <span className={s.ko}>{pick(HEADER, lang)}</span>
+          <span className={s.ko}>{t.header}</span>
         </div>
         <div className={s.counter}>
           <span className={s.dim}>POLARITY SCAN</span>
@@ -45,27 +47,23 @@ export default function Scene({ running = true, onReady, locale }: SceneProps) {
         ))}
         <div data-hud="rev" className={s.anchor} style={{ opacity: 0 }}>
           <div className={s.rev}>
-            <span className={`${s.revMain} ${s.ko}`}>{pick(REVERSED_LABEL.main, lang)}</span>
-            <span className={`${s.revSub} ${s.ko}`}>{pick(REVERSED_LABEL.sub, lang)}</span>
+            <span className={`${s.revMain} ${s.ko}`}>{t.revMain}</span>
+            <span className={`${s.revSub} ${s.ko}`}>{t.revSub}</span>
           </div>
         </div>
         {MACHINES.map((m, i) => (
           <div key={m.no} data-hud="mc" className={s.anchor} style={{ opacity: 0 }}>
             <div className={`${s.mc} ${m.kind === 'battery' ? s.mcHero : ''} ${m.kind === 'spare' ? s.mcSpare : ''}`} data-i={i}>
               <span className={s.mcNo}>{m.no}</span>
-              <span className={`${s.mcRole} ${s.ko}`}>{pick(m.role, lang)}</span>
+              <span className={`${s.mcRole} ${s.ko}`}>{t.roles[i]}</span>
             </div>
           </div>
         ))}
 
-        <div data-hud="tag" className={`${s.tag} ${s.ko}`} style={{ opacity: 0 }}>
-          {pick(REUSE_TAG, lang)}
-        </div>
         <ol className={s.lines}>
-          {HUD_LINES.map((l, i) => (
-            <li key={l.text.en} data-hud="line" className={`${s.line} ${l.accent ? s[l.accent] : ''}`} style={{ opacity: i === 0 ? 1 : 0 }}>
-              <span className={s.idx}>{String(i + 1).padStart(2, '0')}</span>
-              <span className={s.txt}>{pick(l.text, lang)}</span>
+          {t.lines.map((line, i) => (
+            <li key={i} data-hud="line" className={s.line} style={{ opacity: 0 }}>
+              <span className={s.txt}>{line}</span>
             </li>
           ))}
         </ol>

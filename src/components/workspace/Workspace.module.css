@@ -1,0 +1,598 @@
+/* 작업실 홈 — 3D 방 위의 얇은 편집 층. 글자는 벽(회벽) 위에 직접 놓인다. */
+
+.root {
+  --ws-veil: #e7e1d6;
+  --ws-ink: #1d1b18;
+  --ws-muted: #6b655c;
+  --ws-accent: #b4532f;
+  --ws-line: color-mix(in oklab, var(--ws-ink) 16%, transparent);
+  --ws-paper: color-mix(in oklab, var(--ws-veil) 82%, white);
+  position: fixed;
+  inset: 0;
+  overflow: hidden;
+  background: var(--ws-veil);
+  color: var(--ws-ink);
+  transition:
+    background-color 0.8s ease,
+    color 0.8s ease;
+}
+.root[data-theme='dark'] {
+  --ws-paper: color-mix(in oklab, var(--ws-veil) 70%, #2a2a2e);
+}
+
+.stage {
+  position: absolute;
+  inset: 0;
+}
+.canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  display: block;
+  opacity: 0;
+  transition: opacity 0.9s ease;
+  touch-action: manipulation;
+}
+.root[data-ready='1'] .canvas {
+  opacity: 1;
+}
+
+/* ── 글자 층 ─────────────────────────────────────────────── */
+.ui {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+.ui > * {
+  pointer-events: auto;
+}
+
+.brand {
+  position: absolute;
+  left: clamp(28px, 4.4vw, 72px);
+  top: clamp(32px, 6vh, 64px);
+  max-width: min(30vw, 440px);
+  pointer-events: none !important;
+  transition:
+    opacity 0.5s ease,
+    transform 0.6s var(--ease-out),
+    color 1s ease 0.1s;
+}
+.eyebrow {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  margin: 0 0 18px;
+  font: 500 11px/1 var(--font-mono);
+  letter-spacing: 0.42em;
+  color: var(--ws-muted);
+}
+.eyebrow::after {
+  content: '';
+  width: 48px;
+  height: 1px;
+  background: currentColor;
+  opacity: 0.6;
+}
+.itsMe {
+  margin: 0;
+  font:
+    italic 500 clamp(22px, 2.2vw, 32px) / 1.1 'Playfair Display',
+    var(--font-serif, serif);
+  color: var(--ws-accent);
+}
+.name {
+  margin: 6px 0 0;
+  font:
+    600 clamp(40px, 4.6vw, 76px) / 0.96 'Playfair Display',
+    var(--font-serif, serif);
+  letter-spacing: -0.012em;
+}
+.tagline {
+  margin: 18px 0 0;
+  font: 400 clamp(13px, 1vw, 15px) / 1.5 var(--font-mono);
+  color: var(--ws-muted);
+}
+
+/* 메뉴 — 왼쪽 아래, 번호 · 이름 · 방 안의 자리 */
+.menu {
+  position: absolute;
+  left: clamp(28px, 4.4vw, 72px);
+  top: calc(clamp(32px, 6vh, 64px) + clamp(250px, 23vw, 330px));
+  transition:
+    opacity 0.5s ease,
+    transform 0.6s var(--ease-out);
+}
+.menu ol {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 2px;
+  border-top: 1px solid var(--ws-line);
+}
+.menuItem {
+  display: grid;
+  align-items: baseline;
+  padding: 11px 18px 11px 0;
+  border-bottom: 1px solid var(--ws-line);
+  color: inherit;
+  text-decoration: none;
+  min-width: 260px;
+  transition:
+    padding 0.35s var(--ease-out),
+    color 0.3s ease;
+}
+.menuLabel {
+  font:
+    500 clamp(19px, 1.5vw, 23px) / 1.15 'Playfair Display',
+    var(--font-serif, serif);
+}
+.menuItem:hover,
+.menuItem:focus-visible,
+.menuItem[data-hover='1'] {
+  padding-left: 10px;
+  color: var(--ws-accent);
+}
+.menuItem:focus-visible {
+  outline: 2px solid var(--ws-accent);
+  outline-offset: 2px;
+}
+
+.util {
+  position: absolute;
+  right: clamp(20px, 3vw, 44px);
+  top: clamp(20px, 4vh, 40px);
+  display: flex;
+  gap: 8px;
+  transition: opacity 0.4s ease;
+}
+.utilBtn,
+.barBtn {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  height: 38px;
+  padding: 0 14px;
+  border: 1px solid var(--ws-line);
+  border-radius: 999px;
+  background: color-mix(in oklab, var(--ws-paper) 78%, transparent);
+  backdrop-filter: blur(10px) saturate(1.2);
+  color: var(--ws-ink);
+  font: 500 12px/1 var(--font-mono);
+  letter-spacing: 0.06em;
+  cursor: pointer;
+  transition:
+    background-color 0.25s ease,
+    border-color 0.25s ease,
+    color 0.25s ease,
+    transform 0.2s ease;
+}
+.utilBtn:hover,
+.barBtn:hover {
+  border-color: color-mix(in oklab, var(--ws-ink) 40%, transparent);
+}
+.utilBtn:active,
+.barBtn:active {
+  transform: translateY(1px);
+}
+.utilBtn:focus-visible,
+.barBtn:focus-visible {
+  outline: 2px solid var(--ws-accent);
+  outline-offset: 2px;
+}
+
+/* 다가가 섰을 때의 막대 */
+.bar {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 0;
+  height: 76px;
+  display: flex;
+  align-items: center;
+  gap: 18px;
+  padding: 0 clamp(16px, 3vw, 40px);
+  opacity: 0;
+  transform: translateY(-12px);
+  pointer-events: none !important;
+  transition:
+    opacity 0.35s ease,
+    transform 0.5s var(--ease-out);
+}
+.root[data-zone]:not([data-zone='']) .bar {
+  opacity: 1;
+  transform: none;
+  pointer-events: auto !important;
+  transition-delay: 0.25s;
+}
+.barTitle {
+  display: flex;
+  align-items: baseline;
+  gap: 12px;
+  margin: 0;
+  font:
+    500 20px/1 'Playfair Display',
+    var(--font-serif, serif);
+  white-space: nowrap;
+  overflow: hidden;
+}
+.barRight {
+  margin-left: auto;
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+
+/* 물건 위 이름표 — 엔진이 transform 으로 자리를 옮긴다 */
+.tag {
+  position: absolute;
+  left: 0;
+  top: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 0.2s ease;
+  will-change: transform;
+}
+.tag[data-on='1'] {
+  opacity: 1;
+  transition-duration: 0.12s;
+}
+.tagDot {
+  position: absolute;
+  bottom: 0;
+  width: 1px;
+  height: 22px;
+  background: var(--ws-ink);
+  opacity: 0.5;
+  transform-origin: 50% 100%;
+  transform: scaleY(0);
+  transition: transform 0.28s var(--ease-out);
+}
+.tag[data-on='1'] .tagDot {
+  transform: scaleY(1);
+}
+.tagText {
+  position: absolute;
+  bottom: 26px;
+  display: grid;
+  justify-items: center;
+  box-sizing: border-box;
+  overflow: hidden;
+  white-space: nowrap;
+  padding: 7px 12px;
+  border-radius: 999px;
+  background: var(--ws-ink);
+  color: var(--ws-veil);
+  font: 500 12px/1 var(--font-mono);
+  letter-spacing: 0.04em;
+  transform: translateX(-50%) translateY(8px) scale(0.92);
+  transform-origin: 50% 100%;
+  /* 폭은 Workspace 가 새 글자에 맞춰 정한다 — 다른 물건으로 옮기면 자리와 함께 220ms 에 미끄러진다 */
+  transition:
+    transform 0.34s var(--ease-spring) 0.04s,
+    width 0.22s var(--ease-out),
+    background-color 1.8s ease 0.3s,
+    color 1s ease 0.1s;
+  left: 0;
+}
+.tag[data-on='1'] .tagText {
+  transform: translateX(-50%);
+}
+.tagText[data-empty] {
+  visibility: hidden;
+}
+/* 글자 — 바뀔 때 앞 글자는 위로 스러지고 새 글자가 아래에서 올라온다(같은 칸에 겹친다) */
+.tagWord {
+  grid-area: 1 / 1;
+  width: max-content;
+}
+.tagWord[data-swap='in'] {
+  animation: tagWordIn 0.16s var(--ease-out) both;
+}
+.tagWord[data-swap='out'] {
+  animation: tagWordOut 0.16s var(--ease-out) both;
+}
+@keyframes tagWordIn {
+  from {
+    opacity: 0;
+    transform: translateY(4px);
+  }
+}
+@keyframes tagWordOut {
+  to {
+    opacity: 0;
+    transform: translateY(-4px);
+  }
+}
+.tagText b {
+  font-weight: 500;
+  opacity: 0.6;
+  margin-right: 4px;
+}
+
+/* 다가가 있는 동안: 이름 · 메뉴는 물러난다 */
+/* 넓은 화면에서 3D 가 서면 이름은 조작판 위쪽에 새겨진다 — HTML 글자는 읽는 이(스크린 리더 · 검색)에게만 남긴다 */
+@media (min-width: 760px) {
+  .root[data-ready='1'] .brand {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+}
+.root[data-zone]:not([data-zone='']) .brand {
+  opacity: 0;
+  transform: translateX(-16px);
+}
+.root[data-zone]:not([data-zone='']) .menu {
+  opacity: 0;
+  transform: translateX(-16px);
+  pointer-events: none !important;
+}
+.root[data-zone]:not([data-zone='']) .util {
+  opacity: 0;
+  pointer-events: none !important;
+}
+
+/* 3D 가 없을 때(아직 · 실패): 이름과 메뉴만 있는 차분한 한 장 */
+.root:not([data-ready='1']) .tag {
+  display: none;
+}
+/* 3D 를 세우는 동안엔 HTML 글자 층을 보이지 않게 둔다 — 2D 화면이 먼저 떴다가 3D 로 바뀌는 깜빡임을 막는다.
+   (읽는 이에겐 그대로 남는다. 실패하면 data-ready='0' 으로 드러난다. JS 가 없으면 noscript 가 되돌린다) */
+.root[data-ready='load'] .brand,
+.root[data-ready='load'] .menu,
+.root[data-ready='load'] .util {
+  opacity: 0;
+  pointer-events: none !important;
+  transition: none;
+}
+
+/* 덮개 — 전체 화면으로 열 때 · 필름에서 넘어올 때 */
+.veil {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: var(--ws-veil);
+  opacity: 0;
+  transition: opacity 0.55s var(--ease-in) 0.1s;
+}
+.veil[data-state='in'] {
+  opacity: 1;
+}
+.veil[data-state='film'] {
+  background: #000;
+  opacity: 1;
+  transition: none;
+}
+.veil[data-state='dark'] {
+  background: #000;
+  opacity: 1;
+  transition: opacity 0.38s var(--ease-in) 0.42s;
+}
+.veil[data-state='off'] {
+  transition: opacity 1.1s ease;
+}
+
+/* ── 폰 ──────────────────────────────────────────────────── */
+@media (max-width: 759px) {
+  .brand {
+    left: 22px;
+    right: 22px;
+    top: 64px;
+    max-width: none;
+  }
+  .eyebrow {
+    margin-bottom: 12px;
+  }
+  .name {
+    font-size: clamp(34px, 10vw, 46px);
+  }
+  .tagline {
+    margin-top: 10px;
+  }
+  .menu {
+    left: 0;
+    right: 0;
+    top: auto;
+    bottom: 0;
+    padding: 0 0 max(14px, env(safe-area-inset-bottom));
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
+  .menu ol {
+    display: flex;
+    gap: 8px;
+    border: 0;
+    padding: 0 16px;
+    width: max-content;
+  }
+  .menuItem {
+    min-width: 0;
+    display: flex;
+    gap: 8px;
+    align-items: baseline;
+    padding: 12px 16px;
+    border: 1px solid var(--ws-line);
+    border-radius: 999px;
+    background: color-mix(in oklab, var(--ws-paper) 82%, transparent);
+    backdrop-filter: blur(10px);
+  }
+  .menuItem:hover,
+  .menuItem:focus-visible,
+  .menuItem[data-hover='1'] {
+    padding-left: 16px;
+  }
+  .menuLabel {
+    font-size: 17px;
+  }
+  .util {
+    top: 14px;
+    right: 14px;
+  }
+  .utilBtn span {
+    display: none;
+  }
+  .bar {
+    height: 60px;
+    gap: 10px;
+  }
+  .barTitle {
+    font-size: 16px;
+  }
+  .barRight {
+    gap: 6px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .tag .tagDot,
+  .tag .tagText {
+    transition: none;
+  }
+  .tagWord[data-swap] {
+    animation: none;
+  }
+  .brand,
+  .menu,
+  .bar {
+    transition: opacity 0.2s ease;
+    transform: none !important;
+  }
+}
+
+/* 3D 가 서면 메뉴 · 테마/언어 단추는 유리 키 판 · 창이 맡는다 — 글은 남겨 두되(스크린리더 · 키보드) 눈에선 숨긴다.
+   키보드로 링크에 포커스가 가면 해당 유리 키에 불이 들어온다. */
+.root[data-ready='1'] .menu,
+.root[data-ready='1'] .util {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+  border: 0;
+}
+
+/* 낮 ⇄ 밤 — 창 밖이 천천히 저무는 동안 글자도 함께 바뀐다(방 빛 전환 2.2초에 맞춤) */
+.brand * {
+  transition: color 1s ease 0.1s;
+}
+
+/* 이력서 종이 옆 넘김 화살표 — 책상 위에 반투명하게 */
+.pager {
+  position: absolute;
+  inset: 0;
+  pointer-events: none !important;
+}
+.pagerBtn {
+  --pg-w: 52px;
+  position: absolute;
+  top: calc(var(--pg-y) - 34px);
+  display: grid;
+  justify-items: center;
+  gap: 6px;
+  width: var(--pg-w);
+  padding: 14px 0 10px;
+  border: 1px solid color-mix(in oklab, var(--ws-ink) 14%, transparent);
+  border-radius: 999px;
+  background: color-mix(in oklab, var(--ws-veil) 55%, transparent);
+  backdrop-filter: blur(6px) saturate(1.1);
+  -webkit-backdrop-filter: blur(6px) saturate(1.1);
+  color: var(--ws-ink);
+  box-shadow: 0 6px 18px -10px rgba(40, 25, 10, 0.45);
+  cursor: pointer;
+  pointer-events: auto !important;
+  opacity: 0.75;
+  animation: pagerIn 0.4s ease both;
+  transition:
+    opacity 0.2s ease,
+    background-color 0.2s ease,
+    translate 0.2s ease,
+    color 0.2s ease;
+}
+.pagerBtn[data-side='left'] {
+  left: calc(var(--pg-l) - var(--pg-w) - clamp(12px, 2vw, 28px));
+}
+.pagerBtn[data-side='right'] {
+  left: calc(var(--pg-r) + clamp(12px, 2vw, 28px));
+}
+.pagerBtn svg {
+  width: 22px;
+  height: 22px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.6;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.pagerCount {
+  font: 500 10px/1 var(--font-mono);
+  letter-spacing: 0.04em;
+  color: var(--ws-muted);
+}
+.pagerBtn:hover,
+.pagerBtn:focus-visible {
+  opacity: 1;
+  color: var(--ws-accent);
+  background: color-mix(in oklab, var(--ws-veil) 86%, transparent);
+}
+.pagerBtn[data-side='right']:hover {
+  translate: 2px 0;
+}
+.pagerBtn[data-side='left']:hover {
+  translate: -2px 0;
+}
+.pagerBtn:focus-visible {
+  outline: 2px solid var(--ws-accent);
+  outline-offset: 2px;
+}
+.pagerBtn:disabled {
+  opacity: 0;
+  pointer-events: none !important;
+}
+@keyframes pagerIn {
+  from {
+    opacity: 0;
+  }
+}
+/* 종이 앞을 떠나면 화살표가 바깥쪽으로 6px 물러나며 스러진다(usePresence 200ms 뒤 걷는다) */
+.pager[data-state='out'] .pagerBtn {
+  pointer-events: none !important;
+  animation: pagerOut 0.2s var(--ease-in) both;
+}
+.pager[data-state='out'] .pagerBtn[data-side='left'] {
+  --pg-out: -6px;
+}
+@keyframes pagerOut {
+  to {
+    opacity: 0;
+    transform: translateX(var(--pg-out, 6px));
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .pagerBtn,
+  .pager[data-state='out'] .pagerBtn {
+    animation: none;
+    transition: none;
+  }
+}
+
+/* 보이지 않는 조작(키보드 · 스크린 리더) — 화면에서는 3D 다이얼이 같은 일을 한다 */
+.srOnly {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}

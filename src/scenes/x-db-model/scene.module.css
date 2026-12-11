@@ -1,0 +1,246 @@
+/* x-db-model HUD — 제목 · 테이블 수 · 시트 파일명 · 도메인 · 테이블명 · 선택 패널(컬럼 · 키). */
+
+.hud {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  font-family: 'JetBrains Mono', 'Pretendard Variable', monospace;
+  color: #d7d7d7;
+  font-size: 12px;
+  letter-spacing: 0.02em;
+  container-type: size;
+  overflow: hidden;
+}
+
+.head {
+  position: absolute;
+  left: clamp(18px, 3.2vw, 52px);
+  top: clamp(16px, 4.5vh, 44px);
+}
+.title {
+  font-family: var(--font-sans);
+  font-size: clamp(18px, 1.75vw, 26px);
+  letter-spacing: var(--track-heading);
+  font-weight: 600;
+}
+.engine {
+  margin-top: 4px;
+  font-size: 12px;
+  color: #4ab3cc;
+}
+
+.hero {
+  position: absolute;
+  right: clamp(16px, 3.2vw, 56px);
+  top: clamp(22px, 5vh, 56px);
+  text-align: right;
+  opacity: 0;
+}
+.heroNum {
+  font-size: clamp(44px, 5.4vw, 84px);
+  font-weight: 700;
+  line-height: 1;
+  color: #f4f4f4;
+  font-variant-numeric: tabular-nums;
+  text-shadow: 0 0 26px rgba(79, 224, 196, 0.32);
+}
+.heroUnit {
+  margin-left: 8px;
+  font-size: 0.24em;
+  font-weight: 500;
+  letter-spacing: 0.06em;
+  color: #4fe0c4;
+}
+.heroSub {
+  margin-top: 8px;
+  font-size: 12px;
+  letter-spacing: 0.08em;
+  color: #8d8d8d;
+  font-variant-numeric: tabular-nums;
+}
+
+/* 3D 앵커 — transform 으로 투영 좌표에 배치(좌상단 = 앵커점). */
+.anchor {
+  position: absolute;
+  left: 0;
+  top: 0;
+  opacity: 0;
+  will-change: transform, opacity;
+}
+
+.sheet {
+  position: absolute;
+  left: 0;
+  bottom: 4px;
+  white-space: nowrap;
+  font-size: 10.5px;
+  color: #c9d3cf;
+}
+
+.dup {
+  position: absolute;
+  left: 0;
+  bottom: 0;
+  transform: translate(-50%, 0);
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  white-space: nowrap;
+  color: #e8a35c;
+  text-shadow: 0 0 12px rgba(217, 138, 61, 0.45);
+}
+.dup em {
+  font-style: normal;
+  font-size: 12px;
+  font-weight: 600;
+}
+.dup b {
+  font-size: 15px;
+  font-variant-numeric: tabular-nums;
+}
+
+.domain {
+  position: absolute;
+  left: 0;
+  top: 8px;
+  white-space: nowrap;
+  font-size: 10.5px;
+  letter-spacing: 0.04em;
+  color: #6f8c8a;
+}
+.hud[data-locale='en'] .domain {
+  letter-spacing: 0.2em;
+}
+
+.tableLabel {
+  position: absolute;
+  left: 0;
+  top: 2px;
+  transform: translate(-50%, 0);
+  white-space: nowrap;
+  font-size: 9.5px;
+  color: #a9b6b3;
+}
+
+/* 선택 패널 — 테이블 옆. data-side='l' 이면 앵커 왼쪽으로. */
+.panel {
+  position: absolute;
+  left: 0;
+  top: 0;
+  transform: translate(0, -30%);
+  padding: 8px 10px 8px 12px;
+  min-width: 190px;
+  border-left: 1px solid rgba(79, 224, 196, 0.7);
+  background: linear-gradient(to right, rgba(5, 12, 14, 0.82), rgba(5, 12, 14, 0.45));
+  white-space: nowrap;
+}
+.anchor[data-side='l'] .panel {
+  transform: translate(-100%, -30%);
+  border-left: 0;
+  border-right: 1px solid rgba(79, 224, 196, 0.7);
+  background: linear-gradient(to left, rgba(5, 12, 14, 0.82), rgba(5, 12, 14, 0.45));
+}
+.panelHead {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  margin-bottom: 6px;
+}
+.panelHead b {
+  font-size: 12.5px;
+  font-weight: 600;
+  color: #c4f8ee;
+}
+.panelHead span {
+  font-size: 9.5px;
+  color: #8d8d8d;
+}
+.cols {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  font-size: 10px;
+  color: #7c8786;
+}
+.cols li {
+  display: flex;
+  gap: 8px;
+  align-items: baseline;
+}
+.cols i {
+  width: 16px;
+  font-style: normal;
+  font-size: 8.5px;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+}
+.cols li[data-key='pk'] {
+  color: #e8fbf7;
+}
+.cols li[data-key='pk'] i {
+  color: #4fe0c4;
+}
+.cols li[data-key='fk'] {
+  color: #cfe6ec;
+}
+.cols li[data-key='fk'] i {
+  color: #4ab3cc;
+}
+.cols small {
+  font-size: 9.5px;
+  color: #4ab3cc;
+}
+
+.hint {
+  position: absolute;
+  right: clamp(16px, 3.2vw, 56px);
+  bottom: clamp(14px, 3.5vh, 36px);
+  font-size: 10.5px;
+  color: #8d8d8d;
+  opacity: 0;
+}
+
+/* 중간 크기: 테이블명은 숨긴다(겹침) — 패널 · 도메인만. */
+@container (max-width: 899px) {
+  .tableAnchor {
+    display: none;
+  }
+}
+
+/* 갤러리 카드(작은 컨테이너): 제목 + 테이블 수 + 중복 태그 + 작게 접힌 패널 */
+@container (max-width: 599px) {
+  .head {
+    left: 14px;
+    top: 12px;
+  }
+  .title {
+    font-size: 16px;
+  }
+  .engine,
+  .heroSub,
+  .hint,
+  .sheet,
+  .domain {
+    display: none;
+  }
+  .hero {
+    right: 14px;
+    top: 12px;
+  }
+  .heroNum {
+    font-size: 34px;
+  }
+  .panel {
+    min-width: 0;
+    padding: 5px 7px 5px 8px;
+  }
+  .cols li:not([data-key]) {
+    display: none;
+  }
+  .panelHead span {
+    display: none;
+  }
+}

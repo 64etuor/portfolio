@@ -7,6 +7,11 @@ import type { Profile } from './types'
 type ResumeProfile = { network: string; username: string; url: string }
 type ResumeBasics = {
   name: string
+  /** 영문 이름 · About · 사진 — 한 장 이력서(/resume/summary)가 쓴다 */
+  nameEn?: string
+  about?: string
+  aboutEn?: string
+  image?: string
   label: string
   email: string
   phone?: string
@@ -44,6 +49,11 @@ type ResumeCertificate = {
   date?: string
 }
 
+type ResumeAward = { title: string; date?: string; awarder?: string; summary?: string }
+type ResumeLanguage = { language: string; fluency: string }
+type ResumeCourse = { name: string; org?: string; summary?: string; date?: string }
+type ResumeAchievement = { label: string; labelEn?: string; pct: number; text: string }
+
 export type ResumeData = {
   basics: ResumeBasics
   work: ResumeWork[]
@@ -51,6 +61,11 @@ export type ResumeData = {
   skills: ResumeSkillGroup[]
   education: ResumeEducation[]
   certificates?: ResumeCertificate[]
+  awards?: ResumeAward[]
+  languages?: ResumeLanguage[]
+  /** JSON Resume 바깥의 확장 — 한 장 이력서의 교육 과정 · 성과 막대 */
+  courses?: ResumeCourse[]
+  achievements?: ResumeAchievement[]
 }
 
 /** Single projection from the merged SSOT Profile → ResumeData shape. */
@@ -58,6 +73,10 @@ export function toResumeData(p: Profile): ResumeData {
   return {
     basics: {
       name: p.identity.name,
+      nameEn: p.identity.nameEn,
+      about: p.identity.about,
+      aboutEn: p.identity.aboutEn,
+      image: p.identity.photo,
       label: p.identity.title,
       email: p.contact.email,
       phone: p.contact.phone,
@@ -112,5 +131,9 @@ export function toResumeData(p: Profile): ResumeData {
       summary: t.summary,
       date: t.period,
     })),
+    awards: (p.training ?? []).filter((t) => t.kind === 'award').map((t) => ({ title: t.name, date: t.period, awarder: t.org, summary: t.summary })),
+    languages: (p.training ?? []).filter((t) => t.kind === 'language').map((t) => ({ language: '영어', fluency: `${t.name} (${t.period}) · 호주 4년 체류` })),
+    courses: (p.training ?? []).filter((t) => t.kind === 'course').map((t) => ({ name: t.name, org: t.org, summary: t.summary, date: t.period })),
+    achievements: p.metrics.filter((m) => m.bar).map((m) => ({ label: m.bar!.label ?? m.metric, labelEn: m.bar!.labelEn, pct: m.bar!.pct, text: m.bar!.text ?? `${m.bar!.pct > 0 ? '+' : '−'}${Math.abs(m.bar!.pct)}%` })),
   }
 }

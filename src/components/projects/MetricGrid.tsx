@@ -1,11 +1,11 @@
 import type { Metric } from '@content/projects/types'
 
-/** Hard-evidence KPI cards — the portfolio's "proof" moment. */
+/** Key outcomes — value · label · note, set as a hairline-separated row (max 4). */
 export function MetricGrid({ metrics }: { metrics: Metric[] }) {
   if (!metrics.length) return null
   return (
     <div className="pj-metrics">
-      {metrics.map((m) => (
+      {metrics.slice(0, 4).map((m) => (
         <div className="pj-metric" key={`${m.label}|${m.value}`}>
           <p className="pj-metric-v">{m.value}</p>
           {m.label ? <p className="pj-metric-l">{m.label}</p> : null}

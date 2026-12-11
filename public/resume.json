@@ -2,6 +2,10 @@
   "$schema": "https://raw.githubusercontent.com/jsonresume/resume-schema/v1.0.0/schema.json",
   "basics": {
     "name": "박양하",
+    "nameEn": "Yangha Park",
+    "about": "제조 현장의 생산운영 · 공정기술 경험을 기반으로 데이터 기반 운영 개선과 업무 시스템 구축을 수행해 온 생산운영형 PM입니다. 현재는 스타트업에서 제품 개발과 AX 기반 업무 시스템 구축을 담당하고 있습니다.",
+    "aboutEn": "Operations PM grounded in hands-on production and process engineering, turning shop-floor data into better operations and working systems. Currently leading product development and AI-driven (AX) operating systems at a startup.",
+    "image": "/brand/portrait.webp",
     "label": "생산운영 PM · 공정기술 엔지니어 · 데이터/AI 기반 시스템 빌더",
     "email": "64etuor@gmail.com",
     "url": "https://yanghapark.com",
@@ -27,7 +31,7 @@
       "highlights": [
         "CRM·키오스크·협업 SW·앱 제품 요구사항 정의, 기능 기획 및 개발 일정 관리",
         "FastAPI 백엔드, RDS MySQL 데이터 모델링, AWS·GCP 인프라 및 CI/CD 구축",
-        "키오스크 하드웨어 프로토타입 기구 설계, 외주 제작 관리 및 운영 검토",
+        "키오스크 하드웨어 프로토타입 기구 설계, 외주 제작 관리 및 운영 검토 — 2026.11부터 양산 설계 진행",
         "RPA·AI MCP 서버 기반 AX 업무 시스템 기획 및 구축"
       ],
       "startDate": "2025.08 ~ 현재"
@@ -136,7 +140,7 @@
       "highlights": [
         "제품 요구사항 정의, 기능 기획, 개발 일정 관리",
         "FastAPI 백엔드·MySQL(RDS) 데이터 모델 설계, AWS·GCP 인프라와 CI/CD 구축",
-        "키오스크 하드웨어 기구 설계 및 외주 제작 관리",
+        "키오스크 하드웨어 기구 설계·외주 제작 관리, 2026.11부터 양산 설계",
         "RPA·MCP 기반 사내 업무 자동화 구축, 매출·고객 통계 대시보드 기획"
       ],
       "keywords": [
@@ -469,6 +473,84 @@
       "issuer": "스파르타코딩클럽",
       "summary": "앱/웹 구현 · DB 연동 · 배포",
       "date": "2022.01 ~ 2022.02"
+    }
+  ],
+  "awards": [
+    {
+      "title": "매경TEST 최우수",
+      "date": "2026.07",
+      "awarder": "매일경제신문사",
+      "summary": "경제경영 이해력 인증시험"
+    }
+  ],
+  "languages": [
+    {
+      "language": "영어",
+      "fluency": "TOEIC 930 (2023.01) · 호주 4년 체류"
+    }
+  ],
+  "courses": [
+    {
+      "name": "플레이데이터 — 한화시스템 Beyond SW 부트캠프",
+      "org": "플레이데이터",
+      "summary": "Back/Front-end · DevOps",
+      "date": "2025.01 ~ 2025.07"
+    },
+    {
+      "name": "메타코드 데이터 분석 부트캠프",
+      "org": "메타코드",
+      "summary": "Python · SQL · BI · 머신러닝",
+      "date": "2024.11 ~ 2025.04"
+    },
+    {
+      "name": "삼성전자 상생협력아카데미 제조 리더 양성 과정 1기",
+      "org": "삼성전자 상생협력아카데미",
+      "summary": "SPS · 공정 혁신 · 물류 SCM",
+      "date": "2023.03 ~ 2023.07"
+    },
+    {
+      "name": "스파르타코딩클럽 앱 개발 · 웹개발 종합반",
+      "org": "스파르타코딩클럽",
+      "summary": "앱/웹 구현 · DB 연동 · 배포",
+      "date": "2022.01 ~ 2022.02"
+    }
+  ],
+  "achievements": [
+    {
+      "label": "라인 운영 경비",
+      "labelEn": "Line OPEX",
+      "pct": -85,
+      "text": "−85%"
+    },
+    {
+      "label": "공정 ST 절감",
+      "labelEn": "Standard time",
+      "pct": -50,
+      "text": "−50%"
+    },
+    {
+      "label": "공정 C/T (최대)",
+      "labelEn": "Cycle time (max)",
+      "pct": -49,
+      "text": "−49%"
+    },
+    {
+      "label": "용착 불량률",
+      "labelEn": "Weld defects",
+      "pct": -15,
+      "text": "15%→0%"
+    },
+    {
+      "label": "생산성 (LOB)",
+      "labelEn": "Productivity (LOB)",
+      "pct": 24,
+      "text": "+24%"
+    },
+    {
+      "label": "재고자산회전율",
+      "labelEn": "Inventory turnover",
+      "pct": 17,
+      "text": "+17%"
     }
   ],
   "meta": {

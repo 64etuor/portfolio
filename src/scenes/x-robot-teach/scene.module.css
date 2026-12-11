@@ -1,0 +1,260 @@
+/* x-robot-teach — HUD: 제목 · TP 프로그램(현재 라인) · FWD/BWD · 교시점 히어로 · 관절각 · 점 칩 */
+
+.vignette {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background:
+    radial-gradient(ellipse 75% 70% at 50% 54%, transparent 55%, rgba(3, 4, 6, 0.75) 100%),
+    linear-gradient(to bottom, rgba(5, 6, 9, 0.55), transparent 22%, transparent 75%, rgba(5, 6, 9, 0.7));
+}
+
+.hud {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  font-family: 'JetBrains Mono', 'Pretendard Variable', monospace;
+  color: #d7d7d7;
+  font-size: 12px;
+  letter-spacing: 0.02em;
+  container-type: size;
+}
+
+.titleBox {
+  position: absolute;
+  left: clamp(18px, 3.2vw, 52px);
+  top: clamp(16px, 4.5vh, 44px);
+}
+.title {
+  font-family: var(--font-sans);
+  font-size: clamp(18px, 1.75vw, 26px);
+  letter-spacing: var(--track-heading);
+  font-weight: 600;
+}
+.sub {
+  margin-top: 4px;
+  font-size: 12px;
+  color: #4fe0c4;
+}
+
+/* ── TP 프로그램 ── */
+.panel {
+  position: absolute;
+  right: clamp(18px, 3.2vw, 52px);
+  top: clamp(16px, 4.5vh, 44px);
+  width: 300px;
+  opacity: 0;
+}
+.progHead {
+  font-size: 10.5px;
+  color: #8d8d8d;
+  padding-bottom: 6px;
+  border-bottom: 1px solid rgba(141, 141, 141, 0.22);
+}
+.prog {
+  margin: 6px 0 0;
+  padding: 0;
+  list-style: none;
+  font-size: 11px;
+}
+.prog li {
+  border-left: 1px solid transparent;
+  transition:
+    border-color 0.3s,
+    background-color 0.3s;
+}
+.lineBtn {
+  display: flex;
+  gap: 8px;
+  width: 100%;
+  padding: 2.5px 0 2.5px 8px;
+  border: 0;
+  background: none;
+  font: inherit;
+  color: rgba(141, 141, 141, 0.7);
+  text-align: left;
+  white-space: pre;
+  transition: color 0.3s;
+}
+button.lineBtn {
+  pointer-events: auto;
+  cursor: pointer;
+}
+button.lineBtn:hover,
+button.lineBtn:focus-visible {
+  color: #d7d7d7;
+  outline: none;
+}
+.prog li[data-on='1'] {
+  border-left-color: #4fe0c4;
+  background: linear-gradient(to right, rgba(79, 224, 196, 0.1), transparent 85%);
+}
+.prog li[data-on='1'] .lineBtn {
+  color: #e8f4f1;
+}
+.ln {
+  color: rgba(141, 141, 141, 0.5);
+}
+.code {
+  flex: none;
+}
+.cm {
+  color: rgba(79, 224, 196, 0.55);
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.keys {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin-top: 12px;
+}
+.mode {
+  flex: 1;
+  font-size: 10.5px;
+  color: #8d8d8d;
+}
+.mode[data-state='step'] {
+  color: #d98a3d;
+}
+.key {
+  pointer-events: auto;
+  cursor: pointer;
+  padding: 4px 9px;
+  border: 1px solid rgba(141, 141, 141, 0.35);
+  background: rgba(5, 7, 10, 0.55);
+  color: #d7d7d7;
+  font: inherit;
+  font-size: 10.5px;
+  transition:
+    border-color 0.2s,
+    color 0.2s;
+}
+.key:hover,
+.key:focus-visible {
+  border-color: #4fe0c4;
+  color: #4fe0c4;
+  outline: none;
+}
+.hint {
+  margin-top: 6px;
+  font-size: 10px;
+  color: rgba(141, 141, 141, 0.6);
+  text-align: right;
+}
+
+/* ── 교시점 히어로 ── */
+.heroBox {
+  position: absolute;
+  left: clamp(18px, 3.2vw, 52px);
+  bottom: clamp(18px, 5vh, 48px);
+  opacity: 0;
+}
+.heroLabel {
+  display: flex;
+  gap: 10px;
+  align-items: baseline;
+  font-size: 11px;
+  color: #8d8d8d;
+}
+.phase {
+  color: #4fe0c4;
+}
+.phase[data-state='squeeze'],
+.phase[data-state='hold'] {
+  color: #d7d7d7;
+}
+.phase[data-state='current'] {
+  color: #e8925a;
+  text-shadow: 0 0 12px rgba(217, 100, 50, 0.6);
+}
+.hero {
+  margin-top: 2px;
+  font-size: clamp(44px, 5vw, 76px);
+  font-weight: 600;
+  line-height: 1.05;
+  color: #4fe0c4;
+  text-shadow: 0 0 26px rgba(79, 224, 196, 0.45);
+  font-variant-numeric: tabular-nums;
+}
+.heroSub {
+  margin-top: 4px;
+  font-size: 12px;
+  color: #d7d7d7;
+  white-space: pre;
+}
+.joints {
+  display: grid;
+  grid-template-columns: repeat(3, 92px);
+  gap: 2px 8px;
+  margin-top: 10px;
+  font-size: 10.5px;
+  color: #8d8d8d;
+  font-variant-numeric: tabular-nums;
+}
+.tcp {
+  margin-top: 4px;
+  font-size: 10.5px;
+  color: rgba(141, 141, 141, 0.75);
+  font-variant-numeric: tabular-nums;
+  white-space: pre;
+}
+
+/* ── 점 칩(3D 앵커) ── */
+.chip {
+  position: absolute;
+  left: 0;
+  top: 0;
+  opacity: 0;
+  will-change: transform, opacity;
+}
+.chip > span {
+  display: block;
+  transform: translate(-50%, -100%);
+  padding: 1px 5px;
+  font-size: 10px;
+  color: #8d8d8d;
+  white-space: nowrap;
+  transition:
+    color 0.3s,
+    border-color 0.3s;
+  border: 1px solid transparent;
+}
+.chip[data-kind='spot'] > span {
+  color: #c4d8d4;
+}
+.chip[data-on='1'] > span {
+  color: #4fe0c4;
+  border-color: rgba(79, 224, 196, 0.6);
+  background: rgba(5, 7, 10, 0.6);
+}
+
+/* 갤러리 카드(~512×288): 제목 + 교시점만 */
+@container (max-width: 699px) {
+  .titleBox {
+    left: 14px;
+    top: 12px;
+  }
+  .sub,
+  .panel,
+  .heroSub,
+  .joints,
+  .tcp,
+  .chip {
+    display: none;
+  }
+  .title {
+    font-size: 17px;
+  }
+  .heroBox {
+    left: 14px;
+    bottom: 12px;
+  }
+  .heroLabel {
+    font-size: 10px;
+  }
+  .hero {
+    font-size: 36px;
+  }
+}

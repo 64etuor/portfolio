@@ -1,9 +1,7 @@
 import type { Metadata } from 'next'
 import { pageMetadata } from '../../seo'
-import type { CSSProperties } from 'react'
 import { notFound } from 'next/navigation'
 import { enabledProjects, projectBySlug } from '@content/projects'
-import { COMPANY_ACCENT } from '@content/projects/types'
 import { ProjectBody } from '@/components/projects/ProjectBody'
 import { ProjectNav } from '@/components/projects/ProjectNav'
 import { SiteFooter } from '@/components/SiteFooter'
@@ -30,19 +28,15 @@ export default async function ProjectPage({ params }: { params: Promise<{ slug: 
   const prev = i > 0 ? list[i - 1] : undefined
   const next = i >= 0 && i < list.length - 1 ? list[i + 1] : undefined
 
-  const rootStyle = { '--pj-acc': COMPANY_ACCENT[project.hero.companyKey] } as CSSProperties
-
   return (
     <>
-    <main className="pj-root" style={rootStyle}>
-      <div className="pj-scan" aria-hidden />
-      <div className="pj-vignette" aria-hidden />
-      <div className="pj-sheet">
-        <ProjectBody project={project} />
-        <ProjectNav prev={prev} next={next} />
-      </div>
-    </main>
-    <SiteFooter width={880} />
+      <main className="pj-root">
+        <article className="pj-sheet">
+          <ProjectBody project={project} />
+          <ProjectNav prev={prev} next={next} />
+        </article>
+      </main>
+      <SiteFooter width={880} />
     </>
   )
 }

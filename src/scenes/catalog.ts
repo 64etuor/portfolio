@@ -95,7 +95,7 @@ export type SceneSlug = (typeof SCENE_CATALOG)[number]['slug']
 
 // 속성 접근/순회용 widened 뷰(optional 필드가 유니온 멤버에서 사라지지 않게).
 // 리터럴 유니온(SceneKey/SceneSlug/file)은 위 const 배열에서 그대로 파생된다.
-export const SCENES_CATALOG: readonly SceneEntry[] = SCENE_CATALOG
+const SCENES_CATALOG: readonly SceneEntry[] = SCENE_CATALOG
 
 /** key | slug | file basename | "<x>.html" → catalog 항목. */
 export function catalogEntry(idOrSlug: string): SceneEntry | undefined {

@@ -82,7 +82,7 @@ export function holdBackdrop(node: HTMLElement, pathname: string) {
   }
 }
 
-export function dropBackdrop(now = false) {
+function dropBackdrop(now = false) {
   bgCleanup?.()
   bgCleanup = null
   const el = document.getElementById(BG_ID)

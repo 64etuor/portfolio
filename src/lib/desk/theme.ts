@@ -11,7 +11,7 @@ export { THEME_STORAGE_KEY, type ThemeId }
 
 const EVENT = 'pf-theme-change'
 
-export function readTheme(): ThemeId {
+function readTheme(): ThemeId {
   if (typeof document === 'undefined') return 'light'
   return document.documentElement.dataset.theme === 'dark' ? 'dark' : 'light'
 }

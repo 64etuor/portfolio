@@ -22,24 +22,7 @@ export const EASE = {
 /** ms */
 export const DUR = { fast: 160, base: 240, slow: 420, page: 560 } as const
 
-/** CSS cubic-bezier 와 같은 곡선을 JS 함수로(x 로 t 를 풀어 y) — 직접 돌리는 tween 용 */
-export function bezier(x1: number, y1: number, x2: number, y2: number) {
-  const f = (a: number, b: number, t: number) => 3 * a * t * (1 - t) ** 2 + 3 * b * t * t * (1 - t) + t ** 3
-  return (x: number) => {
-    if (x <= 0) return 0
-    if (x >= 1) return 1
-    let lo = 0
-    let hi = 1
-    for (let i = 0; i < 22; i++) {
-      const m = (lo + hi) / 2
-      if (f(x1, x2, m) < x) lo = m
-      else hi = m
-    }
-    return f(y1, y2, (lo + hi) / 2)
-  }
-}
 export const easeOutCubic = (t: number) => 1 - (1 - t) ** 3
-export const easeInOutCubic = (t: number) => (t < 0.5 ? 4 * t ** 3 : 1 - (-2 * t + 2) ** 3 / 2)
 
 export const reducedMotion = () => typeof matchMedia !== 'undefined' && matchMedia('(prefers-reduced-motion: reduce)').matches
 

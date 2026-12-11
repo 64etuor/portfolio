@@ -10,7 +10,7 @@ export interface AssetManifest {
   previews: Record<string, string>
 }
 
-export const ASSETS = manifest as AssetManifest
+const ASSETS = manifest as AssetManifest
 
 /** 장부에 없으면(아직 안 찍음) 0 — 그래도 주소는 유효하다 */
 export const stillVersion = (key: string, locale: 'ko' | 'en') => ASSETS.stills[key]?.[locale] ?? '0'

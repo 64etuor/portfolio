@@ -8,7 +8,7 @@ import type { Room, Surface } from '.'
 
 /** 출력 진행(0‥1): 0‥OUT 출구에서 끝까지 밀려 나옴 → OUT‥HOLD 받침에 다 나온 채 잠깐 멈춤 →
  *  HOLD‥1 들려 더미 위로 옮겨 얹힘(카메라도 이때 함께 다가가 화면을 채운다) */
-export const PRINT_OUT = 0.5
+const PRINT_OUT = 0.5
 export const PRINT_HOLD = 0.62
 
 export function buildPaper(kit: Kit, { beige, beigeDark }: { beige: THREE.MeshPhysicalMaterial; beigeDark: THREE.MeshPhysicalMaterial }) {

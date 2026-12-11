@@ -52,7 +52,7 @@ export const MAX_CUES_PER_SHOT = 12
  * read-only here). It mounts (lazily) with the film, so its t=0 trails filmT=0 — measured +0.25 s on
  * a cold dev load (.omc/score/v3/qa.mjs probes its READY line); production loads it faster.
  */
-export const BOOT_OFFSET_S = 0.2
+const BOOT_OFFSET_S = 0.2
 
 const b = (t: number) => +(t + BOOT_OFFSET_S).toFixed(3)
 

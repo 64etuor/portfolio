@@ -15,7 +15,7 @@ import { notion_os } from './notion-os'
 import { kiosk_app } from './kiosk-app'
 import { kip } from './kip'
 
-export const ALL_PROJECTS: ProjectContent[] = [
+const ALL_PROJECTS: ProjectContent[] = [
   mes_console,
   dv_data,
   traceability,

@@ -10,7 +10,7 @@ export type TvExitReason = 'film-end' | 'home'
 // TV 의 하드웨어 단추(홈 쪽 3D)가 페이지 안 단추를 대신한다 — TV 안에서는 페이지가 제 단추를 숨기고(data-tv-hide),
 // 홈이 명령을 내려보내고(TV_CMD), 페이지는 제 상태를 올려보낸다(TV_STATE). 같은 출처끼리만 주고받는다.
 export const TV_CMD = 'pf:tv-cmd'
-export const TV_STATE = 'pf:tv-state'
+const TV_STATE = 'pf:tv-state'
 /** 필름 → 홈: 부팅 장면이 끝났다 — 홈은 화면 속에서 부팅까지만 보여 주고, 여기서 크게 보기로 파고든다 */
 export const TV_BOOTED = 'pf:tv-booted'
 /** 크게 보기로 넘어갈 때 필름이 이어 틀 장면(부팅 다음) */

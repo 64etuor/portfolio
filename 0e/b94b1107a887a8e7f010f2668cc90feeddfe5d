@@ -1,0 +1,25 @@
+src/lib/desk/zones.ts
+  s_0c18dd2d544339::t_80e30d4ec87ccd 38
+src/components/workspace/deck.ts
+  s_0c18dd2d544339::t_eacc398514056d 359,488
+src/components/workspace/Workspace.tsx
+  s_0c18dd2d544339::t_80e30d4ec87ccd 410
+src/components/desk/DeskBar.tsx
+  s_0c18dd2d544339::t_80e30d4ec87ccd 45
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.6.19",
+  "base_commit_sha": "0eb94b1107a887a8e7f010f2668cc90feeddfe5d",
+  "prompts": {},
+  "sessions": {
+    "s_0c18dd2d544339": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "231cf9c9-9cc7-4c16-9fd8-73ae938842f8",
+        "model": "claude-opus-5-5"
+      },
+      "human_author": "64etuor <64etuor@gmail.com>"
+    }
+  }
+}

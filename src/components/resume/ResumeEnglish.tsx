@@ -68,7 +68,7 @@ export function ResumeEnglish({ data }: { data: ResumeData }) {
         <Section id="skills" label="SKILLS"><div className="rz-skills">{EN_RESUME.skills.map((skill) => <div className="rz-skill-group" key={skill.name}><h3 className="rz-skill-name">{skill.name}</h3><ul className="rz-chips rz-chips-quiet">{skill.keywords.map((keyword) => <li key={keyword}>{keyword}</li>)}</ul></div>)}</div></Section>
 
         <Section id="education" label="EDUCATION"><ul className="rz-list">{EN_RESUME.education.map((education) => <li className="rz-list-row" key={education.title}><div><p className="rz-list-title">{education.title}</p><p className="rz-list-sub">{education.subtitle}</p></div></li>)}</ul></Section>
-        <footer className="rz-foot"><span>{EN_RESUME.name}</span><span className="rz-foot-sep">·</span><span>ASCII dragon &amp; layout ported from pretext-playground (MIT)</span></footer>
+        <footer className="rz-foot"><span>{EN_RESUME.name}</span></footer>
       </div>
       <ProjectDrawerHost />
     </main>

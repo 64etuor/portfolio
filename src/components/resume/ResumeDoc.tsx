@@ -298,8 +298,6 @@ export function ResumeDoc({ data }: { data: ResumeData }) {
 
         <footer className="rz-foot">
           <span>{basics.name} · {NAME_EN}</span>
-          <span className="rz-foot-sep">·</span>
-          <span>ASCII dragon &amp; layout ported from pretext-playground (MIT)</span>
         </footer>
       </div>
       <ProjectDrawerHost />

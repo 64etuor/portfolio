@@ -334,11 +334,6 @@
 .big[data-live] .bigStill {
   opacity: 0;
 }
-/* 끌 때는 재생 페이지를 바로 떼고 스틸로 눌러 접는다 */
-.big[data-state='out'] .bigStill {
-  opacity: 1;
-  transition: none;
-}
 /* 재생 — 장면 페이지를 화면 폭의 1/0.6 배로 그려 줄여 붙인다(작은 폭에서 장면 글자가 무너지지 않게, 더 크게는 픽셀만 버린다) */
 .bigLive {
   position: absolute;
@@ -356,6 +351,145 @@
 .big[data-live] .bigLive {
   opacity: 1;
 }
+/* 신호를 잡는 중(재생 페이지를 불러오는 동안) — 정전기 · 굴러 올라가는 간섭 띠 · 불규칙하게 튀는 줄 어긋남과 색 번짐.
+   신호가 잡히면 스틸이 띠로 끊겨 나가며 재생이 드러나고, 재생 중에도 몇 초에 한 번 아주 짧게 튄다. 움직임은 transform · opacity 위주 */
+.bigNoise,
+.bigRoll {
+  position: absolute;
+  pointer-events: none;
+  opacity: 0;
+}
+.bigNoise {
+  inset: -20px;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0.8 0 0 0 0 0.95 0 0 0 0 1 0 0 0 1.4 -0.2'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23n)'/%3E%3C/svg%3E");
+  mix-blend-mode: screen;
+}
+.bigRoll {
+  left: 0;
+  right: 0;
+  top: 0;
+  height: 14%;
+  background: linear-gradient(180deg, transparent, rgba(var(--h-c), 0.32) 45%, rgba(255, 255, 255, 0.35) 52%, rgba(var(--h-c), 0.28) 58%, transparent);
+}
+.big[data-tune] .bigNoise {
+  opacity: 0.22;
+  animation: holoStatic 0.5s steps(5) infinite;
+}
+.big[data-tune] .bigRoll {
+  opacity: 1;
+  animation: holoRoll 1.8s linear infinite;
+}
+.big[data-tune] .bigStill {
+  animation: holoTune 2.1s steps(1) infinite;
+}
+@keyframes holoStatic {
+  to {
+    translate: 20px -20px;
+  }
+}
+@keyframes holoRoll {
+  from {
+    translate: 0 calc(var(--big-h) * 1.05);
+  }
+  to {
+    translate: 0 calc(var(--big-h) * -0.2);
+  }
+}
+/* 불규칙한 터짐 — 대부분은 잠잠하고, 몇 칸에서만 옆으로 튀고 색이 갈라진다 */
+@keyframes holoTune {
+  0%,
+  17%,
+  24%,
+  51%,
+  58%,
+  83%,
+  89%,
+  100% {
+    translate: 0 0;
+    filter: saturate(0.75) brightness(1.05);
+    clip-path: none;
+  }
+  18% {
+    translate: -9px 0;
+    filter: drop-shadow(4px 0 0 rgba(255, 40, 90, 0.6)) drop-shadow(-4px 0 0 rgba(40, 200, 255, 0.6));
+    clip-path: inset(22% 0 48% 0);
+  }
+  21% {
+    translate: 6px 0;
+    filter: brightness(1.5) saturate(0.4);
+  }
+  52% {
+    translate: 4px 0;
+    filter: drop-shadow(3px 0 0 rgba(255, 40, 90, 0.55)) drop-shadow(-3px 0 0 rgba(40, 200, 255, 0.55));
+  }
+  55% {
+    translate: -12px 0;
+    clip-path: inset(60% 0 12% 0);
+  }
+  84% {
+    translate: -5px 0;
+    filter: brightness(0.6);
+  }
+  86% {
+    translate: 7px 0;
+    clip-path: inset(0 0 70% 0);
+  }
+}
+/* 신호가 잡힘 — 스틸이 띠로 끊겨 나가며 사라진다(그 밑에서 재생이 드러난다) */
+.big[data-live] .bigStill {
+  animation: holoCut 600ms steps(1) both;
+}
+@keyframes holoCut {
+  0% {
+    opacity: 1;
+    filter: drop-shadow(6px 0 0 rgba(255, 40, 90, 0.6)) drop-shadow(-6px 0 0 rgba(40, 200, 255, 0.6));
+  }
+  14% {
+    translate: -10px 0;
+    clip-path: inset(0 0 42% 0);
+  }
+  28% {
+    translate: 8px 0;
+    clip-path: inset(30% 0 22% 0);
+    filter: brightness(1.6);
+  }
+  44% {
+    translate: -4px 0;
+    clip-path: inset(58% 0 8% 0);
+  }
+  60% {
+    translate: 12px 0;
+    clip-path: inset(10% 0 78% 0);
+    opacity: 0.7;
+  }
+  76% {
+    translate: 0 0;
+    clip-path: inset(84% 0 4% 0);
+    opacity: 0.5;
+  }
+  100% {
+    opacity: 0;
+  }
+}
+/* 재생 중 잔글리치 — 6.3s 에 한 번, 두 장면쯤 옆으로 튄다(재생 화면은 이동만) */
+.big[data-live] .bigLive {
+  animation: holoMicro 6.3s steps(1) 1.2s infinite;
+}
+@keyframes holoMicro {
+  0%,
+  62%,
+  63.6%,
+  100% {
+    translate: 0 0;
+  }
+  62.4% {
+    translate: -6px 0;
+  }
+  63% {
+    translate: 4px 0;
+  }
+}
+
 /* 홀로그램 막 — 옅은 주사선 · 청록 테두리와 가장자리 빛 · 다 그려질 때 한 번 번쩍. 섞기 모드는 쓰지 않는다(재생 중 매 장면 합성 비용) */
 .bigFilm {
   position: absolute;
@@ -490,6 +624,13 @@
   }
 }
 
+/* 끌 때는 재생 페이지를 바로 떼고 스틸로 눌러 접는다(위 신호 연출보다 뒤에 둬 이긴다) */
+.big[data-state='out'] .bigStill {
+  opacity: 1;
+  transition: none;
+  animation: none;
+}
+
 @media (prefers-reduced-motion: reduce) {
   .slice,
   .slice::after,
@@ -499,7 +640,11 @@
   .big,
   .bigImg,
   .bigLine,
-  .bigFilm {
+  .bigFilm,
+  .bigStill,
+  .bigLive,
+  .bigNoise,
+  .bigRoll {
     animation: none !important;
   }
   .pivot,

@@ -4,7 +4,9 @@
 // 작업을 고르면 투영기의 문법으로 큰 화면 하나를 켠다(종이처럼 펴지 않는다):
 //   고른 장이 고리에서 한 번 밝아지고 → 고리가 빛기둥으로 빨려 내려가고 → 화면 아랫변에 빛줄이 옆으로 퍼지고 →
 //   밝은 앞선이 아래에서 위로 쓸며 영상을 그린다(색 번짐 · 줄 어긋남이 함께 잦아든다) → 두 번 깜빡이고 선다 →
-//   그 자리에 실제 장면 페이지(iframe, CSS3D 층)가 스며들어 재생된다.
+//   신호를 잡는다(굴러 올라가는 간섭 띠 · 정전기 · 불규칙한 글리치 — 장면 페이지를 불러오는 동안, 최소 MIN_TUNE) →
+//   신호가 잡히면 스틸이 블록으로 부서져 나가며 그 틈으로 실제 장면 페이지(iframe, CSS3D 층)가 드러난다 →
+//   재생 중에도 몇 초에 한 번 아주 짧게 튄다(살아 있는 투영처럼 — 그 순간만 다시 그린다).
 // 끌 때는 거꾸로: 재생이 걷히고, 한 번 튀고, 세로로 눌려 한 줄 빛이 되고, 그 줄이 좁아지며 렌즈로 떨어진다.
 // 연출은 정해진 시간표(초)로 그린다 — 다 선 뒤에는 다시 그리지 않는다(재생 중 작업실은 멈춰 있다).
 import * as THREE from 'three'
@@ -34,10 +36,14 @@ const T_CLOSE = 0.62
 /** 재생 화면(iframe) 크기(px, 16:10) — 화면에 보이는 크기쯤으로(더 크게 그려 줄이면 픽셀만 버린다) */
 const LIVE_W = 900
 const LIVE_H = 562
-/** 불러온 뒤 첫 그림이 앉기를 기다리는 시간(ms) · 스틸 → 재생 스며드는 · 재생 → 스틸 걷히는 빠르기(1/s) */
+/** 불러온 뒤 첫 그림이 앉기를 기다리는 시간(ms) · 신호를 잡는 최소 시간 · 스틸이 부서져 재생으로 넘어가는 · 거꾸로 돌아오는 시간(s) */
 const LIVE_SETTLE_MS = 700
-const LIVE_IN = 3.2
-const LIVE_OUT = 10
+const MIN_TUNE = 0.9
+const T_SWITCH = 0.6
+const T_UNSWITCH = 0.22
+/** 재생 중 잔글리치 — 주기(s) · 길이(s) */
+const MICRO_EVERY = 5.5
+const MICRO_LEN = 0.1
 /** 다가갈 때 클립보드 옆에 함께 담을 반폭(고리 · 큰 화면 중 넓은 쪽) */
 export const HOLO_HALF_W = Math.max(R, BIG_W / 2)
 
@@ -47,6 +53,23 @@ const seg = (t: number, a: number, b: number) => clamp01((t - a) / (b - a))
 const outCubic = (x: number) => 1 - (1 - x) ** 3
 const inCubic = (x: number) => x * x * x
 const inOutCubic = (x: number) => (x < 0.5 ? 4 * x * x * x : 1 - (-2 * x + 2) ** 3 / 2)
+/** 0..1 의사 난수(같은 n 이면 같은 값) */
+const hash = (n: number) => {
+  const x = Math.sin(n * 127.1 + 311.7) * 43758.5453
+  return x - Math.floor(x)
+}
+/** 신호를 잡는 동안의 글리치 터짐 — 0.5s 칸마다 한 번, 칸 안 아무 때나 60~180ms(0 = 잠잠) */
+const burstAt = (t: number) => {
+  const k = Math.floor(t / 0.5)
+  const start = k * 0.5 + hash(k) * 0.3
+  return t >= start && t < start + 0.06 + hash(k + 7) * 0.12 ? 0.45 + 0.55 * hash(k + 3) : 0
+}
+/** 재생 중 잔글리치 — MICRO_EVERY 마다 한 번, 칸 안 아무 때나(0 = 잠잠) */
+const microAt = (t: number) => {
+  const k = Math.floor(t / MICRO_EVERY)
+  const start = k * MICRO_EVERY + 1 + hash(k + 11) * (MICRO_EVERY - 2)
+  return t >= start && t < start + MICRO_LEN ? 0.5 + 0.5 * hash(k + 5) : 0
+}
 /** t 근처 짧은 깜빡임(0..1, 폭 w 초) */
 const blip = (t: number, at: number, w: number) => Math.max(0, 1 - Math.abs(t - at) / w)
 
@@ -84,20 +107,27 @@ uniform float uReveal;
 uniform float uWidth;
 uniform float uGlitch;
 uniform float uAlpha;
-uniform float uLive;
+uniform float uDissolve;
+uniform float uNoise;
+uniform float uRoll;
 uniform float uFlash;
 uniform float uTime;
 uniform float uAspect;
 uniform vec3 uTint;
 varying vec2 vUv;
 float hash(float n) { return fract(sin(n) * 43758.5453); }
+float hash2(vec2 p) { return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }
 void main() {
   vec2 uv = vUv;
   // 빛줄이 가운데에서 옆으로 퍼진다(끌 때는 거꾸로 좁아진다)
   if (abs(uv.x - 0.5) * 2.0 > uWidth) discard;
   // 줄 어긋남 — 가로 띠 몇 개가 옆으로 튄다(띠는 시간에 따라 바뀐다)
-  float band = floor(uv.y * 26.0) + floor(uTime * 22.0) * 13.0;
+  float tq = floor(uTime * 24.0);
+  float band = floor(uv.y * 26.0) + tq * 13.0;
   float jump = step(0.74, hash(band + 1.7)) * (hash(band) - 0.5) * 0.07 * uGlitch;
+  // 굴러 올라가는 간섭 띠 — 신호를 잡는 동안. 띠 안은 밝고 가늘게 출렁인다
+  float roll = exp(-pow((fract(uv.y - uRoll) - 0.5) / 0.045, 2.0)) * step(0.001, uNoise);
+  jump += roll * 0.01 * sin(uv.y * 340.0 + uTime * 50.0);
   vec2 suv = vec2(uv.x + jump, uv.y);
   float ca = 0.0014 + 0.012 * uGlitch;
   vec3 img = uTint * 0.18;
@@ -107,6 +137,10 @@ void main() {
   // 홀로그램 색 — 밝기를 살리며 청록으로 조금 기운다
   float l = dot(img, vec3(0.299, 0.587, 0.114));
   img = mix(img, uTint * l * 1.35, 0.2);
+  // 정전기 — 굵은 알갱이가 매 장면 바뀐다 · 간섭 띠는 밝게
+  float st = hash2(floor(uv * vec2(300.0, 190.0)) + tq * 1.37);
+  img = mix(img, vec3(st) * 0.9, uNoise * 0.2);
+  img *= 1.0 + roll * 0.45;
   // 아래에서 쓸어 올림 — 앞선 위는 아직 비어 있고, 앞선은 밝은 띠
   float shown = 1.0 - smoothstep(uReveal - 0.006, uReveal, uv.y);
   float lead = exp(-pow((uv.y - uReveal) / 0.03, 2.0)) * (1.0 - step(1.04, uReveal));
@@ -114,8 +148,16 @@ void main() {
   float scan = 0.5 + 0.5 * sin(uv.y * 520.0);
   float e = min(min(uv.x, 1.0 - uv.x) * uAspect, min(uv.y, 1.0 - uv.y));
   float rim = exp(-e * 70.0);
-  float aImg = shown * (1.0 - uLive) * 0.9 * (0.84 + 0.16 * scan);
-  float aOv = clamp(shown * (0.04 * scan + 0.4 * rim + 0.45 * uFlash) + lead, 0.0, 1.0);
+  // 끊긴 줄 — 하얗게 튀는 가는 선(글리치 · 정전기 때). 재생 위에도 그어진다
+  float row = floor(uv.y * 180.0);
+  float tear = step(0.986 - 0.05 * uGlitch, hash(row + tq * 3.1)) * clamp(uGlitch + uNoise * 0.4, 0.0, 1.0);
+  // 신호가 잡히면 스틸이 블록으로 부서져 나간다(그 틈으로 재생이 비친다) — 곧 떨어질 블록은 먼저 번쩍인다
+  float th = hash2(floor(uv * vec2(9.0, 14.0)) + 3.7) * 0.86;
+  float gone = step(th, uDissolve);
+  float soon = (1.0 - gone) * step(th - 0.14, uDissolve) * step(0.001, uDissolve);
+  float aImg = shown * (1.0 - gone) * 0.9 * (0.84 + 0.16 * scan);
+  float aOv = clamp(shown * (0.04 * scan + 0.4 * rim + 0.45 * uFlash + 0.5 * soon + 0.85 * tear), 0.0, 1.0) + lead;
+  aOv = clamp(aOv, 0.0, 1.0);
   float outA = aOv + aImg * (1.0 - aOv);
   vec3 rgb = (uTint * aOv + img * aImg * (1.0 - aOv)) / max(outA, 1e-4);
   gl_FragColor = vec4(rgb, outA * uAlpha);
@@ -164,7 +206,9 @@ export function buildHolo(kit: Kit, at: { x: number; z: number }) {
     uWidth: { value: 0 },
     uGlitch: { value: 0 },
     uAlpha: { value: 0 },
-    uLive: { value: 0 },
+    uDissolve: { value: 0 },
+    uNoise: { value: 0 },
+    uRoll: { value: 0 },
     uFlash: { value: 0 },
     uTime: { value: 0 },
     uAspect: { value: BIG_W / BIG_H },
@@ -236,6 +280,9 @@ export function buildHolo(kit: Kit, at: { x: number; z: number }) {
   let liveReady = false
   let live = 0
   let clock = 0
+  /** 신호를 잡기 시작한 뒤 시간(s) · 지난 장면이 잔글리치 중이었나 */
+  let tuneT = 0
+  let microWas = false
 
   liveFrame.addEventListener('load', () => {
     if (liveFor == null || !liveFrame.getAttribute('src') || liveFrame.src === 'about:blank') return
@@ -349,7 +396,7 @@ export function buildHolo(kit: Kit, at: { x: number; z: number }) {
     const map = src.mesh.material.map
     uni.uMap.value = map
     uni.uHasMap.value = map ? 1 : 0
-    uni.uLive.value = live
+    uni.uDissolve.value = live
     uni.uTime.value = clock
     let width = 1
     let reveal = 1.1
@@ -359,7 +406,22 @@ export function buildHolo(kit: Kit, at: { x: number; z: number }) {
     let sy = 1
     let drop = 0
     let ray = 0.35
-    if (phase === 'open') {
+    let noise = 0
+    let jitter = 0
+    if (phase === 'shown' && liveFor != null && live < 1) {
+      // 신호를 잡는 중(재생 페이지를 불러오는 동안) · 잡혀서 부서지는 중
+      const b = burstAt(tuneT)
+      const sw = Math.sin(Math.PI * live)
+      noise = live > 0 ? 0.35 * sw : 0.14 + 0.5 * b
+      glitch = live > 0 ? 0.25 + 0.75 * sw : 0.12 + 0.88 * b
+      alpha = 1 - 0.3 * b * hash(Math.floor(clock * 30))
+      flash = 0.25 * sw
+      jitter = glitch
+    } else if (phase === 'shown' && live === 1) {
+      const m = microAt(clock)
+      glitch = m
+      jitter = m * 0.6
+    } else if (phase === 'open') {
       const t = tt
       width = outCubic(seg(t, 0.34, 0.6))
       reveal = 1.1 * inOutCubic(seg(t, 0.52, 1.1))
@@ -377,6 +439,11 @@ export function buildHolo(kit: Kit, at: { x: number; z: number }) {
       drop = inCubic(seg(t, 0.42, T_CLOSE))
       ray = 0.35 + 0.5 * seg(t, 0.1, 0.34)
     }
+    uni.uNoise.value = noise
+    uni.uRoll.value = (clock * 0.55) % 1
+    // 재생 화면도 글리치 때 옆으로 튄다(합성 단계의 이동만 — 비용 없음)
+    const jx = jitter > 0 ? (hash(Math.floor(clock * 30)) - 0.5) * 14 * jitter : 0
+    liveFrame.style.transform = jx ? `translateX(${jx.toFixed(1)}px)` : ''
     uni.uWidth.value = width
     uni.uReveal.value = reveal
     uni.uGlitch.value = glitch
@@ -418,13 +485,20 @@ export function buildHolo(kit: Kit, at: { x: number; z: number }) {
       liveReady = false
       liveObj.visible = true
       liveFrame.src = `/s/${cards[popIdx].slug}?holo`
+      tuneT = 0
       // CSS3D 층은 그릴 때에만 iframe 을 문서에 붙인다 — 멈춰 있던 작업실을 한 번 그려야 불러오기 시작한다
       anim = true
     }
-    const liveGoal = wantLive && liveReady ? 1 : 0
-    live = reduced ? liveGoal : liveGoal + (live - liveGoal) * Math.exp(-(liveGoal > live ? LIVE_IN : LIVE_OUT) * dt)
-    if (Math.abs(live - liveGoal) < 0.003) live = liveGoal
+    if (wantLive && liveFor != null) tuneT += dt
+    // 신호를 잡는 동안(재생이 아직 다 안 섰으면) 매 장면 그린다 — 간섭 띠 · 정전기가 흐른다
+    if (liveFor != null && live < 1 && !reduced) anim = true
+    const liveGoal = wantLive && liveReady && tuneT >= MIN_TUNE ? 1 : 0
+    if (live !== liveGoal) live = reduced ? liveGoal : liveGoal > live ? Math.min(1, live + dt / T_SWITCH) : Math.max(0, live - dt / T_UNSWITCH)
     if (!wantLive && live === 0 && liveFor != null) stopLive()
+    // 재생 중 잔글리치 — 그 순간과 끝난 직후 한 번만 그린다
+    const micro = phase === 'shown' && live === 1 && !reduced && microAt(clock) > 0
+    if (micro || microWas) anim = true
+    microWas = micro
 
     // 단계 넘기기
     if (phase === 'none' && focus != null && cards.length) {

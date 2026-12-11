@@ -19,6 +19,8 @@ const BIG_DELAY_MS = 260
 const BIG_IN_MS = 1250
 const BIG_CLOSE_MS = 620
 const LIVE_SETTLE_MS = 700
+/** 신호를 잡는 연출의 최소 길이(ms) — 장면이 캐시에서 바로 떠도 잡히는 모습은 보인다 */
+const MIN_TUNE_MS = 1100
 /** 화면 한 장의 호 길이(px) · 높이 — 반지름은 장 수에서 나온다(장 사이 틈 15%) */
 const CARD_W = 228
 const CARD_H = CARD_W * (10 / 16)
@@ -66,6 +68,7 @@ export function SkillHolo({
   const [big, setBig] = useState<number | null>(null)
   const [played, setPlayed] = useState(false)
   const [liveOn, setLiveOn] = useState(false)
+  const playedAt = useRef(0)
 
   const n = items.length
   const ownCount = items.filter((it) => it.own != null).length
@@ -105,7 +108,10 @@ export function SkillHolo({
   }, [want, big])
   useEffect(() => {
     if (big == null) return
-    const t = window.setTimeout(() => setPlayed(true), BIG_IN_MS)
+    const t = window.setTimeout(() => {
+      playedAt.current = performance.now()
+      setPlayed(true)
+    }, BIG_IN_MS)
     return () => window.clearTimeout(t)
   }, [big])
 
@@ -251,7 +257,7 @@ export function SkillHolo({
             </div>
           </div>
           {bigItem && (
-            <Link key={bigItem.file} href={`/s/${bigItem.slug}`} className={styles.big} data-state={bigState} data-live={liveOn ? '' : undefined} aria-label={bigItem.title}>
+            <Link key={bigItem.file} href={`/s/${bigItem.slug}`} className={styles.big} data-state={bigState} data-live={liveOn ? '' : undefined} data-tune={played && !liveOn && bigState === 'in' ? '' : undefined} aria-label={bigItem.title}>
               <span className={styles.bigImg}>
                 <span className={styles.bigStill} style={{ backgroundImage: `url(${stillUrl(bigItem.file, locale)})` }} aria-hidden />
                 {played && bigState === 'in' && (
@@ -263,10 +269,14 @@ export function SkillHolo({
                     tabIndex={-1}
                     onLoad={(e) => {
                       const el = e.currentTarget
-                      if (el.src.includes(`/s/${bigItem.slug}`)) window.setTimeout(() => setLiveOn(true), LIVE_SETTLE_MS)
+                      if (!el.src.includes(`/s/${bigItem.slug}`)) return
+                      const wait = Math.max(LIVE_SETTLE_MS, MIN_TUNE_MS - (performance.now() - playedAt.current))
+                      window.setTimeout(() => setLiveOn(true), wait)
                     }}
                   />
                 )}
+                <span className={styles.bigNoise} aria-hidden />
+                <span className={styles.bigRoll} aria-hidden />
                 <span className={styles.bigFilm} aria-hidden />
               </span>
               <span className={styles.bigLine} aria-hidden />

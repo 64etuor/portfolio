@@ -1,0 +1,28 @@
+src/components/workspace/Workspace.module.css
+  s_0c18dd2d544339::t_aacff599256c98 41-69
+scripts/capture-room-poster.ts
+  s_0c18dd2d544339::t_7d906e77fef410 4,11,39-40,52
+  s_0c18dd2d544339::t_20497f5f5e4c55 1-3,5-10,12-36,51,53-69
+  s_0c18dd2d544339::t_4c9f1c8d2b59ba 41-50
+  s_0c18dd2d544339::t_a4b796c36ecf81 37-38
+src/components/workspace/Workspace.tsx
+  s_0c18dd2d544339::t_aacff599256c98 426-427
+package.json
+  s_0c18dd2d544339::t_4d943fcacf51c9 19
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.6.19",
+  "base_commit_sha": "6ad1f80e2a3a4830376ef3887fb2fc72b04050f7",
+  "prompts": {},
+  "sessions": {
+    "s_0c18dd2d544339": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "231cf9c9-9cc7-4c16-9fd8-73ae938842f8",
+        "model": "claude-opus-5-5"
+      },
+      "human_author": "64etuor <64etuor@gmail.com>"
+    }
+  }
+}

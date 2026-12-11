@@ -1,0 +1,21 @@
+content/i18n/portfolio-en.ts
+  s_0c18dd2d544339::t_b9f6aaf52b8619 196
+content/profile.ts
+  s_0c18dd2d544339::t_b9f6aaf52b8619 130,368
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.6.19",
+  "base_commit_sha": "24f9a5b59fe5152e1e453197d95445ff230c6405",
+  "prompts": {},
+  "sessions": {
+    "s_0c18dd2d544339": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "231cf9c9-9cc7-4c16-9fd8-73ae938842f8",
+        "model": "claude-opus-5-5"
+      },
+      "human_author": "64etuor <64etuor@gmail.com>"
+    }
+  }
+}

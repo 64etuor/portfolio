@@ -80,7 +80,12 @@ export interface Room {
   /** 머그 위 김 */
   steam: Steam
   /** 클립보드 앞 홀로그램 투영기 — 클립보드(iframe)에서 고른 장면들이 떠오른다 · 언어마다 장면 스틸 */
-  holo: { step(dt: number, reduced: boolean): boolean; setItems(items: HoloItem[], focus: number | null): void; setLocale(locale: 'ko' | 'en'): void }
+  holo: {
+    step(dt: number, reduced: boolean): boolean
+    setItems(items: HoloItem[], focus: number | null): void
+    setLocale(locale: 'ko' | 'en'): void
+    frontCard(): { center: THREE.Vector3; h: number } | null
+  }
   /** 밤이면 종이 더미 밑장도 밤 페이지(어두운 종이) 색으로 — 맨 위 장(사진)과 어긋나지 않게 */
   setPaperNight(k: number): void
   /** 종이 위 사진의 톤(낮 = 실물 종이 크림 · 밤 = 그대로) */

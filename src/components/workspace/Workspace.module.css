@@ -298,27 +298,6 @@
   margin-right: 4px;
 }
 
-.hint {
-  position: absolute;
-  left: 50%;
-  translate: -50% 0;
-  white-space: nowrap;
-  bottom: clamp(20px, 4vh, 36px);
-  margin: 0;
-  font: 400 11px/1.4 var(--font-mono);
-  letter-spacing: 0.04em;
-  color: var(--ws-muted);
-  padding: 6px 10px;
-  border-radius: 999px;
-  background: color-mix(in oklab, var(--ws-veil) 72%, transparent);
-  backdrop-filter: blur(6px);
-  pointer-events: none !important;
-  transition:
-    opacity 0.4s ease,
-    color 1.8s ease 0.3s,
-    background-color 1s ease 0.1s;
-}
-
 /* 다가가 있는 동안: 이름 · 메뉴는 물러난다 */
 /* 넓은 화면에서 3D 가 서면 이름은 조작판 위쪽에 새겨진다 — HTML 글자는 읽는 이(스크린 리더 · 검색)에게만 남긴다 */
 @media (min-width: 760px) {
@@ -344,18 +323,8 @@
   opacity: 0;
   pointer-events: none !important;
 }
-.root[data-zone]:not([data-zone='']) .hint {
-  opacity: 0.8;
-}
-/* 종이는 화면 높이를 꽉 채운다 — 안내는 가운데(종이 위)가 아니라 오른쪽 아래 빈 책상으로 */
-.root[data-zone='paper'] .hint {
-  left: auto;
-  right: clamp(20px, 3vw, 40px);
-  translate: none;
-}
 
 /* 3D 가 없을 때(아직 · 실패): 이름과 메뉴만 있는 차분한 한 장 */
-.root:not([data-ready='1']) .hint,
 .root:not([data-ready='1']) .tag {
   display: none;
 }
@@ -457,9 +426,6 @@
   .bar {
     height: 60px;
     gap: 10px;
-  }
-  .hint {
-    display: none;
   }
   .barTitle {
     font-size: 16px;
@@ -594,11 +560,4 @@
   overflow: hidden;
   clip-path: inset(50%);
   white-space: nowrap;
-}
-
-/* 맥 독이 덮는 창 아래 띠 — 넓은 화면에선 아래에 붙는 것들을 그 위로 */
-@media (min-width: 760px) and (min-height: 640px) {
-  .hint {
-    bottom: 86px;
-  }
 }

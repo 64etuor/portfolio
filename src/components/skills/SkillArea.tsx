@@ -1,7 +1,8 @@
 'use client'
 
 import Link from 'next/link'
-import { useState } from 'react'
+import { useState, type MouseEvent } from 'react'
+import { isInTv, TV_SCENE, type TvScene } from '@/lib/tv-embed'
 import { SKILLS_FORM, SKILLS_HUB, SKILL_AREAS, type SkillAreaKey } from '@/components/gallery/data'
 import { catalogEntry } from '@/scenes/catalog'
 import { useLocale } from '@/components/LocaleProvider'
@@ -13,6 +14,14 @@ import '@fontsource/reenie-beanie/latin-400.css'
 import styles from './skills.module.css'
 
 const pad = (n: number) => String(n).padStart(2, '0')
+
+/** 작업실 클립보드(iframe) 안이면 그 안에서 틀지 않는다 — 작업실이 홀로그램으로 파고들어 장면 페이지로 넘어간다 */
+function openInRoom(e: MouseEvent<HTMLAnchorElement>) {
+  if (!isInTv() || e.metaKey || e.ctrlKey || e.shiftKey || e.button !== 0) return
+  e.preventDefault()
+  const msg: TvScene = { type: TV_SCENE, path: new URL(e.currentTarget.href).pathname }
+  window.parent.postMessage(msg, window.location.origin)
+}
 
 /**
  * /skills/<area> — 점검표 다음 장: 위는 영역 탭(바인더 색인처럼) · 양식 머리, 아래 표는 작업 하나가 한 줄
@@ -86,7 +95,7 @@ export function SkillArea({ areaKey }: { areaKey: SkillAreaKey }) {
                   <CheckMark className={styles.check} i={i} />
                 </button>
                 {on && (
-                  <Link href={`/s/${scene?.slug ?? card.file}`} className={styles.open}>
+                  <Link href={`/s/${scene?.slug ?? card.file}`} className={styles.open} onClick={openInRoom}>
                     {t(SKILLS_HUB.open)} <span aria-hidden>→</span>
                   </Link>
                 )}

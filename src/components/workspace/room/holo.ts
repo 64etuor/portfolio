@@ -158,5 +158,12 @@ export function buildHolo(kit: Kit, at: { x: number; z: number }) {
   onDesk(group, at.x, at.z, 0)
   group.traverse((o) => (o.castShadow = false))
   base.castShadow = true
-  return { group, pickables: [base], step, setItems, setLocale }
+  /** 앞(+z)에 선 장의 가운데(세계 좌표) · 높이(cm) — 「장면 열기」로 파고들 자리. 떠 있는 장이 없으면 null */
+  function frontCard(): { center: THREE.Vector3; h: number } | null {
+    if (!cards.length) return null
+    group.updateWorldMatrix(true, false)
+    return { center: group.localToWorld(new THREE.Vector3(0, LIFT, R)), h: CARD_H }
+  }
+
+  return { group, pickables: [base], step, setItems, setLocale, frontCard }
 }

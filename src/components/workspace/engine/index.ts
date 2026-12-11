@@ -105,6 +105,8 @@ export interface WorkspaceEngine {
   framePath(zone: ZoneId): string
   /** 페이지 속으로 파고든다(전체 화면으로 열기 직전) */
   dive(zone: ZoneId): Promise<void>
+  /** 클립보드 앞 홀로그램의 앞 장으로 파고든다(「장면 열기」) — 그 장이 화면을 꽉 덮으면 끝난다 */
+  diveHolo(): Promise<void>
   /** 지금 화면을 그대로 떠 둔 2D 캔버스 — 페이지로 넘어가는 동안 위에 얹어 두고 페이지가 그 밑에서 떠오르면 걷는다.
    *  withoutPaper: 책상 위 종이를 숨기고 찍는다(그 페이지의 바탕으로 깔아 배경이 바뀌지 않게) */
   snapshot(opts?: { withoutPaper?: boolean }): HTMLCanvasElement
@@ -343,6 +345,18 @@ export async function createWorkspace(canvas: HTMLCanvasElement, cssHost: HTMLEl
       // 크게 보기로: 비낀 각에서 정면으로 돌아서며 면이 화면을 꽉 덮을 때까지 다가간다(끝에서 검게 덮여 페이지로 이어진다)
       return new Promise<void>((resolve) => {
         cam.flyTo(() => cam.zonePose(z, 1, true), FLY_S.dive, resolve)
+      })
+    },
+    diveHolo() {
+      return new Promise<void>((resolve) => {
+        const card = room.holo.frontCard()
+        if (!card) return resolve()
+        // 장 정면(+z)에서, 장 높이가 화면을 꽉 덮는 거리
+        const d = (card.h / 2 / Math.tan(THREE.MathUtils.degToRad(FOV / 2))) * 0.9
+        const eye = card.center.clone().add(new THREE.Vector3(0, 0, d))
+        const m = new THREE.Matrix4().lookAt(eye, card.center, new THREE.Vector3(0, 1, 0))
+        const pose = { pos: eye, quat: new THREE.Quaternion().setFromRotationMatrix(m) }
+        cam.flyTo(() => pose, FLY_S.dive, resolve)
       })
     },
     snapshot(o) {

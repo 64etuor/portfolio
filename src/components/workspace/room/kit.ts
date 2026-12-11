@@ -110,14 +110,20 @@ export function createKit(root: THREE.Group) {
   const blobTex = keep(tex(drawBlob(), false))
   // 실사 재질(Poly Haven, CC0 — public/textures). 그리는 동안은 캔버스로 만든 결이 먼저 깔리고,
   // 사진이 오면 그 자리에 바꿔 끼운다(room.ready 가 끝나면 엔진이 한 번 다시 그린다).
-  const loader = new THREE.TextureLoader()
+  // 사진은 ImageBitmap 으로 받는다 — 디코드가 메인 스레드 밖에서 끝나, GPU 로 올릴 때(엔진의 warm) 수백 ms 씩 멈추지 않는다.
+  // ImageBitmap 은 올릴 때 뒤집기 · 색 변환을 못 하니 디코드할 때 뒤집고(flipY) 변환은 끈다(img 로 올릴 때와 같은 값)
+  const loader = new THREE.ImageBitmapLoader().setOptions({ imageOrientation: 'flipY', premultiplyAlpha: 'none', colorSpaceConversion: 'none' })
   const pending: Promise<void>[] = []
   const photo = (url: string, srgb: boolean, set: (t: THREE.Texture) => void, opts: { repeat?: [number, number]; rotation?: number } = {}) => {
     pending.push(
       loader
         .loadAsync(url)
-        .then((t) => {
+        .then((bitmap: ImageBitmap) => {
+          const t = new THREE.Texture(bitmap)
+          t.flipY = false
+          t.needsUpdate = true
           keep(t)
+          keep({ dispose: () => bitmap.close() })
           t.colorSpace = srgb ? THREE.SRGBColorSpace : THREE.NoColorSpace
           t.anisotropy = 16
           if (opts.repeat || opts.rotation) {

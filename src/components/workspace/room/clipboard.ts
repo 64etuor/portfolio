@@ -1,9 +1,10 @@
-// 클립보드(스킬) — 책상 왼쪽, 벽에 기대 세웠다.
+// 클립보드(스킬) — 책상 왼쪽, 벽에 기대 세웠다. 그 앞 책상 위에 홀로그램 투영기(holo.ts).
 import * as THREE from 'three'
 import { RoundedBoxGeometry } from 'three/examples/jsm/geometries/RoundedBoxGeometry.js'
 import { drawWood, tex } from '../textures'
 import { DESK_Y } from './constants'
 import { blob, holeMesh, mesh, previewPlane, std, type Kit } from './kit'
+import { buildHolo } from './holo'
 import type { Surface } from '.'
 
 export function buildClipboard(kit: Kit) {
@@ -42,6 +43,9 @@ export function buildClipboard(kit: Kit) {
   cbBlob.position.set(-78, DESK_Y + 0.05, 9)
   root.add(cbBlob)
 
+  // 클립보드 앞 책상 위 — 스킬 장면이 도는 홀로그램 투영기
+  const holo = buildHolo(kit, { x: -76, z: 42 })
+
   const surface: Surface = {
     id: 'clipboard',
     anchor: clipAnchor,
@@ -51,9 +55,10 @@ export function buildClipboard(kit: Kit) {
     previewCanvas: clipCanvas,
     previewTex: clipTex,
     hole: clipHole,
-    pickables: [board, clipPreview, clamp],
-    extras: [],
+    pickables: [board, clipPreview, clamp, ...holo.pickables],
+    // 다가가 실제 페이지가 켜지면 홀로그램이 화면 앞을 가리지 않게 숨긴다
+    extras: [holo.group],
     tilt: 0,
   }
-  return { surface }
+  return { surface, holo }
 }

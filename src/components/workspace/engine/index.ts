@@ -138,6 +138,7 @@ export async function createWorkspace(canvas: HTMLCanvasElement, cssHost: HTMLEl
   // 이력서는 처음엔 프린터 속 — 크게 보기에서 이력서로 돌아온 길이면 이미 뽑혀 책상에 있다
   room.printer.set(opts.start?.zone === 'paper' ? 1 : 0)
   room.flag.set(opts.locale, false)
+  room.holo.setLocale(opts.locale)
   scene.add(room.root)
 
   const windowTop = new THREE.Box3().setFromObject(room.windowPick[0]).getCenter(new THREE.Vector3())
@@ -212,11 +213,12 @@ export async function createWorkspace(canvas: HTMLCanvasElement, cssHost: HTMLEl
     // 포인터가 올라간 물건은 살짝 들리고(벽 것은 앞으로), 창은 블라인드가 흔들린다
     if (lights.stepBlind(dt)) moving = true
     if (book.step(dt)) moving = true
-    // 머그의 김 — 둘러볼 때만, 초당 30장으로(그 밖엔 멈춰 있어 다시 그리지 않는다)
+    // 머그의 김 · 클립보드 앞 홀로그램 — 둘러볼 때만, 초당 30장으로(그 밖엔 멈춰 있어 다시 그리지 않는다)
     if (!ctx.zone && !cam.flying && !opts.reducedMotion) {
       steamAcc += dt
       if (steamAcc >= STEAM_DT) {
         room.steam.step(steamAcc, camera)
+        room.holo.step(steamAcc)
         steamAcc = 0
         moving = true
       }
@@ -262,6 +264,7 @@ export async function createWorkspace(canvas: HTMLCanvasElement, cssHost: HTMLEl
     },
     setLocale(next) {
       room.flag.set(next, true)
+      room.holo.setLocale(next)
       shots.setLocale(next)
     },
     setLabels(next) {

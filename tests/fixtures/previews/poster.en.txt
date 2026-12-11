@@ -3,7 +3,7 @@ Project Timeline — Projects by Company — Career Overview
 YANGHA PARK · 2020 – 2026
 Project Timeline
 From the production floor to data and software
-18 projects · 4 companies · 2 awards
+17 projects · 4 companies · 2 awards
 2020
 2021
 2022
@@ -46,8 +46,7 @@ Notion OS
 BackendFastAPI · SQLAlchemy
 CRMReact
 Kiosk AppElectron · React
-Kiosk Hardware Prototype
-Kiosk HardwareProduction Design
+Kiosk HardwareMechanical Design
 Infrastructure & Monitoring
 Work RadarPersonal
 KIPPersonal

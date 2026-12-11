@@ -54,28 +54,8 @@
   letter-spacing: 0;
   line-height: 1.05;
   font-variant-numeric: tabular-nums;
-  transition:
-    color 0.5s,
-    text-shadow 0.5s;
-}
-.hero[data-state='proto'] {
   color: #d7d7d7;
   text-shadow: 0 0 18px rgba(215, 215, 215, 0.2);
-}
-.hero[data-state='mid'] {
-  color: #e8a466;
-  text-shadow: 0 0 20px rgba(217, 138, 61, 0.35);
-}
-.hero[data-state='prod'] {
-  color: #4fe0c4;
-  text-shadow: 0 0 26px rgba(79, 224, 196, 0.55);
-}
-.heroFrom {
-  margin-top: 4px;
-  font-size: 12px;
-  color: #8d8d8d;
-  font-variant-numeric: tabular-nums;
-  opacity: 0;
 }
 
 /* ── 보조 수치 ── */
@@ -99,7 +79,7 @@
   color: #8d8d8d;
 }
 .statVal {
-  min-width: 9ch;
+  min-width: 5ch;
   text-align: right;
   font-size: clamp(13px, 1.15vw, 17px);
   color: #d7d7d7;
@@ -174,10 +154,6 @@
   background: rgba(5, 7, 8, 0.55);
 }
 .seg button {
-  display: flex;
-  flex-direction: column;
-  align-items: flex-start;
-  gap: 1px;
   padding: 5px 11px;
   font: inherit;
   font-size: 11px;
@@ -192,11 +168,6 @@
 }
 .seg button + button {
   border-left: 1px solid rgba(141, 141, 141, 0.3);
-}
-.seg button small {
-  font-size: 9.5px;
-  color: #6c6c6c;
-  font-variant-numeric: tabular-nums;
 }
 .seg button:hover {
   color: #d7d7d7;
@@ -223,7 +194,6 @@
   }
   .spec,
   .stats,
-  .heroFrom,
   .callout,
   .dim,
   .controls {

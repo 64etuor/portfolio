@@ -183,10 +183,20 @@ export async function createWorkspace(canvas: HTMLCanvasElement, cssHost: HTMLEl
   // 실사 재질이 들어온 뒤 첫 그림은 무겁다(텍스처 올리기 · 셰이더 다시 짓기 · 그림자) — 그 일을 미리 다 해 둔 뒤를 「섰다」로 친다.
   // 페이지에서 돌아올 때는 얹어 둔 화면 아래에서 이 일을 끝내고, 그다음에 화면을 걷고 물러난다(끊김 없이)
   const warm = room.ready.then(async () => {
+    // 텍스처를 GPU 로 미리 올린다 — 한 번에 다 올리면 수백 ms 한 덩어리로 화면이 멈추니, 한 장면에 ~6ms 씩 나눠 올린다
+    const texs = new Set<THREE.Texture>()
     scene.traverse((o) => {
       const m = (o as THREE.Mesh).material
-      for (const mat of Array.isArray(m) ? m : m ? [m] : []) for (const v of Object.values(mat)) if (v instanceof THREE.Texture) renderer.initTexture(v)
+      for (const mat of Array.isArray(m) ? m : m ? [m] : []) for (const v of Object.values(mat)) if (v instanceof THREE.Texture) texs.add(v)
     })
+    let t0 = performance.now()
+    for (const t of texs) {
+      renderer.initTexture(t)
+      if (performance.now() - t0 > 6) {
+        await new Promise((r) => setTimeout(r, 0))
+        t0 = performance.now()
+      }
+    }
     await renderer.compileAsync(scene, camera)
     ctx.dirty = true
     ctx.shadowsDirty = true
@@ -252,7 +262,7 @@ export async function createWorkspace(canvas: HTMLCanvasElement, cssHost: HTMLEl
     if (frames.step(dt)) moving = true
     if (shots.stepBoard(dt)) moving = true
 
-    tag.step()
+    tag.step(now)
 
     if (moving || ctx.dirty) {
       if (ctx.shadowsDirty) {

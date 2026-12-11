@@ -3,7 +3,7 @@
 import Link from 'next/link'
 import { useEffect, useRef, useState, type CSSProperties } from 'react'
 import { stillUrl, type StillLocale } from '@/lib/desk/stills'
-import { reducedMotion } from '@/lib/motion'
+import { reducedMotion, useSwap } from '@/lib/motion'
 import { isInTv, TV_FRAME_NAME, TV_HOLO, type TvHolo } from '@/lib/tv-embed'
 import type { HoloSlot } from './holoItems'
 import styles from './holo.module.css'
@@ -204,6 +204,14 @@ export function SkillHolo({
   const cur = items[Math.min(front, n - 1)]
   const bigItem = big != null ? items[big] : null
   const bigState = big === want ? 'in' : 'out'
+  // 이름표 — 앞에 선 장면(없으면 기다리는 말)이 바뀌면 앞 글과 겹쳐 200ms 에 바뀐다
+  const pad2 = (v: number) => String(v).padStart(2, '0')
+  const readout: Readout | null = !n
+    ? { idx: null, title: idle }
+    : cur
+      ? { idx: `${cur.own != null ? `${pad2(cur.own + 1)} / ${pad2(ownCount)}` : related} · ${cur.tag}`, title: cur.title }
+      : null
+  const readoutSwap = useSwap(readout, readout && `${readout.idx}|${readout.title}`, 200)
 
   return (
     <aside ref={root} className={styles.holo} data-skill-holo data-picked={want != null || big != null ? '' : undefined} aria-label={label}>
@@ -296,18 +304,32 @@ export function SkillHolo({
             <span className={styles.lens} />
           </div>
         </div>
-        {!n && <p className={styles.readout}>{idle}</p>}
-        {cur && (
-          <p className={styles.readout} aria-live="polite">
-            <span className={styles.idx}>
-              {cur.own != null ? `${String(cur.own + 1).padStart(2, '0')} / ${String(ownCount).padStart(2, '0')}` : related} · {cur.tag}
+        <p className={styles.readout} aria-live="polite">
+          {readoutSwap.prev && (
+            <span key={readoutSwap.n - 1} className={styles.readoutText} data-swap="out" aria-hidden>
+              <ReadoutText {...readoutSwap.prev} />
             </span>
-            <span key={cur.file} className={styles.name}>
-              {cur.title}
+          )}
+          {readoutSwap.cur && (
+            <span key={readoutSwap.n} className={styles.readoutText} data-swap={readoutSwap.swapped ? 'in' : undefined}>
+              <ReadoutText {...readoutSwap.cur} />
             </span>
-          </p>
-        )}
+          )}
+        </p>
       </div>
     </aside>
+  )
+}
+
+type Readout = { idx: string | null; title: string }
+
+/** 이름표 한 벌 — 번호 · 갈래와 장면 이름(고리가 비었으면 기다리는 말만) */
+function ReadoutText({ idx, title }: Readout) {
+  if (idx == null) return title
+  return (
+    <>
+      <span className={styles.idx}>{idx}</span>
+      <span className={styles.name}>{title}</span>
+    </>
   )
 }

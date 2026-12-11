@@ -259,6 +259,10 @@
 .tagText {
   position: absolute;
   bottom: 26px;
+  display: grid;
+  justify-items: center;
+  box-sizing: border-box;
+  overflow: hidden;
   white-space: nowrap;
   padding: 7px 12px;
   border-radius: 999px;
@@ -268,14 +272,42 @@
   letter-spacing: 0.04em;
   transform: translateX(-50%) translateY(8px) scale(0.92);
   transform-origin: 50% 100%;
+  /* 폭은 Workspace 가 새 글자에 맞춰 정한다 — 다른 물건으로 옮기면 자리와 함께 220ms 에 미끄러진다 */
   transition:
     transform 0.34s var(--ease-spring) 0.04s,
+    width 0.22s var(--ease-out),
     background-color 1.8s ease 0.3s,
     color 1s ease 0.1s;
   left: 0;
 }
 .tag[data-on='1'] .tagText {
   transform: translateX(-50%);
+}
+.tagText[data-empty] {
+  visibility: hidden;
+}
+/* 글자 — 바뀔 때 앞 글자는 위로 스러지고 새 글자가 아래에서 올라온다(같은 칸에 겹친다) */
+.tagWord {
+  grid-area: 1 / 1;
+  width: max-content;
+}
+.tagWord[data-swap='in'] {
+  animation: tagWordIn 0.16s var(--ease-out) both;
+}
+.tagWord[data-swap='out'] {
+  animation: tagWordOut 0.16s var(--ease-out) both;
+}
+@keyframes tagWordIn {
+  from {
+    opacity: 0;
+    transform: translateY(4px);
+  }
+}
+@keyframes tagWordOut {
+  to {
+    opacity: 0;
+    transform: translateY(-4px);
+  }
 }
 .tagText b {
   font-weight: 500;
@@ -425,6 +457,9 @@
   .tag .tagText {
     transition: none;
   }
+  .tagWord[data-swap] {
+    animation: none;
+  }
   .brand,
   .menu,
   .bar {
@@ -530,8 +565,23 @@
     opacity: 0;
   }
 }
+/* 종이 앞을 떠나면 화살표가 바깥쪽으로 6px 물러나며 스러진다(usePresence 200ms 뒤 걷는다) */
+.pager[data-state='out'] .pagerBtn {
+  pointer-events: none !important;
+  animation: pagerOut 0.2s var(--ease-in) both;
+}
+.pager[data-state='out'] .pagerBtn[data-side='left'] {
+  --pg-out: -6px;
+}
+@keyframes pagerOut {
+  to {
+    opacity: 0;
+    transform: translateX(var(--pg-out, 6px));
+  }
+}
 @media (prefers-reduced-motion: reduce) {
-  .pagerBtn {
+  .pagerBtn,
+  .pager[data-state='out'] .pagerBtn {
     animation: none;
     transition: none;
   }

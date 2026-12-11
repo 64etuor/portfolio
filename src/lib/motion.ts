@@ -43,3 +43,24 @@ export function usePresence<T>(value: T | null, exitMs: number = DUR.base): { sh
   }, [value, kept, exitMs])
   return { shown: value ?? kept, state: value != null ? 'in' : 'out' }
 }
+
+/**
+ * 제자리에서 바뀌는 글 · 내용의 겹쳐 바꾸기 — key 가 바뀌면 바로 앞 내용(prev)을 exitMs 동안 함께 돌려준다.
+ * 둘을 같은 칸에 겹쳐 그린다: prev 는 사라지는 쪽, cur 는 n 을 React key 로 새로 서는 쪽.
+ * swapped = 이번 cur 가 앞 내용을 이어받아 섰다 — cur 의 등장 애니메이션은 이것으로 건다(prev 가 걷힌 뒤에도 그대로 둬야
+ * 애니메이션이 끝나기 전에 떼여 튀지 않는다). 처음 서거나(앞 key 가 null) 움직임 줄이기면 prev 없이 그냥 바뀐다.
+ * key 는 보이는 내용을 가려야 한다(언어가 바뀌면 글이 바뀌므로 언어도 넣는다) — prev 는 key 가 바뀐 그때의 값이다.
+ */
+export function useSwap<T>(value: T, key: string | number | null, exitMs: number = DUR.fast): { cur: T; prev: T | null; n: number; swapped: boolean } {
+  const [s, setS] = useState<{ key: string | number | null; last: T; prev: T | null; n: number; swapped: boolean }>({ key, last: value, prev: null, n: 0, swapped: false })
+  if (key !== s.key) {
+    const prev = s.key == null || reducedMotion() ? null : s.last
+    setS({ key, last: value, prev, n: s.n + 1, swapped: prev != null })
+  }
+  useEffect(() => {
+    if (s.prev == null) return
+    const t = window.setTimeout(() => setS((v) => (v.n === s.n ? { ...v, prev: null } : v)), exitMs)
+    return () => window.clearTimeout(t)
+  }, [s.n, s.prev, exitMs])
+  return { cur: value, prev: s.prev, n: s.n, swapped: s.swapped }
+}

@@ -420,6 +420,28 @@ button.row {
   border-color: var(--ink);
   background: var(--sk-mark);
 }
+/* 형광 칠은 한 장 — 장이 바뀌면 앞 탭에서 새 탭으로 미끄러진다(SkillArea useTabMark). 자리를 잡기 전(첫 그림)엔 탭이 직접 칠한다 */
+.tabs {
+  position: relative;
+}
+.tabMark {
+  position: absolute;
+  left: 0;
+  top: 0;
+  border-radius: 6px 6px 2px 2px;
+  background: var(--sk-mark);
+  pointer-events: none;
+  visibility: hidden;
+}
+.tabs[data-mark] .tabMark {
+  visibility: visible;
+}
+.tabs[data-mark] .tabList {
+  position: relative;
+}
+.tabs[data-mark] .tab[aria-current='page'] {
+  background: transparent;
+}
 .back:focus-visible,
 .tab:focus-visible {
   outline: 2px solid var(--accent);

@@ -71,6 +71,15 @@
 .desk-backdrop[data-surface='room'] {
   background-color: color-mix(in oklab, var(--desk-wall) 82%, #000);
 }
+/* 다른 재질로 옮겨 가면 새 바탕이 앞 바탕 위로 스민다(DeskShell 이 앞 바탕을 450ms 동안 아래에 깔아 둔다) */
+.desk-backdrop[data-fade] {
+  animation: desk-backdrop-in 0.45s ease both;
+}
+@keyframes desk-backdrop-in {
+  from {
+    opacity: 0;
+  }
+}
 
 /* ── 위 막대 ──────────────────────────────────────────────── */
 .desk-bar {
@@ -86,6 +95,8 @@
   transition:
     background-color 0.35s ease,
     box-shadow 0.35s ease,
+    -webkit-backdrop-filter 0.35s ease,
+    backdrop-filter 0.35s ease,
     opacity 0.26s ease;
 }
 .desk-bar[data-scrolled] {
@@ -208,6 +219,7 @@ html[data-theme='dark'] .desk-sunmoon__sun {
   color: var(--desk-ink);
 }
 .desk-bar__locale .locale-sw__opt::before {
+  --sw-inset: 4px;
   inset: 7px 4px;
   border-radius: 999px;
 }
@@ -388,6 +400,9 @@ html[data-embed='tv'] .desk-object[data-immersive] > :first-child {
   .desk-sunmoon__sun,
   .desk-sunmoon__moon {
     transition: none;
+  }
+  .desk-backdrop[data-fade] {
+    animation: none;
   }
 }
 

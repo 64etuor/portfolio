@@ -266,6 +266,16 @@ html[data-embed='tv'] .root {
   pointer-events: none;
   animation: cardOut var(--dur-base) var(--ease-standard) both;
 }
+/* 내용 — 다른 줄로 옮기면 앞 줄 내용은 제자리(카드 안쪽 여백 = .card padding)에 떠서 스러지고, 새 내용이 그 아래에서 스민다 */
+.cardBody[data-swap='in'] {
+  animation: cardBodyIn var(--dur-fast) var(--ease-out) both;
+}
+.cardBody[data-swap='out'] {
+  position: absolute;
+  inset: 14px 18px auto;
+  pointer-events: none;
+  animation: cardBodyOut var(--dur-fast) var(--ease-out) both;
+}
 .sheet {
   position: fixed;
   left: 10px;
@@ -410,6 +420,16 @@ html[data-embed='tv'] .root {
     transform: translateY(4px) scale(0.99);
   }
 }
+@keyframes cardBodyIn {
+  from {
+    opacity: 0;
+  }
+}
+@keyframes cardBodyOut {
+  to {
+    opacity: 0;
+  }
+}
 
 /* 좁은 화면: 머리글은 쌓는다(차트는 폭에 맞춰 다시 그린다 — 축소 · 가로 스크롤 없음) */
 @media (max-width: 760px) {
@@ -425,7 +445,8 @@ html[data-embed='tv'] .root {
 @media (prefers-reduced-motion: reduce) {
   .bar,
   .card,
-  .card[data-state] {
+  .card[data-state],
+  .cardBody[data-swap] {
     animation: none;
   }
   .card,

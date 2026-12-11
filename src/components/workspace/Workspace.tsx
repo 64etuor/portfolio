@@ -16,6 +16,7 @@ import { setTheme, useDeskTheme } from '@/lib/desk/theme'
 import { takeReturn, type Return } from '@/lib/desk/handoff'
 import { holdBackdrop, holdHandoff, releaseHandoff } from '@/lib/desk/page-handoff'
 import { useFrameBridge, usePaperBox } from './hooks'
+import { usePresence, useSwap } from '@/lib/motion'
 import styles from './Workspace.module.css'
 
 const DIVE_MS = 600
@@ -364,6 +365,40 @@ export function Workspace() {
   const themeLabel = t(toDark ? DESK_COPY.toDark : DESK_COPY.toLight)
   const themeAria = t(toDark ? DESK_COPY.toDarkLabel : DESK_COPY.toLightLabel)
   const windowLabel = themeLabel
+  // 메뉴 밖 물건(창 · 책장 · 이력서 더미 · 게양대)의 이름
+  const tagExtra: Partial<Record<string, string>> = {
+    window: windowLabel,
+    shelf: ko ? '블로그 ↗' : 'Blog ↗',
+    stack: ko ? '전체 이력서 ↗' : 'Full résumé ↗',
+    flag: ko ? 'English' : '한국어',
+  }
+  const tagLabel = tagItem?.label ?? (tagZone ? (tagExtra[tagZone] ?? null) : null)
+  // 이름표 — 포인터가 떠나도 알약이 사라지는 동안(.tag opacity 0.2s, 엔진이 다음 프레임에 끈다 — 여유를 둔다)은 마지막 이름을 든다.
+  // 물건 사이를 옮기면 글자가 겹쳐 바뀐다
+  const tagShown = usePresence(tagLabel, 260).shown
+  const tagSwap = useSwap(tagShown, tagShown)
+  const tagPill = useRef<HTMLSpanElement>(null)
+  const tagWord = useRef<HTMLSpanElement>(null)
+  // 알약의 폭 — 새 글자의 폭으로 미끄러진다(.tagText width 전환). 처음 서거나 다 사라진 뒤 다시 서면 바로 맞춘다
+  useLayoutEffect(() => {
+    const pill = tagPill.current
+    const word = tagWord.current
+    if (!pill || !word || tagSwap.cur == null) return
+    const cs = getComputedStyle(pill)
+    const w = `${word.offsetWidth + parseFloat(cs.paddingLeft) + parseFloat(cs.paddingRight)}px`
+    if (tagSwap.swapped) {
+      pill.style.width = w
+      return
+    }
+    pill.style.transition = 'none'
+    pill.style.width = w
+    void pill.offsetWidth
+    pill.style.transition = ''
+    // n 이 바뀔 때만(cur · swapped 도 n 과 함께만 바뀐다) — 앞 글자가 걷힐 때 다시 돌면 미끄러지던 폭이 끊긴다
+  }, [tagSwap.n, tagSwap.cur, tagSwap.swapped])
+  // 막대의 제목 · 종이 옆 화살표 — 막대가 사라지는 동안(.bar opacity 0.35s)은 마지막 제목을, 화살표는 물러나는 동안(200ms) 남긴다
+  const barTitle = usePresence(active?.label ?? null, 400).shown
+  const pager = usePresence(atPaper && paperBox && pages && pages.total > 1 ? 'on' : null, 200)
 
   return (
     <main
@@ -393,11 +428,16 @@ export function Workspace() {
       {/* 물건 위 이름표 */}
       <div ref={tagRef} className={styles.tag} aria-hidden>
         <span className={styles.tagDot} />
-        {tagItem && <span className={styles.tagText}>{tagItem.label}</span>}
-        {tagZone === 'window' && <span className={styles.tagText}>{windowLabel}</span>}
-        {tagZone === 'shelf' && <span className={styles.tagText}>{ko ? '블로그 ↗' : 'Blog ↗'}</span>}
-        {tagZone === 'stack' && <span className={styles.tagText}>{ko ? '전체 이력서 ↗' : 'Full résumé ↗'}</span>}
-        {tagZone === 'flag' && <span className={styles.tagText}>{ko ? 'English' : '한국어'}</span>}
+        <span ref={tagPill} className={styles.tagText} data-empty={tagSwap.cur == null ? '' : undefined}>
+          {tagSwap.prev != null && (
+            <span key={tagSwap.n - 1} className={styles.tagWord} data-swap="out">
+              {tagSwap.prev}
+            </span>
+          )}
+          <span key={tagSwap.n} ref={tagWord} className={styles.tagWord} data-swap={tagSwap.swapped ? 'in' : undefined}>
+            {tagSwap.cur}
+          </span>
+        </span>
       </div>
 
       <div className={styles.ui}>
@@ -479,7 +519,7 @@ export function Workspace() {
             </svg>
             {ko ? '작업실' : 'Desk'}
           </button>
-          {active && <p className={styles.barTitle}>{active.label}</p>}
+          {barTitle && <p className={styles.barTitle}>{barTitle}</p>}
           <div className={styles.barRight}>
             <button type="button" className={styles.barBtn} onClick={() => openFull()} tabIndex={zone ? 0 : -1}>
               {ko ? '크게 열기' : 'Open'}
@@ -490,9 +530,10 @@ export function Workspace() {
           </div>
         </div>
 
-        {atPaper && paperBox && pages && pages.total > 1 && (
+        {pager.shown && paperBox && pages && (
           <div
             className={styles.pager}
+            data-state={pager.state}
             style={{ ['--pg-l' as string]: `${paperBox.left}px`, ['--pg-r' as string]: `${paperBox.right}px`, ['--pg-y' as string]: `${paperBox.mid}px` }}
           >
             {([-1, 1] as const).map((step) => (

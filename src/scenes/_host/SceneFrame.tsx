@@ -79,9 +79,9 @@ export function SceneFrame({
           }
         />
       ) : null}
-      {/* 호버 재생 힌트 — 정지 상태일 때만 표시. */}
-      {hoverPlay && mounted && !hovered && (
-        <div style={hintStyle} aria-hidden>
+      {/* 호버 재생 힌트 — 정지 상태일 때만 보인다. 호버하면 150ms 에 스러지고 떠나면 다시 스민다. */}
+      {hoverPlay && mounted && (
+        <div style={{ ...hintStyle, opacity: hovered ? 0 : 1 }} aria-hidden>
           ▶ {t(SITE.scene.playOnHover)}
         </div>
       )}
@@ -102,6 +102,7 @@ const hintStyle = {
   letterSpacing: '0.08em',
   fontFamily: '"JetBrains Mono", "Pretendard Variable", monospace',
   pointerEvents: 'none',
+  transition: 'opacity 150ms var(--ease-out)',
 } as const
 
 const fallbackStyle = {

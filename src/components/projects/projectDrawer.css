@@ -35,7 +35,9 @@
   width: min(600px, 94vw);
   display: flex;
   flex-direction: column;
-  background: linear-gradient(180deg, var(--pj-bg) 0%, color-mix(in oklab, var(--pj-bg) 70%, var(--pj-bg2)) 100%);
+  /* 위 → 아래로 bg2 가 30% 스미는 바탕. 그라디언트(background-image)는 낮 ⇄ 밤에 전환되지 않아 번쩍인다 —
+     단색 두 겹(바탕 bg + 아래쪽으로 차오르는 마스크를 쓴 bg2 30%)으로 나눠, 각 겹의 background-color 가 theme-fade 로 스민다 */
+  background-color: var(--pj-bg);
   color: var(--pj-ink);
   font-family: var(--font-sans);
   border-left: 1px solid var(--pj-line);
@@ -48,6 +50,17 @@
     box-shadow 0.32s ease,
     visibility 0s linear 0.32s;
   will-change: transform;
+}
+.pjd-drawer::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background-color: var(--pj-bg2);
+  opacity: 0.3;
+  -webkit-mask-image: linear-gradient(180deg, transparent, #000);
+  mask-image: linear-gradient(180deg, transparent, #000);
+  pointer-events: none;
 }
 .pjd-drawer.pjd-open {
   box-shadow: var(--desk-shadow);

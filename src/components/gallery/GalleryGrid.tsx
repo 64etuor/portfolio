@@ -1,7 +1,7 @@
 'use client'
 
 import Link from 'next/link'
-import type { CSSProperties } from 'react'
+import { useEffect, useLayoutEffect, useRef, useState, type CSSProperties } from 'react'
 import { loaderFor } from '@/scenes/loaders'
 import { catalogEntry } from '@/scenes/catalog'
 import type { GalleryCard } from './data'
@@ -66,8 +66,7 @@ export function GalleryGrid({ cards, polaroid = false }: { cards: GalleryCard[];
             <div className={styles.frameWrap} data-screen style={{ background: bg }}>
               {load ? (
                 <Link href={`/s/${slug}`} tabIndex={-1} aria-hidden>
-                  {/* eslint-disable-next-line @next/next/no-img-element -- 정적 스틸(이미 960px webp) */}
-                  <img className={styles.still} src={stillUrl(card.file, locale)} alt="" width={STILL_SIZE.w} height={STILL_SIZE.h} loading="lazy" decoding="async" />
+                  <Still src={stillUrl(card.file, locale)} loading="lazy" />
                 </Link>
               ) : (
                 <div className={styles.placeholder}>● {t(SITE.gallery.previewUnavailable)}</div>
@@ -97,8 +96,7 @@ function PolaroidGrid({ cards }: { cards: GalleryCard[] }) {
             <span className={styles.fix} aria-hidden />
             <Link href={`/s/${slugFor(card.file)}`} className={styles.shot} aria-label={`${title} · ${t(SITE.gallery.openFullscreen)}`}>
               <div className={styles.frameWrap} data-screen style={{ background: bg }}>
-                {/* eslint-disable-next-line @next/next/no-img-element -- 정적 스틸(이미 960px webp), 최적화 파이프라인을 거칠 이유가 없다 */}
-                <img className={styles.still} src={stillUrl(card.file, locale)} alt="" width={STILL_SIZE.w} height={STILL_SIZE.h} loading={i < 8 ? 'eager' : 'lazy'} decoding="async" />
+                <Still src={stillUrl(card.file, locale)} loading={i < 8 ? 'eager' : 'lazy'} />
               </div>
               <h2 className={styles.caption}>{captionOf(title)}</h2>
             </Link>
@@ -106,5 +104,52 @@ function PolaroidGrid({ cards }: { cards: GalleryCard[] }) {
         )
       })}
     </div>
+  )
+}
+
+/**
+ * 장면 스틸 한 장 — 받아지면 300ms 에 스며 선다(gallery.module.css .still[data-wait]).
+ * 언어가 바뀌어 다른 스틸이 되면 새 것을 다 풀어 둔 뒤에 바꾼다 — 그동안 앞 스틸이 그대로 있어 빈 틀이 번쩍이지 않는다.
+ * 서버가 그린 첫 장은 그대로 보인다(JS 를 기다려 숨기지 않는다) — 수화 때 아직 못 받았으면 그때부터 숨겼다가 스민다.
+ */
+function Still({ src, loading }: { src: string; loading: 'eager' | 'lazy' }) {
+  const ref = useRef<HTMLImageElement>(null)
+  const [shown, setShown] = useState(src)
+  const [wait, setWait] = useState(false)
+  useLayoutEffect(() => {
+    const img = ref.current
+    if (img && !img.complete) setWait(true)
+  }, [])
+  useEffect(() => {
+    if (src === shown) return
+    // 아직 받지 않은 장(화면 밖 lazy)은 미리 받지 않고 주소만 바꾼다
+    const img = ref.current
+    if (!img?.complete || !img.naturalWidth) return setShown(src)
+    let live = true
+    const next = new Image()
+    next.src = src
+    next
+      .decode()
+      .catch(() => {})
+      .then(() => live && setShown(src))
+    return () => {
+      live = false
+    }
+  }, [src, shown])
+  return (
+    // eslint-disable-next-line @next/next/no-img-element -- 정적 스틸(이미 960px webp), 최적화 파이프라인을 거칠 이유가 없다
+    <img
+      ref={ref}
+      className={styles.still}
+      src={shown}
+      alt=""
+      width={STILL_SIZE.w}
+      height={STILL_SIZE.h}
+      loading={loading}
+      decoding="async"
+      data-wait={wait ? '' : undefined}
+      onLoad={() => setWait(false)}
+      onError={() => setWait(false)}
+    />
   )
 }

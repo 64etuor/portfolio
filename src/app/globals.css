@@ -231,10 +231,20 @@
 }
 .locale-sw__opt:hover { color: var(--shell-btn-ink); }
 .locale-sw__opt[aria-pressed='true'] { color: var(--ink-hi); }
-.locale-sw__opt[aria-pressed='true']::before {
+/* 선택 칩은 하나 — 첫 단추의 ::before 가 고른 쪽으로 미끄러진다(두 단추 폭이 같다, 옮길 거리 = 단추 폭 = 칩 폭 + 좌우 inset).
+   다음 단추가 칩 위에 그려져 글자는 늘 칩 위에 있다 */
+.locale-sw__opt:first-child::before {
   background: color-mix(in oklab, var(--ink) 10%, transparent);
   box-shadow: inset 0 0 0 1px color-mix(in oklab, var(--ink) 14%, transparent);
+  transition:
+    translate 240ms var(--ease-out),
+    background var(--shell-btn-transition-duration) var(--shell-btn-transition-easing),
+    box-shadow var(--shell-btn-transition-duration) var(--shell-btn-transition-easing);
 }
+.locale-sw[data-at='en'] > .locale-sw__opt:first-child::before {
+  translate: calc(100% + 2 * var(--sw-inset, 3px)) 0;
+}
+@media (prefers-reduced-motion: reduce) { .locale-sw__opt:first-child::before { transition: none; } }
 @media print { .locale-sw { display: none !important; } }
 
 /* ===== 사이트 푸터 — 문서 라우트의 끝. 모노 아이브로 + 세리프 한 줄 + 연락 링크.

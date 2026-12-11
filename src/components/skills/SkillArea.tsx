@@ -1,18 +1,66 @@
 'use client'
 
 import Link from 'next/link'
-import { useState } from 'react'
+import { useLayoutEffect, useRef, useState } from 'react'
 import { SKILLS_FORM, SKILLS_HUB, SKILL_AREAS, type SkillAreaKey } from '@/components/gallery/data'
 import { useLocale } from '@/components/LocaleProvider'
 import { CheckMark, Field, settleOnHandoff } from './marks'
 import { SkillHolo } from './SkillHolo'
 import { holoSlots } from './holoItems'
 import { useDustLinks } from './dustLinks'
+import { EASE, reducedMotion } from '@/lib/motion'
 import '@fontsource/noto-serif-kr/600.css'
 import '@fontsource/reenie-beanie/latin-400.css'
 import styles from './skills.module.css'
 
 const pad = (n: number) => String(n).padStart(2, '0')
+
+/** 색인 탭의 표시(형광 칠)가 앞 장에서 있던 자리(nav 기준) · 그 장이 내려간 시각 — 장이 바뀌면 새 장이 여기서부터 미끄러진다 */
+type MarkBox = { x: number; y: number; w: number; h: number }
+let lastMark: (MarkBox & { at: number }) | null = null
+/** 앞 장이 내려가고 새 장이 서는 건 한 번에 일어난다 — 이보다 오래된 자리(목록을 거쳐 온 것)는 잇지 않는다 */
+const MARK_HANDOFF_MS = 100
+const MARK_SLIDE_MS = 240
+const boxIn = (el: Element, nav: Element): MarkBox => {
+  const r = el.getBoundingClientRect()
+  const n = nav.getBoundingClientRect()
+  return { x: r.left - n.left, y: r.top - n.top, w: r.width, h: r.height }
+}
+
+/** 색인 탭의 표시 하나 — 장이 바뀌면 앞 탭에서 새 탭으로 미끄러진다(장끼리 새로 그려져도 lastMark 로 잇는다) */
+function useTabMark(areaKey: string) {
+  const nav = useRef<HTMLElement>(null)
+  const mark = useRef<HTMLSpanElement>(null)
+  useLayoutEffect(() => {
+    const navEl = nav.current
+    const markEl = mark.current
+    const tab = navEl?.querySelector('[aria-current="page"]')
+    if (!navEl || !markEl || !tab) return
+    const to = boxIn(tab, navEl)
+    Object.assign(markEl.style, { left: `${to.x}px`, top: `${to.y}px`, width: `${to.w}px`, height: `${to.h}px` })
+    navEl.dataset.mark = ''
+    const from = lastMark && performance.now() - lastMark.at < MARK_HANDOFF_MS ? lastMark : null
+    lastMark = null
+    const moved = from && (Math.abs(from.x - to.x) > 0.5 || Math.abs(from.y - to.y) > 0.5 || Math.abs(from.w - to.w) > 0.5)
+    const anim =
+      moved && !reducedMotion()
+        ? markEl.animate(
+            [
+              { transform: `translate(${from.x - to.x}px, ${from.y - to.y}px)`, width: `${from.w}px`, height: `${from.h}px` },
+              { transform: 'none', width: `${to.w}px`, height: `${to.h}px` },
+            ],
+            { duration: MARK_SLIDE_MS, easing: EASE.out },
+          )
+        : null
+    return () => {
+      // 내려가는 순간 보이던 자리(미끄러지는 중이면 그 중간)를 남긴다
+      const box = boxIn(markEl, navEl)
+      lastMark = box.w > 0 ? { ...box, at: performance.now() } : null
+      anim?.cancel()
+    }
+  }, [areaKey])
+  return { navRef: nav, markRef: mark }
+}
 
 /**
  * /skills/<area> — 점검표 다음 장: 위는 영역 탭(바인더 색인처럼) · 양식 머리, 아래 표는 작업 하나가 한 줄
@@ -25,13 +73,15 @@ export function SkillArea({ areaKey }: { areaKey: SkillAreaKey }) {
   const area = SKILL_AREAS[at]
   const [picked, setPicked] = useState<number | null>(null)
   const dustTo = useDustLinks(at)
+  const { navRef, markRef } = useTabMark(areaKey)
   if (!area) return null
   const holo = holoSlots(at, t)
 
   return (
     <main className={styles.page}>
       <div className={styles.sheet} ref={settleOnHandoff} data-dust>
-        <nav className={styles.tabs} aria-label={t(SKILLS_HUB.areas)}>
+        <nav ref={navRef} className={styles.tabs} aria-label={t(SKILLS_HUB.areas)}>
+          <span ref={markRef} className={styles.tabMark} aria-hidden />
           <Link href="/skills" className={styles.back} onClick={dustTo(-1)}>
             <span aria-hidden>←</span> {t(SKILLS_HUB.allAreas)}
           </Link>

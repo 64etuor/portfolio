@@ -2,10 +2,10 @@
 // (company column · project names · bars on a year axis · today), and one detail card.
 // Holds no state; Scene.tsx owns it.
 
-import { type CSSProperties, type KeyboardEvent, type MouseEvent, type PointerEvent, type RefObject } from 'react'
+import { useLayoutEffect, useRef, type CSSProperties, type KeyboardEvent, type MouseEvent, type PointerEvent, type RefObject } from 'react'
 import type { Locale } from '@/i18n/content'
 import { SceneHost } from '../_host/SceneHost'
-import { DUR, usePresence } from '@/lib/motion'
+import { DUR, EASE, reducedMotion, usePresence, useSwap } from '@/lib/motion'
 import s from './scene.module.css'
 import { careerStats, crisp, estW, fitLabel, fmtYM, groupRows, keyMetrics, layoutGroups, months, shortLabel, sideLabel, span, type GroupBox } from './draw'
 import { barEnd, COLORS, rewindPath, T0, T1, TODAY, type Row } from './data'
@@ -223,6 +223,72 @@ export function GanttView({ locale, rootRef, plotRef, width, availH, selected, o
     cardLeft = W - hi - 20 >= CARD_W ? hi + 20 : bx - 20 >= CARD_W ? bx - 20 - CARD_W : Math.max(4, W - CARD_W - 4)
   }
 
+  // 다른 줄로 옮겨 가면 카드가 미끄러지는 동안 내용은 앞 줄 것과 겹쳐 바뀌고(160ms), 카드 높이는 새 내용으로 줄거나 는다
+  const cardSwap = useSwap(selRow ?? null, selRow ? `${selRow.id}|${locale}` : null, DUR.fast)
+  const cardRef = useRef<HTMLDivElement>(null)
+  const cardH = useRef(0)
+  useLayoutEffect(() => {
+    const el = cardRef.current
+    const from = cardH.current
+    const to = el?.offsetHeight ?? 0
+    cardH.current = to
+    // from = 0 이면 카드가 막 섰다(옮겨 간 게 아니다)
+    if (!el || !from || Math.abs(from - to) < 1 || reducedMotion()) return
+    el.style.overflow = 'hidden'
+    const anim = el.animate([{ height: `${from}px` }, { height: `${to}px` }], { duration: DUR.base, easing: EASE.out })
+    anim.onfinish = () => (el.style.overflow = '')
+    return () => {
+      // 미끄러지는 중에 또 바뀌면 지금 보이는 높이에서 다시 시작한다
+      cardH.current = el.offsetHeight
+      anim.cancel()
+      el.style.overflow = ''
+    }
+  }, [cardSwap.n])
+  const cardBody = (row: Row) => (
+    <>
+      <div className={s.cardTop}>
+        <span className={s.cardCo}>{row.co}</span>
+        <button type="button" data-close className={s.close} aria-label={c.close} onClick={onClose}>
+          ×
+        </button>
+      </div>
+      <h3 className={s.cardTitle}>{row.role}</h3>
+      <p className={s.cardMeta}>
+        {period(row)} · {c.dur(months(row))}
+      </p>
+      {row.award && <p className={s.cardAward}>★ {row.award}</p>}
+      <dl className={s.story}>
+        {row.problem && (
+          <div>
+            <dt>{c.problem}</dt>
+            <dd>{row.problem}</dd>
+          </div>
+        )}
+        {row.built && (
+          <div>
+            <dt>{c.built}</dt>
+            <dd>{row.built}</dd>
+          </div>
+        )}
+        {keyMetrics(row).length > 0 && (
+          <div>
+            <dt>{c.result}</dt>
+            <dd className={s.result}>
+              {keyMetrics(row).map((m) => (
+                <span key={m.k}>
+                  <b>{m.v}</b>
+                  {m.k}
+                </span>
+              ))}
+            </dd>
+          </div>
+        )}
+      </dl>
+      {row.stack.length > 0 && <p className={s.stack}>{row.stack.join(' · ')}</p>}
+      <CardLinks row={row} doc={c.doc} scene={c.scene} onOpenDoc={openDoc} />
+    </>
+  )
+
   return (
     <SceneHost className={s.host} bg="var(--desk-paper)" scroll>
       <div className={s.root} ref={rootRef}>
@@ -278,6 +344,7 @@ export function GanttView({ locale, rootRef, plotRef, width, availH, selected, o
               <>
                 {!compact && <div className={s.cardSpacer} style={{ height: Math.max(0, selTop - 28) }} />}
                 <div
+                  ref={cardRef}
                   id={CARD_ID}
                   data-card
                   data-state={cardState}
@@ -292,46 +359,14 @@ export function GanttView({ locale, rootRef, plotRef, width, availH, selected, o
                     marginLeft: compact ? undefined : cardLeft,
                   }}
                 >
-                  <div className={s.cardTop}>
-                    <span className={s.cardCo}>{selRow.co}</span>
-                    <button type="button" data-close className={s.close} aria-label={c.close} onClick={onClose}>
-                      ×
-                    </button>
+                  {cardSwap.prev && (
+                    <div key={cardSwap.n - 1} className={s.cardBody} data-swap="out" inert>
+                      {cardBody(cardSwap.prev)}
+                    </div>
+                  )}
+                  <div key={cardSwap.n} className={s.cardBody} data-swap={cardSwap.swapped ? 'in' : undefined}>
+                    {cardBody(selRow)}
                   </div>
-                  <h3 className={s.cardTitle}>{selRow.role}</h3>
-                  <p className={s.cardMeta}>
-                    {period(selRow)} · {c.dur(months(selRow))}
-                  </p>
-                  {selRow.award && <p className={s.cardAward}>★ {selRow.award}</p>}
-                  <dl className={s.story}>
-                    {selRow.problem && (
-                      <div>
-                        <dt>{c.problem}</dt>
-                        <dd>{selRow.problem}</dd>
-                      </div>
-                    )}
-                    {selRow.built && (
-                      <div>
-                        <dt>{c.built}</dt>
-                        <dd>{selRow.built}</dd>
-                      </div>
-                    )}
-                    {keyMetrics(selRow).length > 0 && (
-                      <div>
-                        <dt>{c.result}</dt>
-                        <dd className={s.result}>
-                          {keyMetrics(selRow).map((m) => (
-                            <span key={m.k}>
-                              <b>{m.v}</b>
-                              {m.k}
-                            </span>
-                          ))}
-                        </dd>
-                      </div>
-                    )}
-                  </dl>
-                  {selRow.stack.length > 0 && <p className={s.stack}>{selRow.stack.join(' · ')}</p>}
-                  <CardLinks row={selRow} doc={c.doc} scene={c.scene} onOpenDoc={openDoc} />
                 </div>
               </>
             )}

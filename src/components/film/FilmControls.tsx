@@ -181,18 +181,20 @@ export function FilmControls({ paused, onRewind, onTogglePause, onSkip, beat, fi
   )
 }
 
+const SPEAKER_FADE = 'opacity 0.2s ease'
+
 function SpeakerIcon({ state, size = 15 }: { state: SfxState; size?: number }) {
   return (
     <svg width={size} height={size} viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.4" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
       <path d="M2.5 6h2.2L8 3.3v9.4L4.7 10H2.5z" fill="currentColor" stroke="none" />
-      {state === 'on' ? (
-        <>
-          <path d="M10.4 6.1a2.6 2.6 0 0 1 0 3.8" />
-          <path d="M12.2 4.4a5 5 0 0 1 0 7.2" />
-        </>
-      ) : (
+      {/* 소리 물결 ⇄ 엑스 — 둘 다 그려 두고 서로 스며 바뀐다 */}
+      <g style={{ opacity: state === 'on' ? 1 : 0, transition: SPEAKER_FADE }}>
+        <path d="M10.4 6.1a2.6 2.6 0 0 1 0 3.8" />
+        <path d="M12.2 4.4a5 5 0 0 1 0 7.2" />
+      </g>
+      <g style={{ opacity: state === 'on' ? 0 : 1, transition: SPEAKER_FADE }}>
         <path d="M10.6 6.2l3.4 3.6M14 6.2l-3.4 3.6" />
-      )}
+      </g>
     </svg>
   )
 }

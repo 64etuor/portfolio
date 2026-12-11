@@ -589,13 +589,38 @@
 /* 이름표 — 앞에 선 장면 */
 .readout {
   margin: 34px 0 0;
+  display: grid;
+  justify-items: center;
+  align-items: start;
+  text-align: center;
+  min-height: 52px;
+  max-width: 340px;
+}
+/* 이름표 한 벌 — 바뀔 때 앞 벌과 같은 칸에 겹쳐 200ms 에 스며 바뀐다(SkillHolo useSwap) */
+.readoutText {
+  grid-area: 1 / 1;
   display: flex;
   flex-direction: column;
   align-items: center;
   gap: 6px;
-  text-align: center;
-  min-height: 52px;
-  max-width: 340px;
+}
+.readoutText[data-swap='in'] {
+  animation: readoutIn 200ms var(--ease-out) both;
+}
+.readoutText[data-swap='out'] {
+  animation: readoutOut 200ms var(--ease-out) both;
+}
+@keyframes readoutIn {
+  from {
+    opacity: 0;
+    translate: 0 4px;
+  }
+}
+@keyframes readoutOut {
+  to {
+    opacity: 0;
+    translate: 0 -4px;
+  }
 }
 .idx {
   font-family: var(--font-mono);
@@ -613,13 +638,6 @@
   line-height: 1.3;
   color: var(--desk-ink, var(--ink-hi));
   text-wrap: balance;
-  animation: nameIn 420ms var(--ease-out, cubic-bezier(0.22, 1, 0.36, 1)) both;
-}
-@keyframes nameIn {
-  from {
-    opacity: 0;
-    translate: 0 4px;
-  }
 }
 
 /* 끌 때는 재생 페이지를 바로 떼고 스틸로 눌러 접는다(위 신호 연출보다 뒤에 둬 이긴다) */
@@ -632,7 +650,7 @@
 @media (prefers-reduced-motion: reduce) {
   .slice,
   .slice::after,
-  .name,
+  .readoutText,
   .beam,
   .disc2,
   .big,

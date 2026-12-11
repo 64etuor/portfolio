@@ -7,7 +7,8 @@ export function LocaleSwitcher({ className }: { className?: string }) {
   const { locale, setLocale, t } = useLocale()
 
   return (
-    <div className={`locale-sw${className ? ` ${className}` : ''}`} role="group" aria-label={t(SITE.locale.label)}>
+    // data-at — 고른 쪽. 칩 하나가 그쪽으로 미끄러진다(globals.css .locale-sw)
+    <div className={`locale-sw${className ? ` ${className}` : ''}`} role="group" aria-label={t(SITE.locale.label)} data-at={locale}>
       {(['ko', 'en'] as const).map((option) => (
         <button
           key={option}

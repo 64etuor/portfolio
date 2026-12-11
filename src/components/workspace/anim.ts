@@ -4,6 +4,28 @@ export const clamp01 = (v: number) => Math.min(1, Math.max(0, v))
 export const smooth = (k: number) => k * k * (3 - 2 * k)
 export const easeInOut = (k: number) => (k < 0.5 ? 4 * k * k * k : 1 - Math.pow(-2 * k + 2, 3) / 2)
 
+/**
+ * CSS cubic-bezier(x1, y1, x2, y2) 와 같은 곡선 — 진행 k(0..1) → 값. HTML 쪽 CSS 전환과 같은 곡선을 프레임 단위로 쓸 때.
+ * x(t) = k 인 t 를 뉴턴법으로 찾는다(곡선이 단조라 몇 번이면 수렴한다).
+ */
+export function cubicBezier(x1: number, y1: number, x2: number, y2: number) {
+  const at = (t: number, a: number, b: number) => ((1 - 3 * b + 3 * a) * t + (3 * b - 6 * a)) * t * t + 3 * a * t
+  const slope = (t: number, a: number, b: number) => 3 * (1 - 3 * b + 3 * a) * t * t + 2 * (3 * b - 6 * a) * t + 3 * a
+  return (k: number) => {
+    if (k <= 0) return 0
+    if (k >= 1) return 1
+    let t = k
+    for (let i = 0; i < 8; i++) {
+      const d = slope(t, x1, x2)
+      if (Math.abs(d) < 1e-6) break
+      t = clamp01(t - (at(t, x1, x2) - k) / d)
+    }
+    return at(t, y1, y2)
+  }
+}
+/** --ease-out(globals.css) 과 같은 곡선 */
+export const easeOut = cubicBezier(0.2, 0.8, 0.2, 1)
+
 /** 지수 접근에서 이번 프레임에 남은 거리 중 다가갈 몫(rate = 1초에 e 배로 줄어드는 정도). */
 export const dampK = (rate: number, dt: number) => 1 - Math.exp(-rate * dt)
 

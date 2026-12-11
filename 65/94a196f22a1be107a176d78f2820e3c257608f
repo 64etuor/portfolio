@@ -1,0 +1,185 @@
+src/scenes/x-mrp/build.ts
+  s_0c18dd2d544339::t_930a66b03fdb9e 44,47,206
+src/scenes/x-robot-teach/geometry/workcell.ts
+  s_0c18dd2d544339::t_930a66b03fdb9e 10
+src/scenes/41-perspectives/view.tsx
+  s_0c18dd2d544339::t_930a66b03fdb9e 54
+src/scenes/41-perspectives/runtime.ts
+  s_0c18dd2d544339::t_930a66b03fdb9e 6,9
+src/scenes/x-weld-doe/model.ts
+  s_0c18dd2d544339::t_930a66b03fdb9e 9,43,46
+src/lib/tv-embed.ts
+  s_0c18dd2d544339::t_930a66b03fdb9e 39
+package.json
+  s_0c18dd2d544339::t_7b2234a97e2ff5 51
+src/scenes/x-cost/model.ts
+  s_0c18dd2d544339::t_930a66b03fdb9e 10-11,16,23
+scripts/lib/tv-harness.ts
+  s_0c18dd2d544339::t_930a66b03fdb9e 8
+src/lib/desk/page-handoff.ts
+  s_0c18dd2d544339::t_930a66b03fdb9e 8
+src/lib/sfx/index.ts
+  s_0c18dd2d544339::t_a079b1178b1ca0 6
+src/scenes/loaders.ts
+  s_0c18dd2d544339::t_930a66b03fdb9e 7
+src/scenes/gantt-cpm/view.tsx
+  s_0c18dd2d544339::t_930a66b03fdb9e 53,55
+src/scenes/_host/copy.ts
+  s_0c18dd2d544339::t_930a66b03fdb9e 46
+src/scenes/gantt-cpm/data.ts
+  s_0c18dd2d544339::t_930a66b03fdb9e 804
+src/scenes/x-boule/input.ts
+  s_0c18dd2d544339::t_930a66b03fdb9e 7,9
+src/scenes/x-cost/build.ts
+  s_0c18dd2d544339::t_930a66b03fdb9e 15-16,22,67,74,83,179
+src/scenes/x-kip-evidence/data.ts
+  s_0c18dd2d544339::t_930a66b03fdb9e 144
+src/components/resume/dragonHeroDrawing.ts
+  s_0c18dd2d544339::t_930a66b03fdb9e 100,129,146,295,410,458
+public/fonts/lab.css
+  s_0c18dd2d544339::t_7052745bc73d25 14
+src/scenes/x-boule/actors.ts
+  s_0c18dd2d544339::t_930a66b03fdb9e 12
+src/scenes/x-notion-os/build.ts
+  s_0c18dd2d544339::t_930a66b03fdb9e 27,74,136,148,183,240,271
+src/scenes/x-kip-evidence/build.ts
+  s_0c18dd2d544339::t_930a66b03fdb9e 27,50,68,71,96,298,304,325,411
+src/lib/desk/theme.ts
+  s_0c18dd2d544339::t_a079b1178b1ca0 11
+src/scenes/x-boule/timeline.ts
+  s_0c18dd2d544339::t_930a66b03fdb9e 32
+src/scenes/x-robot-teach/model.ts
+  s_0c18dd2d544339::t_930a66b03fdb9e 14,75,84,93,104,114
+src/components/film/acts.ts
+  s_0c18dd2d544339::t_930a66b03fdb9e 21
+src/scenes/x-sn-trace/build.ts
+  s_0c18dd2d544339::t_930a66b03fdb9e 9,32,138
+src/scenes/x-excel-to-db/report.ts
+  s_0c18dd2d544339::t_930a66b03fdb9e 22-25,134,154,729,739
+scripts/lib/assets.ts
+  s_0c18dd2d544339::t_930a66b03fdb9e 20
+src/scenes/x-mrp/hud.ts
+  s_0c18dd2d544339::t_930a66b03fdb9e 55
+src/components/film/schedule.ts
+  s_0c18dd2d544339::t_930a66b03fdb9e 13
+src/scenes/x-lob-balance/machines.ts
+  s_0c18dd2d544339::t_930a66b03fdb9e 11,16
+src/scenes/x-weld-doe/build.ts
+  s_0c18dd2d544339::t_930a66b03fdb9e 12,49,51-53,156
+src/scenes/x-lob-balance/build.ts
+  s_0c18dd2d544339::t_930a66b03fdb9e 29,263
+src/lib/sfx/music.ts
+  s_0c18dd2d544339::t_930a66b03fdb9e 30
+src/scenes/x-hw-design/build.ts
+  s_0c18dd2d544339::t_930a66b03fdb9e 66,126-130
+src/scenes/x-devops/fleet.ts
+  s_0c18dd2d544339::t_930a66b03fdb9e 11-12,14,24,28
+src/scenes/x-excel-to-db/build.ts
+  s_0c18dd2d544339::t_930a66b03fdb9e 305,327,440,526,703,716,789
+src/scenes/_host/fonts.ts
+  s_0c18dd2d544339::t_930a66b03fdb9e 8
+src/scenes/_host/three/env.ts
+  s_0c18dd2d544339::t_930a66b03fdb9e 20
+src/scenes/x-lob-balance/data.ts
+  s_0c18dd2d544339::t_930a66b03fdb9e 17
+src/scenes/x-hw-design/stage.ts
+  s_0c18dd2d544339::t_930a66b03fdb9e 61
+src/scenes/x-decision-os/data.ts
+  s_0c18dd2d544339::t_930a66b03fdb9e 8,19
+src/scenes/x-robot-teach/data.ts
+  s_0c18dd2d544339::t_930a66b03fdb9e 17,19,27,50
+src/scenes/x-smart-factory/figures.ts
+  s_0c18dd2d544339::t_930a66b03fdb9e 57
+src/scenes/x-devops/build.ts
+  s_0c18dd2d544339::t_930a66b03fdb9e 74,143,149,154
+src/scenes/gantt-cpm/draw.ts
+  s_0c18dd2d544339::t_930a66b03fdb9e 91
+src/scenes/x-boule/hud.ts
+  s_0c18dd2d544339::t_930a66b03fdb9e 13
+src/scenes/x-devops/data.ts
+  s_0c18dd2d544339::t_930a66b03fdb9e 66
+src/scenes/x-robot-teach/timeline.ts
+  s_0c18dd2d544339::t_930a66b03fdb9e 35
+src/scenes/x-work-radar-rails/build.ts
+  s_0c18dd2d544339::t_930a66b03fdb9e 15,122-123,297
+src/scenes/catalog.ts
+  s_0c18dd2d544339::t_930a66b03fdb9e 88
+src/scenes/legacy-style.ts
+  s_0c18dd2d544339::t_930a66b03fdb9e 7
+src/scenes/x-scm/model.ts
+  s_0c18dd2d544339::t_930a66b03fdb9e 36,183,194
+src/scenes/x-decision-os/model.ts
+  s_0c18dd2d544339::t_930a66b03fdb9e 53,55,61
+src/lib/motion.ts
+  s_0c18dd2d544339::t_930a66b03fdb9e 45
+src/scenes/x-db-model/data.ts
+  s_0c18dd2d544339::t_930a66b03fdb9e 14,16
+src/scenes/x-db-model/model.ts
+  s_0c18dd2d544339::t_930a66b03fdb9e 6,118
+src/scenes/x-mrp/timeline.ts
+  s_0c18dd2d544339::t_930a66b03fdb9e 57
+src/scenes/x-hw-design/model.ts
+  s_0c18dd2d544339::t_930a66b03fdb9e 28
+src/scenes/x-hw-design/data.ts
+  s_0c18dd2d544339::t_930a66b03fdb9e 13,53
+src/scenes/_host/raf.ts
+  s_0c18dd2d544339::t_930a66b03fdb9e 7
+src/scenes/x-mrp/model.ts
+  s_0c18dd2d544339::t_930a66b03fdb9e 110
+src/scenes/x-boule/data.ts
+  s_0c18dd2d544339::t_930a66b03fdb9e 26
+src/scenes/x-boule/build.ts
+  s_0c18dd2d544339::t_930a66b03fdb9e 70
+src/scenes/x-mes-line/build.ts
+  s_0c18dd2d544339::t_930a66b03fdb9e 67,236,250,380,453,625,1006,1155
+src/scenes/x-smart-factory/build.ts
+  s_0c18dd2d544339::t_930a66b03fdb9e 16,59,68,74,517
+src/scenes/x-db-model/build.ts
+  s_0c18dd2d544339::t_930a66b03fdb9e 27,44,58,71,179,265
+src/scenes/x-devops/timeline.ts
+  s_0c18dd2d544339::t_930a66b03fdb9e 74,89
+content/site.ts
+  s_0c18dd2d544339::t_930a66b03fdb9e 3
+src/scenes/x-robot-teach/geometry/robotArm.ts
+  s_0c18dd2d544339::t_930a66b03fdb9e 9
+src/scenes/x-vision-reverse/build.ts
+  s_0c18dd2d544339::t_930a66b03fdb9e 22,51,90,106,123,128,188,214,244,255,273
+src/scenes/x-devops/model.ts
+  s_0c18dd2d544339::t_930a66b03fdb9e 166,196,233,284,567
+src/components/gallery/data.ts
+  s_0c18dd2d544339::t_930a66b03fdb9e 19
+src/scenes/x-decision-os/build.ts
+  s_0c18dd2d544339::t_930a66b03fdb9e 46,266
+src/scenes/x-boule/model.ts
+  s_0c18dd2d544339::t_930a66b03fdb9e 10,16,67,102,106,111,173
+src/scenes/gantt-cpm/data-en.ts
+  s_0c18dd2d544339::t_930a66b03fdb9e 293
+src/scenes/x-notion-os/data.ts
+  s_0c18dd2d544339::t_930a66b03fdb9e 8
+src/scenes/x-mrp/floor.ts
+  s_0c18dd2d544339::t_930a66b03fdb9e 12
+src/scenes/x-devops/delivery.ts
+  s_0c18dd2d544339::t_930a66b03fdb9e 8,14,19
+src/scenes/x-robot-teach/build.ts
+  s_0c18dd2d544339::t_930a66b03fdb9e 15,17,22,94
+package-lock.json
+  s_0c18dd2d544339::t_e6a02c8f80bfdc 36,1210,10506
+src/lib/desk/assets.json
+  s_0c18dd2d544339::t_8c920fe8a53aab 54-56,64-66,69,74,79,84,89-91,94,99-101,104-106,109-111,114,119,124,129,131,134-136,139-141,144-146,149-151,154-156
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.6.19",
+  "base_commit_sha": "6594a196f22a1be107a176d78f2820e3c257608f",
+  "prompts": {},
+  "sessions": {
+    "s_0c18dd2d544339": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "231cf9c9-9cc7-4c16-9fd8-73ae938842f8",
+        "model": "claude-opus-5-5"
+      },
+      "human_author": "64etuor <64etuor@gmail.com>"
+    }
+  }
+}

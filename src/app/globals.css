@@ -330,3 +330,8 @@ html.theme-fade *::after {
     outline-color 1.1s ease !important;
 }
 
+
+/* 가루 전환(lib/pixelDust.ts) — 흩어진 뒤 새 내용이 서기 전까지 종이를 감춘다 */
+html[data-dust-hold] [data-dust] {
+  opacity: 0 !important;
+}

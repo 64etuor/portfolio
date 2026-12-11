@@ -49,6 +49,8 @@ export function DeskShell({ children }: { children: ReactNode }) {
     const el = main.current
     if (!el || !zone || matchMedia('(prefers-reduced-motion: reduce)').matches) return
     if (document.documentElement.dataset.embed === 'tv' || handoff === 'shot') return
+    // 가루 전환 중 — 흩어졌다 모이는 게 전환이다(물건을 다시 들어 올리지 않는다, lib/pixelDust)
+    if (document.documentElement.dataset.dusting !== undefined) return
     const anim = el.animate(
       immersive
         ? [

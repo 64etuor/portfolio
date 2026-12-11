@@ -5,6 +5,7 @@ import { AREA_META, SKILLS_FORM, SKILLS_HUB, SKILL_AREAS } from '@/components/ga
 import { useLocale } from '@/components/LocaleProvider'
 import { CheckMark, Field, Tally, settleOnHandoff } from './marks'
 import { SkillHolo } from './SkillHolo'
+import { useDustLinks } from './dustLinks'
 // 제목용 한글 세리프 — /projects 제목과 같은 서체. unicode-range 서브셋이라 쓰인 글자 조각만 받는다.
 import '@fontsource/noto-serif-kr/600.css'
 // 펜 글씨(양식 칸에 써 넣은 값) — 씬 보드 손글씨와 같은 서체
@@ -21,15 +22,14 @@ const pad = (n: number) => String(n).padStart(2, '0')
 export function SkillsIndex() {
   const { locale, t } = useLocale()
   const total = SKILL_AREAS.reduce((sum, area) => sum + area.cards.length, 0)
+  const dustTo = useDustLinks(-1)
 
   return (
     <main className={styles.page}>
-      <div className={styles.sheet} ref={settleOnHandoff}>
+      <div className={styles.sheet} ref={settleOnHandoff} data-dust>
         <header className={styles.form}>
           <div className={styles.formTitle}>
-            <p className={styles.kicker}>
-              {SKILLS_FORM.doc} · Skills
-            </p>
+            <p className={styles.kicker}>{SKILLS_FORM.doc} · Skills</p>
             <h1 className={styles.title}>{t(SKILLS_HUB.title)}</h1>
           </div>
           <dl className={styles.fields}>
@@ -51,7 +51,7 @@ export function SkillsIndex() {
         <ol className={styles.list}>
           {SKILL_AREAS.map((area, i) => (
             <li key={area.key}>
-              <Link href={`/skills/${area.key}`} className={`${styles.row} ${styles.areaGrid}`}>
+              <Link href={`/skills/${area.key}`} className={`${styles.row} ${styles.areaGrid}`} onClick={dustTo(i)}>
                 <span className={styles.no}>{pad(i + 1)}</span>
                 <span className={styles.areaMain}>
                   <h2 className={styles.areaName}>

@@ -7,6 +7,7 @@ import { useLocale } from '@/components/LocaleProvider'
 import { CheckMark, Field, settleOnHandoff } from './marks'
 import { SkillHolo } from './SkillHolo'
 import { holoSlots } from './holoItems'
+import { useDustLinks } from './dustLinks'
 import '@fontsource/noto-serif-kr/600.css'
 import '@fontsource/reenie-beanie/latin-400.css'
 import styles from './skills.module.css'
@@ -23,20 +24,21 @@ export function SkillArea({ areaKey }: { areaKey: SkillAreaKey }) {
   const at = SKILL_AREAS.findIndex((item) => item.key === areaKey)
   const area = SKILL_AREAS[at]
   const [picked, setPicked] = useState<number | null>(null)
+  const dustTo = useDustLinks(at)
   if (!area) return null
   const holo = holoSlots(at, t)
 
   return (
     <main className={styles.page}>
-      <div className={styles.sheet} ref={settleOnHandoff}>
+      <div className={styles.sheet} ref={settleOnHandoff} data-dust>
         <nav className={styles.tabs} aria-label={t(SKILLS_HUB.areas)}>
-          <Link href="/skills" className={styles.back}>
+          <Link href="/skills" className={styles.back} onClick={dustTo(-1)}>
             <span aria-hidden>←</span> {t(SKILLS_HUB.allAreas)}
           </Link>
           <ul className={styles.tabList}>
-            {SKILL_AREAS.map((item) => (
+            {SKILL_AREAS.map((item, k) => (
               <li key={item.key}>
-                <Link href={`/skills/${item.key}`} className={styles.tab} aria-current={item.key === areaKey ? 'page' : undefined}>
+                <Link href={`/skills/${item.key}`} className={styles.tab} aria-current={item.key === areaKey ? 'page' : undefined} onClick={dustTo(k)}>
                   {t(item.label)}
                 </Link>
               </li>

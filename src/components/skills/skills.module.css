@@ -32,6 +32,8 @@
   text-decoration: none;
 }
 .sheet {
+  /* 가루 전환(lib/pixelDust)의 잔빛 — 볼펜 잉크 */
+  --dust-glint: var(--sk-pen);
   max-width: 960px;
   margin: 0 auto;
 }

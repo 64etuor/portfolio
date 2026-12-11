@@ -435,11 +435,6 @@ html[data-embed='tv'] .desk-object[data-immersive] > :first-child {
 /* ── 종이 묶음(PaperPages) — 이력서를 A4 낱장으로 ───────────────── */
 .paper-pages {
   position: relative;
-  /* 넘김 그늘 — 밤에는 종이가 어두워 더 짙게 */
-  --curl-shadow: rgba(0, 0, 0, 0.2);
-}
-html[data-theme='dark'] .paper-pages {
-  --curl-shadow: rgba(0, 0, 0, 0.55);
 }
 .paper-pages[data-paged] {
   /* clip — hidden 과 달리 스크롤 상자가 아니어서 아래 touch-action 이 본문까지 이어진다 */
@@ -451,144 +446,20 @@ html[data-theme='dark'] .paper-pages {
 .paper-pages[data-paged] .paper-pages__flow * {
   touch-action: pan-y pinch-zoom;
 }
+.paper-pages__flow {
+  /* 넘길 때 가루 전환(lib/pixelDust)의 잔빛 */
+  --dust-glint: var(--desk-accent);
+}
 .paper-pages__flow:focus {
   outline: none;
 }
 .paper-pages[data-paged] .paper-pages__flow {
   will-change: transform;
 }
-/* 지금 장 — 넘길 때 아래 장을 가리도록 종이 자체(#main 과 같은 결)를 깐다 */
 .paper-pages[data-paged] .paper-pages__sheet {
   position: absolute;
   inset: 0;
   overflow: clip;
-  background:
-    linear-gradient(160deg, rgba(255, 255, 255, 0.08), rgba(0, 0, 0, 0.025) 70%),
-    var(--desk-tex-paper) 0 0 / 768px 768px repeat,
-    var(--desk-paper);
-  background-blend-mode: normal, var(--desk-paper-blend), normal;
-}
-/* 들린 장 아래로 드러나는 장 — 넘기는 동안만 있다 */
-.paper-pages__under {
-  position: absolute;
-  inset: 0;
-  overflow: clip;
-  pointer-events: none;
-}
-/* 아래 장 위에 지는 그늘 · 접힌 줄 앞의 휨 · 뒷면 — 변수는 PaperPages 가 매 프레임 넣는다 */
-.paper-pages__shade,
-.paper-pages__fold {
-  display: none;
-  position: absolute;
-  inset: 0;
-  pointer-events: none;
-}
-.paper-pages[data-curl] .paper-pages__shade,
-.paper-pages[data-curl] .paper-pages__fold {
-  display: block;
-}
-.paper-pages__shade {
-  background: linear-gradient(
-    var(--curl-a),
-    transparent var(--curl-f),
-    var(--curl-shadow) var(--curl-f),
-    color-mix(in srgb, var(--curl-shadow) 30%, transparent) calc(var(--curl-f) + min(var(--curl-d) * 0.3, 36px)),
-    transparent calc(var(--curl-f) + min(var(--curl-d) * 0.9, 140px))
-  );
-}
-.paper-pages[data-curl] .paper-pages__sheet::after {
-  content: '';
-  position: absolute;
-  inset: 0;
-  pointer-events: none;
-  /* 접힌 자리 앞 — 종이가 원통처럼 말려 올라가며 빛을 받았다가 가장자리에서 그늘로 */
-  background: linear-gradient(
-    var(--curl-a),
-    transparent calc(var(--curl-f) - min(var(--curl-d) * 0.55, 80px)),
-    rgba(255, 255, 255, 0.07) calc(var(--curl-f) - min(var(--curl-d) * 0.22, 30px)),
-    color-mix(in srgb, var(--curl-shadow) 28%, transparent) calc(var(--curl-f) - 2px),
-    color-mix(in srgb, var(--curl-shadow) 45%, transparent) var(--curl-f),
-    transparent var(--curl-f)
-  );
-}
-.paper-pages__flap-shadow {
-  position: absolute;
-  inset: 0;
-  transform-origin: 0 0;
-  background: color-mix(in srgb, var(--curl-shadow) 45%, transparent);
-  /* 단단한 복제 그림자가 아니라 번진 그늘 — 크기가 고정이라 한 번만 래스터된다 */
-  filter: blur(7px);
-}
-/* 뒷면 — 같은 종이, 조금 어둡게. 접힌 줄은 그늘 → 둥글게 휜 자리의 빛 → 평평한 끝 */
-.paper-pages__flap {
-  position: absolute;
-  inset: 0;
-  transform-origin: 0 0;
-  will-change: transform, clip-path;
-  /* 접힌 자리는 날카로운 주름이 아니라 말린 원통의 등 — 살짝 어두운 둘레 → 빛을 받는 둥근 면 → 평평한 뒷면 */
-  background:
-    linear-gradient(
-      var(--curl-a),
-      transparent var(--curl-f),
-      rgba(0, 0, 0, 0.1) var(--curl-f),
-      rgba(255, 255, 255, 0.22) calc(var(--curl-f) + min(var(--curl-d) * 0.14, 26px)),
-      rgba(255, 255, 255, 0.05) calc(var(--curl-f) + min(var(--curl-d) * 0.42, 80px)),
-      rgba(0, 0, 0, 0.05) calc(var(--curl-f) + var(--curl-d))
-    ),
-    var(--desk-tex-paper) 0 0 / 768px 768px repeat,
-    color-mix(in oklab, var(--desk-paper) 91%, #000);
-  background-blend-mode: normal, var(--desk-paper-blend), normal;
-}
-/* 뒷면에 거꾸로 비치는 글 — 아주 옅게, 종이 결에 먹힌 듯 */
-.paper-pages__ghost {
-  position: absolute;
-  inset: 0 0 auto 0;
-  opacity: 0.075;
-  filter: blur(0.4px);
-  pointer-events: none;
-  mix-blend-mode: multiply;
-}
-html[data-theme='dark'] .paper-pages__ghost {
-  opacity: 0.06;
-  mix-blend-mode: screen;
-}
-html[data-theme='dark'] .paper-pages__flap {
-  background-color: color-mix(in oklab, var(--desk-paper) 82%, #000);
-}
-/* 잡는 자리 — 가장자리 띠와 아래 귀퉁이 */
-.paper-pages__edge,
-.paper-pages__corner {
-  position: absolute;
-  cursor: grab;
-}
-.paper-pages__edge {
-  top: 0;
-  bottom: 0;
-  width: clamp(28px, 4.4%, 48px);
-}
-.paper-pages__corner {
-  bottom: 0;
-  width: clamp(64px, 10%, 104px);
-  aspect-ratio: 1;
-  /* 귀퉁이는 손가락이 닿자마자 종이를 쥔다 */
-  touch-action: none;
-}
-.paper-pages__corner[data-pos='top'] {
-  top: 0;
-  bottom: auto;
-}
-.paper-pages__edge[data-side='right'],
-.paper-pages__corner[data-side='right'] {
-  right: 0;
-}
-.paper-pages__edge[data-side='left'],
-.paper-pages__corner[data-side='left'] {
-  left: 0;
-}
-.paper-pages[data-curl='drag'],
-.paper-pages[data-curl='drag'] * {
-  cursor: grabbing !important;
-  user-select: none;
 }
 /* 옆 화살표 — 종이 바깥 책상 위에 반투명하게. 종이 높이만큼의 기둥 안에서 화면 가운데에 붙어 따라온다 */
 .paper-pages__nav {
@@ -741,18 +612,11 @@ html[data-embed='tv'] .paper-pages__nav {
   }
   .paper-pages[data-paged] .paper-pages__sheet {
     position: static;
-    clip-path: none !important;
-    background: none;
   }
   .paper-pages__flow {
     transform: none !important;
     clip-path: none !important;
   }
-  .paper-pages__under,
-  .paper-pages__shade,
-  .paper-pages__fold,
-  .paper-pages__edge,
-  .paper-pages__corner,
   .paper-pages__folio {
     display: none !important;
   }

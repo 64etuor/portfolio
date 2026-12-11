@@ -257,7 +257,15 @@ export function SkillHolo({
             </div>
           </div>
           {bigItem && (
-            <Link key={bigItem.file} href={`/s/${bigItem.slug}`} className={styles.big} data-state={bigState} data-live={liveOn ? '' : undefined} data-tune={played && !liveOn && bigState === 'in' ? '' : undefined} aria-label={bigItem.title}>
+            <Link
+              key={bigItem.file}
+              href={`/s/${bigItem.slug}`}
+              className={styles.big}
+              data-state={bigState}
+              data-live={liveOn ? '' : undefined}
+              data-tune={played && !liveOn && bigState === 'in' ? '' : undefined}
+              aria-label={bigItem.title}
+            >
               <span className={styles.bigImg}>
                 <span className={styles.bigStill} style={{ backgroundImage: `url(${stillUrl(bigItem.file, locale)})` }} aria-hidden />
                 {played && bigState === 'in' && (

@@ -1,37 +1,53 @@
-// x-devops 빌더 — three.js 구성만(애니메이션 · 시간 · DOM 없음). 바닥 격자 · AZ 플랫폼 · 파이프라인 게이트 · 태스크 블록 풀 ·
-// 요청 입자 · 요청 리본. 배치(LAYOUT)와 팔레트는 맨 위 — runtime 이 같은 값으로 위치를 계산한다.
+// x-devops 빌더 — 플랫폼 디오라마의 three.js 구성만(애니메이션 · 시간 · DOM 없음): 받침 · VPC 유리 · 서브넷 계단 · ALB · NAT · VPC 엔드포인트 · 알람 · RDS 두 노드 · 옛 EC2.
+// terraform 이 세우는 자원은 Reveal(클리핑 면 + 스캔 테)로 감싼다. 배치(LAYOUT)와 팔레트는 맨 위 — runtime · fleet · delivery 가 같은 값으로 위치를 잡는다.
 
 import type * as THREE_NS from 'three'
-import type { RoundedBoxGeometry as RBG } from 'three/examples/jsm/geometries/RoundedBoxGeometry.js'
 import type { Three, ThreeContext } from '../_host/three/types'
+import { SERVICE, TF_IDX, type TfOp } from './data'
 
 export const TEAL = 0x4fe0c4
 export const STEEL = 0x8aa4bb
 export const AMBER = 0xe8a35c
 export const RED = 0xff6a5c
-export const DIM = 0x2c3236
-export const BODY = 0x0c1115
+export const LINE = 0x3a4850
+export const DIM = 0x262e33
 
-/** 월드 배치 — 카메라는 정면 위에서 내려다본다(뒤 = 게이트 띠, 가운데 = AZ 플랫폼, 앞 = 요청 리본).
- *  16:10(1280×800 · 1440×900)에서 블록 라벨 · 리본이 바닥 HUD 위 띠 안에 들도록 맞춘 값 */
+/** 월드 배치 — 앞(+z) = 사용자 · ALB, 가운데 = 앱 계층, 뒤 = 데이터 계층, 받침 맨 뒤 = CI 정거장 · 레지스트리 */
 export const LAYOUT = {
-  gate: { x0: -6, dx: 2, y: 2.55, z: -2.2, w: 0.9, h: 1.2 },
-  rail: { x0: -7, x1: 7 },
-  plat: { x: [-2.8, 2.8] as const, z: 0.4, w: 4.4, d: 2.6, h: 0.12 },
-  block: { w: 0.95, h: 0.75, d: 1.1, gap: 1.25 },
-  ribbon: { x0: -4.8, x1: 4.8, y: 0.05, z: 3.0, h: 0.22 },
-  /** 블록 풀 · 블록당 요청 입자 · 배포 구슬 */
-  pool: 12,
-  packets: 10,
-  drops: 4,
-  camera: { target: [0, 0.75, 0.5] as const, r: [16.2, 13.6] as const, el: 0.38 },
+  plinth: { x0: -7.7, x1: 7.7, z0: -6.5, z1: 4.4, h: 0.42 },
+  vpc: { x0: -5.95, x1: 5.95, z0: -3.6, z1: 3.05, h: 1.05 },
+  bay: { cx: [-2.95, 2.95] as const, w: 5.4 },
+  /** public · app · data — 뒤로 갈수록 한 칸씩 높다 */
+  tier: [
+    { z0: 1.6, z1: 2.85, y: 0.06 },
+    { z0: -1.05, z1: 1.38, y: 0.14 },
+    { z0: -3.42, z1: -1.3, y: 0.22 },
+  ] as const,
+  slot: { dx: [-1.8, -0.6, 0.6, 1.8] as const, z: 0.16 },
+  box: { w: 0.78, h: 0.5, d: 1.25 },
+  alb: { x0: -4.3, x1: 4.3, z: 2.22, h: 0.24, d: 0.34, node: 0.86 },
+  nat: { x: -5.2, z: 2.22, s: 0.44 },
+  /** VPC 엔드포인트(ecr · s3 · logs) — AZ 마다 뒷벽의 ENI. 이미지는 NAT 가 아니라 여기로 들어온다 */
+  vpce: { x: [-1.2, 4.7] as const, y: 0.5, w: 0.42, h: 0.26, d: 0.14 },
+  /** CloudWatch 알람 — 리전 서비스라 VPC 바깥 받침 위 */
+  alarms: { x: 6.75, z: [-1.1, -2.1] as const, h: 0.5 },
+  db: { z: -2.36, r: 0.5, h: 0.62 },
+  /** 옛 EC2 — 이미 있던 public 서브넷 위 */
+  legacy: { x: 5.0, z: 2.22, w: 1.05, h: 0.8, d: 1.05 },
+  /** CI 정거장(lint · test · build · push · migrate) — push 와 migrate 사이에 레지스트리 선반 */
+  pipe: { z: -5.15, x: [-6.25, -4.95, -3.65, -2.35, 4.3] as const, entry: -7.35, gate: 0.95 },
+  reg: { x0: -0.55, dx: 0.85, z: -5.15, w: 3.3, cube: 0.36 },
+  ingress: [0, 0.55, 6.8] as const,
 } as const
 
-export const gateX = (i: number) => LAYOUT.gate.x0 + i * LAYOUT.gate.dx
+export const slotX = (az: number, s: number) => LAYOUT.bay.cx[az] + LAYOUT.slot.dx[s]
+export const tierTop = (i: number) => LAYOUT.tier[i].y
+export const regX = (pos: number) => LAYOUT.reg.x0 + pos * LAYOUT.reg.dx
 
-export async function loadRoundedBox(): Promise<typeof RBG> {
+export async function loadRoundedBox() {
   return (await import('three/examples/jsm/geometries/RoundedBoxGeometry.js')).RoundedBoxGeometry
 }
+export type RoundedBoxCtor = Awaited<ReturnType<typeof loadRoundedBox>>
 
 export function haloTexture(THREE: Three) {
   const c = document.createElement('canvas')
@@ -40,8 +56,8 @@ export function haloTexture(THREE: Three) {
   if (g) {
     const grd = g.createRadialGradient(32, 32, 0, 32, 32, 32)
     grd.addColorStop(0, 'rgba(255,255,255,1)')
-    grd.addColorStop(0.2, 'rgba(255,255,255,0.5)')
-    grd.addColorStop(0.55, 'rgba(255,255,255,0.1)')
+    grd.addColorStop(0.25, 'rgba(255,255,255,0.45)')
+    grd.addColorStop(0.6, 'rgba(255,255,255,0.08)')
     grd.addColorStop(1, 'rgba(255,255,255,0)')
     g.fillStyle = grd
     g.fillRect(0, 0, 64, 64)
@@ -51,10 +67,62 @@ export function haloTexture(THREE: Three) {
   return tex
 }
 
-const additive = (THREE: Three, color: number, opacity = 0) =>
-  new THREE.MeshBasicMaterial({ color, transparent: true, opacity, blending: THREE.AdditiveBlending, depthWrite: false })
+const std = (THREE: Three, color: number, roughness = 0.6, metalness = 0.35) => new THREE.MeshStandardMaterial({ color, roughness, metalness })
+const lineMat = (THREE: Three, color: number, opacity = 0) => new THREE.LineBasicMaterial({ color, transparent: true, opacity, depthWrite: false })
 
-// ── 바닥 격자 — 가운데만 희미하게, 가장자리는 어둠으로 ──
+// ── Reveal — terraform 한 줄이 세우는 자원. 축을 따라 클리핑 면이 지나가며 모습이 드러난다(- 는 거꾸로 사라진다) ──
+export interface Reveal {
+  op: TfOp
+  root: THREE_NS.Group
+  plane: THREE_NS.Plane
+  axis: 0 | 1 | 2
+  from: number
+  to: number
+  edges: THREE_NS.LineBasicMaterial
+  scan: THREE_NS.LineLoop
+  scanMat: THREE_NS.LineBasicMaterial
+  solids: THREE_NS.Material[]
+  /** 태그를 붙일 자리 */
+  anchor: THREE_NS.Vector3
+}
+function makeReveal(THREE: Three, op: TfOp, root: THREE_NS.Group, axis: 0 | 1 | 2, anchor?: THREE_NS.Vector3): Reveal {
+  root.updateMatrixWorld(true)
+  const box = new THREE.Box3().setFromObject(root)
+  const n = new THREE.Vector3()
+  n.setComponent(axis, -1)
+  const plane = new THREE.Plane(n, box.max.getComponent(axis))
+  const edges = lineMat(THREE, LINE)
+  edges.clippingPlanes = op === '-' ? [plane] : []
+  const meshes: THREE_NS.Mesh[] = []
+  root.traverse((o) => {
+    if ((o as THREE_NS.Mesh).isMesh && !o.userData.noEdge) meshes.push(o as THREE_NS.Mesh)
+  })
+  const solids: THREE_NS.Material[] = []
+  for (const m of meshes) {
+    const mat = m.material as THREE_NS.Material
+    mat.clippingPlanes = [plane]
+    solids.push(mat)
+    m.add(new THREE.LineSegments(new THREE.EdgesGeometry(m.geometry, 30), edges))
+  }
+  // 스캔 테 — 면이 지나가는 단면(축 성분은 runtime 이 position 으로 옮긴다)
+  const p = 0.04
+  const lo = box.min.clone().subScalar(p)
+  const hi = box.max.clone().addScalar(p)
+  const [u, v] = ([0, 1, 2] as const).filter((a) => a !== axis)
+  const corner = (a: number, b: number) => {
+    const c = new THREE.Vector3()
+    c.setComponent(u, a ? hi.getComponent(u) : lo.getComponent(u))
+    c.setComponent(v, b ? hi.getComponent(v) : lo.getComponent(v))
+    return c
+  }
+  const scanMat = new THREE.LineBasicMaterial({ color: TEAL, transparent: true, opacity: 0, depthWrite: false, blending: THREE.AdditiveBlending })
+  const scan = new THREE.LineLoop(new THREE.BufferGeometry().setFromPoints([corner(0, 0), corner(1, 0), corner(1, 1), corner(0, 1)]), scanMat)
+  root.parent?.add(scan)
+  const center = box.getCenter(new THREE.Vector3())
+  return { op, root, plane, axis, from: box.min.getComponent(axis), to: box.max.getComponent(axis), edges, scan, scanMat, solids, anchor: anchor ?? center.setY(box.max.y) }
+}
+
+// ── 바닥 격자 — 받침 바깥 어둠 ──
 const FLOOR_VERT = /* glsl */ `
 varying vec3 vW;
 void main(){ vec4 w = modelMatrix*vec4(position, 1.0); vW = w.xyz; gl_Position = projectionMatrix*viewMatrix*w; }
@@ -63,243 +131,277 @@ const FLOOR_FRAG = /* glsl */ `
 uniform float uO;
 varying vec3 vW;
 void main(){
-  vec2 g = vW.xz;
+  vec2 g = vW.xz*0.5;
   vec2 f = abs(fract(g - 0.5) - 0.5)/fwidth(g);
   float line = 1.0 - min(min(f.x, f.y), 1.0);
-  float r = length(vW.xz*vec2(0.085, 0.15));
-  float fade = 1.0 - smoothstep(0.25, 1.0, r);
-  gl_FragColor = vec4(vec3(0.31, 0.88, 0.77)*line*0.085*fade*uO, 1.0);
+  float r = length(vW.xz*vec2(0.06, 0.085));
+  float fade = 1.0 - smoothstep(0.35, 1.0, r);
+  gl_FragColor = vec4(vec3(0.31, 0.88, 0.77)*line*0.06*fade*uO, 1.0);
 }
 `
-export function buildFloor({ THREE }: ThreeContext) {
-  const uniforms = { uO: { value: 0 } }
-  const geo = new THREE.PlaneGeometry(60, 40)
-  geo.rotateX(-Math.PI / 2)
-  const mesh = new THREE.Mesh(
-    geo,
-    new THREE.ShaderMaterial({ uniforms, vertexShader: FLOOR_VERT, fragmentShader: FLOOR_FRAG, transparent: true, blending: THREE.AdditiveBlending, depthWrite: false }),
-  )
-  mesh.position.y = -0.13
-  return { mesh, uniforms }
-}
 
-// ── AZ 플랫폼 ──
-export interface PlatformHandle {
-  group: THREE_NS.Group
-  edge: THREE_NS.LineBasicMaterial
-  slab: THREE_NS.MeshStandardMaterial
+export interface Bay {
+  /** 계층 판 재질(public · app · data) — 장애 때 붉은 기운 */
+  slabs: THREE_NS.MeshStandardMaterial[]
+  /** AZ 전체 테두리(장애 표시) */
+  outline: THREE_NS.LineBasicMaterial
 }
-export function buildPlatform({ THREE }: ThreeContext, x: number): PlatformHandle {
-  const { z, w, d, h } = LAYOUT.plat
-  const group = new THREE.Group()
-  group.position.set(x, 0, z)
-  const box = new THREE.BoxGeometry(w, h, d)
-  box.translate(0, -h / 2, 0)
-  const slab = new THREE.MeshStandardMaterial({ color: 0x0a0e11, metalness: 0.6, roughness: 0.45, transparent: true, opacity: 0 })
-  const edge = new THREE.LineBasicMaterial({ color: TEAL, transparent: true, opacity: 0 })
-  group.add(new THREE.Mesh(box, slab), new THREE.LineSegments(new THREE.EdgesGeometry(box), edge))
-  return { group, edge, slab }
-}
-
-// ── 파이프라인 게이트 · 레일 · 커밋 펄스 ──
-export interface GateHandle {
-  group: THREE_NS.Group
-  frame: THREE_NS.LineBasicMaterial
-  fill: THREE_NS.MeshBasicMaterial
-  bar: THREE_NS.Mesh
-  barMat: THREE_NS.MeshBasicMaterial
-}
-export interface PipelineHandle {
-  group: THREE_NS.Group
-  gates: GateHandle[]
-  railBase: THREE_NS.MeshBasicMaterial
-  railLit: THREE_NS.Mesh
-  railLitMat: THREE_NS.MeshBasicMaterial
-  pulse: THREE_NS.Mesh
-  pulseMat: THREE_NS.MeshBasicMaterial
-  halo: THREE_NS.Sprite
-}
-export function buildPipeline({ THREE }: ThreeContext, halo: THREE_NS.Texture, count: number): PipelineHandle {
-  const { y, z, w, h } = LAYOUT.gate
-  const group = new THREE.Group()
-  // 게이트 테두리 — 사각 + 모서리 브래킷(조금 바깥)
-  const pts: number[] = []
-  const rect = (hw: number, hh: number) => pts.push(-hw, -hh, 0, hw, -hh, 0, hw, -hh, 0, hw, hh, 0, hw, hh, 0, -hw, hh, 0, -hw, hh, 0, -hw, -hh, 0)
-  rect(w / 2, h / 2)
-  const o = 0.09
-  const k = 0.16
-  for (const [sx, sy] of [
-    [-1, -1],
-    [1, -1],
-    [1, 1],
-    [-1, 1],
-  ]) {
-    const cx = sx * (w / 2 + o)
-    const cy = sy * (h / 2 + o)
-    pts.push(cx, cy, 0, cx - sx * k, cy, 0, cx, cy, 0, cx, cy - sy * k, 0)
-  }
-  const frameGeo = new THREE.BufferGeometry()
-  frameGeo.setAttribute('position', new THREE.Float32BufferAttribute(pts, 3))
-  const fillGeo = new THREE.PlaneGeometry(w, h)
-  const barGeo = new THREE.PlaneGeometry(w, 0.035)
-  barGeo.translate(w / 2, 0, 0)
-  const gates: GateHandle[] = []
-  for (let i = 0; i < count; i++) {
-    const g = new THREE.Group()
-    g.position.set(gateX(i), y, z)
-    const frame = new THREE.LineBasicMaterial({ color: DIM, transparent: true, opacity: 0 })
-    const fill = additive(THREE, AMBER)
-    const barMat = additive(THREE, AMBER)
-    const bar = new THREE.Mesh(barGeo, barMat)
-    bar.position.set(-w / 2, -h / 2 - 0.2, 0)
-    g.add(new THREE.LineSegments(frameGeo, frame), new THREE.Mesh(fillGeo, fill), bar)
-    group.add(g)
-    gates.push({ group: g, frame, fill, bar, barMat })
-  }
-  const railGeo = new THREE.BoxGeometry(1, 0.012, 0.012)
-  railGeo.translate(0.5, 0, 0)
-  const { x0, x1 } = LAYOUT.rail
-  const railBase = new THREE.MeshBasicMaterial({ color: 0x1b2226, transparent: true, opacity: 0 })
-  const base = new THREE.Mesh(railGeo, railBase)
-  base.position.set(x0, y, z)
-  base.scale.x = x1 - x0
-  const railLitMat = additive(THREE, TEAL)
-  const railLit = new THREE.Mesh(railGeo, railLitMat)
-  railLit.position.set(x0, y, z)
-  const pulseMat = new THREE.MeshBasicMaterial({ color: 0xe8fffa, transparent: true, opacity: 0 })
-  const pulse = new THREE.Mesh(new THREE.SphereGeometry(0.075, 16, 12), pulseMat)
-  const haloSprite = new THREE.Sprite(new THREE.SpriteMaterial({ map: halo, color: TEAL, transparent: true, opacity: 0, blending: THREE.AdditiveBlending, depthWrite: false }))
-  haloSprite.scale.setScalar(0.9)
-  group.add(base, railLit, pulse, haloSprite)
-  return { group, gates, railBase, railLit, railLitMat, pulse, pulseMat, halo: haloSprite }
-}
-
-// ── 태스크 블록 풀 — 블록마다 재질을 따로(상태색 · 투명도가 블록마다 다르다) ──
-export interface BlockHandle {
+export interface DbNode {
   group: THREE_NS.Group
   body: THREE_NS.MeshStandardMaterial
-  edge: THREE_NS.LineBasicMaterial
-  cap: THREE_NS.MeshBasicMaterial
-  pips: THREE_NS.MeshBasicMaterial[]
+  ring: THREE_NS.MeshBasicMaterial
 }
-export function buildBlocks({ THREE }: ThreeContext, RoundedBox: typeof RBG): { group: THREE_NS.Group; blocks: BlockHandle[] } {
-  const { w, h, d } = LAYOUT.block
-  const bodyGeo = new RoundedBox(w, h, d, 3, 0.05)
-  bodyGeo.translate(0, h / 2, 0)
-  const edgeBox = new THREE.BoxGeometry(w * 1.004, h * 1.004, d * 1.004)
-  edgeBox.translate(0, h / 2, 0)
-  const edgeGeo = new THREE.EdgesGeometry(edgeBox)
-  const capGeo = new THREE.PlaneGeometry(w * 0.84, d * 0.84)
-  capGeo.rotateX(-Math.PI / 2)
-  const pipGeo = new THREE.SphereGeometry(0.035, 10, 8)
+export interface Site {
+  group: THREE_NS.Group
+  floor: { uO: { value: number } }
+  plinth: THREE_NS.MeshStandardMaterial
+  plinthEdge: THREE_NS.LineBasicMaterial
+  glass: THREE_NS.MeshStandardMaterial
+  glassEdge: THREE_NS.LineBasicMaterial
+  bays: Bay[]
+  reveals: Reveal[]
+  /** 이미 있던 자원의 재질 — 받침과 함께 어둠에서 */
+  pre: THREE_NS.Material[]
+  albNodes: THREE_NS.MeshStandardMaterial[]
+  nat: THREE_NS.MeshStandardMaterial
+  /** VPC 엔드포인트 ENI — 이미지가 지날 때 빛난다 */
+  vpce: THREE_NS.MeshStandardMaterial[]
+  lamps: THREE_NS.MeshBasicMaterial[]
+  db: DbNode[]
+  crown: THREE_NS.Mesh
+  crownMat: THREE_NS.MeshBasicMaterial
+  repl: THREE_NS.LineBasicMaterial
+}
+
+export function buildSite({ THREE }: ThreeContext, RoundedBox: RoundedBoxCtor): Site {
+  const L = LAYOUT
   const group = new THREE.Group()
-  const blocks: BlockHandle[] = []
-  for (let i = 0; i < LAYOUT.pool; i++) {
+
+  // 바닥 · 받침(region)
+  const floorU = { uO: { value: 0 } }
+  const fgeo = new THREE.PlaneGeometry(90, 60)
+  fgeo.rotateX(-Math.PI / 2)
+  const floor = new THREE.Mesh(
+    fgeo,
+    new THREE.ShaderMaterial({ uniforms: floorU, vertexShader: FLOOR_VERT, fragmentShader: FLOOR_FRAG, transparent: true, blending: THREE.AdditiveBlending, depthWrite: false }),
+  )
+  floor.position.y = -L.plinth.h - 0.002
+  const P = L.plinth
+  const plinth = std(THREE, 0x0b1013, 0.8, 0.2)
+  const pgeo = new RoundedBox(P.x1 - P.x0, P.h, P.z1 - P.z0, 2, 0.05)
+  const pm = new THREE.Mesh(pgeo, plinth)
+  pm.position.set((P.x0 + P.x1) / 2, -P.h / 2, (P.z0 + P.z1) / 2)
+  const plinthEdge = lineMat(THREE, 0x3c4a52)
+  const pedge = new THREE.LineSegments(new THREE.EdgesGeometry(new THREE.BoxGeometry(P.x1 - P.x0, P.h, P.z1 - P.z0)), plinthEdge)
+  pedge.position.copy(pm.position)
+  group.add(floor, pm, pedge)
+
+  // VPC 유리 — 벽 넷(지붕 없음) + 모서리
+  const V = L.vpc
+  const glass = new THREE.MeshStandardMaterial({ color: 0x9cc6d4, roughness: 0.1, metalness: 0.2, transparent: true, opacity: 0, depthWrite: false, side: THREE.DoubleSide })
+  const vw = V.x1 - V.x0
+  const vd = V.z1 - V.z0
+  const walls: [number, number, number, number, number][] = [
+    [vw, (V.x0 + V.x1) / 2, V.z0, 0, 0],
+    [vw, (V.x0 + V.x1) / 2, V.z1, 0, 0],
+    [vd, V.x0, (V.z0 + V.z1) / 2, Math.PI / 2, 0],
+    [vd, V.x1, (V.z0 + V.z1) / 2, Math.PI / 2, 0],
+  ]
+  for (const [w, x, z, ry] of walls) {
+    const m = new THREE.Mesh(new THREE.PlaneGeometry(w, V.h), glass)
+    m.position.set(x, V.h / 2, z)
+    m.rotation.y = ry
+    m.renderOrder = 2
+    group.add(m)
+  }
+  const glassEdge = lineMat(THREE, 0x7d9aa6)
+  const vbox = new THREE.LineSegments(new THREE.EdgesGeometry(new THREE.BoxGeometry(vw, V.h, vd)), glassEdge)
+  vbox.position.set((V.x0 + V.x1) / 2, V.h / 2, (V.z0 + V.z1) / 2)
+  group.add(vbox)
+
+  const reveals: Reveal[] = []
+  const at = (i: number, r: Reveal) => (reveals[i] = r)
+  const pre: THREE_NS.Material[] = []
+
+  // 옛 EC2 한 대(public 서브넷) — 대상이 정상이 되어 DNS 를 옮긴 뒤 다음 apply 가 지운다(-)
+  const lg = new THREE.Group()
+  group.add(lg)
+  const legMat = std(THREE, 0x2a2f33, 0.5, 0.4)
+  const leg = new THREE.Mesh(new THREE.BoxGeometry(L.legacy.w, L.legacy.h, L.legacy.d), legMat)
+  leg.position.set(L.legacy.x, tierTop(0) + L.legacy.h / 2, L.legacy.z)
+  lg.add(leg)
+  pre.push(legMat)
+  at(TF_IDX.legacy, makeReveal(THREE, '-', lg, 1))
+
+  // 서브넷 계단 — 계층마다 AZ 두 판. public · data(+ db subnet group)는 이미 있고, private app 만 이번 apply 가 세운다(+)
+  const bays: Bay[] = [0, 1].map(() => ({ slabs: [], outline: lineMat(THREE, RED) }))
+  const tierColor = [0x10161a, 0x121a1f, 0x141d22]
+  L.tier.forEach((tr, i) => {
     const g = new THREE.Group()
-    g.visible = false
-    const body = new THREE.MeshStandardMaterial({ color: BODY, emissive: TEAL, emissiveIntensity: 0, metalness: 0.45, roughness: 0.35, transparent: true, opacity: 0 })
-    const edge = new THREE.LineBasicMaterial({ color: TEAL, transparent: true, opacity: 0 })
-    const cap = additive(THREE, TEAL)
-    const capMesh = new THREE.Mesh(capGeo, cap)
-    capMesh.position.y = h + 0.004
-    const pips = [0, 1].map((j) => {
-      const m = new THREE.MeshBasicMaterial({ color: DIM, transparent: true, opacity: 0 })
-      const p = new THREE.Mesh(pipGeo, m)
-      p.position.set((j - 0.5) * 0.14, h + 0.12, d / 2 - 0.08)
-      g.add(p)
-      return m
-    })
-    g.add(new THREE.Mesh(bodyGeo, body), new THREE.LineSegments(edgeGeo, edge), capMesh)
     group.add(g)
-    blocks.push({ group: g, body, edge, cap, pips })
+    for (const az of [0, 1]) {
+      const mat = new THREE.MeshStandardMaterial({ color: tierColor[i], roughness: 0.75, metalness: 0.25, emissive: RED, emissiveIntensity: 0 })
+      const m = new THREE.Mesh(new THREE.BoxGeometry(L.bay.w, tr.y, tr.z1 - tr.z0), mat)
+      m.position.set(L.bay.cx[az], tr.y / 2, (tr.z0 + tr.z1) / 2)
+      g.add(m)
+      bays[az].slabs.push(mat)
+      if (i !== 1) pre.push(mat)
+    }
+    if (i === 1) at(TF_IDX.app, makeReveal(THREE, '+', g, 0, new THREE.Vector3(L.bay.cx[0] - 1.2, tr.y, (tr.z0 + tr.z1) / 2)))
+  })
+  // AZ 테두리 — 장애 때만 보인다
+  for (const az of [0, 1]) {
+    const x0 = L.bay.cx[az] - L.bay.w / 2 - 0.06
+    const x1 = L.bay.cx[az] + L.bay.w / 2 + 0.06
+    const z0 = L.tier[2].z0 - 0.06
+    const z1 = L.tier[0].z1 + 0.06
+    const y = 0.3
+    const pts = [new THREE.Vector3(x0, y, z0), new THREE.Vector3(x1, y, z0), new THREE.Vector3(x1, y, z1), new THREE.Vector3(x0, y, z1)]
+    const lp = new THREE.LineLoop(new THREE.BufferGeometry().setFromPoints(pts), bays[az].outline)
+    group.add(lp)
   }
-  return { group, blocks }
-}
 
-// ── 점 입자(요청 · 배포 구슬) — 색 세기로 페이드(가산 혼합) ──
-export interface PointsHandle {
-  points: THREE_NS.Points
-  pos: THREE_NS.BufferAttribute
-  col: THREE_NS.BufferAttribute
-  n: number
-}
-export function buildPoints({ THREE }: ThreeContext, halo: THREE_NS.Texture, n: number, size: number): PointsHandle {
-  const geo = new THREE.BufferGeometry()
-  const pos = new THREE.BufferAttribute(new Float32Array(n * 3), 3)
-  const col = new THREE.BufferAttribute(new Float32Array(n * 3), 3)
-  geo.setAttribute('position', pos)
-  geo.setAttribute('color', col)
-  const points = new THREE.Points(
-    geo,
-    new THREE.PointsMaterial({ size, map: halo, vertexColors: true, transparent: true, blending: THREE.AdditiveBlending, depthWrite: false, sizeAttenuation: true }),
-  )
-  points.frustumCulled = false
-  return { points, pos, col, n }
-}
-
-// ── 요청 리본 — 왼쪽 = 9초 전, 오른쪽 = 지금. 칸마다 가장 새 리비전의 몫으로 색이 섞인다 ──
-const RIBBON_VERT = /* glsl */ `
-varying vec2 vUv;
-void main(){ vUv = uv; gl_Position = projectionMatrix*modelViewMatrix*vec4(position, 1.0); }
-`
-const RIBBON_FRAG = /* glsl */ `
-uniform sampler2D uShare;
-uniform float uX0, uN, uTime, uOn;
-uniform vec3 uNew, uOld;
-varying vec2 vUv;
-void main(){
-  float idx = clamp((vUv.x - uX0)*uN, 0.0, 63.0);
-  float s = texture2D(uShare, vec2((idx + 0.5)/64.0, 0.5)).r;
-  vec3 c = mix(uOld, uNew, s);
-  float d = abs(vUv.y - 0.5)*2.0;
-  float core = exp(-d*d*22.0) + 0.22*exp(-d*d*3.0);
-  float dash = 0.72 + 0.28*smoothstep(0.55, 1.0, fract(vUv.x*34.0 - uTime*1.4));
-  float age = 0.3 + 0.7*vUv.x;
-  float edge = smoothstep(0.0, 0.05, vUv.x);
-  float reveal = 1.0 - smoothstep(uOn - 0.04, uOn, vUv.x);
-  gl_FragColor = vec4(c*core*dash*age*edge*reveal*1.5, 1.0);
-}
-`
-export interface RibbonHandle {
-  mesh: THREE_NS.Mesh
-  tex: THREE_NS.DataTexture
-  data: Uint8Array
-  uniforms: { uShare: { value: THREE_NS.DataTexture }; uX0: { value: number }; uN: { value: number }; uTime: { value: number }; uOn: { value: number }; uNew: { value: THREE_NS.Color }; uOld: { value: THREE_NS.Color } }
-  head: THREE_NS.Sprite
-}
-export function buildRibbon({ THREE }: ThreeContext, halo: THREE_NS.Texture): RibbonHandle {
-  const { x0, x1, y, z, h } = LAYOUT.ribbon
-  const data = new Uint8Array(64 * 4)
-  const tex = new THREE.DataTexture(data, 64, 1, THREE.RGBAFormat)
-  tex.magFilter = THREE.LinearFilter
-  tex.minFilter = THREE.LinearFilter
-  tex.needsUpdate = true
-  const uniforms = {
-    uShare: { value: tex },
-    uX0: { value: 0 },
-    uN: { value: 60 },
-    uTime: { value: 0 },
-    uOn: { value: 0 },
-    uNew: { value: new THREE.Color(TEAL) },
-    uOld: { value: new THREE.Color(STEEL) },
+  // RDS — 처음 primary 는 이미 있고(기존 자원), standby 가 multi_az 수정(~)으로 선다
+  const dbNode = (az: number): DbNode => {
+    const g = new THREE.Group()
+    g.position.set(L.bay.cx[az], tierTop(2), L.db.z)
+    const body = new THREE.MeshStandardMaterial({ color: 0x1d262c, roughness: 0.35, metalness: 0.55, emissive: TEAL, emissiveIntensity: 0 })
+    const cyl = new THREE.Mesh(new THREE.CylinderGeometry(L.db.r, L.db.r, L.db.h, 40, 1), body)
+    cyl.position.y = L.db.h / 2
+    g.add(cyl)
+    // 디스크 띠 — DB 아이콘 모양
+    const bandGeo = new THREE.TorusGeometry(L.db.r + 0.004, 0.012, 6, 48)
+    bandGeo.rotateX(Math.PI / 2)
+    for (const k of [1 / 3, 2 / 3]) {
+      const b = new THREE.Mesh(bandGeo, body)
+      b.position.y = L.db.h * k
+      b.userData.noEdge = true
+      g.add(b)
+    }
+    const ring = new THREE.MeshBasicMaterial({ color: STEEL, transparent: true, opacity: 0, toneMapped: false })
+    const rg = new THREE.Mesh(new THREE.RingGeometry(L.db.r * 0.55, L.db.r * 0.68, 48), ring)
+    rg.rotation.x = -Math.PI / 2
+    rg.position.y = L.db.h + 0.003
+    rg.userData.noEdge = true
+    g.add(rg)
+    return { group: g, body, ring }
   }
-  const mesh = new THREE.Mesh(
-    new THREE.PlaneGeometry(x1 - x0, h),
-    new THREE.ShaderMaterial({ uniforms, vertexShader: RIBBON_VERT, fragmentShader: RIBBON_FRAG, transparent: true, blending: THREE.AdditiveBlending, depthWrite: false }),
+  const db = [dbNode(0), dbNode(1)]
+  const primary0 = SERVICE.dbPrimary
+  group.add(db[primary0].group)
+  const sg = new THREE.Group()
+  group.add(sg)
+  sg.add(db[1 - primary0].group)
+  at(TF_IDX.db, makeReveal(THREE, '~', sg, 1))
+  // primary 왕관 — 노드 위에 뜬 테
+  const crownMat = new THREE.MeshBasicMaterial({ color: TEAL, transparent: true, opacity: 0, blending: THREE.AdditiveBlending, depthWrite: false })
+  const cgeo = new THREE.TorusGeometry(L.db.r + 0.14, 0.016, 8, 64)
+  cgeo.rotateX(Math.PI / 2)
+  const crown = new THREE.Mesh(cgeo, crownMat)
+  group.add(crown)
+  // 동기 복제 링크
+  const repl = lineMat(THREE, TEAL)
+  const ry = tierTop(2) + L.db.h * 0.62
+  const rl = new THREE.Line(
+    new THREE.BufferGeometry().setFromPoints([new THREE.Vector3(L.bay.cx[0] + L.db.r, ry, L.db.z), new THREE.Vector3(L.bay.cx[1] - L.db.r, ry, L.db.z)]),
+    repl,
   )
-  mesh.position.set((x0 + x1) / 2, y, z)
-  mesh.rotation.x = -0.35
-  const head = new THREE.Sprite(new THREE.SpriteMaterial({ map: halo, color: TEAL, transparent: true, opacity: 0, blending: THREE.AdditiveBlending, depthWrite: false }))
-  head.position.set(x1, y, z)
-  head.scale.setScalar(0.6)
-  return { mesh, tex, data, uniforms, head }
+  group.add(rl)
+
+  // ALB — 두 AZ 를 걸친 띠 + AZ 마다 노드(+ 타깃 그룹)
+  const ag = new THREE.Group()
+  group.add(ag)
+  const A = L.alb
+  const bar = new THREE.Mesh(new THREE.BoxGeometry(A.x1 - A.x0, A.h * 0.6, A.d * 0.6), std(THREE, 0x1a2328, 0.5, 0.5))
+  bar.position.set(0, tierTop(0) + A.h * 0.3, A.z)
+  ag.add(bar)
+  const albNodes = [0, 1].map((az) => {
+    const mat = new THREE.MeshStandardMaterial({ color: 0x1e2a30, roughness: 0.4, metalness: 0.5, emissive: TEAL, emissiveIntensity: 0 })
+    const m = new THREE.Mesh(new RoundedBox(A.node, A.h, A.d, 2, 0.04), mat)
+    m.position.set(L.bay.cx[az], tierTop(0) + A.h / 2, A.z)
+    ag.add(m)
+    return mat
+  })
+  at(TF_IDX.alb, makeReveal(THREE, '+', ag, 0, new THREE.Vector3(0, tierTop(0) + A.h, A.z)))
+
+  // NAT 하나 — 비용을 아는 선택(AZ 하나에만). 그 AZ 가 끊겨도 이미지 · 로그 경로는 VPC 엔드포인트라 대체 태스크가 뜬다
+  const ng = new THREE.Group()
+  group.add(ng)
+  const natMat = new THREE.MeshStandardMaterial({ color: 0x1c252a, roughness: 0.5, metalness: 0.45, emissive: RED, emissiveIntensity: 0 })
+  const nat = new THREE.Mesh(new RoundedBox(L.nat.s, L.nat.s * 0.75, L.nat.s, 2, 0.04), natMat)
+  nat.position.set(L.nat.x, tierTop(0) + L.nat.s * 0.375, L.nat.z)
+  ng.add(nat)
+  at(TF_IDX.nat, makeReveal(THREE, '+', ng, 1))
+
+  // VPC 엔드포인트 — AZ 마다 뒷벽 안쪽의 ENI(interface: ecr.api · ecr.dkr · logs, gateway: s3)
+  const vg = new THREE.Group()
+  group.add(vg)
+  const E = L.vpce
+  const vgeo = new RoundedBox(E.w, E.h, E.d, 2, 0.03)
+  const vpce = E.x.map((x) => {
+    const mat = new THREE.MeshStandardMaterial({ color: 0x1e2a30, roughness: 0.4, metalness: 0.5, emissive: TEAL, emissiveIntensity: 0 })
+    const m = new THREE.Mesh(vgeo, mat)
+    m.position.set(x, E.y, L.vpc.z0 + E.d / 2 + 0.02)
+    vg.add(m)
+    return mat
+  })
+  at(TF_IDX.vpce, makeReveal(THREE, '+', vg, 1, new THREE.Vector3(E.x[0], E.y + E.h / 2, L.vpc.z0)))
+
+  // 태스크 자리(서비스 · 태스크 정의) — 앱 계층 위 자리 표시 여덟 칸(max 200%)
+  const pg = new THREE.Group()
+  group.add(pg)
+  const padMat = new THREE.MeshBasicMaterial({ color: 0x182126, transparent: true, opacity: 1 })
+  const padGeo = new THREE.PlaneGeometry(L.box.w + 0.16, L.box.d + 0.16)
+  padGeo.rotateX(-Math.PI / 2)
+  for (const az of [0, 1])
+    for (let s = 0; s < 4; s++) {
+      const m = new THREE.Mesh(padGeo, padMat)
+      m.position.set(slotX(az, s), tierTop(1) + 0.004, L.slot.z)
+      pg.add(m)
+    }
+  const ecs = makeReveal(THREE, '+', pg, 0, new THREE.Vector3(L.bay.cx[1] + 1.2, tierTop(1), L.slot.z))
+  at(TF_IDX.ecs, ecs)
+
+  // 알람 둘(5xx · p95) — VPC 바깥(리전 서비스) 받침 위 기둥 등. 라벨은 HUD
+  const alg = new THREE.Group()
+  group.add(alg)
+  const lamps = L.alarms.z.map((z) => {
+    const post = new THREE.Mesh(new THREE.CylinderGeometry(0.03, 0.03, L.alarms.h, 10), std(THREE, 0x2a3439, 0.5, 0.5))
+    post.position.set(L.alarms.x, L.alarms.h / 2, z)
+    const lm = new THREE.MeshBasicMaterial({ color: DIM, toneMapped: false })
+    const lamp = new THREE.Mesh(new THREE.SphereGeometry(0.085, 16, 12), lm)
+    lamp.position.set(L.alarms.x, L.alarms.h + 0.06, z)
+    alg.add(post, lamp)
+    return lm
+  })
+  at(TF_IDX.alarms, makeReveal(THREE, '+', alg, 1))
+
+  return {
+    group,
+    floor: floorU,
+    plinth,
+    plinthEdge,
+    glass,
+    glassEdge,
+    bays,
+    reveals,
+    pre,
+    albNodes,
+    nat: natMat,
+    vpce,
+    lamps,
+    db,
+    crown,
+    crownMat,
+    repl,
+  }
 }
 
 export function buildLights({ THREE, scene }: ThreeContext) {
-  const hemi = new THREE.HemisphereLight(0x9fc4d0, 0x050607, 0.5)
-  const key = new THREE.DirectionalLight(0xffffff, 1.3)
-  key.position.set(4, 8, 6)
-  const rim = new THREE.DirectionalLight(0x8fd8ff, 0.5)
-  rim.position.set(-5, 3, -6)
+  const hemi = new THREE.HemisphereLight(0xa9c8d4, 0x050607, 0.75)
+  const key = new THREE.DirectionalLight(0xffffff, 1.5)
+  key.position.set(5, 10, 7)
+  const rim = new THREE.DirectionalLight(0x8fd8ff, 0.55)
+  rim.position.set(-6, 4, -8)
   scene.add(hemi, key, rim)
 }

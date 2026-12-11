@@ -1,6 +1,6 @@
 'use client'
 
-// 인프라 · DevOps — 커밋 하나가 CI 게이트 → terraform plan → ECS 롤링 배포(az-a · az-b)로 흘러가는 동안 요청 리본은 끊기지 않는다.
+// 인프라 · DevOps — 작은 팀의 프로덕션 플랫폼 디오라마. terraform 이 자원을 세우고, 롤링 배포 · AZ 장애(DB 페일오버) · 결함 배포 롤백을 사람 손 없이 견딘다.
 // 얇은 껍데기: copy + useThreeScene + 정적 HUD(data-hud). 움직임은 전부 runtime.update(t).
 
 import { SceneHost } from '../_host/SceneHost'
@@ -8,12 +8,13 @@ import { useThreeScene } from '../_host/three/useThreeScene'
 import type { SceneProps } from '../_host/types'
 import { useCopy } from '../_host/copy'
 import { COPY } from './copy'
-import { BG, COST, METRICS } from './data'
-import { LAYOUT } from './build'
-import { SPARK, setupDevops } from './runtime'
+import { BG, METRICS, TF } from './data'
+import { FLEET } from './fleet'
+import { setupDevops } from './runtime'
 import s from './scene.module.css'
 
-const POOL = Array.from({ length: LAYOUT.pool }, (_, i) => i)
+const SLOTS = Array.from({ length: FLEET.slots }, (_, i) => i)
+const ROWS = [0, 1, 2, 3, 4]
 
 export default function Scene({ running = true, onReady, locale = 'ko' }: SceneProps) {
   const c = useCopy(COPY, locale)
@@ -21,187 +22,186 @@ export default function Scene({ running = true, onReady, locale = 'ko' }: SceneP
     running,
     onReady,
     background: BG,
-    fov: 38,
+    fov: 36,
     exposure: 1.05,
   })
-  const pct = (v: number) => `${(v / COST.budget) * 100}%`
-  const errY = SPARK.h - 2 - (METRICS.errAlarm / METRICS.errMax) * (SPARK.h - 6)
-  const sloY = SPARK.h - 2 - (METRICS.p95Slo / METRICS.p95Max) * (SPARK.h - 6)
 
   return (
     <SceneHost bg={BG} film={false} label={c.aria}>
       <div ref={ref} style={{ position: 'absolute', inset: 0 }} />
       <div className={s.vignette} aria-hidden />
-      <div className={s.hud} data-hud="root" data-locale={locale === 'en' ? 'en' : 'ko'}>
+      <div className={s.hud} data-hud="root" data-busy="0">
         {/* ── 머리 ── */}
-        <div className={s.top} data-hud="top">
-          <div className={s.titleBox}>
-            <div className={s.title}>{c.title}</div>
-            <div className={s.meta}>
-              <span className={s.env}>{c.env}</span>
-              <span>{c.meta.runtime}</span>
-              <i />
-              <span>{c.meta.iac}</span>
-              <i />
-              <span>{c.meta.stack}</span>
-            </div>
-            <div className={s.before}>{c.meta.before}</div>
+        <div className={s.head} data-hud="head" aria-hidden>
+          <div className={s.title}>{c.title}</div>
+          <div className={s.meta}>
+            <span className={s.env}>{c.env}</span>
+            <span>{c.meta}</span>
           </div>
-          <div className={s.runBox}>
-            <div className={s.runRow}>
-              <b>{c.pipeline.title}</b>
-              <span className={s.dim} data-hud="runNo" />
-              <span className={s.sha} data-hud="sha" />
-              <span className={s.branch}>{c.pipeline.branch}</span>
-              <span className={s.elapsed} data-hud="elapsed" />
-              <span className={s.runSt} data-hud="runSt" />
+        </div>
+
+        {/* ── 막 레일 · 버튼 ── */}
+        <div className={s.control} data-hud="control">
+          <ol className={s.acts} aria-hidden>
+            {c.acts.map((a, i) => (
+              <li key={a} data-hud={`act${i}`} data-on="0">
+                <i />
+                {a}
+              </li>
+            ))}
+          </ol>
+          <div className={s.actions}>
+            <button type="button" className={s.btn} data-k="deploy" data-hud="bDeploy" title={c.btnTitle.deploy}>
+              <i aria-hidden />
+              {c.btn.deploy}
+            </button>
+            <button type="button" className={s.btn} data-k="bad" data-hud="bBad" title={c.btnTitle.bad}>
+              <i aria-hidden />
+              {c.btn.bad}
+            </button>
+            <button type="button" className={s.btn} data-k="fail" data-hud="bFail" title={c.btnTitle.fail}>
+              <i aria-hidden />
+              {c.btn.fail}
+            </button>
+          </div>
+        </div>
+
+        {/* ── 박자 기록 ── */}
+        <div className={s.log} data-hud="log" aria-hidden>
+          {ROWS.map((i) => (
+            <div key={i} className={s.row} data-hud={`row${i}`} data-on="0">
+              <time data-hud={`rowT${i}`} />
+              <span data-hud={`rowX${i}`} />
             </div>
-            <div className={s.msg} data-hud="msg" />
-            <div className={s.actions}>
-              <button type="button" className={s.btn} data-k="kill" data-hud="kill" title={c.killTitle}>
-                <i aria-hidden />
-                {c.kill}
-              </button>
-              <button type="button" className={s.btn} data-k="deploy" data-hud="deploy">
-                <i aria-hidden />
-                {c.deploy}
-              </button>
+          ))}
+        </div>
+
+        {/* ── 지표 ── */}
+        <div className={s.metrics} data-hud="metrics" aria-hidden>
+          <div className={s.tile} data-hud="p95Box" data-st="ok">
+            <div className={s.tileHead}>{c.metrics.p95}</div>
+            <div className={s.tileVal}>
+              <b data-hud="p95" />
+              <small>ms</small>
             </div>
+            <div className={s.tileSub}>SLO {METRICS.p95Slo} ms</div>
+          </div>
+          <div className={s.tile} data-hud="errBox" data-st="ok">
+            <div className={s.tileHead}>{c.metrics.err}</div>
+            <div className={s.tileVal}>
+              <b data-hud="err" />
+              <small>%</small>
+            </div>
+            <div className={s.tileSub}>
+              <span className={s.chip} data-hud="alarm" />
+              &gt; {METRICS.errAlarm}%
+            </div>
+          </div>
+          <div className={s.tile}>
+            <div className={s.tileHead}>{c.metrics.budget}</div>
+            <div className={s.tileVal}>
+              <b data-hud="budget" />
+              <small>% {c.metrics.budgetLeft}</small>
+            </div>
+            <div className={s.gauge}>
+              <span data-hud="budgetBar" />
+            </div>
+            <div className={s.tileSub}>SLO {METRICS.slo}%</div>
+          </div>
+          <div className={`${s.tile} ${s.costTile}`}>
+            <div className={s.tileHead}>{c.metrics.cost}</div>
+            <div className={s.tileVal}>
+              <b data-hud="cost" />
+              <small>/ h</small>
+            </div>
+            <div className={s.gauge}>
+              <span data-hud="costBar" />
+            </div>
+            <div className={s.tileSub} data-hud="costSub" />
           </div>
         </div>
 
         {/* ── 3D 앵커 라벨 ── */}
-        {c.stages.map((name, i) => (
-          <div key={name} className={s.anchor} data-hud={`g${i}`}>
-            <span className={s.gate}>
-              <b>{name}</b>
-              <small data-hud={`gd${i}`} />
-              <em data-hud={`gt${i}`} />
-            </span>
-          </div>
-        ))}
-        {c.ecs.azs.map((az, i) => (
-          <div key={az} className={s.anchor} data-hud={`az${i}`}>
-            <span className={s.az}>
-              <b>{az}</b>
-              {c.ecs.desired}
-            </span>
-          </div>
-        ))}
-        {POOL.map((i) => (
-          <div key={i} className={s.anchor} data-hud={`tl${i}`}>
-            <span className={s.task}>
-              <b data-hud={`tlr${i}`} />
-              <small data-hud={`tls${i}`} />
-            </span>
-          </div>
-        ))}
-
-        {/* ── 바닥 띠: terraform · 요청 · 지표 ── */}
-        <div className={s.bottom} data-hud="bottom">
-          <div className={s.tf} data-hud="tf">
-            {c.tf.lines.map(([k], i) => (
-              <div key={i} className={s.ln} data-k={k} data-hud={`tf${i}`} data-on="0" />
-            ))}
-            <div className={s.ln} data-k="ok" data-hud="tfApply" data-on="0">
-              {c.tf.apply}
-            </div>
-          </div>
-
-          <div className={s.req}>
-            <div className={s.ecsRow}>
-              <span>{c.ecs.svc}</span>
-              <span className={s.revs} data-hud="revs" />
-              <span className={s.state} data-hud="state" />
-            </div>
-            <div className={s.reqLabel}>{c.req.title}</div>
-            <div className={s.reqVal}>100.00%</div>
-            <div className={s.kv}>
-              <span>{c.req.failed}</span>
-              <b className={s.zero}>0</b>
-              <i />
-              <span>{c.req.served}</span>
-              <b data-hud="served" />
-            </div>
-            <div className={s.traffic}>
-              <span className={s.trLabel}>{c.req.traffic}</span>
-              <span className={s.trBar}>
-                <span className={s.trNew} data-hud="trNew">
-                  <em data-hud="trNewT" />
-                </span>
-                <span className={s.trOld} data-hud="trOld">
-                  <em data-hud="trOldT" />
-                </span>
-              </span>
-            </div>
-            <div className={s.strategy}>{c.ecs.strategy}</div>
-          </div>
-
-          <div className={s.obs}>
-            <div className={s.tile}>
-              <div className={s.tileHead}>
-                <span>{c.obs.err}</span>
-                <span className={s.src}>{c.obs.sentry}</span>
-              </div>
-              <div className={s.tileVal}>
-                <span data-hud="err" />
-                <small>%</small>
-              </div>
-              <svg className={s.spark} width={SPARK.w} height={SPARK.h} aria-hidden>
-                <line className={s.alarmLine} x1={0} x2={SPARK.w} y1={errY} y2={errY} />
-                <path className={s.sparkLine} data-hud="errPath" />
-              </svg>
-            </div>
-            <div className={s.tile}>
-              <div className={s.tileHead}>
-                <span>{c.obs.p95}</span>
-                <span className={s.src}>{c.obs.cw}</span>
-              </div>
-              <div className={s.tileVal}>
-                <span data-hud="p95" />
-                <small>ms</small>
-              </div>
-              <svg className={s.spark} width={SPARK.w} height={SPARK.h} aria-hidden>
-                <line className={s.alarmLine} x1={0} x2={SPARK.w} y1={sloY} y2={sloY} />
-                <path className={s.sparkLine} data-hud="p95Path" />
-              </svg>
-            </div>
-            <div className={`${s.tile} ${s.cost}`}>
-              <div className={s.tileHead}>
-                <span>{c.obs.cost}</span>
-                <span className={s.src}>{c.obs.budgets}</span>
-              </div>
-              <div className={s.tileVal}>
-                ${COST.mtd}
-                <small>
-                  / ${COST.budget} {c.obs.budget}
-                </small>
-              </div>
-              <div className={s.budget}>
-                <span className={s.bForecast} style={{ width: pct(COST.forecast) }} />
-                <span className={s.bMtd} style={{ width: pct(COST.mtd) }} />
-                <span className={s.bAlarm} style={{ left: `${COST.alarm * 100}%` }}>
-                  <em>
-                    {c.obs.alarm} {COST.alarm * 100}%
-                  </em>
-                </span>
-              </div>
-              <div className={s.fc}>
-                {c.obs.forecast} ${COST.forecast}
-              </div>
-            </div>
-            <div className={s.tile}>
-              <div className={s.tileHead}>
-                <span>{c.obs.deploys}</span>
-                <span className={s.src}>ECS</span>
-              </div>
-              <div className={s.tileVal}>
-                <span data-hud="deploys" />
-              </div>
-              <div className={s.fc}>{c.obs.downtime}</div>
-            </div>
-          </div>
+        <div className={`${s.anchor} ${s.minor}`} data-hud="region" aria-hidden>
+          <span className={s.tagDim}>{c.labels.region}</span>
         </div>
+        <div className={`${s.anchor} ${s.minor}`} data-hud="vpc" aria-hidden>
+          <span className={s.tagUp}>{c.labels.vpc}</span>
+        </div>
+        {c.labels.azs.map((a, i) => (
+          <div key={a} className={s.anchor} data-hud={`az${i}`} aria-hidden>
+            <span className={s.az}>{a}</span>
+          </div>
+        ))}
+        {c.labels.tiers.map((a, i) => (
+          <div key={a} className={`${s.anchor} ${s.minor}`} data-hud={`tier${i}`} aria-hidden>
+            <span className={s.tier}>{a}</span>
+          </div>
+        ))}
+        <div className={s.anchor} data-hud="alb" aria-hidden>
+          <span className={s.alb}>
+            <b>{c.labels.alb}</b>
+            <small data-hud="split" />
+            <small className={s.minorText} data-hud="azSplit" />
+          </span>
+        </div>
+        <div className={s.anchor} data-hud="nat" data-down="0" aria-hidden>
+          <span className={s.nat}>
+            <b>{c.labels.nat}</b>
+            <small data-hud="natSub" />
+          </span>
+        </div>
+        <div className={`${s.anchor} ${s.minor}`} data-hud="vpce" aria-hidden>
+          <span className={s.tagUp}>{c.labels.vpce}</span>
+        </div>
+        <div className={s.anchor} data-hud="legacy" aria-hidden>
+          <span className={s.legacy}>{c.labels.legacy}</span>
+        </div>
+        {c.labels.alarms.map((a, i) => (
+          <div key={a} className={s.anchor} data-hud={`alarmL${i}`} data-on="0" aria-hidden>
+            <span className={s.alarmTag}>{a}</span>
+          </div>
+        ))}
+        {[0, 1].map((i) => (
+          <div key={i} className={s.anchor} data-hud={`db${i}`} data-role="standby" aria-hidden>
+            <span className={s.db}>
+              <b>RDS</b>
+              <small data-hud={`dbr${i}`} />
+            </span>
+          </div>
+        ))}
+        {c.labels.ci.map((a, i) => (
+          <div key={a} className={s.anchor} data-hud={`ci${i}`} data-st="q" aria-hidden>
+            <span className={s.ci}>
+              {a}
+              {i === c.labels.ci.length - 1 && <small className={s.minorText}>{c.labels.migrate}</small>}
+            </span>
+          </div>
+        ))}
+        <div className={s.anchor} data-hud="reg" aria-hidden>
+          <span className={s.tagUp}>{c.labels.registry}</span>
+        </div>
+        {[0, 1, 2, 3].map((i) => (
+          <div key={i} className={s.anchor} data-hud={`img${i}`} data-bad="0" aria-hidden>
+            <span className={s.img} data-hud={`imgT${i}`} />
+          </div>
+        ))}
+        {SLOTS.map((i) => (
+          <div key={i} className={s.anchor} data-hud={`slot${i}`} aria-hidden>
+            <span className={s.task}>
+              <b data-hud={`slotR${i}`} />
+              <small data-hud={`slotS${i}`} />
+            </span>
+          </div>
+        ))}
+        {c.tf.lines.map((line, i) => (
+          <div key={line} className={s.anchor} data-hud={`tf${i}`} aria-hidden>
+            <span className={s.tf} data-op={TF[i].op}>
+              <i>{TF[i].op}</i>
+              {line}
+            </span>
+          </div>
+        ))}
       </div>
     </SceneHost>
   )

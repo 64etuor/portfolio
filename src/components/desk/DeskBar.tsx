@@ -7,6 +7,8 @@ import { useLocale } from '@/components/LocaleProvider'
 import { LocaleSwitcher } from '@/components/LocaleSwitcher'
 import { DESK_COPY } from '@/lib/desk/copy'
 import { markReturn } from '@/lib/desk/handoff'
+import { freezePage } from '@/lib/desk/page-handoff'
+import { reducedMotion } from '@/lib/motion'
 import type { DeskZone } from '@/lib/desk/zones'
 import { BackGlyph } from './icons'
 import { ThemeToggle } from './ThemeToggle'
@@ -27,11 +29,12 @@ export function DeskBar({ zone, pathname }: { zone: DeskZone; pathname: string }
 
   function back() {
     if (leaving) return
-    // 돌아가면 카메라가 이 물건 앞에서 출발해 책상 전체로 물러난다
+    // 돌아가면 카메라가 이 물건 앞에서 출발해 책상 전체로 물러난다. 작업실이 서는 동안은 이 페이지를 그대로 얹어 두었다가
+    // 3D 가 다 서면 걷는다 — 빈 바탕이 끼지 않고 페이지가 곧장 물러나는 물건이 된다
     markReturn(zone.id)
     setLeaving(true)
-    document.documentElement.dataset.deskLeaving = '1'
-    window.setTimeout(() => router.push('/'), matchMedia('(prefers-reduced-motion: reduce)').matches ? 0 : 260)
+    if (!reducedMotion()) freezePage()
+    router.push('/')
   }
 
   return (

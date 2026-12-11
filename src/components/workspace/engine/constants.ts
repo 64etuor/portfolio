@@ -55,7 +55,7 @@ export const FLY_S = {
   backFilm: 2.4,
 } as const
 /** 돌아왔을 때 물러나기 시작하기까지(ms) — 필름은 화면이 꺼진 채 잠깐 머문다 */
-export const BACK_DELAY_MS = { page: 160, film: 500 } as const
+export const BACK_DELAY_MS = { page: 280, film: 500 } as const
 
 // ── 페이드 ────────────────────────────────────────────────
 /** 켜짐 · 꺼짐: 이보다 크게 남았으면 아직 움직이는 중(보임 문턱도 같다) · 이보다 가까우면 끝으로 붙인다 */

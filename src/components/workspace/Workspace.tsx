@@ -14,7 +14,7 @@ import { DESK_ZONES, isZoneId } from '@/lib/desk/zones'
 import { DESK_COPY } from '@/lib/desk/copy'
 import { setTheme, useDeskTheme } from '@/lib/desk/theme'
 import { takeReturn, type Return } from '@/lib/desk/handoff'
-import { holdBackdrop, holdHandoff } from '@/lib/desk/page-handoff'
+import { holdBackdrop, holdHandoff, releaseHandoff } from '@/lib/desk/page-handoff'
 import { useFrameBridge, usePaperBox } from './hooks'
 import styles from './Workspace.module.css'
 
@@ -307,11 +307,16 @@ export function Workspace() {
         engine.setTheme(latest.current.theme)
         engine.setLabels(latest.current.labels)
         engine.setLocale(latest.current.locale)
+        // 페이지에서 돌아오며 그 화면을 얹어 두었다 — 캔버스는 스미지 않고 바로 서고, 방이 다 서면 얹은 화면을 걷는다
+        const held = document.documentElement.dataset.deskHandoff === 'shot'
+        if (held) canvas.style.transition = 'none'
         requestAnimationFrame(() => setMode('3d'))
+        if (held) void Promise.race([engine.ready, new Promise((r) => window.setTimeout(r, 2500))]).then(() => !disposed && releaseHandoff())
       } catch (err) {
         // WebGL 이 없거나 실패 — HTML 메뉴가 그대로 페이지다
         console.warn('[workspace] fallback to HTML:', err)
         if (!disposed) setMode('html')
+        releaseHandoff()
       }
     })()
     return () => {
@@ -389,11 +394,7 @@ export function Workspace() {
       {/* 물건 위 이름표 */}
       <div ref={tagRef} className={styles.tag} aria-hidden>
         <span className={styles.tagDot} />
-        {tagItem && (
-          <span className={styles.tagText}>
-            {tagItem.label}
-          </span>
-        )}
+        {tagItem && <span className={styles.tagText}>{tagItem.label}</span>}
         {tagZone === 'window' && <span className={styles.tagText}>{windowLabel}</span>}
         {tagZone === 'shelf' && <span className={styles.tagText}>{ko ? '블로그 ↗' : 'Blog ↗'}</span>}
         {tagZone === 'stack' && <span className={styles.tagText}>{ko ? '전체 이력서 ↗' : 'Full résumé ↗'}</span>}
@@ -479,11 +480,7 @@ export function Workspace() {
             </svg>
             {ko ? '작업실' : 'Desk'}
           </button>
-          {active && (
-            <p className={styles.barTitle}>
-              {active.label}
-            </p>
-          )}
+          {active && <p className={styles.barTitle}>{active.label}</p>}
           <div className={styles.barRight}>
             <button type="button" className={styles.barBtn} onClick={() => openFull()} tabIndex={zone ? 0 : -1}>
               {ko ? '크게 열기' : 'Open'}
@@ -520,7 +517,6 @@ export function Workspace() {
             ))}
           </div>
         )}
-
       </div>
 
       <div className={styles.veil} data-state={veil} aria-hidden />

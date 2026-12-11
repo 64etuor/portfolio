@@ -1,5 +1,5 @@
-// 작업실 → 페이지로 넘어가는 이음매. 작업실의 마지막 화면(또는 덮개)을 body 에 얹어 둔 채 길을 바꾸고,
-// 새 페이지가 그 밑에서 다 그려지면(글꼴까지) 얹은 것을 천천히 걷는다 — 단색 화면이 번쩍 끼지 않는다.
+// 작업실 ↔ 페이지를 넘나드는 이음매. 떠나는 쪽의 마지막 화면(작업실의 한 장 · 페이지 그대로 · 덮개)을 body 에 얹어 둔 채 길을
+// 바꾸고, 새 쪽이 그 밑에서 다 서면 얹은 것을 천천히 걷는다 — 단색 화면이 번쩍 끼지 않는다.
 
 import { DUR, EASE } from '@/lib/motion'
 
@@ -7,7 +7,7 @@ const ID = 'desk-handoff'
 /** 'shot' = 작업실 화면 그대로(물건이 같은 자리에 있다) · 'veil' = 덮개 색 */
 export type HandoffKind = 'shot' | 'veil'
 
-export function holdHandoff(node: HTMLElement, kind: HandoffKind, background: string) {
+export function holdHandoff(node: HTMLElement, kind: HandoffKind, background: string, timeout = 4000) {
   document.getElementById(ID)?.remove()
   node.id = ID
   node.setAttribute('aria-hidden', 'true')
@@ -23,7 +23,40 @@ export function holdHandoff(node: HTMLElement, kind: HandoffKind, background: st
   document.body.appendChild(node)
   document.documentElement.dataset.deskHandoff = kind
   // 길이 끝내 안 바뀌어도(막힘 · 실패) 화면을 가린 채 두지 않는다
-  window.setTimeout(() => releaseHandoff(), 4000)
+  window.setTimeout(() => releaseHandoff(), timeout)
+}
+
+/**
+ * 페이지에서 작업실로 돌아갈 때 — 지금 보이는 페이지를 그대로 한 벌 떠서 얹는다(작업실이 3D 를 세우는 동안 빈 바탕이 보이지 않게).
+ * 스크롤 자리 그대로, 캔버스는 그림까지 옮기고, iframe · 영상은 뺀다(다시 불러오지 않게). 작업실이 다 서면 releaseHandoff 로 걷힌다.
+ */
+export function freezePage() {
+  const node = document.createElement('div')
+  node.style.overflow = 'hidden'
+  const layer = document.createElement('div')
+  Object.assign(layer.style, { position: 'absolute', left: '0', top: `${-window.scrollY}px`, width: '100%' })
+  for (const el of document.body.children) {
+    if (!(el instanceof HTMLElement) || el.id === ID || /^(SCRIPT|STYLE|LINK|NEXTJS-PORTAL)$/.test(el.tagName) || el.classList.contains('route-tx')) continue
+    const copy = el.cloneNode(true) as HTMLElement
+    if (copy.id === BG_ID) copy.removeAttribute('id')
+    copy.querySelectorAll('iframe, video, audio').forEach((n) => n.remove())
+    const from = el.querySelectorAll('canvas')
+    copy.querySelectorAll('canvas').forEach((cv, i) => {
+      const o = from[i]
+      if (!o?.width || !o.height) return
+      cv.width = o.width
+      cv.height = o.height
+      try {
+        cv.getContext('2d')?.drawImage(o, 0, 0)
+      } catch {
+        /* WebGL 캔버스 등 — 비워 둔다 */
+      }
+    })
+    layer.appendChild(copy)
+  }
+  node.appendChild(layer)
+  // 작업실은 3D 를 세우는 데 더 걸린다(느린 기기) — 그 사이 빈 바탕이 보이느니 페이지를 조금 더 붙잡는다
+  holdHandoff(node, 'shot', getComputedStyle(document.body).backgroundColor, 9000)
 }
 
 /** 새 페이지가 섰다 — 얹어 둔 것을 걷는다. 넘어오는 중이었으면 그 종류를 돌려준다 */

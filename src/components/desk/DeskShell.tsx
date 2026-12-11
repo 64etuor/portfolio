@@ -38,7 +38,6 @@ export function DeskShell({ children }: { children: ReactNode }) {
 
   // 들어올 때 물건이 손에 들려 올라온다. 첫 문서 로드에는 하지 않는다(첫 페인트를 늦출 이유가 없다).
   useLayoutEffect(() => {
-    delete document.documentElement.dataset.deskLeaving
     syncBackdrop(pathname)
     // 작업실에서 넘어왔다 — 얹어 둔 마지막 화면을 걷는다. 그 화면 속 물건이 이미 이 자리에 있었으면(종이) 떠오르지 않고 그대로 선다
     const handoff = pathname === '/' ? null : releaseHandoff()

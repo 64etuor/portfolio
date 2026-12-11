@@ -335,3 +335,11 @@ html.theme-fade *::after {
 html[data-dust-hold] [data-dust] {
   opacity: 0 !important;
 }
+
+/* 돌아갈 때 얹어 둔 페이지 사본(page-handoff freezePage) — 등장 애니메이션이 다시 돌지 않게 그대로 멈춘 한 장 */
+#desk-handoff *,
+#desk-handoff *::before,
+#desk-handoff *::after {
+  animation: none !important;
+  transition: none !important;
+}

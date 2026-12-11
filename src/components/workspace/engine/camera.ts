@@ -203,27 +203,27 @@ export function createCamera(ctx: Ctx, frames: Frames, hasDrag: () => boolean) {
   }
 
   // ── 시작 자세 ──────────────────────────────────────────────
-  /** `powerOn` = 화면을 바로 켠다(움직임 줄이기면 물러나는 비행이 없다) */
-  function start(powerOn: () => void) {
+  /** `powerOn` = 화면을 바로 켠다(움직임 줄이기면 물러나는 비행이 없다). `ready` = 방이 다 섰다 — 돌아온 길의 비행은 그 뒤에 */
+  function start(powerOn: () => void, ready: Promise<unknown>) {
     const end = overviewPose()
     if (opts.reducedMotion) {
       cur.pos.copy(end.pos)
       cur.quat.copy(end.quat)
       powerOn()
     } else if (opts.start) {
-      // 방금 보던 물건 바로 앞(크게 열기로 파고든 자리)에서 뒤로 물러난다. 필름이면 화면이 꺼졌다 다시 켜진다
+      // 방금 보던 물건 바로 앞(크게 열기로 파고든 자리)에서 뒤로 물러난다. 필름이면 화면이 꺼졌다 다시 켜진다.
+      // 종이(이력서)는 페이지에 있던 그 자리 · 크기에서 — 더 다가간 자리면 흰 종이가 화면을 덮었다가 물러나 보인다
       const { zone: from, film } = opts.start
-      const start = zonePose(from, film ? 0.62 : 0.45)
+      const start = from === 'paper' ? pagePose(from) : zonePose(from, film ? 0.62 : 0.45)
       cur.pos.copy(start.pos)
       cur.quat.copy(start.quat)
       deck.setShown(false, true)
-      window.setTimeout(
-        () => {
-          flyTo(overviewPose, film ? FLY_S.backFilm : FLY_S.back)
-          deck.setShown(true)
-        },
-        film ? BACK_DELAY_MS.film : BACK_DELAY_MS.page,
-      )
+      // 페이지 화면을 얹어 둔 채 돌아왔다 — 방이 다 서서 그 화면이 걷히기 시작할 즈음 물러난다
+      const back = () => {
+        flyTo(overviewPose, film ? FLY_S.backFilm : FLY_S.back)
+        deck.setShown(true)
+      }
+      void Promise.race([ready, new Promise((r) => window.setTimeout(r, 2500))]).then(() => window.setTimeout(back, film ? BACK_DELAY_MS.film : BACK_DELAY_MS.page))
     } else {
       const start = { pos: end.pos.clone(), quat: end.quat.clone() }
       start.pos.addScaledVector(new THREE.Vector3(0, 0, -1).applyQuaternion(end.quat), -70).add(new THREE.Vector3(0, 14, 0))

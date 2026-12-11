@@ -360,18 +360,6 @@ html[data-embed='tv'] .desk-object[data-surface='cork'] {
     0 30px 60px -24px rgba(0, 0, 0, 0.6);
 }
 
-/* 작업실로 돌아갈 때 — 물건을 내려놓는다 */
-html[data-desk-leaving] .desk-object {
-  opacity: 0;
-  transform: translateY(16px) scale(0.99);
-  transition:
-    opacity 0.26s ease-in,
-    transform 0.26s ease-in;
-}
-html[data-desk-leaving] .desk-bar {
-  opacity: 0;
-}
-
 /* ── 작업실 안 화면(iframe)으로 띄웠을 때 — 이미 3D 물건 위에 있으니 틀을 다 걷는다 ── */
 html[data-embed='tv'] .desk-backdrop {
   display: none;
@@ -398,8 +386,7 @@ html[data-embed='tv'] .desk-object[data-immersive] > :first-child {
 @media (prefers-reduced-motion: reduce) {
   .desk-pill,
   .desk-sunmoon__sun,
-  .desk-sunmoon__moon,
-  html[data-desk-leaving] .desk-object {
+  .desk-sunmoon__moon {
     transition: none;
   }
 }

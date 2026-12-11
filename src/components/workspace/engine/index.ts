@@ -85,6 +85,8 @@ export interface WorkspaceOptions {
 }
 
 export interface WorkspaceEngine {
+  /** 실사 재질까지 다 섰다 — 페이지에서 돌아올 때 얹어 둔 화면을 이때 걷는다 */
+  ready: Promise<void>
   setTheme(theme: ThemeId): void
   setLabels(labels: PreviewLabels): void
   /** 게양대의 기를 바꿔 단다(내렸다 올린다) */
@@ -184,7 +186,7 @@ export async function createWorkspace(canvas: HTMLCanvasElement, cssHost: HTMLEl
   const ro = new ResizeObserver(() => cam.resize())
   ro.observe(cssHost)
   cam.resize()
-  cam.start(lights.powerOn)
+  cam.start(lights.powerOn, room.ready)
 
   const lamp = createLamp(ctx, lights)
   /** 종이는 서는 자리가 곧 전체 화면 — 화면을 꽉 덮도록 다가가 서면 페이지로 넘어간다 */
@@ -257,6 +259,7 @@ export async function createWorkspace(canvas: HTMLCanvasElement, cssHost: HTMLEl
   raf = requestAnimationFrame(frame)
 
   return {
+    ready: room.ready,
     setTheme(theme) {
       lights.setTheme(theme)
       shots.setTheme(theme)

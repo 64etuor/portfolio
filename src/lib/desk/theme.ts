@@ -2,11 +2,11 @@
 
 // 낮 · 밤 — 사이트 전체가 한 값을 쓴다(작업실의 창 · 페이지 위 막대의 단추 · 작업실 안에 띄운 페이지).
 //
-// 값은 html[data-theme] 와 localStorage 에 있다. 첫 페인트 전에 루트 레이아웃의 부트 스크립트가 맞추고,
+// 값은 html[data-theme] 와 localStorage 에 있다(처음 값은 서울의 낮 · 밤 — theme-boot). 첫 페인트 전에 루트 레이아웃의 부트 스크립트가 맞추고,
 // 바뀌면 같은 문서의 구독자(useDeskTheme)와 다른 문서(작업실 안 iframe · 다른 탭)가 함께 따라간다.
 import { useSyncExternalStore } from 'react'
 import { snapshotFade } from '@/lib/snapshotFade'
-import { THEME_STORAGE_KEY, type ThemeId } from './theme-boot'
+import { THEME_PERIOD_KEY, THEME_STORAGE_KEY, seoulPhase, type ThemeId } from './theme-boot'
 
 export type { ThemeId }
 
@@ -46,6 +46,8 @@ export const themeBySnapshot = () => document.documentElement.dataset.vt === 'th
 
 export function setTheme(theme: ThemeId) {
   try {
+    // 고른 값은 지금 낮 · 밤 구간 동안만 — 다음에 해가 뜨거나 지면 부트 스크립트가 다시 저절로 맞춘다
+    localStorage.setItem(THEME_PERIOD_KEY, seoulPhase().id)
     localStorage.setItem(THEME_STORAGE_KEY, theme)
   } catch {
     /* storage blocked */

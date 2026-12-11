@@ -14,7 +14,7 @@ import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { chromium } from '@playwright/test'
 import { PREVIEW_LO_SCALE, PREVIEW_SETTLE_MS, previewFile, type PreviewLocale, type ShotId } from '../src/lib/desk/previews'
-import { THEME_STORAGE_KEY, type ThemeId } from '../src/lib/desk/theme-boot'
+import { THEME_PERIOD_KEY, THEME_STORAGE_KEY, seoulPhase, type ThemeId } from '../src/lib/desk/theme-boot'
 import { PREVIEWS_DIR, PREVIEW_TARGETS, PREVIEW_TEXT_DIR, fileHash, previewTextPath, readManifest, writeManifest } from './lib/assets'
 import { openInTv, pageFingerprint, routeHarness } from './lib/tv-harness'
 
@@ -44,15 +44,17 @@ async function main() {
           if (only && !only.includes(zone.id)) continue
           const context = await browser.newContext({ deviceScaleFactor: HI_DPR[zone.id] ?? 1 })
           await context.addInitScript(
-            ([tk, t, l]) => {
+            ([tk, t, l, pk, pid]) => {
               try {
+                // 낮 · 밤은 지금 구간 이름과 함께 둬야 고른 값으로 선다(아니면 서울 시각대로)
                 localStorage.setItem(tk, t)
+                localStorage.setItem(pk, pid)
                 localStorage.setItem('pf-locale', l)
               } catch {
                 /* 없음 */
               }
             },
-            [THEME_STORAGE_KEY, theme, locale] as const,
+            [THEME_STORAGE_KEY, theme, locale, THEME_PERIOD_KEY, seoulPhase().id] as const,
           )
           await routeHarness(context, base)
           const page = await context.newPage()

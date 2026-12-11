@@ -59,6 +59,8 @@
 .card {
   --f: 1;
   --vis: clamp(0, calc(var(--f) * 1.6 + 0.1), 1);
+  /* 뒤로 돈 장 — 홀로그램은 비쳐 보이니 고리 뒤편도 옅은 빛 틀로 남는다(사진은 지운다) → 고리가 원으로 읽힌다 */
+  --back: clamp(0, calc(var(--f) * -1.4), 1);
   position: absolute;
   left: 0;
   top: 0;
@@ -66,9 +68,8 @@
   margin-top: -65px;
   aspect-ratio: 16 / 10;
   display: block;
-  backface-visibility: hidden;
   border-radius: 3px;
-  opacity: calc(var(--vis) * (0.5 + 0.5 * var(--f)));
+  opacity: calc(var(--vis) * (0.5 + 0.5 * var(--f)) + var(--back) * 0.22);
   pointer-events: auto;
   background: rgba(var(--h-c), 0.06);
   box-shadow: 0 0 calc(10px + 18px * var(--f)) rgba(var(--h-c), calc(0.18 * var(--vis)));
@@ -135,6 +136,15 @@
 }
 .card:hover .edge {
   border-color: var(--h-ink);
+}
+
+/* 고리가 도는 궤도 — 장들 아래 눕힌 원(고리와 함께 돈다, 점선이 흐른다) */
+.orbit {
+  position: absolute;
+  border-radius: 50%;
+  border: 1px dashed rgba(var(--h-c), 0.32);
+  box-shadow: 0 0 14px rgba(var(--h-c), 0.12);
+  pointer-events: none;
 }
 
 /* 빛 원뿔 — 렌즈에서 위로 퍼지며 옅어진다 */

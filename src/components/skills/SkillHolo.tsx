@@ -18,6 +18,7 @@ const SEEK = 5.5
 const RESUME_MS = 1400
 /** 카드 폭(px) — 반지름은 장 수에서 나온다 */
 const CARD_W = 208
+const CARD_H = CARD_W * (10 / 16)
 
 const ringRadius = (n: number) => Math.min(236, Math.max(150, (CARD_W / (2 * Math.tan(Math.PI / Math.max(n, 3)))) * 1.18))
 
@@ -72,7 +73,11 @@ export function SkillHolo({ items, focus, setKey, label, locale }: { items: Holo
       for (let i = 0; i < n; i++) {
         const f = Math.cos(((a + i * step) * Math.PI) / 180)
         const c = cards.current[i]
-        if (c) c.style.setProperty('--f', f.toFixed(3))
+        if (c) {
+          c.style.setProperty('--f', f.toFixed(3))
+          // 뒤편 장은 빛 틀만 남는다 — 누를 수 없게
+          c.style.pointerEvents = f > 0.2 ? '' : 'none'
+        }
         if (f > bestF) {
           bestF = f
           best = i
@@ -129,6 +134,11 @@ export function SkillHolo({ items, focus, setKey, label, locale }: { items: Holo
           <div className={styles.beam} aria-hidden />
           <div className={styles.pivot}>
             <div key={setKey} className={styles.ring} ref={ring} style={{ transform: `translateZ(${-radius}px)` }}>
+              <span
+                className={styles.orbit}
+                aria-hidden
+                style={{ width: radius * 2, height: radius * 2, left: -radius, top: -radius, transform: `translateY(${CARD_H / 2 + 26}px) rotateX(90deg)` }}
+              />
               {items.map((it, i) => (
                 <Link
                   key={it.file}

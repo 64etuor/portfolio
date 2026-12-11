@@ -65,11 +65,13 @@ export interface GanttViewProps {
   /** 마우스가 줄 · 카드에 들고 난다(손가락 · 펜은 누르기로만) */
   onHoverRow: (id: string | null) => void
   onHoverCard: (on: boolean) => void
+  /** 마우스를 올려 뜬 카드를 누르면 — 그 카드를 고정한다 */
+  onPinCard: () => void
   onClose: () => void
   onOpenDoc: (slug: string) => void
 }
 
-export function GanttView({ locale, rootRef, plotRef, width, availH, selected, onSelect, onHoverRow, onHoverCard, onClose, onOpenDoc }: GanttViewProps) {
+export function GanttView({ locale, rootRef, plotRef, width, availH, selected, onSelect, onHoverRow, onHoverCard, onPinCard, onClose, onOpenDoc }: GanttViewProps) {
   const c = COPY[locale]
   const L = GANTT_UI[locale]
   const { COMPANIES, PROJECTS, ROWS } = ganttData(locale)
@@ -282,6 +284,7 @@ export function GanttView({ locale, rootRef, plotRef, width, availH, selected, o
                   className={[s.card, compact ? s.sheet : ''].join(' ')}
                   onPointerEnter={(e) => e.pointerType === 'mouse' && onHoverCard(true)}
                   onPointerLeave={(e) => e.pointerType === 'mouse' && onHoverCard(false)}
+                  onPointerDown={onPinCard}
                   role="group"
                   aria-label={shortLabel(selRow)}
                   style={{

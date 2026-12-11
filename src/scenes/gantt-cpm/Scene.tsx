@@ -10,7 +10,7 @@ import { GanttView } from './view'
 /* ════════════════════════════════════════════════════════════════
    SCENE · 프로젝트 타임라인 — 벽에 걸린 인쇄물 한 장.
    회사 칸 · 프로젝트 이름 · 연도 축 위 막대 · 오늘 선. gantt = career CANON(data.ts).
-   줄에 마우스를 올리면(누르면 고정) 조용한 상세 카드 하나(역할 · 기간 · 지표 1–2 · 문서/장면 링크).
+   줄에 마우스를 올리면(줄이나 뜬 카드를 누르면 고정) 조용한 상세 카드 하나(역할 · 기간 · 지표 1–2 · 문서/장면 링크).
    ════════════════════════════════════════════════════════════════ */
 
 export default function Scene({ onReady, locale = 'ko' }: SceneProps) {
@@ -99,6 +99,7 @@ export default function Scene({ onReady, locale = 'ko' }: SceneProps) {
         selected={hovered ?? selected}
         onHoverRow={hoverRow}
         onHoverCard={hoverCard}
+        onPinCard={() => hovered && setSelected(hovered)}
         onSelect={(id, kbd) => {
           setViaKeyboard(kbd)
           setSelected((cur) => (cur === id ? null : id))

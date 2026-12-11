@@ -208,7 +208,8 @@ function maskOf(f: Field) {
   const cv = document.createElement('canvas')
   cv.width = f.cols
   cv.height = f.rows
-  const g = cv.getContext('2d')
+  // 매 장면 toDataURL 로 읽는다 — CPU 캔버스여야 GPU 되읽기(장면마다 수십 ms 멈춤)가 없다
+  const g = cv.getContext('2d', { willReadFrequently: true })
   const img = g?.createImageData(f.cols, f.rows)
   return {
     attach(el: HTMLElement) {

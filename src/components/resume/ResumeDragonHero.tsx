@@ -61,7 +61,8 @@ export function ResumeDragonHero({ nameEn, nameKr, title }: { nameEn: string; na
   useEffect(() => {
     const canvas = canvasRef.current
     if (!canvas) return
-    const ctx = canvas.getContext('2d')
+    // 용 없이 한 번 그리고 멈춘 그림 — CPU 캔버스로 둔다(페이지를 넘길 때 가루가 이 화소를 읽어도 GPU 를 세우지 않게)
+    const ctx = canvas.getContext('2d', { willReadFrequently: !DRAGON })
     if (!ctx) return
 
     // 용이 없으면 움직일 것도 없다 — 이름 글자만 한 번 그린다(크기 · 글꼴 · 낮밤이 바뀌면 다시)

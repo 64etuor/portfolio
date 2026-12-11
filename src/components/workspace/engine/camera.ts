@@ -4,6 +4,10 @@ import type { ZoneId } from '../room'
 import { clamp01, damp, easeInOut } from '../anim'
 import { BACK_DELAY_MS, FLY_S, FOV, ORBIT_RATE, ORBIT_RATE_REDUCED, PARALLAX_RATE, VIEW_DIR } from './constants'
 import type { Ctx, Pose } from './ctx'
+
+/** 시차 · 끌어 돌린 각이 이만큼 안으로 다가오면 바로 닿은 것으로(시차 1e-3 ≈ 0.006cm · 각 2e-4rad ≈ 방 건너편 0.04cm) */
+const SETTLE = 1e-3
+const SETTLE_ORBIT = 2e-4
 import type { Frames } from './frames'
 
 export type Cam = ReturnType<typeof createCamera>
@@ -311,12 +315,15 @@ export function createCamera(ctx: Ctx, frames: Frames, hasDrag: () => boolean) {
       }
 
       // 둘러볼 때만: 포인터를 따라 아주 조금 시차
-      const pgx = ctx.zone ? 0 : parallaxGoal.x
-      const pgy = ctx.zone ? 0 : parallaxGoal.y
+      const pgx = ctx.zone || opts.reducedMotion ? 0 : parallaxGoal.x
+      const pgy = ctx.zone || opts.reducedMotion ? 0 : parallaxGoal.y
       const px0 = parallax.x
       const py0 = parallax.y
-      parallax.x = damp(parallax.x, opts.reducedMotion ? 0 : pgx, PARALLAX_RATE, dt)
-      parallax.y = damp(parallax.y, opts.reducedMotion ? 0 : pgy, PARALLAX_RATE, dt)
+      parallax.x = damp(parallax.x, pgx, PARALLAX_RATE, dt)
+      parallax.y = damp(parallax.y, pgy, PARALLAX_RATE, dt)
+      // 지수 접근의 긴 꼬리를 자른다 — 남은 거리가 화면에서 1px 도 안 되는데 방 전체를 몇 초씩 다시 그리지 않게
+      if (Math.abs(parallax.x - pgx) < SETTLE) parallax.x = pgx
+      if (Math.abs(parallax.y - pgy) < SETTLE) parallax.y = pgy
       if (Math.abs(parallax.x - px0) + Math.abs(parallax.y - py0) > 1e-5) moving = true
       right.set(1, 0, 0).applyQuaternion(cur.quat)
       upV.set(0, 1, 0).applyQuaternion(cur.quat)
@@ -331,6 +338,8 @@ export function createCamera(ctx: Ctx, frames: Frames, hasDrag: () => boolean) {
       const oy0 = orbit.y
       orbit.x = damp(orbit.x, orbitGoal.x, opts.reducedMotion ? ORBIT_RATE_REDUCED : ORBIT_RATE, dt)
       orbit.y = damp(orbit.y, orbitGoal.y, opts.reducedMotion ? ORBIT_RATE_REDUCED : ORBIT_RATE, dt)
+      if (Math.abs(orbit.x - orbitGoal.x) < SETTLE_ORBIT) orbit.x = orbitGoal.x
+      if (Math.abs(orbit.y - orbitGoal.y) < SETTLE_ORBIT) orbit.y = orbitGoal.y
       if (Math.abs(orbit.x - ox0) + Math.abs(orbit.y - oy0) > 1e-5) moving = true
       if (Math.abs(orbit.x) + Math.abs(orbit.y) > 1e-5) {
         orbitQ.setFromAxisAngle(Y_AXIS, orbit.x)

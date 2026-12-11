@@ -30,7 +30,8 @@ export function PretextHeading({ label, id }: { label: string; id?: string }) {
     if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return
     const canvas = canvasRef.current
     if (!canvas) return
-    const c = canvas.getContext('2d')
+    // 작은 머리글 — CPU 캔버스로(가루 전환이 화소를 읽을 때 GPU 되읽기로 화면이 걸리지 않게)
+    const c = canvas.getContext('2d', { willReadFrequently: true })
     if (!c) return
     // Reveal the canvas (and clip the text) BEFORE measuring, so the canvas has
     // a real box; setEnhanced keeps the class on subsequent React renders.

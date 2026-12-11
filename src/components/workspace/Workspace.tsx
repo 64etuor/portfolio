@@ -311,7 +311,7 @@ export function Workspace() {
         const held = document.documentElement.dataset.deskHandoff === 'shot'
         if (held) canvas.style.transition = 'none'
         requestAnimationFrame(() => setMode('3d'))
-        if (held) void Promise.race([engine.ready, new Promise((r) => window.setTimeout(r, 2500))]).then(() => !disposed && releaseHandoff())
+        if (held) void Promise.race([engine.ready, new Promise((r) => window.setTimeout(r, 6000))]).then(() => !disposed && releaseHandoff())
       } catch (err) {
         // WebGL 이 없거나 실패 — HTML 메뉴가 그대로 페이지다
         console.warn('[workspace] fallback to HTML:', err)

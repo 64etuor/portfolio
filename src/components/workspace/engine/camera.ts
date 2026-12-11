@@ -156,7 +156,10 @@ export function createCamera(ctx: Ctx, frames: Frames, hasDrag: () => boolean) {
 
   // ── 카메라 비행 ────────────────────────────────────────────
   const cur: Pose = { pos: new THREE.Vector3(), quat: new THREE.Quaternion() }
-  let fly: { from: Pose; to: () => Pose; t: number; dur: number; arc: number; done?: () => void } | null = null
+  /** aim = 보던 물건을 계속 바라보며 물러난다 — 처음엔 그 물건(a)을, 갈수록 도착 자세가 보는 곳을 본다(두 자세를 그냥 섞으면 중간에 바닥을 본다) */
+  let fly: { from: Pose; to: () => Pose; t: number; dur: number; arc: number; done?: () => void; aim?: { a: THREE.Vector3; up: THREE.Vector3 } } | null = null
+  /** 돌아와 물러나기 전까지 서 있을 자리 — 그사이 창 크기가 바뀌어도(스크롤바가 사라지는 등) 둘러보기로 건너뛰지 않는다 */
+  let hold: (() => Pose) | null = null
   const parallax = new THREE.Vector2()
   const parallaxGoal = new THREE.Vector2()
   // 둘러볼 때 배경을 끌면 방을 조금 돌려 본다(가로 · 세로 각, 라디안) — 물건 앞으로 다가가면 제자리로
@@ -166,6 +169,15 @@ export function createCamera(ctx: Ctx, frames: Frames, hasDrag: () => boolean) {
   const orbitQ = new THREE.Quaternion()
   const orbitQ2 = new THREE.Quaternion()
   const Y_AXIS = new THREE.Vector3(0, 1, 0)
+  const aimFwd = new THREE.Vector3()
+  const aimB = new THREE.Vector3()
+  const aimT = new THREE.Vector3()
+  const aimUp = new THREE.Vector3()
+  const aimQ = new THREE.Quaternion()
+  const smoothstep = (a: number, b: number, x: number) => {
+    const t = clamp01((x - a) / (b - a))
+    return t * t * (3 - 2 * t)
+  }
 
   /** `exact` = 거리로 늘이지 않고 꼭 dur 초 — 다른 움직임(출력되는 종이)과 박자를 맞출 때 */
   function flyTo(to: () => Pose, dur: number, done?: () => void, exact = false) {
@@ -189,7 +201,7 @@ export function createCamera(ctx: Ctx, frames: Frames, hasDrag: () => boolean) {
       frames.rebuild()
     }
     if (!fly) {
-      const p = ctx.zone ? zonePose(ctx.zone) : overviewPose()
+      const p = hold ? hold() : ctx.zone ? zonePose(ctx.zone) : overviewPose()
       cur.pos.copy(p.pos)
       cur.quat.copy(p.quat)
     }
@@ -214,16 +226,28 @@ export function createCamera(ctx: Ctx, frames: Frames, hasDrag: () => boolean) {
       // 방금 보던 물건 바로 앞(크게 열기로 파고든 자리)에서 뒤로 물러난다. 필름이면 화면이 꺼졌다 다시 켜진다.
       // 종이(이력서)는 페이지에 있던 그 자리 · 크기에서 — 더 다가간 자리면 흰 종이가 화면을 덮었다가 물러나 보인다
       const { zone: from, film } = opts.start
-      const start = from === 'paper' ? pagePose(from) : zonePose(from, film ? 0.62 : 0.45)
+      hold = () => (from === 'paper' ? pagePose(from) : zonePose(from, film ? 0.62 : 0.45))
+      const start = hold()
       cur.pos.copy(start.pos)
       cur.quat.copy(start.quat)
       deck.setShown(false, true)
       // 페이지 화면을 얹어 둔 채 돌아왔다 — 방이 다 서서 그 화면이 걷히기 시작할 즈음 물러난다
       const back = () => {
+        hold = null
         flyTo(overviewPose, film ? FLY_S.backFilm : FLY_S.back)
+        if (fly) {
+          // 물건에서 눈을 떼지 않은 채 높이 물러났다가, 마지막에 방 전체로 고개를 든다
+          const s = room.surfaces[from]
+          s.anchor.updateWorldMatrix(true, false)
+          fly.aim = { a: new THREE.Vector3().setFromMatrixPosition(s.anchor.matrixWorld), up: new THREE.Vector3(0, 1, 0).applyQuaternion(cur.quat) }
+          fly.arc = Math.min(80, fly.from.pos.distanceTo(overviewPose().pos) * 0.22)
+        }
         deck.setShown(true)
       }
-      void Promise.race([ready, new Promise((r) => window.setTimeout(r, 2500))]).then(() => window.setTimeout(back, film ? BACK_DELAY_MS.film : BACK_DELAY_MS.page))
+      // 필름 끝(검은 화면)에서 온 길은 기다릴 화면이 없어 바로
+      void (film ? Promise.resolve() : Promise.race([ready, new Promise((r) => window.setTimeout(r, 6000))])).then(() =>
+        window.setTimeout(back, film ? BACK_DELAY_MS.film : BACK_DELAY_MS.page),
+      )
     } else {
       const start = { pos: end.pos.clone(), quat: end.quat.clone() }
       start.pos.addScaledVector(new THREE.Vector3(0, 0, -1).applyQuaternion(end.quat), -70).add(new THREE.Vector3(0, 14, 0))
@@ -264,7 +288,20 @@ export function createCamera(ctx: Ctx, frames: Frames, hasDrag: () => boolean) {
         const to = fly.to()
         cur.pos.lerpVectors(fly.from.pos, to.pos, e)
         cur.pos.y += Math.sin(Math.PI * e) * fly.arc
-        cur.quat.slerpQuaternions(fly.from.quat, to.quat, e)
+        if (fly.aim) {
+          const kt = smoothstep(0.2, 0.95, k)
+          aimFwd.set(0, 0, -1).applyQuaternion(to.quat)
+          aimB.copy(to.pos).addScaledVector(aimFwd, to.pos.distanceTo(orbitPivot))
+          aimT.lerpVectors(fly.aim.a, aimB, kt)
+          aimUp
+            .set(0, 1, 0)
+            .applyQuaternion(to.quat)
+            .lerp(fly.aim.up, 1 - kt)
+            .normalize()
+          tmpM.lookAt(cur.pos, aimT, aimUp)
+          aimQ.setFromRotationMatrix(tmpM)
+          cur.quat.slerpQuaternions(fly.from.quat, aimQ, smoothstep(0, 0.15, k)).slerp(to.quat, smoothstep(0.85, 1, k))
+        } else cur.quat.slerpQuaternions(fly.from.quat, to.quat, e)
         moving = true
         if (k >= 1) {
           const done = fly.done

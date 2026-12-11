@@ -180,13 +180,25 @@ export async function createWorkspace(canvas: HTMLCanvasElement, cssHost: HTMLEl
     ctx.shadowsDirty = true
   })
   const cam = createCamera(ctx, frames, () => input.hasDrag())
+  // 실사 재질이 들어온 뒤 첫 그림은 무겁다(텍스처 올리기 · 셰이더 다시 짓기 · 그림자) — 그 일을 미리 다 해 둔 뒤를 「섰다」로 친다.
+  // 페이지에서 돌아올 때는 얹어 둔 화면 아래에서 이 일을 끝내고, 그다음에 화면을 걷고 물러난다(끊김 없이)
+  const warm = room.ready.then(async () => {
+    scene.traverse((o) => {
+      const m = (o as THREE.Mesh).material
+      for (const mat of Array.isArray(m) ? m : m ? [m] : []) for (const v of Object.values(mat)) if (v instanceof THREE.Texture) renderer.initTexture(v)
+    })
+    await renderer.compileAsync(scene, camera)
+    ctx.dirty = true
+    ctx.shadowsDirty = true
+    await new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r)))
+  })
   const book = createBook(ctx)
   const input = createInput(ctx, cam, book.pull)
 
   const ro = new ResizeObserver(() => cam.resize())
   ro.observe(cssHost)
   cam.resize()
-  cam.start(lights.powerOn, room.ready)
+  cam.start(lights.powerOn, warm)
 
   const lamp = createLamp(ctx, lights)
   /** 종이는 서는 자리가 곧 전체 화면 — 화면을 꽉 덮도록 다가가 서면 페이지로 넘어간다 */
@@ -259,7 +271,7 @@ export async function createWorkspace(canvas: HTMLCanvasElement, cssHost: HTMLEl
   raf = requestAnimationFrame(frame)
 
   return {
-    ready: room.ready,
+    ready: warm,
     setTheme(theme) {
       lights.setTheme(theme)
       shots.setTheme(theme)

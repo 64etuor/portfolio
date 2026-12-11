@@ -1,0 +1,30 @@
+src/components/skills/SkillHolo.tsx
+  s_0c18dd2d544339::t_05e2ddb252f19b 14-20,65,67,92,95,107-108,199,253-271
+src/components/skills/holo.module.css
+  s_0c18dd2d544339::t_2caba9c1afbb0a 337-341
+  s_0c18dd2d544339::t_7cbfa5a18ea7a1 157-158,161-166,169-171,173-174,177,181,184-205,207-325,331,342,347-348,350,359,365,368-369,372-374,376-379,499-503,508
+src/scenes/_host/three/useThreeScene.ts
+  s_0c18dd2d544339::t_ac4fc2e665080b 35-44,349
+src/components/workspace/room/holo.ts
+  s_0c18dd2d544339::t_ac0750596233ee 3-9,21,24,26,28-29,31-37,39-42,44-51,55,70-125,135-136,140-141,157-179,187-189,191,195,201,207-208,212-213,216-217,224,227,229-232,238,282,284,310,320,322-324,327-331,335-337,340,343-346,349-378,380-387,389-390,393-394,396,402,408-409,414-415,420,424,427-442,446-450,452-457,459-461
+  s_0c18dd2d544339::t_3ad68bbe04d6eb 27,30,182
+src/components/workspace/room/clipboard.ts
+  s_0c18dd2d544339::t_f1793f199699cc 12
+  s_0c18dd2d544339::t_3ad68bbe04d6eb 67
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.6.19",
+  "base_commit_sha": "4b49c1de251637723de0cff164072bc0d3849b7c",
+  "prompts": {},
+  "sessions": {
+    "s_0c18dd2d544339": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "231cf9c9-9cc7-4c16-9fd8-73ae938842f8",
+        "model": "claude-opus-5-5"
+      },
+      "human_author": "64etuor <64etuor@gmail.com>"
+    }
+  }
+}

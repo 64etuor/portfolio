@@ -55,6 +55,12 @@ function deckRects() {
  * 의미는 HTML 이 쥔다: 이름 · 태그라인 · 메뉴 · 테마/언어는 실제 DOM 이고, 3D 가 실패하면 그대로 링크 목록인
  * 페이지가 된다. 3D 는 그 메뉴를 공간으로 보여 주는 무대다.
  */
+
+/** 방이 다 서기를 기다리는 최대 시간(ms) — 느린 기기 · 텍스처가 늦어도 이때는 3D 를 연다 */
+const READY_MAX_MS = 8000
+
+/** 필름 끝에서 넘어오는 중인가(html[data-from-film] — takeReturn 이 읽고 지운다) */
+const fromFilmNow = () => typeof document !== 'undefined' && document.documentElement.dataset.fromFilm === '1'
 export function Workspace() {
   const router = useRouter()
   const { locale, setLocale, t } = useLocale()
@@ -67,7 +73,8 @@ export function Workspace() {
   const theme = useDeskTheme()
   // load: 3D 를 세우는 중(HTML 글자 층은 숨겨 둔다 — 2D 가 먼저 번쩍이지 않게) · 3d: 섰다 · html: WebGL 실패 → HTML 메뉴가 페이지
   const [mode, setMode] = useState<'load' | '3d' | 'html'>('load')
-  const [veil, setVeil] = useState<'off' | 'in' | 'film' | 'dark'>('off')
+  // 필름 끝에서 넘어오면 첫 프레임부터 검은 덮개 — 레이아웃 이펙트에서 씌우면 방 색 바탕이 한 프레임 번쩍인다(하드 로드엔 표시가 없어 서버와 같다)
+  const [veil, setVeil] = useState<'off' | 'in' | 'film' | 'dark'>(() => (fromFilmNow() ? 'film' : 'off'))
   const [zone, setZone] = useState<ZoneId | null>(null)
   const [arrived, setArrived] = useState(false)
   const [hover, setHover] = useState<HoverTarget | null>(null)
@@ -128,16 +135,21 @@ export function Workspace() {
 
   // 어디서 돌아왔나(필름이 끝남 · 페이지의 「작업실」) — 하이드레이션 뒤에만 읽을 수 있는 외부 값
   const returnRef = useRef<Return | null>(null)
+  // 돌아온 길이면 첫 방 사진(둘러보기 시점)을 쓰지 않는다 — 카메라는 그 물건 앞에서 출발하고, 그 사이는 덮개 · 떠 둔 페이지 화면이 덮는다
+  const [returning, setReturning] = useState(() => fromFilmNow() || (typeof document !== 'undefined' && !!document.documentElement.dataset.deskHandoff))
   useLayoutEffect(() => {
     returnRef.current = takeReturn()
-    if (returnRef.current?.film) setVeil('film')
+    if (!returnRef.current) return
+    setReturning(true)
+    if (returnRef.current.film) setVeil('film')
   }, [])
   const toggleTheme = () => setTheme(latest.current.theme === 'light' ? 'dark' : 'light')
+  // 필름 끝의 검은 화면은 방이 서고 나서 걷는다 — 먼저 걷으면 데워지는 동안의 빈 화면이 비친다
   useEffect(() => {
-    if (veil !== 'film') return
+    if (veil !== 'film' || mode === 'load') return
     const id = window.setTimeout(() => setVeil('off'), 60)
     return () => window.clearTimeout(id)
-  }, [veil])
+  }, [veil, mode])
 
   function select(z: ZoneId) {
     if (leavingRef.current) return
@@ -310,8 +322,13 @@ export function Workspace() {
         // 페이지에서 돌아오며 그 화면을 얹어 두었다 — 캔버스는 스미지 않고 바로 서고, 방이 다 서면 얹은 화면을 걷는다
         const held = document.documentElement.dataset.deskHandoff === 'shot'
         if (held) canvas.style.transition = 'none'
-        requestAnimationFrame(() => setMode('3d'))
-        if (held) void Promise.race([engine.ready, new Promise((r) => window.setTimeout(r, 6000))]).then(() => !disposed && releaseHandoff())
+        // 방이 다 선 뒤(실사 재질 · 셰이더 · 그림자까지)를 「섰다」로 친다 — 그 전엔 벽 · 책상이 빠진 덜 지은 방이 비친다.
+        // 첫 방 사진 · 필름 끝의 검은 덮개는 그때까지 덮고 있다. 떠 둔 페이지 화면을 얹고 돌아온 길은 캔버스가 그 밑에서 바로 선다
+        const settled = Promise.race([engine.ready, new Promise((r) => window.setTimeout(r, READY_MAX_MS))])
+        if (held) {
+          requestAnimationFrame(() => setMode('3d'))
+          void settled.then(() => !disposed && releaseHandoff())
+        } else void settled.then(() => !disposed && requestAnimationFrame(() => setMode('3d')))
       } catch (err) {
         // WebGL 이 없거나 실패 — HTML 메뉴가 그대로 페이지다
         console.warn('[workspace] fallback to HTML:', err)
@@ -406,6 +423,7 @@ export function Workspace() {
       data-theme={theme}
       data-ready={mode === '3d' ? '1' : mode === 'load' ? 'load' : '0'}
       data-zone={zone ?? ''}
+      data-return={returning ? '1' : undefined}
       data-arrived={arrived ? '1' : '0'}
       style={{
         ['--ws-veil' as string]: L.veil,
@@ -424,7 +442,7 @@ export function Workspace() {
         }}
       />
       {/* 3D 가 데워지는 동안 흐린 방 사진 — 준비되면 그 위로 선명한 방이 초점 맞듯 스민다(첫 그림 · LCP) */}
-      <div className={styles.poster} aria-hidden />
+      {!returning && <div className={styles.poster} aria-hidden />}
       <canvas ref={canvasRef} className={styles.canvas} aria-hidden />
 
       {/* 물건 위 이름표 */}

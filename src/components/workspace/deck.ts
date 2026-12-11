@@ -552,7 +552,8 @@ export function createDeck(renderer: THREE.WebGLRenderer, camera: THREE.Perspect
         }
       }
       // 히어로 새기기 — 판이 처음 보이면 시작, 다 새기면 키가 솟는다
-      if (!heroDone && nav?.layout?.hero && copy) {
+      // 판이 숨어 있는 동안(첫 방 사진 밑에서 방이 데워지는 중)엔 새기기를 미룬다 — 화면에 드러난 뒤에 처음부터
+      if (!heroDone && nav?.layout?.hero && copy && (heroAt >= 0 || show.target > 0)) {
         if (heroAt < 0) {
           heroAt = clock + 0.35
           introAt = Math.max(introAt, clock + 1.55)

@@ -298,7 +298,8 @@ export function PaperPages({ children }: { children: ReactNode }) {
           type="button"
           className="paper-pages__arrow"
           data-dir={dir > 0 ? 'next' : 'prev'}
-          aria-label={navLabel(dir)}
+          // 접근 이름은 보이는 글(쪽수)을 품는다
+          aria-label={`${navLabel(dir)} · ${at + 1} / ${total}`}
           title={navLabel(dir)}
           disabled={off}
           onClick={() => goBy(dir)}

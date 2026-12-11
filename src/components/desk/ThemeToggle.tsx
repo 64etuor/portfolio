@@ -32,7 +32,8 @@ export function ThemeToggle({ className }: { className?: string }) {
       type="button"
       className={className}
       onClick={toggle}
-      aria-label={t(next === 'dark' ? DESK_COPY.toDarkLabel : DESK_COPY.toLightLabel)}
+      // 접근 이름은 보이는 글(Dark/Light)로 시작한다 — 음성 명령으로 보이는 이름을 불러도 눌리게
+      aria-label={`${t(next === 'dark' ? DESK_COPY.toDark : DESK_COPY.toLight)} — ${t(next === 'dark' ? DESK_COPY.toDarkLabel : DESK_COPY.toLightLabel)}`}
       title={t(next === 'dark' ? DESK_COPY.toDarkLabel : DESK_COPY.toLightLabel)}
     >
       <SunMoonGlyph />

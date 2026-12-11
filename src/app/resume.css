@@ -310,7 +310,8 @@
 }
 .rz-inline-link {
   color: var(--rz-acc);
-  border-bottom: 1px solid transparent;
+  /* 글 사이 링크는 색만으로 구분하지 않는다 — 옅은 밑줄을 늘 두고, 올리면 짙게 */
+  border-bottom: 1px solid color-mix(in srgb, var(--rz-acc) 40%, transparent);
   transition: border-color 0.16s;
   white-space: nowrap;
 }

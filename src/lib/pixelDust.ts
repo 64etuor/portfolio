@@ -1,26 +1,30 @@
-import { easeOutCubic, reducedMotion } from '@/lib/motion'
+import { reducedMotion } from '@/lib/motion'
 
 /**
- * 가루 전환 — 종이([data-dust])가 칸(픽셀) 단위로 위에서부터 흩어져 날리고, 내용이 바뀌면 가루가 모여 내려앉으며 새 종이가 선다.
+ * 가루 전환 — 종이([data-dust])가 바람을 맞은 모래처럼 한쪽 가장자리부터 가루가 되어 날려 가고, 내용이 바뀌면 같은 바람을 타고
+ * 가루가 불려 와 내려앉으며 새 종이가 선다. 넘기는 쪽(dir)이 바람의 방향이다 — 다음 장은 오른쪽에서 왼쪽으로 분다.
  *
- * 칸마다 순서 = 높이(위 → 아래) + 난수 + 옆으로 흐르는 낮은 물결 — 앞줄이 한 줄로 긋지 않고 번지듯 나아간다.
- * 가루는 그 칸에 있던 것의 색이다(글자색 · 괘선 · 그림의 실제 화소). 글자가 있던 자리일수록 가루가 많고, 빈 종이는 가끔 잔빛만 인다.
- * 칸에서 떨어질 때는 칸만 한 알갱이였다가 날아가며 가루로 줄고, 모여들 때는 가루가 칸만 하게 자라 제자리에 앉는다.
- *
- * 종이 자체는 CSS mask(칸 해상도의 알파 그림, 매 프레임 갈아 끼운다)로 지운다 — 내용을 복제하거나 찍지 않는다.
- * 보이는 구간만 칸으로 나눈다(긴 종이도 화면만큼만 일한다). 바꾸는 동안은 html[data-dust-hold] 가 새 종이를 감춘다(globals.css).
+ * - 지워지는 앞줄: 바람이 오는 쪽 → 가는 쪽으로 비스듬히, 부드러운 잡음(value noise)으로 번진다. 칸(6px)은 가루를 뽑는 단위일 뿐
+ *   화면에 각진 칸이 보이지 않게 mask 는 부드럽게 늘여 깃털처럼 흐린다.
+ * - 가루: 그 자리에 있던 색(글자 · 괘선 · 그림의 화소). 둥글고 흐린 알갱이가 바람에 들려 점점 빨라지며 멀리 날아가고, 작은 소용돌이를
+ *   타며 옅어진다. 들어올 때는 바람 위쪽에서 불려 와 속도를 잃으며 제자리에 앉는다. 빈 종이는 가끔 잔빛만.
+ * - 종이 자체는 CSS mask(칸 해상도의 알파 그림, 매 프레임 갈아 끼운다)로 지운다 — 내용을 복제하거나 찍지 않는다.
+ *   보이는 구간만 나눈다. 바꾸는 동안은 html[data-dust-hold] 가 새 종이를 감춘다(globals.css).
  */
 
 const CELL = 6
-/** 흩어지는 물결이 보이는 종이를 다 지나는 시간 · 한 칸이 지워지는(서는) 시간 */
-const OUT_WAVE = 360
-const FADE = 100
-/** 모여드는 가루가 먼저 날아오는 시간 · 서는 물결 */
-const IN_LEAD = 220
-const IN_WAVE = 440
-const OUT_LIFE = [480, 420] as const
-const IN_FLY = [260, 220] as const
-const MAX_GRAINS = 6500
+/** 지워지는 물결이 보이는 종이를 다 지나는 시간 · 앞줄의 깃털 폭(시간) */
+const OUT_WAVE = 520
+const FEATHER = 260
+/** 불려 오는 가루가 먼저 나는 시간 · 서는 물결 */
+const IN_LEAD = 240
+const IN_WAVE = 560
+/** 날아가는 가루의 수명 · 불려 오는 가루의 비행 시간(기본 + 난수) */
+const OUT_LIFE = [900, 700] as const
+const IN_FLY = [620, 380] as const
+/** 바람이 가루를 데려가는 거리(px, 기본 + 난수) */
+const GUST = [90, 200] as const
+const MAX_GRAINS = 3600
 const SWAP_TIMEOUT = 2600
 
 const hash = (n: number) => {
@@ -31,11 +35,26 @@ const smooth = (a: number, b: number, x: number) => {
   const t = Math.min(1, Math.max(0, (x - a) / (b - a)))
   return t * t * (3 - 2 * t)
 }
+const easeIn = (t: number) => t * t * (0.6 + 0.4 * t)
+const easeOut = (t: number) => 1 - (1 - t) ** 3
+/** 부드러운 2D 잡음 0..1 — 격자 난수를 매끈하게 잇는다 */
+function noise(x: number, y: number, seed: number) {
+  const xi = Math.floor(x)
+  const yi = Math.floor(y)
+  const fx = x - xi
+  const fy = y - yi
+  const h = (a: number, b: number) => hash(a * 57.3 + b * 131.7 + seed)
+  const sx = fx * fx * (3 - 2 * fx)
+  const sy = fy * fy * (3 - 2 * fy)
+  const top = h(xi, yi) + (h(xi + 1, yi) - h(xi, yi)) * sx
+  const bot = h(xi, yi + 1) + (h(xi + 1, yi + 1) - h(xi, yi + 1)) * sx
+  return top + (bot - top) * sy
+}
 
-export interface DustOptions {
+interface DustOptions {
   /** 흩어진 뒤 내용을 바꾼다 — 새 내용이 그려질 준비가 되면 끝낸다 */
   swap: () => void | Promise<void>
-  /** 넘기는 쪽 — 가루가 그쪽 반대로 바람을 탄다 */
+  /** 넘기는 쪽 — 1 이면 바람이 오른쪽에서 왼쪽으로 분다 */
   dir?: 1 | -1
   /** 종이 위쪽에서 바꾸지 않고 둘 높이(px) — 두 장에 똑같이 있는 머리(탭 줄 등) */
   keep?: (sheet: HTMLElement) => number
@@ -55,21 +74,27 @@ interface Field {
 interface Grain {
   x: number
   y: number
+  /** 나는 시각 · 수명 */
   t0: number
   life: number
-  dx: number
-  dy: number
+  /** 바람에 실려 가는(오는) 거리 · 떠오르는 높이 */
+  run: number
+  rise: number
+  /** 소용돌이 세기 · 위상 */
+  curl: number
+  ph: number
+  size: number
   color: string
   glint: boolean
-  h: number
-  /** 모여드는 가루 — 칸에 앉는 시각 */
-  land: number
+  /** 불려 오는 가루 */
+  inbound: boolean
 }
 
 const sheetEl = () => document.querySelector<HTMLElement>('body [data-dust]')
 const visible = (c: string) => c !== 'transparent' && c !== 'none' && !/,\s*0\)$/.test(c)
 
-function field(el: HTMLElement, keepPx: number, seed: number): Field | null {
+/** 바람이 오는 쪽 → 가는 쪽, 위가 조금 먼저. dir 1 = 오른쪽에서 불어온다 */
+function field(el: HTMLElement, keepPx: number, seed: number, dir: number): Field | null {
   const r = el.getBoundingClientRect()
   const top = Math.max(0, -r.top)
   const bottom = Math.min(r.height, innerHeight - r.top)
@@ -77,6 +102,7 @@ function field(el: HTMLElement, keepPx: number, seed: number): Field | null {
   const row0 = Math.floor(top / CELL)
   const rows = Math.ceil(bottom / CELL) - row0
   const cols = Math.ceil(r.width / CELL)
+  const y0 = r.top + row0 * CELL
   const keepRows = keepPx > 0 ? Math.max(0, Math.ceil(keepPx / CELL) - row0) : 0
   const order = new Float32Array(cols * rows)
   const span = Math.max(1, rows - keepRows - 1)
@@ -88,10 +114,11 @@ function field(el: HTMLElement, keepPx: number, seed: number): Field | null {
         continue
       }
       const y = (i - keepRows) / span
-      const x = c / cols
-      order[k] = y * 0.7 + hash(k + seed) * 0.22 + 0.08 * (0.5 + 0.5 * Math.sin(x * 6.1 + y * 3.3 + seed))
+      const x = dir > 0 ? 1 - c / cols : c / cols
+      const n = noise(c / 14, i / 14, seed) * 0.7 + noise(c / 5, i / 5, seed + 9) * 0.3
+      order[k] = Math.min(1, Math.max(0, x * 0.62 + y * 0.18 + n * 0.28 - 0.04 + hash(k + seed) * 0.04))
     }
-  return { x0: r.left, y0: r.top + row0 * CELL, cols, rows, row0, order, ink: readInk(el, r.left, r.top + row0 * CELL, cols, rows) }
+  return { x0: r.left, y0, cols, rows, row0, order, ink: readInk(el, r.left, y0, cols, rows) }
 }
 
 /** 칸마다 거기 있던 것의 색 — 글자 · 괘선 · 선 그림 · 그림의 화소 */
@@ -117,7 +144,11 @@ function readInk(el: HTMLElement, bx: number, by: number, cols: number, rows: nu
       pics.forEach((p) => {
         const r = p.getBoundingClientRect()
         if (!inView(r) || (p instanceof HTMLImageElement && !p.complete)) return
+        // 화면에 보이는 만큼만 — 옅게 깐 그림(배경 장식)은 가루가 되지 않게 겹친 투명도를 곱한다
+        let alpha = 1
+        for (let n: Element | null = p; n && n !== el.parentElement; n = n.parentElement) alpha *= parseFloat(getComputedStyle(n).opacity)
         try {
+          g.globalAlpha = alpha
           g.drawImage(p, (r.left - bx) / CELL, (r.top - by) / CELL, r.width / CELL, r.height / CELL)
         } catch {
           /* 그릴 수 없는 그림 — 건너뛴다 */
@@ -172,7 +203,7 @@ function readInk(el: HTMLElement, bx: number, by: number, cols: number, rows: nu
   return ink
 }
 
-/** 칸 해상도의 알파 그림을 종이의 mask 로 */
+/** 칸 해상도의 알파 그림을 종이의 mask 로 — 늘여 그릴 때 부드럽게 번져 깃털 진 앞줄이 된다 */
 function maskOf(f: Field) {
   const cv = document.createElement('canvas')
   cv.width = f.cols
@@ -186,7 +217,6 @@ function maskOf(f: Field) {
         el.style.setProperty(`${pre}mask-position`, `0 ${f.row0 * CELL}px`)
         el.style.setProperty(`${pre}mask-repeat`, 'no-repeat')
       }
-      el.style.imageRendering = 'pixelated'
     },
     paint(el: HTMLElement, alpha: (k: number) => number) {
       if (!g || !img) return
@@ -202,42 +232,63 @@ function maskOf(f: Field) {
 function unmask(el: HTMLElement | null) {
   if (!el) return
   for (const pre of ['', '-webkit-']) for (const p of ['mask-image', 'mask-size', 'mask-position', 'mask-repeat']) el.style.removeProperty(pre + p)
-  el.style.removeProperty('image-rendering')
 }
 
-/** 칸에서 가루를 뽑는다 — 글자 자리는 많이, 빈 종이는 가끔 잔빛만 */
-function grains(f: Field, at: (k: number) => number, inbound: boolean, dir: number, glint: string): Grain[] {
+/** 칸에서 가루를 뽑는다 — 글자 자리는 많이, 빈 종이는 가끔 잔빛만. at(k) = 그 칸이 지워지는(서는) 시각 */
+function grains(f: Field, at: (k: number) => number, inbound: boolean, glint: string): Grain[] {
   let inked = 0
   for (let k = 0; k < f.ink.length; k++) if (f.ink[k] && f.order[k] >= 0) inked++
-  const p = Math.min(0.6, MAX_GRAINS / Math.max(1, inked))
+  const p = Math.min(0.34, MAX_GRAINS / Math.max(1, inked))
   const out: Grain[] = []
   for (let k = 0; k < f.ink.length; k++) {
     if (f.order[k] < 0) continue
     const h = hash(k * 3.7 + (inbound ? 91 : 17))
     const ink = f.ink[k]
-    const spark = ink ? h > 1 - p * 0.16 : h > 0.988
+    const spark = ink ? h > 1 - p * 0.06 : h > 0.9975
     if (!spark && (!ink || h > p)) continue
     const h1 = hash(k * 1.3 + 5)
     const h2 = hash(k * 2.9 + 7)
+    const h3 = hash(k * 4.1 + 3)
     const c = k % f.cols
     const i = (k - c) / f.cols
-    const t = at(k)
     const life = inbound ? IN_FLY[0] + IN_FLY[1] * h2 : OUT_LIFE[0] + OUT_LIFE[1] * h2
+    const t = at(k)
     out.push({
-      x: f.x0 + (c + 0.5) * CELL,
-      y: f.y0 + (i + 0.5) * CELL,
-      t0: inbound ? t - life : t,
+      x: f.x0 + (c + h1) * CELL,
+      y: f.y0 + (i + h3) * CELL,
+      t0: inbound ? t - life : t + h1 * 60,
       life,
-      // 흩어질 때는 들려 바람을 타고, 모일 때는 위에서 흩어진 자리부터 내려앉는다
-      dx: (h1 - 0.5) * 2 * (inbound ? 34 : 28) - dir * (inbound ? 12 : 20),
-      dy: -(inbound ? 20 + 30 * h2 : 16 + 34 * h2) + (h - 0.5) * 12,
+      run: GUST[0] + GUST[1] * h2 * h2,
+      rise: (h3 - 0.35) * (inbound ? 26 : 46),
+      curl: 4 + 10 * h1,
+      ph: h * 6.283,
+      size: spark ? 1.4 : 0.8 + 1.1 * h3,
       color: spark ? glint : (ink ?? glint),
       glint: spark,
-      h,
-      land: t,
+      inbound,
     })
   }
   return out
+}
+
+/** 색마다 둥글고 흐린 알갱이 한 장 — 매 가루를 원으로 그리지 않고 찍는다 */
+const sprites = new Map<string, HTMLCanvasElement>()
+function sprite(color: string) {
+  let s = sprites.get(color)
+  if (s) return s
+  s = document.createElement('canvas')
+  s.width = s.height = 16
+  const g = s.getContext('2d')
+  if (g) {
+    const r = g.createRadialGradient(8, 8, 0, 8, 8, 8)
+    r.addColorStop(0, color)
+    r.addColorStop(0.45, color)
+    r.addColorStop(1, 'transparent')
+    g.fillStyle = r
+    g.fillRect(0, 0, 16, 16)
+  }
+  sprites.set(color, s)
+  return s
 }
 
 let active: { cancel: () => void } | null = null
@@ -245,17 +296,22 @@ let active: { cancel: () => void } | null = null
 /** 지금 가루 전환을 쓸 수 있나 — 움직임 줄이기 설정이면 바로 바꾼다 */
 export const dustMotion = () => !reducedMotion()
 
+/** 하던 전환을 끝 장면으로 건너뛴다(바꿀 내용은 바꾼다) */
+export const cancelDust = () => active?.cancel()
+
 export function pixelDust({ swap, dir = 1, keep }: DustOptions): Promise<void> {
   active?.cancel()
   const el0 = sheetEl()
   const root = document.documentElement
   const seed = Math.floor(Math.random() * 1000)
-  const f0 = el0 && dustMotion() ? field(el0, keep?.(el0) ?? 0, seed) : null
+  const f0 = el0 && dustMotion() ? field(el0, keep?.(el0) ?? 0, seed, dir) : null
   if (!el0 || !f0) return Promise.resolve(swap())
 
   const css = getComputedStyle(el0)
   const glint = css.getPropertyValue('--dust-glint').trim() || css.color
   const dark = root.dataset.theme === 'dark'
+  /** 바람 — 넘기는 쪽 반대로 */
+  const wind = -dir
   root.dataset.dusting = ''
 
   const canvas = document.createElement('canvas')
@@ -268,8 +324,9 @@ export function pixelDust({ swap, dir = 1, keep }: DustOptions): Promise<void> {
   const g = canvas.getContext('2d')
   g?.scale(dpr, dpr)
 
+  // 칸은 앞줄이 닿은 뒤 FEATHER 동안 옅어진다 — 가루는 그 사이 칸이 반쯤 옅어질 무렵 떨어져 나간다
   const outAt = (k: number) => f0.order[k] * OUT_WAVE
-  let live = grains(f0, outAt, false, dir, glint)
+  let live = grains(f0, (k) => outAt(k) + FEATHER * 0.35, false, glint)
   const outMask = maskOf(f0)
   outMask.attach(el0)
 
@@ -317,46 +374,25 @@ export function pixelDust({ swap, dir = 1, keep }: DustOptions): Promise<void> {
     const next: Grain[] = []
     for (const p of live) {
       const u = (t - p.t0) / p.life
-      const inbound = p.t0 < p.land
-      if (u >= 1 + (inbound ? FADE / p.life : 0)) continue
+      if (u >= 1) continue
       next.push(p)
       if (u < 0) continue
-      const twinkle = p.glint ? 0.35 + 0.65 * Math.max(0, Math.sin(t * 0.014 + p.h * 40)) : 1
-      let x: number
-      let y: number
-      let s: number
-      let a: number
-      if (inbound) {
-        const v = Math.min(1, u)
-        const e = easeOutCubic(v)
-        x = p.x + p.dx * (1 - e)
-        y = p.y + p.dy * (1 - e)
-        s = 1.1 + (CELL * 0.55 - 1.1) * e
-        // 앉은 뒤에는 칸이 서는 동안 가루가 칸 속으로 스민다
-        a = 0.8 * smooth(0, 0.35, v) * (u > 1 ? 1 - ((u - 1) * p.life) / FADE : 1)
-      } else {
-        const e = easeOutCubic(u)
-        x = p.x + p.dx * e + Math.sin(u * 4.7 + p.h * 6) * 3
-        y = p.y + p.dy * e
-        s = CELL * 0.7 + (1.1 - CELL * 0.7) * e
-        a = (1 - u) ** 1.6
-      }
-      a *= twinkle
-      if (a <= 0.01) continue
-      if (p.glint) {
-        g.globalCompositeOperation = dark ? 'lighter' : 'source-over'
-        g.fillStyle = p.color
-        g.globalAlpha = a * 0.22
-        g.fillRect(x - 2.5, y - 2.5, 5, 5)
-        g.globalAlpha = a
-        g.fillRect(x - 0.9, y - 0.9, 1.8, 1.8)
-        g.globalCompositeOperation = 'source-over'
-      } else {
-        g.globalAlpha = a * 0.92
-        g.fillStyle = p.color
-        g.fillRect(x - s / 2, y - s / 2, s, s)
-      }
+      // 바람이 부는 거리: 나갈 때는 들려 점점 빨라지고, 들어올 때는 속도를 잃으며 앉는다
+      const k = p.inbound ? 1 - easeOut(u) : easeIn(u)
+      const swirl = Math.sin(p.ph + u * 5.5) * p.curl * k
+      const x = p.x + (p.inbound ? -wind : wind) * p.run * k + Math.cos(p.ph + u * 4.2) * p.curl * 0.6 * k
+      const y = p.y - p.rise * (p.inbound ? k : Math.sin(Math.min(1, u * 1.4) * 1.571)) + swirl
+      const a = p.inbound ? smooth(0, 0.35, u) * (1 - smooth(0.82, 1, u)) : (1 - smooth(0.15, 1, u)) * smooth(0, 0.06, u)
+      const s = p.size * (p.inbound ? 0.7 + 0.5 * (1 - k) : 1.15 - 0.55 * u)
+      const twinkle = p.glint ? 0.4 + 0.6 * Math.max(0, Math.sin(t * 0.011 + p.ph * 7)) : 1
+      const alpha = a * twinkle * (p.glint ? 0.6 : p.inbound ? 0.5 : 0.68)
+      if (alpha <= 0.01) continue
+      g.globalCompositeOperation = p.glint && dark ? 'lighter' : 'source-over'
+      g.globalAlpha = alpha
+      const d = s * (p.glint ? 4 : 2.2)
+      g.drawImage(sprite(p.color), x - d / 2, y - d / 2, d, d)
     }
+    g.globalCompositeOperation = 'source-over'
     g.globalAlpha = 1
     live = next
   }
@@ -364,8 +400,8 @@ export function pixelDust({ swap, dir = 1, keep }: DustOptions): Promise<void> {
   const frame = (now: number) => {
     const t = now - t0
     if (phase === 'out') {
-      outMask.paint(el0, (k) => (f0.order[k] < 0 ? 1 : 1 - smooth(outAt(k), outAt(k) + FADE, t)))
-      if (t >= OUT_WAVE + FADE) {
+      outMask.paint(el0, (k) => (f0.order[k] < 0 ? 1 : 1 - smooth(outAt(k), outAt(k) + FEATHER, t)))
+      if (t >= OUT_WAVE + FEATHER) {
         phase = 'swap'
         swapAt = t
         doSwap()
@@ -373,15 +409,16 @@ export function pixelDust({ swap, dir = 1, keep }: DustOptions): Promise<void> {
     } else if (phase === 'swap') {
       const el = sheetEl()
       if ((landed || t - swapAt > SWAP_TIMEOUT) && el) {
-        inField = field(el, keep?.(el) ?? 0, seed + 1)
-        if (!inField) phase = 'done'
+        const f = field(el, keep?.(el) ?? 0, seed + 1, dir)
+        if (!f) phase = 'done'
         else {
+          inField = f
           inStart = t
-          const f = inField
           inMask = maskOf(f)
           inMask.attach(el)
           inMask.paint(el, (k) => (f.order[k] < 0 ? 1 : 0))
-          live = live.concat(grains(f, (k) => t + IN_LEAD + f.order[k] * IN_WAVE, true, dir, glint))
+          // 가루가 앉는 시각 = 그 칸이 반쯤 섰을 때
+          live = live.concat(grains(f, (k) => t + IN_LEAD + f.order[k] * IN_WAVE + FEATHER * 0.5, true, glint))
           phase = 'in'
         }
         delete root.dataset.dustHold
@@ -390,8 +427,8 @@ export function pixelDust({ swap, dir = 1, keep }: DustOptions): Promise<void> {
       const el = sheetEl()
       const f = inField
       const tt = t - inStart - IN_LEAD
-      if (el) inMask.paint(el, (k) => (f.order[k] < 0 ? 1 : smooth(f.order[k] * IN_WAVE, f.order[k] * IN_WAVE + FADE, tt)))
-      if (tt >= IN_WAVE + FADE) {
+      if (el) inMask.paint(el, (k) => (f.order[k] < 0 ? 1 : smooth(f.order[k] * IN_WAVE, f.order[k] * IN_WAVE + FEATHER, tt)))
+      if (tt >= IN_WAVE + FEATHER) {
         unmask(el)
         phase = 'done'
       }
@@ -403,6 +440,3 @@ export function pixelDust({ swap, dir = 1, keep }: DustOptions): Promise<void> {
   raf = requestAnimationFrame(frame)
   return done
 }
-
-/** 하던 전환을 끝 장면으로 건너뛴다(바꿀 내용은 바꾼다) */
-export const cancelDust = () => active?.cancel()

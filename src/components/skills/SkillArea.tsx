@@ -17,13 +17,14 @@ const pad = (n: number) => String(n).padStart(2, '0')
 /**
  * /skills/<area> — 점검표 다음 장: 위는 영역 탭(바인더 색인처럼) · 양식 머리, 아래 표는 작업 하나가 한 줄
  * (번호 · 제목 · 한 줄 결과 · 확인). 종이에는 글만 — 장면은 클립보드 옆 홀로그램(SkillHolo)에 떠서 돈다.
- * 줄에 손이 가면 그 장면이 앞으로 돌아오고, 줄을 누르면 그 장면(/s/<slug>)이 열린다.
+ * 줄을 눌러도 장면으로 넘어가지 않는다: 그 장면이 홀로그램 앞으로 돌아오고, 고른 줄에 「장면 열기」가 나타난다.
+ * 재생은 그 링크나 홀로그램의 장을 눌러서만 한다.
  */
 export function SkillArea({ areaKey }: { areaKey: SkillAreaKey }) {
   const { locale, t } = useLocale()
   const at = SKILL_AREAS.findIndex((item) => item.key === areaKey)
   const area = SKILL_AREAS[at]
-  const [focus, setFocus] = useState<number | null>(null)
+  const [picked, setPicked] = useState<number | null>(null)
   if (!area) return null
   const holo = holoSlots(at, t)
 
@@ -68,16 +69,10 @@ export function SkillArea({ areaKey }: { areaKey: SkillAreaKey }) {
         <ol className={styles.list}>
           {area.cards.map((card, i) => {
             const scene = catalogEntry(card.file)
+            const on = picked === i
             return (
-              <li key={card.file}>
-                <Link
-                  href={`/s/${scene?.slug ?? card.file}`}
-                  className={`${styles.row} ${styles.workGrid}`}
-                  onPointerEnter={() => setFocus(i)}
-                  onPointerLeave={() => setFocus(null)}
-                  onFocus={() => setFocus(i)}
-                  onBlur={() => setFocus(null)}
-                >
+              <li key={card.file} className={styles.workItem}>
+                <button type="button" className={`${styles.row} ${styles.workGrid}`} aria-pressed={on} onClick={() => setPicked(on ? null : i)}>
                   <span className={styles.no}>{pad(i + 1)}</span>
                   <span className={styles.workMain}>
                     <span className={styles.workHead}>
@@ -89,7 +84,12 @@ export function SkillArea({ areaKey }: { areaKey: SkillAreaKey }) {
                     <span className={styles.workDesc}>{t(card.desc)}</span>
                   </span>
                   <CheckMark className={styles.check} i={i} />
-                </Link>
+                </button>
+                {on && (
+                  <Link href={`/s/${scene?.slug ?? card.file}`} className={styles.open}>
+                    {t(SKILLS_HUB.open)} <span aria-hidden>→</span>
+                  </Link>
+                )}
               </li>
             )
           })}
@@ -103,7 +103,7 @@ export function SkillArea({ areaKey }: { areaKey: SkillAreaKey }) {
           </p>
         </footer>
       </div>
-      <SkillHolo items={holo} focus={focus} setKey={area.key} label={t(SKILLS_HUB.scenes)} related={t(SKILLS_HUB.related)} locale={locale} />
+      <SkillHolo items={holo} focus={picked} setKey={area.key} label={t(SKILLS_HUB.scenes)} related={t(SKILLS_HUB.related)} idle={t(SKILLS_HUB.holoIdle)} locale={locale} />
     </main>
   )
 }

@@ -11,6 +11,7 @@
 import * as THREE from 'three'
 import { RoomEnvironment } from 'three/examples/jsm/environments/RoomEnvironment.js'
 import { buildRoom, type ZoneId } from '../room'
+import type { HoloItem } from '../room/holo'
 import type { FlagId } from '../flag'
 import { createDeck, type DeckKeySpec, type DeckRect } from '../deck'
 import type { PrintCopy } from '../keys/draw'
@@ -88,6 +89,8 @@ export interface WorkspaceEngine {
   setLabels(labels: PreviewLabels): void
   /** 게양대의 기를 바꿔 단다(내렸다 올린다) */
   setLocale(locale: FlagId): void
+  /** 클립보드(iframe)에서 고른 장면들을 클립보드 앞 홀로그램에 띄운다 */
+  setHolo(items: HoloItem[], focus: number | null): void
   /** 유리 키 판의 글자(언어 · 테마가 바뀔 때) */
   setDeck(nav: DeckKeySpec[], util: DeckKeySpec[], copy: PrintCopy): void
   /** 메뉴 포커스 · 호버 — 물건 위 이름표만 띄운다 */
@@ -213,12 +216,13 @@ export async function createWorkspace(canvas: HTMLCanvasElement, cssHost: HTMLEl
     // 포인터가 올라간 물건은 살짝 들리고(벽 것은 앞으로), 창은 블라인드가 흔들린다
     if (lights.stepBlind(dt)) moving = true
     if (book.step(dt)) moving = true
-    // 머그의 김 · 클립보드 앞 홀로그램 — 둘러볼 때만, 초당 30장으로(그 밖엔 멈춰 있어 다시 그리지 않는다)
+    // 클립보드 앞 홀로그램 — 둘러볼 때와 클립보드 앞에 섰을 때(다른 물건 앞이면 멈춘다)
+    if ((!ctx.zone || ctx.zone === 'clipboard') && room.holo.step(dt, opts.reducedMotion)) moving = true
+    // 머그의 김 — 둘러볼 때만, 초당 30장으로(그 밖엔 멈춰 있어 다시 그리지 않는다)
     if (!ctx.zone && !cam.flying && !opts.reducedMotion) {
       steamAcc += dt
       if (steamAcc >= STEAM_DT) {
         room.steam.step(steamAcc, camera)
-        room.holo.step(steamAcc)
         steamAcc = 0
         moving = true
       }
@@ -261,6 +265,10 @@ export async function createWorkspace(canvas: HTMLCanvasElement, cssHost: HTMLEl
     setDeck(nav, util, copy) {
       deck.setContent(nav, util, copy)
       cam.resizeDeck()
+    },
+    setHolo(items, focus) {
+      room.holo.setItems(items, focus)
+      ctx.dirty = true
     },
     setLocale(next) {
       room.flag.set(next, true)

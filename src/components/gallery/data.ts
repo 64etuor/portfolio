@@ -123,8 +123,10 @@ export const SKILLS_HUB = {
   total: copy('합계', 'Total'),
   sheetNo: copy('문서', 'Doc'),
   revised: copy('개정', 'Rev.'),
-  note: copy('줄을 누르면 그 작업의 장면이 열립니다.', 'Open a row to play its scene.'),
-  hubNote: copy('영역을 누르면 작업 목록이 나옵니다.', 'Open an area to see its works.'),
+  note: copy('줄을 누르면 그 장면이 홀로그램 앞으로 옵니다.', 'Pick a row to bring its scene to the front of the hologram.'),
+  open: copy('장면 열기', 'Play scene'),
+  holoIdle: copy('영역을 고르면 장면이 떠오릅니다', 'Pick an area to project its scenes'),
+  hubNote: copy('영역을 누르면 작업 목록과 그 장면들이 떠오릅니다.', 'Open an area to list its works and project their scenes.'),
 }
 
 // 점검표 양식 칸에 펜으로 써 넣는 값(문서 번호 · 개정)

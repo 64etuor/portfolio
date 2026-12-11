@@ -1,12 +1,10 @@
 'use client'
 
 import Link from 'next/link'
-import { useState } from 'react'
 import { AREA_META, SKILLS_FORM, SKILLS_HUB, SKILL_AREAS } from '@/components/gallery/data'
 import { useLocale } from '@/components/LocaleProvider'
 import { CheckMark, Field, Tally, settleOnHandoff } from './marks'
 import { SkillHolo } from './SkillHolo'
-import { holoSlots } from './holoItems'
 // 제목용 한글 세리프 — /projects 제목과 같은 서체. unicode-range 서브셋이라 쓰인 글자 조각만 받는다.
 import '@fontsource/noto-serif-kr/600.css'
 // 펜 글씨(양식 칸에 써 넣은 값) — 씬 보드 손글씨와 같은 서체
@@ -18,13 +16,10 @@ const pad = (n: number) => String(n).padStart(2, '0')
 /**
  * /skills — 클립보드에 끼운 점검표 한 장.
  * 위는 양식 머리(인쇄된 칸 이름 + 펜으로 써 넣은 값), 아래는 표: 영역 하나가 한 줄(번호 · 영역 · 작업 · 수량 · 확인).
- * 옆 홀로그램에는 손이 간 영역(처음엔 첫 영역)의 장면들이 떠서 돈다.
+ * 옆 홀로그램은 비어 있다 — 영역을 눌러 그 장으로 가면 그 영역의 장면들이 떠오른다.
  */
 export function SkillsIndex() {
   const { locale, t } = useLocale()
-  const [hot, setHot] = useState(0)
-  const hotArea = SKILL_AREAS[hot]
-  const holo = holoSlots(hot, t)
   const total = SKILL_AREAS.reduce((sum, area) => sum + area.cards.length, 0)
 
   return (
@@ -56,7 +51,7 @@ export function SkillsIndex() {
         <ol className={styles.list}>
           {SKILL_AREAS.map((area, i) => (
             <li key={area.key}>
-              <Link href={`/skills/${area.key}`} className={`${styles.row} ${styles.areaGrid}`} onPointerEnter={() => setHot(i)} onFocus={() => setHot(i)}>
+              <Link href={`/skills/${area.key}`} className={`${styles.row} ${styles.areaGrid}`}>
                 <span className={styles.no}>{pad(i + 1)}</span>
                 <span className={styles.areaMain}>
                   <h2 className={styles.areaName}>
@@ -83,7 +78,7 @@ export function SkillsIndex() {
           </p>
         </footer>
       </div>
-      <SkillHolo items={holo} focus={null} setKey={hotArea.key} label={t(SKILLS_HUB.scenes)} related={t(SKILLS_HUB.related)} locale={locale} />
+      <SkillHolo items={[]} focus={null} setKey="hub" label={t(SKILLS_HUB.scenes)} related={t(SKILLS_HUB.related)} idle={t(SKILLS_HUB.holoIdle)} locale={locale} />
     </main>
   )
 }

@@ -156,6 +156,42 @@
   gap: 6px 22px;
   padding: 20px 4px;
 }
+/* 영역 장의 줄은 단추(고르기) — 링크처럼 보이던 모양 그대로, 장면으로 넘어가지 않는다 */
+button.row {
+  width: 100%;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+.row[aria-pressed='true'] .mark {
+  background-size: 100% 0.42em;
+}
+.row[aria-pressed='true'] .check {
+  color: var(--ink);
+}
+.workItem {
+  position: relative;
+}
+/* 고른 줄의 「장면 열기」 — 확인 칸 아래 오른쪽 */
+.open {
+  position: absolute;
+  right: 4px;
+  bottom: 10px;
+  font-size: var(--fs-sm);
+  color: var(--accent);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  animation: openIn var(--dur-base, 220ms) var(--ease-out, ease-out) both;
+}
+@keyframes openIn {
+  from {
+    opacity: 0;
+    translate: 0 4px;
+  }
+}
 .row:focus-visible {
   outline: 2px solid var(--accent);
   outline-offset: 2px;

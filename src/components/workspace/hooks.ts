@@ -1,6 +1,6 @@
 // 작업실(Workspace)의 바깥 연결 — 페이지(iframe)와 주고받는 말 · 키보드, 이력서 종이가 화면에서 차지하는 자리.
 import { useEffect, useState, type RefObject } from 'react'
-import { FILM_AFTER_BOOT, TV_BOOTED, TV_MESSAGE, TV_PAGES, type TvExitReason, type TvPages } from '@/lib/tv-embed'
+import { FILM_AFTER_BOOT, TV_BOOTED, TV_HOLO, TV_MESSAGE, TV_PAGES, type TvExitReason, type TvHolo, type TvPages } from '@/lib/tv-embed'
 import type { WorkspaceEngine, ZoneId } from './engine'
 
 interface FrameBridge {
@@ -11,7 +11,7 @@ interface FrameBridge {
   turnPage: (step: 1 | -1) => void
 }
 
-/** 페이지(iframe)와 주고받기 — 끝났다 · 홈으로(필름) / 이력서의 장, 그리고 Esc(물러나기) · ← →(장 넘기기) */
+/** 페이지(iframe)와 주고받기 — 끝났다 · 홈으로(필름) / 이력서의 장 / 스킬 홀로그램, 그리고 Esc(물러나기) · ← →(장 넘기기) */
 export function useFrameBridge({ engineRef, latest, setPages, turnPage }: FrameBridge) {
   useEffect(() => {
     function onMessage(e: MessageEvent) {
@@ -21,6 +21,10 @@ export function useFrameBridge({ engineRef, latest, setPages, turnPage }: FrameB
       // 필름의 부팅이 화면 속에서 끝났다 — 그대로 크게 보기로 파고들어 다음 장면부터 이어 튼다
       else if (data?.type === TV_BOOTED) {
         if (latest.current.zone === 'computer') latest.current.openFull(`/film?from=${FILM_AFTER_BOOT}`)
+      } else if (data?.type === TV_HOLO) {
+        // 클립보드에서 고른 장면들 → 클립보드 앞 홀로그램
+        const h = data as TvHolo
+        engineRef.current?.setHolo(h.items, h.focus)
       } else if (data?.type === TV_PAGES) {
         const p = data as TvPages
         setPages({ at: p.at, total: p.total })

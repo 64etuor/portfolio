@@ -26,6 +26,15 @@ export interface TvPages {
   total: number
 }
 
+/** 페이지 → 홈. 스킬 클립보드에서 고른 장면들 — 작업실의 클립보드 앞 홀로그램이 같은 장면을 띄운다(빈 목록 = 꺼짐) */
+export const TV_HOLO = 'pf:tv-holo'
+export interface TvHolo {
+  type: typeof TV_HOLO
+  items: { file: string; own: boolean }[]
+  /** 앞으로 돌려 세울 장(items 의 자리) — 없으면 천천히 돈다 */
+  focus: number | null
+}
+
 /** 페이지 → 홈. `transport` = 되감기 · 재생 단추를 쓸 수 있는 페이지인가(필름). */
 export interface TvState {
   type: typeof TV_STATE

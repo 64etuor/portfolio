@@ -3,6 +3,7 @@
 import Link from 'next/link'
 import { useEffect, useRef, useState, type CSSProperties } from 'react'
 import { stillUrl, type StillLocale } from '@/lib/desk/stills'
+import { isInTv, TV_HOLO, type TvHolo } from '@/lib/tv-embed'
 import type { HoloSlot } from './holoItems'
 import styles from './holo.module.css'
 
@@ -27,7 +28,24 @@ const nearest = (a: number, b: number) => b + 360 * Math.round((a - b) / 360)
  * 회전 · 장마다 앞을 보는 정도(--f)는 rAF 에서 직접 쓴다(리렌더 없이). 앞에 선 장이 바뀔 때만 이름표를 다시 그린다.
  * 화면에 안 보이거나 탭이 숨으면 멈추고, 움직임 줄이기 설정이면 돌지 않고 고른 장으로 바로 선다.
  */
-export function SkillHolo({ items, focus, setKey, label, related, locale }: { items: HoloSlot[]; focus: number | null; setKey: string; label: string; related: string; locale: StillLocale }) {
+export function SkillHolo({
+  items,
+  focus,
+  setKey,
+  label,
+  related,
+  idle,
+  locale,
+}: {
+  items: HoloSlot[]
+  focus: number | null
+  setKey: string
+  label: string
+  related: string
+  /** 비어 있을 때 투영기 아래 안내 */
+  idle: string
+  locale: StillLocale
+}) {
   const root = useRef<HTMLElement>(null)
   const ring = useRef<HTMLDivElement>(null)
   const cards = useRef<(HTMLAnchorElement | null)[]>([])
@@ -52,6 +70,17 @@ export function SkillHolo({ items, focus, setKey, label, related, locale }: { it
     if (slot == null && focusRef.current != null) resumeAt.current = performance.now() + RESUME_MS
     focusRef.current = slot != null && slot >= 0 ? slot : null
   }, [focus, items])
+
+  // 작업실 안(iframe)에서는 페이지 옆 투영기가 숨는다 — 대신 작업실의 클립보드 앞 투영기가 같은 장면을 띄우게 알린다
+  const files = items.map((it) => `${it.file}:${it.own == null ? 0 : 1}`).join(',')
+  useEffect(() => {
+    if (!isInTv()) return
+    const slot = focus == null ? -1 : items.findIndex((it) => it.own === focus)
+    const msg: TvHolo = { type: TV_HOLO, items: items.map((it) => ({ file: it.file, own: it.own != null })), focus: slot >= 0 ? slot : null }
+    window.parent.postMessage(msg, window.location.origin)
+    // items 는 매 렌더 새 배열 — 내용(files)이 바뀔 때만 보낸다
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [files, focus])
 
   // 장 묶음이 바뀌면(허브에서 다른 영역) 첫 장을 앞으로 두고 새로 시작한다
   useEffect(() => {
@@ -187,6 +216,7 @@ export function SkillHolo({ items, focus, setKey, label, related, locale }: { it
             <span className={styles.lens} />
           </div>
         </div>
+        {!n && <p className={styles.readout}>{idle}</p>}
         {cur && (
           <p className={styles.readout} aria-live="polite">
             <span className={styles.idx}>

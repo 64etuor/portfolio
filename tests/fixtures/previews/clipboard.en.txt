@@ -33,7 +33,7 @@ Operating OS, decisions
 AI
 Agents, automation, RAG
 03
-Open an area to see its works.
+Open an area to list its works and project their scenes.
 TOTAL
 19
 

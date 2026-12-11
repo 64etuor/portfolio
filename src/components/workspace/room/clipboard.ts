@@ -44,7 +44,7 @@ export function buildClipboard(kit: Kit) {
   root.add(cbBlob)
 
   // 클립보드 앞 책상 위 — 스킬 장면이 도는 홀로그램 투영기
-  const holo = buildHolo(kit, { x: -76, z: 42 })
+  const holo = buildHolo(kit, { x: -78, z: 46 })
 
   const surface: Surface = {
     id: 'clipboard',
@@ -56,8 +56,9 @@ export function buildClipboard(kit: Kit) {
     previewTex: clipTex,
     hole: clipHole,
     pickables: [board, clipPreview, clamp, ...holo.pickables],
-    // 다가가 실제 페이지가 켜지면 홀로그램이 화면 앞을 가리지 않게 숨긴다
-    extras: [holo.group],
+    extras: [],
+    // 다가가면 클립보드 아래 앞의 홀로그램까지 함께 담는다
+    frameBelow: 17,
     tilt: 0,
   }
   return { surface, holo }

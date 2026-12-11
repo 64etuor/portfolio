@@ -108,8 +108,9 @@ export function createLamp(ctx: Ctx, lights: Lights) {
       const s = spotK.x
       lamp.intensity = lights.lampBase + (9 - 4.5 * lights.nightE) * s
       // 꺼진 스탠드(낮)는 그림자를 다시 구울 때 제 몫(2048² 한 장)을 건너뛴다 — castShadow 를 끄면 셰이더가 다시 엮여 멈칫하니 굽기만 쉰다.
-      // 다시 켜지는 순간엔 꺼져 있던 동안의 움직임이 남지 않게 한 번 굽는다
-      const lit = lamp.intensity > 1e-3
+      // 다시 켜지는 순간엔 꺼져 있던 동안의 움직임이 남지 않게 한 번 굽는다.
+      // 단, 그림자 지도가 한 번은 만들어져 있어야 한다 — 없으면 그림자를 받는 재질이 빈 깊이 텍스처를 읽어 그리기가 통째로 실패한다(벽 · 책상이 사라짐)
+      const lit = lamp.intensity > 1e-3 || !lamp.shadow.map
       if (lit !== lamp.shadow.autoUpdate) {
         lamp.shadow.autoUpdate = lit
         if (lit) ctx.shadowsDirty = true

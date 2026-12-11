@@ -8,7 +8,7 @@
 // 키를 누르면 엔진이 그 물건으로 다가간다. 다가가 있는 동안 판은 화면 밖으로 내려가 비켜 선다.
 import * as THREE from 'three'
 import { clamp01, damp, smooth, Spring } from './anim'
-import { drawHeroEngrave, drawLegend, drawPrint, type KeyFace, type PrintCopy, type PrintLayout } from './keys/draw'
+import { drawHeroEngrave, drawLegend, type KeyFace, type PrintCopy, type PrintLayout } from './keys/draw'
 import { createResinMaterial, createStudioEnvironment, resinUniforms, roundedShape, type KeyUniforms } from './keys/materials'
 import { THEMES } from './keys/theme'
 
@@ -58,9 +58,6 @@ interface Pane {
   tilt: THREE.Group
   w: number
   h: number
-  print: THREE.Mesh<THREE.PlaneGeometry, THREE.MeshBasicMaterial> | null
-  printCanvas: HTMLCanvasElement | null
-  printTex: THREE.CanvasTexture | null
   /** 판 위쪽에 새긴 히어로 — 새기는 동안 이것만 다시 그리도록 따로 둔 얇은 면 */
   heroCanvas: HTMLCanvasElement | null
   heroTex: THREE.CanvasTexture | null
@@ -84,12 +81,12 @@ function tallLayout(n: number) {
   const pw = 320
   const ph = 84
   const gap = 18
-  const bottom = 58
+  const bottom = 36
   const head = HERO_H + 26
   const W = heroW + 12 + pad * 2
   const H = pad + head + n * ph + (n - 1) * gap + bottom
   const rects: Rect[] = Array.from({ length: n }, (_, i) => ({ x: pad, y: pad + head + i * (ph + gap), w: pw, h: ph }))
-  const layout: PrintLayout = { w: W, h: H, r: 46, pad, engraveY: H - bottom / 2 + 4, hero: { x: pad + 6, y: pad - 2, w: heroW, h: HERO_H } }
+  const layout: PrintLayout = { w: W, h: H, r: 46, pad, hero: { x: pad + 6, y: pad - 2, w: heroW, h: HERO_H } }
   return { W, H, r: 46, rects, layout }
 }
 
@@ -215,21 +212,7 @@ export function createDeck(renderer: THREE.WebGLRenderer, camera: THREE.Perspect
     const root = new THREE.Group()
     const tilt = new THREE.Group()
     root.add(tilt)
-    // 받침판은 없다 — 키와 글자만 공중에 뜬다
-    let print: Pane['print'] = null
-    let printCanvas: HTMLCanvasElement | null = null
-    let printTex: THREE.CanvasTexture | null = null
-    if (layout) {
-      printCanvas = document.createElement('canvas')
-      printTex = new THREE.CanvasTexture(printCanvas)
-      printTex.colorSpace = THREE.SRGBColorSpace
-      printTex.anisotropy = maxAniso
-      print = new THREE.Mesh(new THREE.PlaneGeometry(w, h), new THREE.MeshBasicMaterial({ map: printTex, transparent: true, depthWrite: false, toneMapped: false }))
-      print.position.z = 0.6
-      print.renderOrder = 3
-      print.raycast = () => {}
-      tilt.add(print)
-    }
+    // 받침판은 없다 — 키와 글자(히어로 각인)만 공중에 뜬다
     let heroCanvas: HTMLCanvasElement | null = null
     let heroTex: THREE.CanvasTexture | null = null
     if (layout?.hero) {
@@ -250,9 +233,6 @@ export function createDeck(renderer: THREE.WebGLRenderer, camera: THREE.Perspect
       tilt,
       w,
       h,
-      print,
-      printCanvas,
-      printTex,
       heroCanvas,
       heroTex,
       layout,
@@ -273,7 +253,6 @@ export function createDeck(renderer: THREE.WebGLRenderer, camera: THREE.Perspect
       const mat = m.material as THREE.Material | THREE.Material[] | undefined
       ;(Array.isArray(mat) ? mat : mat ? [mat] : []).forEach((x) => x.dispose())
     })
-    p.printTex?.dispose()
     p.heroTex?.dispose()
     for (const k of p.keys) {
       k.tex.dispose()
@@ -282,7 +261,6 @@ export function createDeck(renderer: THREE.WebGLRenderer, camera: THREE.Perspect
     }
   }
 
-  const printScale = () => Math.min(window.devicePixelRatio || 1, 2) * 2
   let printDark = -1
   /** 바뀌기 전 인쇄를 사진처럼 떠서 새 인쇄 위에 얹고 흐려 없앤다 — 낮밤 · 언어가 툭 바뀌지 않게 */
   const ghosts: { mesh: THREE.Mesh<THREE.PlaneGeometry, THREE.MeshBasicMaterial>; t: number; dur: number }[] = []
@@ -320,16 +298,11 @@ export function createDeck(renderer: THREE.WebGLRenderer, camera: THREE.Perspect
     g.mesh.material.map?.dispose()
     g.mesh.material.dispose()
   }
+  /** 판 글자(히어로 각인)를 낮밤 · 글에 맞춰 다시 — fade 가 있으면 옛 글자를 잠깐 겹쳐 스미게 */
   function redrawPrint(fade = 0) {
-    if (!nav?.printCanvas || !nav.printTex || !nav.layout || !copy) return
-    if (fade > 0) {
-      ghost(nav.printCanvas, nav.printTex, fade)
-      if (heroDone) ghost(nav.heroCanvas, nav.heroTex, fade)
-    }
-    const t = dark > 0.5 ? THEMES.dark : THEMES.light
+    if (!nav?.layout || !copy) return
+    if (fade > 0 && heroDone) ghost(nav.heroCanvas, nav.heroTex, fade)
     printDark = dark > 0.5 ? 1 : 0
-    drawPrint(nav.printCanvas, nav.layout, copy, { ink: t.ink, muted: t.muted, accent: t.accent, rim: t.rim }, printScale())
-    nav.printTex.needsUpdate = true
     redrawHero()
   }
   /** 히어로 각인 — 처음 한 번은 레이저로 새기듯(heroAt 부터), 그 뒤로는 다 새겨진 모습 */

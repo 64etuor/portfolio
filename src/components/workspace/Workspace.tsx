@@ -112,7 +112,6 @@ export function Workspace() {
     itsMe: heroItsMe,
     name: heroName,
     tagline: heroTagline,
-    domain: SITE.domain,
     navLabel: 'INDEX',
   }
   const labelOf = (z: ZoneId) => nav.find((n) => n.zone === z)

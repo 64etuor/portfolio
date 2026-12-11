@@ -22,7 +22,6 @@ export interface PrintCopy {
   itsMe: string
   name: string
   tagline: string
-  domain: string
   navLabel: string
 }
 
@@ -61,33 +60,8 @@ export interface PrintLayout {
   h: number
   r: number
   pad: number
-  /** 아래 가장자리 각인 줄의 y(판 위에서부터 px) */
-  engraveY: number
   /** 판 위쪽에 히어로를 새길 자리(없으면 키만) */
   hero?: HeroBox
-}
-
-/**
- * 강판 인쇄 — 제품의 각인처럼 아래 가장자리에 작은 글자 한 줄만 새긴다(이름 · 연도 / 주소).
- * 히어로 글자는 판이 아니라 화면의 진짜 글자(HTML)가 맡는다.
- */
-export function drawPrint(canvas: HTMLCanvasElement, L: PrintLayout, copy: PrintCopy, c: PrintColors, scale: number) {
-  canvas.width = Math.round(L.w * scale)
-  canvas.height = Math.round(L.h * scale)
-  const ctx = canvas.getContext('2d')!
-  ctx.setTransform(scale, 0, 0, scale, 0, 0)
-  ctx.clearRect(0, 0, L.w, L.h)
-  ctx.textBaseline = 'alphabetic'
-  // 레이저 각인: 홈의 아래 턱이 빛을 받아 글자 밑에 가는 밝은 선(밝은 글자는 반대로 그늘)
-  const inkLight = luminance(c.ink) > 0.5
-  ctx.shadowColor = inkLight ? 'rgba(0,0,0,0.5)' : 'rgba(255,255,255,0.55)'
-  ctx.shadowOffsetY = 0.8 * scale
-  ctx.fillStyle = c.ink
-  ctx.globalAlpha = 0.62
-  // 받침판이 없으니 키 줄 아래 왼쪽에 한 줄로만 — 오른쪽 끝에 붙이면 좁은 키보다 삐져나간다
-  ctx.font = `600 9px ${FONT_MONO}`
-  tracked(ctx, `${copy.name.toUpperCase()}  ·  ${copy.domain.toUpperCase()}`, L.pad + 6, L.engraveY, 2.4)
-  ctx.globalAlpha = 1
 }
 
 /** 판 위의 히어로 자리(판 좌표 px, 왼쪽 위 기준) */

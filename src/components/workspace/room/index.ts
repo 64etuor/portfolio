@@ -21,6 +21,7 @@ import { buildProps } from './props'
 import { buildWall } from './wall'
 import { buildShelf } from './shelf'
 import { buildWindow } from './window'
+import { batchStatic } from './batch'
 
 export type { ZoneId }
 export { SCREEN_R_FRAC } from './constants'
@@ -115,7 +116,7 @@ export function buildRoom(): Room {
   const { steam } = buildProps(kit)
   const wall = buildWall(kit)
   const shelf = buildShelf(kit)
-  const { flag, sky, setBlind, winPick, windowCaster } = buildWindow(kit, wallMap)
+  const { flag, sky, setBlind, winPick, windowCaster, blind, coplanar } = buildWindow(kit, wallMap)
 
   const surfaces: Record<ZoneId, Surface> = {
     computer: computer.surface,
@@ -125,6 +126,26 @@ export function buildRoom(): Room {
     paper: paper.surface,
   }
   for (const s of Object.values(surfaces)) for (const p of s.pickables) p.traverse((o) => (o.userData.zone = s.id))
+
+  // 움직이지 않는 것은 재질별로 한 메시로 합친다(그리기 호출 수) — 아래는 합치지 않고 그대로 두는 것들:
+  batchStatic(
+    root,
+    [
+      lampRig.root, // 스탠드 — 팔 전체가 겨냥점을 따라 움직인다
+      shelf.book, // 블로그 책 — 호버 · 누르면 빠져나온다
+      flag.root, // 국기 — 천이 펄럭이고 기를 바꿔 단다
+      blind, // 블라인드 — 낮밤 · 호버에 천 길이가 바뀐다
+      winPick[0], // 창 몰딩 — 엔진이 이것의 상자로 창 위 자리를 잰다
+      ...coplanar, // 창턱 · 벽 두께 아랫면 — 같은 평면이라 정점을 구우면 어느 쪽이 보일지가 바뀐다
+      paper.printerBody, // 프린터 — 출력 중 떤다
+      ...paper.paperObjects, // 종이 묶음 — 출력되어 움직이고, 종이 없는 책상을 찍을 때 숨긴다
+      clipboard.holo.group, // 홀로그램 투영기 — 돌고 장면이 바뀐다
+      steam.mesh, // 김
+      ...Object.values(surfaces).map((s) => s.anchor), // 실제 페이지 자리(미리보기 · 구멍) — 엔진이 따로 켜고 끈다
+    ],
+    // 물건을 따로 쥔 목록 — 같은 목록끼리만 합치고 목록엔 합친 메시가 대신 든다(누르기 · 함께 숨기기가 그대로)
+    [winPick, shelf.pick, flag.pick, paper.stack.pick, ...Object.values(surfaces).flatMap((s) => [s.pickables, s.extras])],
+  )
 
   const screenGlowAt = new THREE.Vector3()
   root.updateMatrixWorld(true)

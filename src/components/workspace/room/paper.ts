@@ -290,6 +290,8 @@ export function buildPaper(kit: Kit, { beige, beigeDark }: { beige: THREE.MeshSt
   return {
     surface,
     printer: printerApi,
+    /** 프린터 몸통 묶음 — 출력 중 떨려 움직인다 */
+    printerBody: printer,
     stack,
     /** 책상 위 종이 묶음 전부(출력된 장 · 전체 이력서 더미 · 그 접지 그림자) — 페이지로 넘어갈 때 종이 없는 책상을 찍으려고 */
     paperObjects: [paperStack, fullStack, pBlob, sBlob] as THREE.Object3D[],

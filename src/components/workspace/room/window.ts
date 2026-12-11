@@ -20,6 +20,8 @@ export function buildWindow(kit: Kit, wallMap: THREE.Texture) {
   const win = new THREE.Group()
   const winPick: THREE.Object3D[] = []
   const DEPTH = 16
+  /** 창턱 윗면과 벽 두께 아랫면은 같은 평면이다 — 어느 쪽이 보일지가 정점 계산의 반올림에 달려 있어, 이 둘은 굽지 않는다(batch.ts) */
+  const coplanar: THREE.Object3D[] = []
   const paint = std('#f4f1ea', 0.42, 0, { clearcoat: 0.3, clearcoatRoughness: 0.35 })
   const reveal = std('#e6e0d4', 0.9, 0, { map: wallMap })
   // 벽 두께(안쪽 면 넷)
@@ -33,6 +35,7 @@ export function buildWindow(kit: Kit, wallMap: THREE.Texture) {
     const r = mesh(new THREE.BoxGeometry(0.6, WIN.h, DEPTH), reveal, false, true)
     r.position.set(WIN.w / 2 + 0.3, 0, -DEPTH / 2)
     win.add(top, bot, l, r)
+    coplanar.push(bot)
   }
   // 벽면의 몰딩(창 둘레) · 창턱
   {
@@ -57,6 +60,7 @@ export function buildWindow(kit: Kit, wallMap: THREE.Texture) {
     const sill = mesh(new RoundedBoxGeometry(WIN.w + 12, 2.4, DEPTH + 7, 2, 0.6), paint)
     sill.position.set(0, -WIN.h / 2 - 1.2, -DEPTH / 2 + 3.5)
     win.add(sill)
+    coplanar.push(sill)
     winPick.push(cm, sill)
   }
   // 창짝: 테두리 + 십자 창살, 벽 안쪽 중간쯤
@@ -218,5 +222,5 @@ export function buildWindow(kit: Kit, wallMap: THREE.Texture) {
   windowCaster.position.set(-230, 0, 0)
   root.add(windowCaster)
 
-  return { flag, sky, setBlind, winPick, windowCaster }
+  return { flag, sky, setBlind, winPick, windowCaster, blind, coplanar }
 }

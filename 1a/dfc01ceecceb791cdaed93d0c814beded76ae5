@@ -1,0 +1,74 @@
+src/lib/desk/assets.json
+  s_0c18dd2d544339::t_ea9c89451f4699 1-185
+package.json
+  s_0c18dd2d544339::t_f98bc8905616c8 20-22
+  s_0c18dd2d544339::t_b7fd3759b50dcc 19
+scripts/check-sync.ts
+  s_0c18dd2d544339::t_f98bc8905616c8 1-72
+scripts/capture-previews.ts
+  s_0c18dd2d544339::t_c7aaa2e85518ac 9,12,14,16,18-19,35-36,39,43,57,61-62,64,66-68,77,79
+  s_0c18dd2d544339::t_57d53d795dd307 69-70
+scripts/capture-stills.ts
+  s_0c18dd2d544339::t_c7aaa2e85518ac 4,7,12,16-17,21-30,33-35,39,50,52-55,58,60-62,70,72
+src/lib/desk/previews.ts
+  s_0c18dd2d544339::t_ea9c89451f4699 6,10,35-40
+src/lib/desk/assets.ts
+  s_0c18dd2d544339::t_6547b797223476 1-17
+scripts/lib/tv-harness.ts
+  s_0c18dd2d544339::t_7a9a706ab42ad9 1-43,45-51,56-59
+  s_0c18dd2d544339::t_f94f9559106dc1 44,52-55
+scripts/check-assets.ts
+  s_0c18dd2d544339::t_b7fd3759b50dcc 1-57,60-70,72-78
+  s_0c18dd2d544339::t_a10faeddf7fa21 71
+  s_0c18dd2d544339::t_57d53d795dd307 58-59
+scripts/lib/assets.ts
+  s_0c18dd2d544339::t_31ba836f5dd3a6 10,17-19
+  s_0c18dd2d544339::t_d8705d1ce42610 1-9,11-16,20-68
+.github/workflows/ci.yml
+  s_0c18dd2d544339::t_f98bc8905616c8 35-37
+  s_0c18dd2d544339::t_8bce4edf98072f 31-34,38-40
+README.md
+  s_0c18dd2d544339::t_d914c712360f6b 75
+  s_0c18dd2d544339::t_7bdeb6d7ae181d 28,30-32
+src/lib/desk/stills.ts
+  s_0c18dd2d544339::t_ea9c89451f4699 4-5,37-41
+tests/desk-previews.spec.ts
+  s_0c18dd2d544339::t_57d53d795dd307 11,13
+  s_0c18dd2d544339::t_b7fd3759b50dcc 1-10,12,14-30
+tests/fixtures/previews/clipboard.en.txt
+  s_0c18dd2d544339::t_aa84c4f8c9980e 1-41
+tests/fixtures/previews/clipboard.ko.txt
+  s_0c18dd2d544339::t_9db8b71366ceb0 1-41
+tests/fixtures/previews/stack.en.txt
+  s_0c18dd2d544339::t_58f0db733ea127 1-179
+tests/fixtures/previews/board.en.txt
+  s_0c18dd2d544339::t_3acaf4a384b34a 1-6
+tests/fixtures/previews/board.ko.txt
+  s_0c18dd2d544339::t_44aabd3e88f7b7 1-6
+tests/fixtures/previews/paper.en.txt
+  s_0c18dd2d544339::t_632fd99fd4abaa 1-252
+tests/fixtures/previews/paper.ko.txt
+  s_0c18dd2d544339::t_62a78b4a848b35 1-428
+tests/fixtures/previews/poster.en.txt
+  s_0c18dd2d544339::t_d892bbe9124584 1-57
+tests/fixtures/previews/poster.ko.txt
+  s_0c18dd2d544339::t_b073b99b0fa41e 1-58
+tests/fixtures/previews/stack.ko.txt
+  s_0c18dd2d544339::t_42bae72ca114da 1-346
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.6.19",
+  "base_commit_sha": "1adfc01ceecceb791cdaed93d0c814beded76ae5",
+  "prompts": {},
+  "sessions": {
+    "s_0c18dd2d544339": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "231cf9c9-9cc7-4c16-9fd8-73ae938842f8",
+        "model": "claude-opus-5-5"
+      },
+      "human_author": "64etuor <64etuor@gmail.com>"
+    }
+  }
+}

@@ -3,14 +3,8 @@
 import Link from 'next/link'
 import { useEffect, useRef, useState, type CSSProperties } from 'react'
 import { stillUrl, type StillLocale } from '@/lib/desk/stills'
+import type { HoloSlot } from './holoItems'
 import styles from './holo.module.css'
-
-export interface HoloItem {
-  file: string
-  slug: string
-  title: string
-  tag: string
-}
 
 /** 자동으로 도는 빠르기(°/s) · 고른 장면으로 돌아가는 감쇠(1/s) · 줄에서 손을 뗀 뒤 다시 돌기까지(ms) */
 const SPIN = 11
@@ -28,12 +22,12 @@ const ringRadius = (n: number) => Math.min(250, Math.max(168, (n * CARD_W * 1.15
 const nearest = (a: number, b: number) => b + 360 * Math.round((a - b) / 360)
 
 /**
- * 클립보드 옆 책상 위의 홀로그램 투영기 — 그 영역 작업의 장면 스틸이 고리로 떠서 돈다.
- * 점검표 줄에 손이 가면(focus) 그 장면이 앞으로 돌아오고, 손을 떼면 그 자리에서 다시 천천히 돈다.
+ * 클립보드 옆 책상 위의 홀로그램 투영기 — 그 영역 작업의 장면 스틸이 고리로 떠서 돈다(장이 적으면 다른 영역 장면이 흐리게 채운다).
+ * 점검표 줄에 손이 가면(focus = 그 영역의 줄 번호) 그 장면이 앞으로 돌아오고, 손을 떼면 그 자리에서 다시 천천히 돈다.
  * 회전 · 장마다 앞을 보는 정도(--f)는 rAF 에서 직접 쓴다(리렌더 없이). 앞에 선 장이 바뀔 때만 이름표를 다시 그린다.
  * 화면에 안 보이거나 탭이 숨으면 멈추고, 움직임 줄이기 설정이면 돌지 않고 고른 장으로 바로 선다.
  */
-export function SkillHolo({ items, focus, setKey, label, locale }: { items: HoloItem[]; focus: number | null; setKey: string; label: string; locale: StillLocale }) {
+export function SkillHolo({ items, focus, setKey, label, related, locale }: { items: HoloSlot[]; focus: number | null; setKey: string; label: string; related: string; locale: StillLocale }) {
   const root = useRef<HTMLElement>(null)
   const ring = useRef<HTMLDivElement>(null)
   const cards = useRef<(HTMLAnchorElement | null)[]>([])
@@ -43,6 +37,7 @@ export function SkillHolo({ items, focus, setKey, label, locale }: { items: Holo
   const [front, setFront] = useState(0)
 
   const n = items.length
+  const ownCount = items.filter((it) => it.own != null).length
   const step = 360 / Math.max(n, 1)
   const radius = ringRadius(n)
   // 한 장이 고리에서 차지하는 각과, 조각 하나의 각 · 폭(현의 길이 + 이음매가 비치지 않게 조금 겹친다)
@@ -52,9 +47,11 @@ export function SkillHolo({ items, focus, setKey, label, locale }: { items: Holo
 
   // 고른 장면이 바뀌면 — 손을 뗀 때는 잠깐 그 자리에 머문 뒤 다시 돈다
   useEffect(() => {
-    if (focus == null && focusRef.current != null) resumeAt.current = performance.now() + RESUME_MS
-    focusRef.current = focus
-  }, [focus])
+    // 줄 번호 → 고리 위 자리
+    const slot = focus == null ? null : items.findIndex((it) => it.own === focus)
+    if (slot == null && focusRef.current != null) resumeAt.current = performance.now() + RESUME_MS
+    focusRef.current = slot != null && slot >= 0 ? slot : null
+  }, [focus, items])
 
   // 장 묶음이 바뀌면(허브에서 다른 영역) 첫 장을 앞으로 두고 새로 시작한다
   useEffect(() => {
@@ -154,6 +151,7 @@ export function SkillHolo({ items, focus, setKey, label, locale }: { items: Holo
                   }}
                   className={styles.card}
                   data-front={i === front ? '' : undefined}
+                  data-borrowed={it.own == null ? '' : undefined}
                   style={{ transform: `rotateY(${i * step}deg)` }}
                   tabIndex={i === front ? 0 : -1}
                   aria-label={it.title}
@@ -192,7 +190,7 @@ export function SkillHolo({ items, focus, setKey, label, locale }: { items: Holo
         {cur && (
           <p className={styles.readout} aria-live="polite">
             <span className={styles.idx}>
-              {String(Math.min(front, n - 1) + 1).padStart(2, '0')} / {String(n).padStart(2, '0')} · {cur.tag}
+              {cur.own != null ? `${String(cur.own + 1).padStart(2, '0')} / ${String(ownCount).padStart(2, '0')}` : related} · {cur.tag}
             </span>
             <span key={cur.file} className={styles.name}>
               {cur.title}

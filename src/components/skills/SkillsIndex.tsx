@@ -2,11 +2,11 @@
 
 import Link from 'next/link'
 import { useState } from 'react'
-import { catalogEntry } from '@/scenes/catalog'
 import { AREA_META, SKILLS_FORM, SKILLS_HUB, SKILL_AREAS } from '@/components/gallery/data'
 import { useLocale } from '@/components/LocaleProvider'
 import { CheckMark, Field, Tally, settleOnHandoff } from './marks'
 import { SkillHolo } from './SkillHolo'
+import { holoSlots } from './holoItems'
 // 제목용 한글 세리프 — /projects 제목과 같은 서체. unicode-range 서브셋이라 쓰인 글자 조각만 받는다.
 import '@fontsource/noto-serif-kr/600.css'
 // 펜 글씨(양식 칸에 써 넣은 값) — 씬 보드 손글씨와 같은 서체
@@ -24,7 +24,7 @@ export function SkillsIndex() {
   const { locale, t } = useLocale()
   const [hot, setHot] = useState(0)
   const hotArea = SKILL_AREAS[hot]
-  const holo = hotArea.cards.map((card) => ({ file: card.file, slug: catalogEntry(card.file)?.slug ?? card.file, title: t(card.title), tag: t(card.tag) }))
+  const holo = holoSlots(hot, t)
   const total = SKILL_AREAS.reduce((sum, area) => sum + area.cards.length, 0)
 
   return (
@@ -83,7 +83,7 @@ export function SkillsIndex() {
           </p>
         </footer>
       </div>
-      <SkillHolo items={holo} focus={null} setKey={hotArea.key} label={t(SKILLS_HUB.scenes)} locale={locale} />
+      <SkillHolo items={holo} focus={null} setKey={hotArea.key} label={t(SKILLS_HUB.scenes)} related={t(SKILLS_HUB.related)} locale={locale} />
     </main>
   )
 }

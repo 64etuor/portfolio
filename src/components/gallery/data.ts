@@ -14,7 +14,7 @@ export interface GalleryCard {
   desc: LocalizedString
 }
 
-export type SkillAreaKey = 'planning' | 'process' | 'dev' | 'ops' | 'ai'
+export type SkillAreaKey = 'manufacturing' | 'process' | 'dev' | 'ops' | 'ai'
 
 export interface SkillArea {
   key: SkillAreaKey
@@ -50,9 +50,9 @@ export const SCENES_GALLERY: GalleryCard[] = [
 // (간트 자체 · 일반 데모 화면은 싣지 않는다).
 export const SKILL_AREAS: SkillArea[] = [
   {
-    key: 'planning',
-    label: copy('생산계획', 'Planning'),
-    blurb: copy('소요량 · 원가 · 재고', 'Requirements, cost, inventory'),
+    key: 'manufacturing',
+    label: copy('제조 운영', 'Mfg Ops'),
+    blurb: copy('생산계획 · 원가 · 재고', 'Planning, cost, inventory'),
     cards: [
       card('x-mrp', '생산계획 · MRP', 'Production Planning · MRP', 'MRP', 'MRP', 'MPS → BOM 전개 → 순소요량 → 리드타임만큼 앞당긴 발주. 안전재고 아래로 떨어지는 품목부터.', 'MPS → BOM explosion → net requirements → orders offset by lead time. Items dropping below safety stock first.'),
       card('x-cost', '원가 · 제1원칙 분해', 'Cost · First-Principles Breakdown', '원가', 'Cost', 'Capa · 공수 · 자재 · 재고 흐름으로 OPEX를 제1원칙까지 분해. 운영경비 −85%의 근거.', 'OPEX broken down to first principles through capacity, labor, materials, and stock flow. The basis for a −85% cut in operating cost.'),
@@ -118,6 +118,7 @@ export const SKILLS_HUB = {
   colCount: copy('수량', 'Qty'),
   colCheck: copy('확인', 'Check'),
   scenes: copy('관련 장면', 'Related scenes'),
+  related: copy('다른 영역', 'Other area'),
   colItem: copy('작업 · 결과', 'Work · result'),
   total: copy('합계', 'Total'),
   sheetNo: copy('문서', 'Doc'),
@@ -131,15 +132,15 @@ export const SKILLS_FORM = { doc: 'SK-01', rev: '2026.12' }
 
 // 영역별 메타(페이지 제목 · 설명) + 허브 줄의 작업 목록(labelLine).
 export const AREA_META: Record<SkillAreaKey, { heading: LocalizedString; sub: LocalizedString; labelLine: LocalizedString }> = {
-  planning: {
-    heading: copy('생산계획 · 소요량 · 원가 · 재고', 'Production planning · Requirements · Cost · Inventory'),
+  manufacturing: {
+    heading: copy('제조 운영 · 생산계획 · 원가 · 재고', 'Manufacturing operations · Planning · Cost · Inventory'),
     sub: copy('MRP, 원가 분해, 창고 SCM.', 'MRP, cost breakdown, warehouse SCM.'),
     labelLine: copy('MRP · 원가 · SCM', 'MRP · Cost · SCM'),
   },
   process: {
-    heading: copy('공정기술 · 용착 · 라인 · 설비 · 품질', 'Process Tech · Welding · Line · Equipment · Quality'),
-    sub: copy('용착 DOE, 라인 밸런싱, 로봇 티칭, 비전 검사, S/N 추적.', 'Weld DOE, line balancing, robot teaching, vision inspection, S/N tracing.'),
-    labelLine: copy('DOE · LOB · 로봇 · 비전 · S/N', 'DOE · LOB · Robot · Vision · S/N'),
+    heading: copy('공정기술 · 용착 · 라인 · 설비 · 설계 · 품질', 'Process Tech · Welding · Line · Equipment · Design · Quality'),
+    sub: copy('용착 DOE, 라인 밸런싱, 로봇 티칭, 키오스크 HW 기구 설계, 비전 검사, S/N 추적.', 'Weld DOE, line balancing, robot teaching, kiosk hardware design, vision inspection, S/N tracing.'),
+    labelLine: copy('DOE · LOB · 로봇 · HW 설계 · 비전 · S/N', 'DOE · LOB · Robot · HW design · Vision · S/N'),
   },
   dev: {
     heading: copy('개발 · 인프라 · 데이터 · DevOps', 'Dev · Infrastructure · Data · DevOps'),

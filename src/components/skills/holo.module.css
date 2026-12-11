@@ -87,6 +87,11 @@
 .slice[data-edge='r'] {
   border-right: 1px solid rgba(var(--h-c), 0.55);
 }
+/* 다른 영역에서 빌려 온 장 — 빛을 반쯤 죽이고 색을 뺀다(조각이 잎 요소라 filter 가 3D 를 깨지 않는다) */
+.card[data-borrowed] .slice {
+  opacity: calc((var(--vis) * (0.5 + 0.5 * var(--f)) + var(--back) * 0.22) * 0.55);
+  filter: saturate(0.35);
+}
 .card[data-front] .slice {
   border-color: rgba(var(--h-c), 0.85);
 }

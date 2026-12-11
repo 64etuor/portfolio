@@ -7,6 +7,7 @@ import { catalogEntry } from '@/scenes/catalog'
 import { useLocale } from '@/components/LocaleProvider'
 import { CheckMark, Field, settleOnHandoff } from './marks'
 import { SkillHolo } from './SkillHolo'
+import { holoSlots } from './holoItems'
 import '@fontsource/noto-serif-kr/600.css'
 import '@fontsource/reenie-beanie/latin-400.css'
 import styles from './skills.module.css'
@@ -24,10 +25,7 @@ export function SkillArea({ areaKey }: { areaKey: SkillAreaKey }) {
   const area = SKILL_AREAS[at]
   const [focus, setFocus] = useState<number | null>(null)
   if (!area) return null
-  const holo = area.cards.map((card) => {
-    const scene = catalogEntry(card.file)
-    return { file: card.file, slug: scene?.slug ?? card.file, title: t(card.title), tag: t(card.tag) }
-  })
+  const holo = holoSlots(at, t)
 
   return (
     <main className={styles.page}>
@@ -105,7 +103,7 @@ export function SkillArea({ areaKey }: { areaKey: SkillAreaKey }) {
           </p>
         </footer>
       </div>
-      <SkillHolo items={holo} focus={focus} setKey={area.key} label={t(SKILLS_HUB.scenes)} locale={locale} />
+      <SkillHolo items={holo} focus={focus} setKey={area.key} label={t(SKILLS_HUB.scenes)} related={t(SKILLS_HUB.related)} locale={locale} />
     </main>
   )
 }

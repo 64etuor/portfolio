@@ -91,6 +91,7 @@ const nextConfig: NextConfig = {
       // 영역 재편 — 제조 시스템 · 스마트팩토리 · 데이터 → 개발, PM → 조직 운영, 공정품질 → 공정기술
       { source: '/skills/:area(systems|smart-factory|data)', destination: '/skills/dev', permanent: true },
       { source: '/skills/pm', destination: '/skills/ops', permanent: true },
+      { source: '/skills/planning', destination: '/skills/manufacturing', permanent: true },
       { source: '/skills/quality', destination: '/skills/process', permanent: true },
     ]
   },

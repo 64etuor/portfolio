@@ -1,0 +1,26 @@
+scripts/capture-room-poster.ts
+  s_0c18dd2d544339::t_1fe719d7e3a4b9 15,36-45
+src/lib/desk/theme.ts
+  s_0c18dd2d544339::t_fb0e62fca56745 5,9,49-50
+scripts/capture-previews.ts
+  s_0c18dd2d544339::t_1fe719d7e3a4b9 17,47,49,51,57
+src/lib/desk/theme-boot.ts
+  s_0c18dd2d544339::t_cf065fc01271df 3-5,9-14,16
+  s_0c18dd2d544339::t_35e553b6e724f3 15,17-27,30
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.6.19",
+  "base_commit_sha": "3be348913aa728f1dac605bbb8c35c32ab37f534",
+  "prompts": {},
+  "sessions": {
+    "s_0c18dd2d544339": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "231cf9c9-9cc7-4c16-9fd8-73ae938842f8",
+        "model": "claude-opus-5-5"
+      },
+      "human_author": "64etuor <64etuor@gmail.com>"
+    }
+  }
+}

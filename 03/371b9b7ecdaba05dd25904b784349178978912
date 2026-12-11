@@ -1,0 +1,79 @@
+src/components/desk/DeskShell.tsx
+  s_0c18dd2d544339::t_767682b1006816 9,12-14,41-45,52-54,64-76,94
+  s_0c18dd2d544339::t_6767f49444e782 95
+src/components/projects/projectDrawer.css
+  s_0c18dd2d544339::t_5c2bc82aa27dc6 38-40,54-63
+  s_0c18dd2d544339::t_f82608ed24761b 64
+src/scenes/gantt-cpm/view.tsx
+  s_0c18dd2d544339::t_126ae402b58f3d 5,8,226-234,237-245,247-291,347,362-366,368
+  s_0c18dd2d544339::t_2475625413a767 235-236,246
+  s_0c18dd2d544339::t_6767f49444e782 367
+src/components/workspace/Workspace.module.css
+  s_0c18dd2d544339::t_f505945b4f632d 262-265,275,278,286-311,460-462,568-581,583-584
+src/components/skills/SkillArea.tsx
+  s_0c18dd2d544339::t_431fc5e45ac2f9 62,76,83-84
+  s_0c18dd2d544339::t_43cefff98d446a 4,11,18-61,63-64
+src/components/skills/SkillHolo.tsx
+  s_0c18dd2d544339::t_0fcc69f05739fa 6,207-214,307-310,312-313,315,317-318,323-333
+  s_0c18dd2d544339::t_6767f49444e782 314
+  s_0c18dd2d544339::t_472f0de80791e5 334-335
+src/components/workspace/Workspace.tsx
+  s_0c18dd2d544339::t_6767f49444e782 437
+  s_0c18dd2d544339::t_ff09ac7a7b7b2a 389,397-398
+  s_0c18dd2d544339::t_72df3d78cd3837 368-375
+  s_0c18dd2d544339::t_4afc8c70b79b23 19,379-388,390-396,399-401,431-436,438-440,522,533,536
+  s_0c18dd2d544339::t_7d2c245eea1175 376-378
+src/components/workspace/anim.ts
+  s_0c18dd2d544339::t_f8c22300c000e7 7-28
+src/components/workspace/engine/tag.ts
+  s_0c18dd2d544339::t_2dc587ce63f37d 4-8,13-19,22,38-56,59-64
+src/components/gallery/gallery.module.css
+  s_0c18dd2d544339::t_5ee3ca63aed50f 298-301
+src/lib/motion.ts
+  s_0c18dd2d544339::t_53f6858e291763 46-48,52-53,60-64,66
+  s_0c18dd2d544339::t_6767f49444e782 49-51,54
+  s_0c18dd2d544339::t_b8a715de750a57 56-57,59
+  s_0c18dd2d544339::t_3eeca9de167ac6 55,58,65
+src/app/globals.css
+  s_0c18dd2d544339::t_a7a96a104be352 245
+  s_0c18dd2d544339::t_b1a690b20ac2fa 234-236,239-244,247
+src/components/film/FilmControls.tsx
+  s_0c18dd2d544339::t_2ddba207d52709 184-185,190-195,197
+src/components/LocaleSwitcher.tsx
+  s_0c18dd2d544339::t_b1a690b20ac2fa 10-11
+src/scenes/gantt-cpm/scene.module.css
+  s_0c18dd2d544339::t_75e3e125aca3a3 448-449
+  s_0c18dd2d544339::t_2475625413a767 269-278,423-432
+src/components/desk/desk.css
+  s_0c18dd2d544339::t_767682b1006816 74-82,98-99,404-406
+  s_0c18dd2d544339::t_b1a690b20ac2fa 222
+src/components/skills/skills.module.css
+  s_0c18dd2d544339::t_43cefff98d446a 423-444
+src/components/gallery/GalleryGrid.tsx
+  s_0c18dd2d544339::t_5ee3ca63aed50f 4,69,99,109-124,128-153
+  s_0c18dd2d544339::t_46ce340f449761 125-127
+  s_0c18dd2d544339::t_c24354acb76028 154-155
+src/components/workspace/engine/index.ts
+  s_0c18dd2d544339::t_e772311a72aa7c 186-187,190,192-199
+  s_0c18dd2d544339::t_2dc587ce63f37d 265
+src/scenes/_host/SceneFrame.tsx
+  s_0c18dd2d544339::t_5ee3ca63aed50f 82-84,105
+src/components/skills/holo.module.css
+  s_0c18dd2d544339::t_0fcc69f05739fa 592-601,606-623,653
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.6.19",
+  "base_commit_sha": "03371b9b7ecdaba05dd25904b784349178978912",
+  "prompts": {},
+  "sessions": {
+    "s_0c18dd2d544339": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "231cf9c9-9cc7-4c16-9fd8-73ae938842f8",
+        "model": "claude-opus-5-5"
+      },
+      "human_author": "64etuor <64etuor@gmail.com>"
+    }
+  }
+}

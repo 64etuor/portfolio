@@ -561,11 +561,6 @@ html[data-embed='tv'] .paper-pages__nav {
     transition: none;
   }
 }
-@media print {
-  .paper-pages__nav {
-    display: none;
-  }
-}
 /* 아래 깔린 장들 — 남은 장 수만큼 가장자리가 살짝 비껴 보인다 */
 .desk-object[data-paged][data-under='1'] {
   box-shadow:
@@ -619,6 +614,9 @@ html[data-embed='tv'] .paper-pages__nav {
   }
   .paper-pages__folio {
     display: none !important;
+  }
+  .paper-pages__nav {
+    display: none;
   }
 }
 /* 작업실 안 종이는 3D 종이 묶음이 이미 그림자 · 겹을 그린다 */

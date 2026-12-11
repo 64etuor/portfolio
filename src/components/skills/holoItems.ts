@@ -5,7 +5,7 @@ import { SKILL_AREAS } from '@/components/gallery/data'
 import { catalogEntry } from '@/scenes/catalog'
 import type { LocalizedString } from '@/i18n/content'
 
-export const HOLO_MIN_SLOTS = 6
+const HOLO_MIN_SLOTS = 6
 
 export interface HoloSlot {
   file: string
@@ -26,15 +26,15 @@ export function holoSlots(at: number, t: (s: LocalizedString) => string): HoloSl
     own,
   })
   const mine = SKILL_AREAS[at].cards.map((c, i) => toSlot(c, i))
-  const total = Math.max(HOLO_MIN_SLOTS, mine.length)
-  if (total === mine.length) return mine
+  const need = HOLO_MIN_SLOTS - mine.length
+  if (need <= 0) return mine
   // 다른 영역 — 바로 다음 영역부터 한 장씩 돌아가며
   const others = SKILL_AREAS.map((_, k) => SKILL_AREAS[(at + 1 + k) % SKILL_AREAS.length]).filter((a) => a !== SKILL_AREAS[at])
   const borrowed: HoloSlot[] = []
-  for (let round = 0; borrowed.length < total - mine.length; round++) {
+  for (let round = 0; borrowed.length < need; round++) {
     let took = false
     for (const a of others) {
-      if (borrowed.length >= total - mine.length) break
+      if (borrowed.length >= need) break
       if (a.cards[round]) {
         borrowed.push(toSlot(a.cards[round], null))
         took = true

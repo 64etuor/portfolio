@@ -84,9 +84,6 @@
   border-top: 1px solid var(--ink-2);
   border-left: 1px solid var(--ink-2);
 }
-.fieldsShort {
-  grid-template-columns: repeat(2, minmax(108px, auto));
-}
 .field {
   display: flex;
   flex-direction: column;
@@ -173,9 +170,6 @@ button.row {
 }
 .row[aria-pressed='true'] .check {
   color: var(--ink);
-}
-.workItem {
-  position: relative;
 }
 .row:focus-visible {
   outline: 2px solid var(--accent);

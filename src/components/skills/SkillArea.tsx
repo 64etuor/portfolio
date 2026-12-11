@@ -17,7 +17,7 @@ const pad = (n: number) => String(n).padStart(2, '0')
 /**
  * /skills/<area> — 점검표 다음 장: 위는 영역 탭(바인더 색인처럼) · 양식 머리, 아래 표는 작업 하나가 한 줄
  * (번호 · 제목 · 한 줄 결과 · 확인). 종이에는 글만 — 장면은 클립보드 옆 홀로그램(SkillHolo)에 떠서 돈다.
- * 줄을 눌러도 장면으로 넘어가지 않는다: 그 장면이 홀로그램 앞으로 돌아온 뒤 고리 위로 크게 떠오른다(다시 누르면 내려앉는다).
+ * 줄을 눌러도 장면으로 넘어가지 않는다: 고리가 가라앉고 그 장 하나가 크게 펼쳐져 재생된다(다시 누르면 접히고 고리가 돌아온다).
  */
 export function SkillArea({ areaKey }: { areaKey: SkillAreaKey }) {
   const { locale, t } = useLocale()
@@ -70,7 +70,7 @@ export function SkillArea({ areaKey }: { areaKey: SkillAreaKey }) {
           {area.cards.map((card, i) => {
             const on = picked === i
             return (
-              <li key={card.file} className={styles.workItem}>
+              <li key={card.file}>
                 <button type="button" className={`${styles.row} ${styles.workGrid}`} aria-pressed={on} onClick={() => setPicked(on ? null : i)}>
                   <span className={styles.no}>{pad(i + 1)}</span>
                   <span className={styles.workMain}>

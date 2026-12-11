@@ -109,7 +109,6 @@ export const SKILL_AREAS: SkillArea[] = [
 // 클립보드(/skills)의 글자 — 허브(영역 점검표)와 영역 장(작업 목록).
 export const SKILLS_HUB = {
   title: copy('역량 점검표', 'Skills checklist'),
-  works: copy('작업 {count}', '{count} works'),
   areas: copy('영역', 'Areas'),
   allAreas: copy('점검표', 'Checklist'),
   colNo: copy('번호', 'No.'),

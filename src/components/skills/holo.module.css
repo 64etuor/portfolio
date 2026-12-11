@@ -331,9 +331,6 @@
   filter: saturate(0.75) brightness(1.05);
   transition: opacity 700ms var(--ease-out, cubic-bezier(0.22, 1, 0.36, 1));
 }
-.big[data-live] .bigStill {
-  opacity: 0;
-}
 /* 재생 — 장면 페이지를 화면 폭의 1/0.6 배로 그려 줄여 붙인다(작은 폭에서 장면 글자가 무너지지 않게, 더 크게는 픽셀만 버린다) */
 .bigLive {
   position: absolute;
@@ -437,6 +434,7 @@
 }
 /* 신호가 잡힘 — 스틸이 띠로 끊겨 나가며 사라진다(그 밑에서 재생이 드러난다) */
 .big[data-live] .bigStill {
+  opacity: 0;
   animation: holoCut 600ms steps(1) both;
 }
 @keyframes holoCut {

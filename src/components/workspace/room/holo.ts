@@ -225,7 +225,15 @@ export function buildHolo(kit: Kit, at: { x: number; z: number }) {
   bridgeGeo.setAttribute('position', new THREE.BufferAttribute(new Float32Array(12), 3))
   bridgeGeo.setAttribute('color', new THREE.BufferAttribute(new Float32Array([0.07, 0.15, 0.17, 0.07, 0.15, 0.17, 0.01, 0.025, 0.03, 0.01, 0.025, 0.03]), 3))
   bridgeGeo.setIndex([0, 1, 2, 1, 3, 2])
-  const bridgeMat = new THREE.MeshBasicMaterial({ vertexColors: true, transparent: true, opacity: 0, blending: THREE.AdditiveBlending, depthWrite: false, side: THREE.DoubleSide, toneMapped: false })
+  const bridgeMat = new THREE.MeshBasicMaterial({
+    vertexColors: true,
+    transparent: true,
+    opacity: 0,
+    blending: THREE.AdditiveBlending,
+    depthWrite: false,
+    side: THREE.DoubleSide,
+    toneMapped: false,
+  })
   const bridge = new THREE.Mesh(bridgeGeo, bridgeMat)
   bridge.renderOrder = 4
   bridge.frustumCulled = false
@@ -345,7 +353,10 @@ export function buildHolo(kit: Kit, at: { x: number; z: number }) {
       const mat = new THREE.MeshBasicMaterial({ color: TEAL, transparent: true, opacity: 0, depthWrite: false, side: THREE.DoubleSide, toneMapped: false })
       const m = new THREE.Mesh(geo, mat)
       m.renderOrder = 3
-      const edge = new THREE.LineSegments(new THREE.EdgesGeometry(geo, 30), new THREE.LineBasicMaterial({ color: TEAL, transparent: true, opacity: 0, depthWrite: false, toneMapped: false }))
+      const edge = new THREE.LineSegments(
+        new THREE.EdgesGeometry(geo, 30),
+        new THREE.LineBasicMaterial({ color: TEAL, transparent: true, opacity: 0, depthWrite: false, toneMapped: false }),
+      )
       m.add(edge)
       ring.add(m)
       return { file: it.file, slug: it.slug, own: it.own, theta: i * gap, mesh: m, edge }

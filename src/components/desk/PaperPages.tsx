@@ -45,9 +45,9 @@ function paginate(flow: HTMLElement, pageH: number, margin: number): Page[] {
     cands.add(Math.floor(top))
   })
   flow.querySelectorAll<HTMLElement>(KEEP_WITH_NEXT).forEach((el) => {
-    const next = el.nextElementSibling as HTMLElement | null
-    const r = el.getBoundingClientRect()
+    const next = el.nextElementSibling
     if (!next) return
+    const r = el.getBoundingClientRect()
     const n = next.getBoundingClientRect()
     spans.push([r.top - base, Math.min(n.bottom, n.top + 90) - base])
   })
@@ -286,7 +286,10 @@ export function PaperPages({ children }: { children: ReactNode }) {
     : undefined
   const turnable = paged && total > 1
 
-  const navLabel = (dir: Dir) => (locale === 'en' ? (dir > 0 ? 'Next page' : 'Previous page') : dir > 0 ? '다음 장' : '앞 장')
+  const navLabel = (dir: Dir) => {
+    if (locale === 'en') return dir > 0 ? 'Next page' : 'Previous page'
+    return dir > 0 ? '다음 장' : '앞 장'
+  }
   const nav = (dir: Dir) => {
     const off = dir > 0 ? at >= total - 1 : at <= 0
     return (

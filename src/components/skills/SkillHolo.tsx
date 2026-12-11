@@ -3,6 +3,7 @@
 import Link from 'next/link'
 import { useEffect, useRef, useState, type CSSProperties } from 'react'
 import { stillUrl, type StillLocale } from '@/lib/desk/stills'
+import { reducedMotion } from '@/lib/motion'
 import { isInTv, TV_FRAME_NAME, TV_HOLO, type TvHolo } from '@/lib/tv-embed'
 import type { HoloSlot } from './holoItems'
 import styles from './holo.module.css'
@@ -79,17 +80,17 @@ export function SkillHolo({
   const sliceDeg = arcDeg / SLICES
   const sliceW = 2 * radius * Math.tan((sliceDeg * Math.PI) / 360) + 1.2
 
+  // 줄 번호 → 고리 위 자리(이 고리에 없는 줄이면 null)
+  const slot = focus == null ? -1 : items.findIndex((it) => it.own === focus)
+  const want = slot >= 0 ? slot : null
+
   // 고른 장면이 바뀌면 — 손을 뗀 때는 잠깐 그 자리에 머문 뒤 다시 돈다
   useEffect(() => {
-    // 줄 번호 → 고리 위 자리
-    const slot = focus == null ? null : items.findIndex((it) => it.own === focus)
-    if (slot == null && focusRef.current != null) resumeAt.current = performance.now() + RESUME_MS
-    focusRef.current = slot != null && slot >= 0 ? slot : null
-  }, [focus, items])
+    if (focus == null && focusRef.current != null) resumeAt.current = performance.now() + RESUME_MS
+    focusRef.current = want
+  }, [focus, want])
 
   // 큰 화면 — 다른 장이면 먼저 접고, 비어 있으면 고리가 사라지는 동안 기다렸다 펼친다
-  const slot = focus == null ? null : items.findIndex((it) => it.own === focus)
-  const want = slot != null && slot >= 0 ? slot : null
   useEffect(() => {
     if (big != null && big !== want) {
       // 끄는 연출은 렌더에서 바로(data-state='out') — 다 끈 뒤 비운다
@@ -119,8 +120,7 @@ export function SkillHolo({
   const files = items.map((it) => `${it.file}:${it.own == null ? 0 : 1}`).join(',')
   useEffect(() => {
     if (!isInTv()) return
-    const slot = focus == null ? -1 : items.findIndex((it) => it.own === focus)
-    const msg: TvHolo = { type: TV_HOLO, items: items.map((it) => ({ file: it.file, slug: it.slug, own: it.own != null })), focus: slot >= 0 ? slot : null }
+    const msg: TvHolo = { type: TV_HOLO, items: items.map((it) => ({ file: it.file, slug: it.slug, own: it.own != null })), focus: want }
     window.parent.postMessage(msg, window.location.origin)
     // items 는 매 렌더 새 배열 — 내용(files)이 바뀔 때만 보낸다
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -135,7 +135,7 @@ export function SkillHolo({
   useEffect(() => {
     const el = root.current
     if (!el || !n) return
-    const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches
+    const reduced = reducedMotion()
     let raf = 0
     let last = 0
     let visible = true

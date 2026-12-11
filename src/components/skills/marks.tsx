@@ -11,10 +11,12 @@ export function CheckMark({ className, i = 0 }: { className?: string; i?: number
 }
 
 /** 점 눈금 — 작업 개수만큼 채운다(가장 많은 영역이 7) */
-export function Tally({ n, max = 7, className }: { n: number; max?: number; className?: string }) {
+const TALLY_MAX = 7
+
+export function Tally({ n, className }: { n: number; className?: string }) {
   return (
     <span className={className} aria-hidden>
-      {Array.from({ length: max }, (_, i) => (
+      {Array.from({ length: TALLY_MAX }, (_, i) => (
         <i key={i} data-on={i < n ? '' : undefined} />
       ))}
     </span>

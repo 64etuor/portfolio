@@ -1,0 +1,40 @@
+src/scenes/41-perspectives/Scene.tsx
+  s_0c18dd2d544339::t_656f56648d0c2a 11,44-54,56-57,59-63,65-67,69-70,72-82,87
+src/scenes/41-perspectives/copy.ts
+  s_0c18dd2d544339::t_f77c39d964011e 3
+  s_0c18dd2d544339::t_656f56648d0c2a 36-42,48-63
+src/scenes/41-perspectives/draw.ts
+  s_0c18dd2d544339::t_0967ffd7e17eb3 89,93-94,97-146
+  s_0c18dd2d544339::t_557f5549326505 155-156,209,248-249,322-347,349-350,352-353
+  s_0c18dd2d544339::t_656f56648d0c2a 382
+  s_0c18dd2d544339::t_ab201321665009 348,351
+src/scenes/41-perspectives/view.tsx
+  s_0c18dd2d544339::t_f77c39d964011e 34
+  s_0c18dd2d544339::t_656f56648d0c2a 10,14,33,35-39,41,51,65,74,111-113,117-119,121-123,132-134,138-140,142-144,153,158
+src/scenes/41-perspectives/scene.module.css
+  s_0c18dd2d544339::t_656f56648d0c2a 121-123,128-130,212-214,219-221,291,293-296,298-321
+src/components/film/useSceneBuffer.ts
+  s_0c18dd2d544339::t_ee594b0873ffb8 8,146
+src/lib/desk/assets.json
+  s_0c18dd2d544339::t_05574a93625793 54-56
+src/scenes/41-perspectives/types.ts
+  s_0c18dd2d544339::t_656f56648d0c2a 15
+src/scenes/41-perspectives/runtime.ts
+  s_0c18dd2d544339::t_656f56648d0c2a 3,6,11,27,30
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.6.19",
+  "base_commit_sha": "a3dc96679c553354081027e1f7e2843053d169af",
+  "prompts": {},
+  "sessions": {
+    "s_0c18dd2d544339": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "231cf9c9-9cc7-4c16-9fd8-73ae938842f8",
+        "model": "claude-opus-5-5"
+      },
+      "human_author": "64etuor <64etuor@gmail.com>"
+    }
+  }
+}

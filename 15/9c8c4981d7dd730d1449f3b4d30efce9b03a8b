@@ -1,0 +1,56 @@
+tests/fixtures/previews/stack.ko.txt
+  s_0c18dd2d544339::t_7f1388e36f1785 23
+src/scenes/x-hw-design/scene.module.css
+  s_0c18dd2d544339::t_d0883787c2a07c 82
+tests/fixtures/previews/poster.en.txt
+  s_0c18dd2d544339::t_7f1388e36f1785 6,49
+tests/fixtures/previews/poster.ko.txt
+  s_0c18dd2d544339::t_7f1388e36f1785 6,50
+public/lab/gantt-cpm.html
+  s_0c18dd2d544339::t_d0d13464f122c1 752,755-757,759,762
+src/scenes/x-hw-design/model.ts
+  s_0c18dd2d544339::t_b132c4673a4d28 1
+src/scenes/gantt-cpm/data.ts
+  s_0c18dd2d544339::t_7f3b356152d6f3 666,676,678,680,682,685
+src/scenes/x-hw-design/build.ts
+  s_0c18dd2d544339::t_705e0d3f67e332 1-2,10,14,68,83,87,127,132,194-199,201-202,205-206,217,220
+src/scenes/x-hw-design/runtime.ts
+  s_0c18dd2d544339::t_36a34c1d145bfc 26
+  s_0c18dd2d544339::t_79796fecd01629 2,7,9,11-13,58,68,93,95-96,134,182,194,196-197,199,246,251,253
+src/scenes/x-hw-design/data.ts
+  s_0c18dd2d544339::t_43cabdba55492a 62
+  s_0c18dd2d544339::t_a41f6ed8614164 1,9,27,38,40,42,44-48,51-53
+src/scenes/x-hw-design/copy.ts
+  s_0c18dd2d544339::t_b132c4673a4d28 2,11,13-14,17-22,24
+src/lib/desk/assets.json
+  s_0c18dd2d544339::t_ba3ee31f1e2fc6 94-96
+  s_0c18dd2d544339::t_7f1388e36f1785 176-179
+src/scenes/x-hw-design/timeline.ts
+  s_0c18dd2d544339::t_224dc9cb51f2ef 1-2,16-17,24
+src/scenes/gantt-cpm/data-en.ts
+  s_0c18dd2d544339::t_7f3b356152d6f3 203-208
+content/coverLetter.ts
+  s_0c18dd2d544339::t_a97b2edaeaf329 19
+tests/fixtures/previews/paper.ko.txt
+  s_0c18dd2d544339::t_7f1388e36f1785 105
+src/components/gallery/data.ts
+  s_0c18dd2d544339::t_a97b2edaeaf329 70
+src/scenes/x-hw-design/Scene.tsx
+  s_0c18dd2d544339::t_36a34c1d145bfc 8,12,15,34-35,39,42-45,50-51,54
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.6.19",
+  "base_commit_sha": "159c8c4981d7dd730d1449f3b4d30efce9b03a8b",
+  "prompts": {},
+  "sessions": {
+    "s_0c18dd2d544339": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "231cf9c9-9cc7-4c16-9fd8-73ae938842f8",
+        "model": "claude-opus-5-5"
+      },
+      "human_author": "64etuor <64etuor@gmail.com>"
+    }
+  }
+}

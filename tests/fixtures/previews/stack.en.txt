@@ -26,7 +26,7 @@ Aug 2025 – Present
 Leading development of a beauty-retail product suite and AI-enabled operating systems.
 Defined CRM, kiosk, collaboration-software, and app requirements and delivery plans.
 Built FastAPI services, MySQL models, AWS/GCP infrastructure, and CI/CD.
-Led kiosk hardware prototyping (in production design since Nov 2026) and AI/MCP-enabled workflow design.
+Led kiosk hardware design and AI/MCP-enabled workflow design.
 SolarEdge Technologies Korea
 Process Engineer
 Sep 2023 – Dec 2024

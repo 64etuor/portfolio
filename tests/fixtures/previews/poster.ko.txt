@@ -3,7 +3,7 @@
 YANGHA PARK · 2020 – 2026
 프로젝트 타임라인
 생산 현장에서 데이터와 소프트웨어로
-프로젝트 18 · 회사 4 · 수상 2
+프로젝트 17 · 회사 4 · 수상 2
 2020
 2021
 2022
@@ -47,8 +47,7 @@ Notion OS조직 운영 시스템
 백엔드FastAPI·SQLAlchemy
 CRM 제작React
 키오스크 앱Electron·React
-키오스크 HW 프로토타입 설계
-키오스크 HW 양산 설계
+키오스크 HW 기구 설계
 인프라·관제ECS·Terraform·관측성
 Work Radar개인
 KIP개인

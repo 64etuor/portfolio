@@ -5,14 +5,14 @@ import { useThreeScene } from '../_host/three/useThreeScene'
 import type { SceneProps } from '../_host/types'
 import { useCopy } from '../_host/copy'
 import { COPY } from './copy'
-import { BG, PART_COUNT } from './data'
+import { BG, METRICS, PART_COUNT } from './data'
 import { setupHwDesign } from './runtime'
 import s from './scene.module.css'
 
-// 키오스크 HW 기구 설계 — 분해도 위에서 프로토 브래킷 6개가 판금 프레임 하나로, 부품 23 → 14(양산 목표).
+// 키오스크 HW 기구 설계 — 조립 ↔ 분해 도면 위에 부품 · 브래킷 · 체결 나사 · 외형 치수 · 콜아웃.
 export default function Scene({ running = true, onReady, locale = 'ko' }: SceneProps) {
   const c = useCopy(COPY, locale)
-  const ref = useThreeScene((ctx) => setupHwDesign(ctx, c), {
+  const ref = useThreeScene(setupHwDesign, {
     running,
     onReady,
     background: BG,
@@ -31,31 +31,27 @@ export default function Scene({ running = true, onReady, locale = 'ko' }: SceneP
         </div>
 
         <div className={s.heroBox} aria-hidden>
-          <div className={s.heroLabel} data-hud="heroLabel">
-            {c.hero.proto}
-          </div>
-          <div className={s.hero} data-hud="hero" data-state="proto">
-            {PART_COUNT[0]}
-          </div>
-          <div className={s.heroFrom} data-hud="heroFrom">
-            {c.heroFrom} {PART_COUNT[0]}
-          </div>
+          <div className={s.heroLabel}>{c.hero}</div>
+          <div className={s.hero}>{PART_COUNT}</div>
         </div>
 
         <div className={s.stats} data-hud="stats" aria-hidden>
-          {c.stats.map((label) => (
+          {c.stats.map((label, i) => (
             <div key={label} className={s.statRow}>
               <span className={s.statLabel}>{label}</span>
-              <span className={s.statVal} data-hud="statVal" />
+              <span className={s.statVal}>
+                {METRICS[i]}
+                {c.units[i]}
+              </span>
             </div>
           ))}
         </div>
 
-        {c.callouts.map((co, i) => (
-          <div key={co.proto} className={s.callout} data-hud="callout" aria-hidden>
+        {c.callouts.map((text, i) => (
+          <div key={text} className={s.callout} data-hud="callout" aria-hidden>
             <span>
               <i>{String(i + 1).padStart(2, '0')}</i>
-              <b data-hud="calloutText">{co.proto}</b>
+              <b>{text}</b>
             </span>
           </div>
         ))}
@@ -70,16 +66,6 @@ export default function Scene({ running = true, onReady, locale = 'ko' }: SceneP
             </button>
             <button type="button" data-act="explode" data-v="1" aria-pressed="false">
               {c.view.exploded}
-            </button>
-          </div>
-          <div className={s.seg} role="group">
-            <button type="button" data-act="prod" data-v="0" aria-pressed="true">
-              {c.stage.proto}
-              <small>{c.stage.protoDate}</small>
-            </button>
-            <button type="button" data-act="prod" data-v="1" aria-pressed="false">
-              {c.stage.prod}
-              <small>{c.stage.prodDate}</small>
             </button>
           </div>
           <div className={s.hint} aria-hidden>

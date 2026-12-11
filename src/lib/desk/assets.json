@@ -91,9 +91,9 @@
       "en": "7323013f89"
     },
     "x-hw-design": {
-      "src": "5d71be8c54",
-      "ko": "1c7c69f9b3",
-      "en": "4fbf3d39d2"
+      "src": "0a4ef2dac8",
+      "ko": "fc0a561120",
+      "en": "b16ede7167"
     },
     "x-kip-evidence": {
       "src": "ce357ec6f4",
@@ -169,14 +169,14 @@
     "computer.dark.ko": "a16a3a31bf",
     "computer.light.en": "3d3ca564d6",
     "computer.light.ko": "3d3ca564d6",
-    "paper.dark.en": "741bd9071c",
-    "paper.dark.ko": "855ebbf243",
-    "paper.light.en": "25da899739",
-    "paper.light.ko": "e24ccfcad5",
-    "poster.dark.en": "05132699e9",
-    "poster.dark.ko": "456564ccc4",
-    "poster.light.en": "11b6420f53",
-    "poster.light.ko": "96dacdfd85",
+    "paper.dark.en": "820c300230",
+    "paper.dark.ko": "6ea67ccabe",
+    "paper.light.en": "6441061e6a",
+    "paper.light.ko": "a4bd9c977b",
+    "poster.dark.en": "732fe454d7",
+    "poster.dark.ko": "51e7d8a700",
+    "poster.light.en": "38426c34fe",
+    "poster.light.ko": "cfb11e30a8",
     "stack.dark.en": "3790265455",
     "stack.dark.ko": "5125bbb9dd",
     "stack.light.en": "01c9387e7d",

@@ -1,5 +1,5 @@
-// 키오스크 기구 지오메트리 — 부품 솔리드 + CAD 엣지(팻 라인) · 프로토 브래킷 · 일체형 판금 프레임 · 체결 나사.
-// 애니메이션 없음: 런타임은 돌려받은 핸들의 위치 · 회전 · 불투명도 · 인스턴스 행렬만 만진다.
+// 키오스크 기구 지오메트리 — 부품 솔리드 + CAD 엣지(팻 라인) · 브래킷 · 체결 나사.
+// 애니메이션 없음: 런타임은 돌려받은 핸들의 위치 · 불투명도 · 인스턴스 행렬만 만진다.
 
 import type * as THREE_NS from 'three'
 import type { RoundedBoxGeometry as RBG } from 'three/examples/jsm/geometries/RoundedBoxGeometry.js'
@@ -7,12 +7,11 @@ import type { LineSegments2 as LS2 } from 'three/examples/jsm/lines/LineSegments
 import type { LineSegmentsGeometry as LSG } from 'three/examples/jsm/lines/LineSegmentsGeometry.js'
 import type { LineMaterial as LM } from 'three/examples/jsm/lines/LineMaterial.js'
 import type { Three } from '../_host/three/types'
-import { BRACKET, BRACKETS, FASTENERS, FRAME, HEAD, PARTS, type BracketKey, type FastenerKind, type OwnerKey, type PartKey, type Vec3 } from './data'
+import { BRACKET, BRACKETS, FASTENERS, HEAD, PARTS, type OwnerKey, type PartKey, type Vec3 } from './data'
 
 export const EDGE = 0x86b4b0
 export const TEAL = 0x4fe0c4
-export const AMBER = 0xd98a3d
-export const SCREW = 0x8f9ba1
+const SCREW = 0x8f9ba1
 
 // ── three 애드온(코드스플릿 유지: 런타임에서 동적 import) ──
 export type Addons = {
@@ -66,6 +65,7 @@ function rectEdges(w: number, h: number, z: number, out: number[]) {
 type Mats = {
   shell: THREE_NS.MeshStandardMaterial
   panel: THREE_NS.MeshStandardMaterial
+  bracket: THREE_NS.MeshStandardMaterial
   glass: THREE_NS.MeshStandardMaterial
   screen: THREE_NS.MeshBasicMaterial
   lens: THREE_NS.MeshBasicMaterial
@@ -80,10 +80,11 @@ export function buildMaterials(THREE: Three, A: Addons): Mats {
   return {
     shell: std(0x1b232a, 0.35, 0.48),
     panel: std(0x232d35, 0.2, 0.4),
+    bracket: std(0x2b343b, 0.7, 0.38),
     glass: new THREE.MeshStandardMaterial({ color: 0x0b1316, metalness: 0, roughness: 0.06, transparent: true, opacity: 0, depthWrite: false }),
     screen: new THREE.MeshBasicMaterial({ map: screenTexture(THREE), color: new THREE.Color(0xffffff).multiplyScalar(1.15), transparent: true, opacity: 0 }),
     lens: new THREE.MeshBasicMaterial({ color: new THREE.Color(TEAL).multiplyScalar(2.4), transparent: true, opacity: 0 }),
-    screw: new THREE.MeshBasicMaterial({ color: 0xffffff }),
+    screw: new THREE.MeshBasicMaterial({ color: SCREW }),
     edge: lineMat(THREE, A, EDGE, 0.85, 1.1),
     edgeGlass: lineMat(THREE, A, TEAL, 1.1, 1.3),
   }
@@ -123,16 +124,12 @@ function screenTexture(THREE: Three) {
 }
 
 export type Placed = { obj: THREE_NS.Group; home: THREE_NS.Vector3; ex: THREE_NS.Vector3; delay: number }
-type BracketHandle = Placed & { key: BracketKey; solid: THREE_NS.MeshStandardMaterial; line: LM }
-type Pivot = { obj: THREE_NS.Group; axis: 'x' | 'y'; sign: number }
-type FrameHandle = Placed & { solid: THREE_NS.MeshStandardMaterial; line: LM; bend: LM; pivots: Pivot[] }
-type FastenerHandle = { mesh: THREE_NS.InstancedMesh; kinds: FastenerKind[]; pos: THREE_NS.Vector3[]; rot: THREE_NS.Quaternion; j0: number }
+type FastenerHandle = { mesh: THREE_NS.InstancedMesh; pos: THREE_NS.Vector3[]; rot: THREE_NS.Quaternion }
 type Kiosk = {
   root: THREE_NS.Group
   head: Placed
   parts: Record<PartKey, Placed>
-  brackets: BracketHandle[]
-  frame: FrameHandle
+  brackets: Placed[]
   owners: Record<OwnerKey, THREE_NS.Object3D>
   fasteners: FastenerHandle[]
 }
@@ -194,76 +191,31 @@ export function buildKiosk(THREE: Three, A: Addons, M: Mats): Kiosk {
     parts[key] = { obj, home: v3(THREE, spec.home), ex: v3(THREE, spec.ex), delay: spec.delay }
   }
 
-  const brackets = BRACKETS.map((b): BracketHandle => {
-    const solid = new THREE.MeshStandardMaterial({ color: 0x2b343b, metalness: 0.7, roughness: 0.38, transparent: true, opacity: 0 })
-    const line = lineMat(THREE, A, EDGE, 0.85, 1.1)
-    const obj = new THREE.Group()
-    const [pw, ph] = BRACKET.plate
-    const legAt: Vec3 = [0, -ph / 2, -BRACKET.leg / 2]
-    obj.add(box([pw, ph, BRACKET.t], [0, 0, 0], solid), box([pw, BRACKET.t, BRACKET.leg], legAt, solid))
-    obj.add(fatSegments(A, boxEdges(THREE, [pw, BRACKET.t, BRACKET.leg], legAt, boxEdges(THREE, [pw, ph, BRACKET.t], [0, 0, 0], [])), line))
-    obj.position.set(...b.home)
-    head.obj.add(obj)
-    return { key: b.key, obj, home: v3(THREE, b.home), ex: v3(THREE, b.ex), delay: BRACKET.delay, solid, line }
-  })
-
-  const frame = buildFrame(THREE, A, box)
-  head.obj.add(frame.obj)
-
   const ownerObjs = {} as Record<OwnerKey, THREE_NS.Object3D>
   for (const key of Object.keys(parts) as PartKey[]) ownerObjs[key] = parts[key].obj
-  for (const b of brackets) ownerObjs[b.key] = b.obj
-  ownerObjs.frame = frame.obj
+
+  const [pw, ph] = BRACKET.plate
+  const legAt: Vec3 = [0, -ph / 2, -BRACKET.leg / 2]
+  const brackets = BRACKETS.map((b): Placed => {
+    const obj = new THREE.Group()
+    obj.add(box([pw, ph, BRACKET.t], [0, 0, 0], M.bracket), box([pw, BRACKET.t, BRACKET.leg], legAt, M.bracket))
+    obj.add(fatSegments(A, boxEdges(THREE, [pw, BRACKET.t, BRACKET.leg], legAt, boxEdges(THREE, [pw, ph, BRACKET.t], [0, 0, 0], [])), M.edge))
+    obj.position.set(...b.home)
+    head.obj.add(obj)
+    ownerObjs[b.key] = obj
+    return { obj, home: v3(THREE, b.home), ex: v3(THREE, b.ex), delay: BRACKET.delay }
+  })
 
   // 체결 나사 — 소유 부품마다 인스턴스 메시 하나(부품과 함께 움직인다)
   const screwGeo = new THREE.CylinderGeometry(0.0075, 0.0075, 0.004, 10)
-  const white = new THREE.Color(1, 1, 1)
-  let j0 = 0
   const fasteners = FASTENERS.map((set): FastenerHandle => {
     const mesh = new THREE.InstancedMesh(screwGeo, M.screw, set.pts.length)
     mesh.frustumCulled = false
-    set.pts.forEach((_, i) => mesh.setColorAt(i, white))
     ownerObjs[set.owner].add(mesh)
     const rot = new THREE.Quaternion()
     if (set.axis === 'z') rot.setFromAxisAngle(new THREE.Vector3(1, 0, 0), Math.PI / 2)
-    const h: FastenerHandle = { mesh, kinds: set.pts.map((f) => f.kind), pos: set.pts.map((f) => v3(THREE, f.p)), rot, j0 }
-    j0 += set.pts.length
-    return h
+    return { mesh, pos: set.pts.map((p) => v3(THREE, p)), rot }
   })
 
-  return { root, head, parts, brackets, frame, owners: ownerObjs, fasteners }
-}
-
-/** 판금 프레임 — 판 · 혀는 고정, 플랜지 셋과 받침은 힌지(피벗) 그룹에 달려 접힌다. */
-function buildFrame(THREE: Three, A: Addons, box: (size: Vec3, at: Vec3, mat: THREE_NS.Material) => THREE_NS.Mesh): FrameHandle {
-  const solid = new THREE.MeshStandardMaterial({ color: 0x2c3a42, metalness: 0.65, roughness: 0.34, transparent: true, opacity: 0 })
-  const line = lineMat(THREE, A, TEAL, 0.95, 1.2)
-  const bend = lineMat(THREE, A, TEAL, 2.6, 2.2)
-  const obj = new THREE.Group()
-  obj.position.set(...FRAME.home)
-  const t = FRAME.t
-  const plate = (w: number, h: number, at: Vec3, parent: THREE_NS.Object3D) => {
-    parent.add(box([w, h, t], at, solid), fatSegments(A, boxEdges(THREE, [w, h, t], at, []), line))
-  }
-  const [pw, ph] = FRAME.plate
-  const [tw, th] = FRAME.tongue
-  plate(pw, ph, [0, 0, 0], obj)
-  plate(tw, th, [0, -ph / 2 - th / 2, 0], obj)
-
-  const pivots: Pivot[] = []
-  const hinge = (at: Vec3, axis: 'x' | 'y', sign: number, w: number, h: number, childAt: Vec3) => {
-    const g = new THREE.Group()
-    g.position.set(...at)
-    obj.add(g)
-    plate(w, h, childAt, g)
-    const half = axis === 'y' ? h / 2 : w / 2
-    g.add(fatSegments(A, axis === 'y' ? [0, -half, 0, 0, half, 0] : [-half, 0, 0, half, 0, 0], bend))
-    pivots.push({ obj: g, axis, sign })
-  }
-  hinge([-pw / 2, 0, 0], 'y', -1, FRAME.flange, ph, [-FRAME.flange / 2, 0, 0])
-  hinge([pw / 2, 0, 0], 'y', 1, FRAME.flange, ph, [FRAME.flange / 2, 0, 0])
-  hinge([0, ph / 2, 0], 'x', -1, pw, FRAME.top, [0, FRAME.top / 2, 0])
-  hinge([0, -ph / 2 - th, 0], 'x', -1, tw, FRAME.foot, [0, -FRAME.foot / 2, 0])
-
-  return { obj, home: v3(THREE, FRAME.home), ex: v3(THREE, FRAME.ex), delay: FRAME.delay, solid, line, bend, pivots }
+  return { root, head, parts, brackets, owners: ownerObjs, fasteners }
 }

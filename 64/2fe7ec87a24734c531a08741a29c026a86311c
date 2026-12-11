@@ -1,0 +1,21 @@
+src/components/skills/SkillHolo.tsx
+  s_0c18dd2d544339::t_6eb6242fd2c2da 4-5,19-20,22-23,25,48-51,157,161-181
+src/components/skills/holo.module.css
+  s_0c18dd2d544339::t_46af2e0cb823cb 68,70-80,84-96,103-108,110,113-114,254-255
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.6.19",
+  "base_commit_sha": "642fe7ec87a24734c531a08741a29c026a86311c",
+  "prompts": {},
+  "sessions": {
+    "s_0c18dd2d544339": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "231cf9c9-9cc7-4c16-9fd8-73ae938842f8",
+        "model": "unknown"
+      },
+      "human_author": "64etuor <64etuor@gmail.com>"
+    }
+  }
+}

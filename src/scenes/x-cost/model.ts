@@ -7,20 +7,20 @@ import { INDEX_BASE, LINES } from './data'
 export const W = 1.5 // 탑 단면 한 변
 export const H = 4.2 // 기준 높이(지수 100)
 export const U = H / INDEX_BASE // 지수 1 의 높이
-export const GAP = 0.2 // 분해 때 판 사이 간격
-export const STACK_GAP = 0.012 // 재적층 후 판 사이 틈
+const GAP = 0.2 // 분해 때 판 사이 간격
+const STACK_GAP = 0.012 // 재적층 후 판 사이 틈
 
 /** 기준 탑에서 판 i 의 바닥 높이. */
 export const GHOST_Y: readonly number[] = LINES.map((_, i) => LINES.slice(0, i).reduce((a, r) => a + r.base * U, 0))
 /** 재적층 후 판 i 의 바닥 높이(0 인 항목은 틈 없이 사라짐). */
-export const AFTER_Y: readonly number[] = LINES.map((_, i) => LINES.slice(0, i).reduce((a, r) => a + r.after * U + (r.after > 0 ? STACK_GAP : 0), 0))
+const AFTER_Y: readonly number[] = LINES.map((_, i) => LINES.slice(0, i).reduce((a, r) => a + r.after * U + (r.after > 0 ? STACK_GAP : 0), 0))
 /** 재적층 후 탑 높이. */
 export const AFTER_H = LINES.reduce((a, r) => a + r.after * U + (r.after > 0 ? STACK_GAP : 0), 0)
 
 /** 항목 절감률(%) — 0..100. */
 export const cutPct = (i: number) => Math.round((1 - LINES[i].after / LINES[i].base) * 100)
 
-export type SlabFrame = {
+type SlabFrame = {
   /** 판 바닥 높이 */
   y: number
   /** 남는 몫 높이 */

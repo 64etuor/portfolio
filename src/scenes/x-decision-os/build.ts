@@ -43,7 +43,7 @@ export const LAYOUT = {
 export const CAP_Y = LAYOUT.scoreY(CAP_VALUE)
 
 /** HDR 색: hex × k (k>1 이면 bloom) */
-export const hdr = (T: ThreeContext['THREE'], hex: string, k: number) => new T.Color(hex).multiplyScalar(k)
+const hdr = (T: ThreeContext['THREE'], hex: string, k: number) => new T.Color(hex).multiplyScalar(k)
 
 function canvasTex(T: ThreeContext['THREE'], c: HTMLCanvasElement) {
   const tex = new T.CanvasTexture(c)
@@ -263,7 +263,7 @@ function blockLabel(T: ThreeContext['THREE'], b: Block) {
   return canvasTex(T, c)
 }
 
-export interface BlockHandle {
+interface BlockHandle {
   block: Block
   group: THREE.Group
   bodyMat: THREE.MeshStandardMaterial

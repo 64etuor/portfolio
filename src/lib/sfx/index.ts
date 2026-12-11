@@ -3,7 +3,7 @@ import { FilmMusic } from './music'
 
 export type { SfxName, SfxState, PlayOpts } from './engine'
 export { LEAD_MAX } from './engine'
-export type { FilmClockSource, MusicEvent } from './music'
+export type { FilmClockSource } from './music'
 export { FILM_SCORE } from './score'
 
 /**

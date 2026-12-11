@@ -32,7 +32,7 @@ export const TIMELINE = {
 
 export const CYCLE = TIMELINE.program.dur.reduce((a, b) => a + b, 0)
 
-export type WeldPhase = 'squeeze' | 'current' | 'hold'
+type WeldPhase = 'squeeze' | 'current' | 'hold'
 
 export function weldPhase(tau: number): WeldPhase {
   const w = TIMELINE.weld

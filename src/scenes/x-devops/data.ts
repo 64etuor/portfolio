@@ -63,5 +63,5 @@ export const METRICS = {
 } as const
 
 /** Fargate 시간당 비용(USD) — 태스크 하나 2 vCPU · 4 GB. 이미지를 받기 시작한 때부터 멈출 때까지 과금 */
-export const FARGATE = { vcpu: 2, gb: 4, vcpuH: 0.04048, gbH: 0.004445 } as const
+const FARGATE = { vcpu: 2, gb: 4, vcpuH: 0.04048, gbH: 0.004445 } as const
 export const TASK_HOURLY = FARGATE.vcpu * FARGATE.vcpuH + FARGATE.gb * FARGATE.gbH

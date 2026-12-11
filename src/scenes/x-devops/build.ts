@@ -71,7 +71,7 @@ const std = (THREE: Three, color: number, roughness = 0.6, metalness = 0.35) => 
 const lineMat = (THREE: Three, color: number, opacity = 0) => new THREE.LineBasicMaterial({ color, transparent: true, opacity, depthWrite: false })
 
 // ── Reveal — terraform 한 줄이 세우는 자원. 축을 따라 클리핑 면이 지나가며 모습이 드러난다(- 는 거꾸로 사라진다) ──
-export interface Reveal {
+interface Reveal {
   op: TfOp
   root: THREE_NS.Group
   plane: THREE_NS.Plane
@@ -140,18 +140,18 @@ void main(){
 }
 `
 
-export interface Bay {
+interface Bay {
   /** 계층 판 재질(public · app · data) — 장애 때 붉은 기운 */
   slabs: THREE_NS.MeshStandardMaterial[]
   /** AZ 전체 테두리(장애 표시) */
   outline: THREE_NS.LineBasicMaterial
 }
-export interface DbNode {
+interface DbNode {
   group: THREE_NS.Group
   body: THREE_NS.MeshStandardMaterial
   ring: THREE_NS.MeshBasicMaterial
 }
-export interface Site {
+interface Site {
   group: THREE_NS.Group
   floor: { uO: { value: number } }
   plinth: THREE_NS.MeshStandardMaterial

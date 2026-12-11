@@ -6,7 +6,7 @@ import type { RoundedBoxGeometry as RBG } from 'three/examples/jsm/geometries/Ro
 import type { Three } from '../../_host/three/types'
 import { ARM, GUN, type Six } from '../data'
 
-export interface ArmHandle {
+interface ArmHandle {
   group: THREE_NS.Group
   /** j1..j6 */
   joints: THREE_NS.Group[]

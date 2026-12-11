@@ -7,13 +7,13 @@ import { TIMELINE } from './timeline'
 
 const { emit, pulse, breach, attempt, approve: AP, kill } = TIMELINE
 
-export interface Interval {
+interface Interval {
   a: number
   b: number
 }
 
 /** 상호작용 기록 — 승인 시각 목록, kill 구간(b=Infinity 면 정지 중). 시각순. */
-export interface Ix {
+interface Ix {
   approvals: number[]
   kills: Interval[]
 }
@@ -64,7 +64,7 @@ function outOfKills(ix: Ix, x: number): number {
 
 // ─────────────────────────── 이탈 · latch · 승인 ───────────────────────────
 
-export const breachStart = (ix: Ix, k: number) => outOfKills(ix, k === 0 ? breach.first : ix.approvals[k - 1] + breach.again)
+const breachStart = (ix: Ix, k: number) => outOfKills(ix, k === 0 ? breach.first : ix.approvals[k - 1] + breach.again)
 
 /** 진행 중인 이탈: b = 이탈 시작 후 경과, a = 승인 후 경과(없으면 null). */
 export interface Breach {
@@ -99,16 +99,16 @@ export function toggleKill(ix: Ix, t: number): Ix {
 
 // ─────────────────────────── 행동 펄스 ───────────────────────────
 
-export const emitBase = (i: number) => emit.start + (4 - AGENTS[i].stage) * emit.step
+const emitBase = (i: number) => emit.start + (4 - AGENTS[i].stage) * emit.step
 const crossesGate = (i: number) => STAGE_X[AGENTS[i].stage] < PIPE.gateX
 const toGate = (i: number) => (PIPE.gateX - STAGE_X[AGENTS[i].stage]) / pulse.speed
 const travel = (i: number) => (PIPE.end - STAGE_X[AGENTS[i].stage]) / pulse.speed + (crossesGate(i) ? pulse.hold : 0)
-export const pulseLife = (i: number) => pulse.drop + travel(i) + pulse.ribbon
+const pulseLife = (i: number) => pulse.drop + travel(i) + pulse.ribbon
 
 /** 펄스가 readiness 게이트를 떠나는 나이(게이트를 안 지나면 null). */
 export const gateRelease = (i: number) => (crossesGate(i) ? pulse.drop + toGate(i) + pulse.hold : null)
 
-export interface PulsePhase {
+interface PulsePhase {
   kind: 'drop' | 'pipe' | 'ribbon'
   /** drop/ribbon 진행도 0..1 */
   p: number
@@ -170,7 +170,7 @@ export function inFlight(i: number, t: number): number[] {
 const countUpTo = (base: number, u: number) => (u < base ? 0 : Math.floor((u - base) / emit.period) + 1)
 const ceilK = (base: number, x: number) => (x <= base ? 0 : Math.ceil((x - base) / emit.period))
 
-export type AuditKind = 'act' | 'deny' | 'allow'
+type AuditKind = 'act' | 'deny' | 'allow'
 export interface AuditEvent {
   time: number
   kind: AuditKind

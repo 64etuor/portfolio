@@ -58,7 +58,7 @@ export function buildShadow(THREE: Three) {
   return { mesh, mat }
 }
 
-export type Dims = { line: THREE_NS.Object3D; mat: LM; anchors: { h: THREE_NS.Vector3; w: THREE_NS.Vector3; d: THREE_NS.Vector3 } }
+type Dims = { line: THREE_NS.Object3D; mat: LM; anchors: { h: THREE_NS.Vector3; w: THREE_NS.Vector3; d: THREE_NS.Vector3 } }
 
 /** 외형 치수선(높이 · 폭 · 깊이) — 치수선 + 45° 틱 + 보조선. 단위 m, 라벨은 mm. */
 export function buildDims(THREE: Three, A: Addons): Dims {

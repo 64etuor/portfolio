@@ -3,7 +3,7 @@
 
 import { DOMAINS, SHEETS, TABLES, TOUR, type Domain } from './data'
 
-export interface Column {
+interface Column {
   name: string
   pk: boolean
   /** FK 대상 테이블 인덱스(없으면 -1). */
@@ -115,7 +115,7 @@ export function buildModel(): DbModel {
 
 // ── 선택 상태(호버 · 클릭 고정) ──
 
-export interface Selection {
+interface Selection {
   hover: number
   pinned: number
 }

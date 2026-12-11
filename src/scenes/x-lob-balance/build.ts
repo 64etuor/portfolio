@@ -26,7 +26,7 @@ export type Kit = {
 }
 
 /** 스테이션(작업대) 상판 높이 — 게이지 유리관이 여기서 솟는다. */
-export const BENCH_TOP = 0.24
+const BENCH_TOP = 0.24
 /** 컨베이어: 작업대 앞쪽을 지나는 라인. */
 export const CONV_Z = 1.08
 export const BELT_TOP = 0.21
@@ -260,7 +260,7 @@ export type Tower = {
   uni: GaugeUniforms
 }
 
-export type GaugeGeo = { shell: THREE_NS.BufferGeometry; core: THREE_NS.BufferGeometry; cap: THREE_NS.BufferGeometry }
+type GaugeGeo = { shell: THREE_NS.BufferGeometry; core: THREE_NS.BufferGeometry; cap: THREE_NS.BufferGeometry }
 
 export function buildGaugeGeometry(THREE: Three): GaugeGeo {
   const half = TOWER_W / 2

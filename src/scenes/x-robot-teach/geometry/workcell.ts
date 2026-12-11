@@ -7,7 +7,7 @@ import { PART } from '../data'
 
 const RAD = Math.PI / 180
 
-export interface WorkcellHandle {
+interface WorkcellHandle {
   group: THREE_NS.Group
 }
 

@@ -17,7 +17,7 @@ interface EnvData {
 }
 const cache = new Map<number, EnvData>()
 
-export interface EnvHandle {
+interface EnvHandle {
   texture: THREE_NS.Texture
   dispose(): void
 }

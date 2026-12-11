@@ -51,9 +51,9 @@
       "en": "872fd52190"
     },
     "41-perspectives": {
-      "src": "fe17106cde",
-      "ko": "b898c4abaf",
-      "en": "a07be7cd07"
+      "src": "f0efffed78",
+      "ko": "112ec24be7",
+      "en": "cdb09c7a05"
     },
     "42-era-shift": {
       "src": "5cbbe5d4e5",
@@ -61,99 +61,99 @@
       "en": "f76b1a2a28"
     },
     "x-boule": {
-      "src": "c9ae1222fd",
-      "ko": "facdae244d",
-      "en": "fc57999353"
+      "src": "0c979bd776",
+      "ko": "9a63302721",
+      "en": "a2e33ae554"
     },
     "x-cost": {
-      "src": "cb5cdfe9de",
+      "src": "068236d542",
       "ko": "589dd4792e",
       "en": "c53f8bd1ef"
     },
     "x-db-model": {
-      "src": "e5241a61c3",
+      "src": "3cbd8e0dbc",
       "ko": "56b3f824aa",
       "en": "bc2da758fb"
     },
     "x-decision-os": {
-      "src": "239165766b",
+      "src": "4afb170327",
       "ko": "73ff111d3a",
       "en": "b63a12abb6"
     },
     "x-devops": {
-      "src": "086ec41763",
+      "src": "5af9733733",
       "ko": "77d131e929",
       "en": "0e4980e156"
     },
     "x-excel-to-db": {
-      "src": "5fe2c026fa",
-      "ko": "fce440517a",
-      "en": "13ab14deda"
+      "src": "18b7cd992c",
+      "ko": "6275b23532",
+      "en": "7323013f89"
     },
     "x-hw-design": {
-      "src": "a5f996718a",
+      "src": "5d71be8c54",
       "ko": "1c7c69f9b3",
       "en": "4fbf3d39d2"
     },
     "x-kip-evidence": {
-      "src": "477d2deae1",
-      "ko": "07e7d68fec",
-      "en": "25535b3a6d"
+      "src": "ce357ec6f4",
+      "ko": "24c92370c5",
+      "en": "5ab3e9879d"
     },
     "x-lob-balance": {
-      "src": "cf8f5ee648",
-      "ko": "4e99f0c8f2",
-      "en": "0b62e82a05"
+      "src": "84181024bb",
+      "ko": "b1c0fe96d0",
+      "en": "d14be059e8"
     },
     "x-mes-line": {
-      "src": "175a2fc6ca",
-      "ko": "19d20c52ca",
-      "en": "24571292ab"
+      "src": "d59541fa42",
+      "ko": "dda35a6876",
+      "en": "613140627c"
     },
     "x-mrp": {
-      "src": "c74ac5b740",
+      "src": "7d5d382e1d",
       "ko": "5f95a2cd5c",
       "en": "8acd880dde"
     },
     "x-notion-os": {
-      "src": "b4b5e3fe49",
+      "src": "ec7f44f8e6",
       "ko": "f59dc3b4dc",
       "en": "47c946288f"
     },
     "x-robot-teach": {
-      "src": "81ba762e14",
+      "src": "8104e19eea",
       "ko": "dbcd8bbc91",
       "en": "12b0ab17a3"
     },
     "x-scm": {
-      "src": "170f80ba80",
+      "src": "a4ef177844",
       "ko": "08d2d3d7b8",
-      "en": "f80de12df4"
+      "en": "82dac710aa"
     },
     "x-smart-factory": {
-      "src": "f0a26d3b41",
-      "ko": "613d5572d4",
-      "en": "a74173184b"
+      "src": "bf3a03b849",
+      "ko": "6b2cc95b11",
+      "en": "06a08d42ea"
     },
     "x-sn-trace": {
-      "src": "4ea48ed078",
-      "ko": "e2d0aab6e5",
-      "en": "c706537e69"
+      "src": "66ccd83165",
+      "ko": "e9b6684095",
+      "en": "7031d9f665"
     },
     "x-vision-reverse": {
-      "src": "f47eb70cd5",
-      "ko": "4bc485fa1f",
-      "en": "8fcae64128"
+      "src": "899cdac391",
+      "ko": "fdf34c162b",
+      "en": "497a558d27"
     },
     "x-weld-doe": {
-      "src": "cdb500eed1",
-      "ko": "76275bc378",
-      "en": "1404e7c969"
+      "src": "8617565a76",
+      "ko": "bbbe7cf26f",
+      "en": "11eff95b6c"
     },
     "x-work-radar-rails": {
-      "src": "3bb038b040",
-      "ko": "4da1caf1e2",
-      "en": "c92b31c959"
+      "src": "e33cc216b4",
+      "ko": "5967b13c52",
+      "en": "3239698d02"
     }
   },
   "previews": {

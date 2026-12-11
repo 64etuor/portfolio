@@ -11,7 +11,7 @@ import type { Room, Surface } from '.'
 const PRINT_OUT = 0.5
 export const PRINT_HOLD = 0.62
 
-export function buildPaper(kit: Kit, { beige, beigeDark }: { beige: THREE.MeshPhysicalMaterial; beigeDark: THREE.MeshPhysicalMaterial }) {
+export function buildPaper(kit: Kit, { beige, beigeDark }: { beige: THREE.MeshStandardMaterial; beigeDark: THREE.MeshStandardMaterial }) {
   const { root, keep, blobTex, onDesk } = kit
   // ── 책 더미 ──────────────────────────────────────────────
   const books = new THREE.Group()
@@ -90,7 +90,7 @@ export function buildPaper(kit: Kit, { beige, beigeDark }: { beige: THREE.MeshPh
   paperMat.clipShadows = true
   const paperPreview = previewPlane(PW, PH, std('#ffffff', 0.86, 0, { map: paperTex, transparent: true, clippingPlanes: [slotClip], clipShadows: true }), paperGeo)
   // 사진 톤은 1 을 살짝 넘는다(방 조명에 눌린 만큼 되살린다) — hex 로는 못 담아 따로 넣는다
-  photoTint((paperPreview.material as THREE.MeshPhysicalMaterial).color)
+  photoTint((paperPreview.material as THREE.MeshStandardMaterial).color)
   paperPreview.castShadow = true
   paperAnchor.add(paperPreview)
   const paperHole = holeMesh(PW, PH)
@@ -162,7 +162,7 @@ export function buildPaper(kit: Kit, { beige, beigeDark }: { beige: THREE.MeshPh
   prRest.rotation.x = -0.42
   printer.add(prRest)
   const prBlank = mesh(new THREE.PlaneGeometry(PW, 12), paperMat.clone(), false, true)
-  ;(prBlank.material as THREE.MeshPhysicalMaterial).clippingPlanes = null
+  ;(prBlank.material as THREE.MeshStandardMaterial).clippingPlanes = null
   prBlank.position.set(0, PRINTER.h + 4.2, -PRINTER.d / 2 + 2.45)
   prBlank.rotation.x = -0.42
   printer.add(prBlank)
@@ -296,9 +296,9 @@ export function buildPaper(kit: Kit, { beige, beigeDark }: { beige: THREE.MeshPh
     photoTint,
     setPaperNight(k: number) {
       nightK = k
-      photoTint((paperPreview.material as THREE.MeshPhysicalMaterial).color)
+      photoTint((paperPreview.material as THREE.MeshStandardMaterial).color)
       paperMat.color.copy(PAPER_DAY).lerp(PAPER_NIGHT, k)
-      ;(prBlank.material as THREE.MeshPhysicalMaterial).color.copy(paperMat.color)
+      ;(prBlank.material as THREE.MeshStandardMaterial).color.copy(paperMat.color)
       stackMat.color.copy(paperMat.color)
       // 맨 위 장에 실제 페이지 사진이 앉았으면 그 사진이 이미 낮밤을 담고 있다 — 종이색을 또 곱하지 않는다
       if (stackTopMat.userData.photo) photoTint(stackTopMat.color)

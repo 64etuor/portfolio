@@ -3,7 +3,7 @@
 // 3D 작업실의 감쇠 · 스프링(프레임 단위 물리)은 components/workspace/anim.ts 에 따로 있다.
 'use client'
 
-import { useEffect, useState } from 'react'
+import { useEffect, useState, useSyncExternalStore } from 'react'
 
 /** CSS cubic-bezier 문자열 — el.animate 의 easing · style.transition 에 그대로 */
 export const EASE = {
@@ -22,11 +22,27 @@ export const EASE = {
 /** ms */
 export const DUR = { fast: 160, base: 240, slow: 420, page: 560 } as const
 
-export const easeOutCubic = (t: number) => 1 - (1 - t) ** 3
-
 export const reducedMotion = () => typeof matchMedia !== 'undefined' && matchMedia('(prefers-reduced-motion: reduce)').matches
 
-export type PresenceState = 'in' | 'out'
+const REDUCED_QUERY = '(prefers-reduced-motion: reduce)'
+const subscribeReduced = (cb: () => void) => {
+  const m = matchMedia(REDUCED_QUERY)
+  m.addEventListener('change', cb)
+  return () => m.removeEventListener('change', cb)
+}
+/** 움직임 줄이기 설정 — 바뀌면 따라간다(서버 · 하이드레이션 첫 렌더는 false) */
+export const useReducedMotion = () => useSyncExternalStore(subscribeReduced, reducedMotion, () => false)
+
+const subscribeNothing = () => () => {}
+/** 클라이언트에서 그려졌나 — 서버 · 하이드레이션 첫 렌더는 false, 그 뒤 true(이펙트에서 setState 하지 않고) */
+export const useHydrated = () =>
+  useSyncExternalStore(
+    subscribeNothing,
+    () => true,
+    () => false,
+  )
+
+type PresenceState = 'in' | 'out'
 /**
  * 붙였다 떼는 것의 등장 · 퇴장 — 값이 사라져도 퇴장 애니메이션 동안은 마지막 값을 들고 있다.
  * 돌려준 state 를 data-state 로 달고, CSS 에서 [data-state='in'|'out'] 에 등장 · 퇴장 애니메이션을 건다(퇴장 길이 = exitMs).

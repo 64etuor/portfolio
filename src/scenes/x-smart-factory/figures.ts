@@ -54,7 +54,7 @@ function smoothProfile(TH: Three, pts: [number, number][], seg: number) {
   )
 }
 
-export function buildGeometries(TH: Three) {
+function buildGeometries(TH: Three) {
   // 몸통: 허리(0) → 어깨선(.385) → 목 밑(.46). 폭 1.1, 깊이 .64.
   const torso = smoothProfile(
     TH,

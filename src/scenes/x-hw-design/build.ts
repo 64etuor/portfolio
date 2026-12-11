@@ -63,7 +63,7 @@ function rectEdges(w: number, h: number, z: number, out: number[]) {
   return out
 }
 
-export type Mats = {
+type Mats = {
   shell: THREE_NS.MeshStandardMaterial
   panel: THREE_NS.MeshStandardMaterial
   glass: THREE_NS.MeshStandardMaterial
@@ -123,11 +123,11 @@ function screenTexture(THREE: Three) {
 }
 
 export type Placed = { obj: THREE_NS.Group; home: THREE_NS.Vector3; ex: THREE_NS.Vector3; delay: number }
-export type BracketHandle = Placed & { key: BracketKey; solid: THREE_NS.MeshStandardMaterial; line: LM }
-export type Pivot = { obj: THREE_NS.Group; axis: 'x' | 'y'; sign: number }
-export type FrameHandle = Placed & { solid: THREE_NS.MeshStandardMaterial; line: LM; bend: LM; pivots: Pivot[] }
-export type FastenerHandle = { mesh: THREE_NS.InstancedMesh; kinds: FastenerKind[]; pos: THREE_NS.Vector3[]; rot: THREE_NS.Quaternion; j0: number }
-export type Kiosk = {
+type BracketHandle = Placed & { key: BracketKey; solid: THREE_NS.MeshStandardMaterial; line: LM }
+type Pivot = { obj: THREE_NS.Group; axis: 'x' | 'y'; sign: number }
+type FrameHandle = Placed & { solid: THREE_NS.MeshStandardMaterial; line: LM; bend: LM; pivots: Pivot[] }
+type FastenerHandle = { mesh: THREE_NS.InstancedMesh; kinds: FastenerKind[]; pos: THREE_NS.Vector3[]; rot: THREE_NS.Quaternion; j0: number }
+type Kiosk = {
   root: THREE_NS.Group
   head: Placed
   parts: Record<PartKey, Placed>

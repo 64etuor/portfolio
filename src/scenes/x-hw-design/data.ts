@@ -10,7 +10,7 @@ export type OwnerKey = PartKey | BracketKey | 'frame'
 /** keep: 양쪽 다 · drop: 프로토에만 · add: 양산에만 */
 export type FastenerKind = 'keep' | 'drop' | 'add'
 
-export type PartSpec = { size: Vec3; home: Vec3; ex: Vec3; delay: number; inHead: boolean }
+type PartSpec = { size: Vec3; home: Vec3; ex: Vec3; delay: number; inHead: boolean }
 
 /** 헤드(디스플레이 묶음) — 컬럼 위, 살짝 뒤로 기울어짐. */
 export const HEAD = { home: [0, 1.26, 0.02] as Vec3, ex: [0, 0.42, 0] as Vec3, tilt: -0.08, delay: 0 }
@@ -50,7 +50,7 @@ export const FRAME = {
   t: 0.004,
 }
 
-export type FastenerSet = { owner: OwnerKey; axis: 'y' | 'z'; pts: { p: Vec3; kind: FastenerKind }[] }
+type FastenerSet = { owner: OwnerKey; axis: 'y' | 'z'; pts: { p: Vec3; kind: FastenerKind }[] }
 
 const grid = (xs: number[], ys: number[], z: number, kind: (x: number, y: number) => FastenerKind) => xs.flatMap((x) => ys.map((y) => ({ p: [x, y, z] as Vec3, kind: kind(x, y) })))
 

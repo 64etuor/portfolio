@@ -5,7 +5,7 @@
 // 같은 웹폰트로 렌더되어 두 OS 결과가 같아진다. OS 이름 폰트(SF Mono, Malgun…)는 쓰지 않는다.
 
 export const FONT_SANS = "'Pretendard Variable', sans-serif"
-export const FONT_MONO = "'JetBrains Mono', 'Pretendard Variable', monospace"
+const FONT_MONO = "'JetBrains Mono', 'Pretendard Variable', monospace"
 
 /** ctx.font 문자열. 예: canvasFont(600, 13, 'mono') → "600 13px 'JetBrains Mono', ..." */
 export function canvasFont(weight: number, px: number, family: 'sans' | 'mono' = 'sans'): string {

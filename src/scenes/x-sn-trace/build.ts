@@ -6,7 +6,7 @@ import { EDGE_SEGS, LAYERS, PARENTS } from './data'
 type RoundedBoxCtor = typeof import('three/examples/jsm/geometries/RoundedBoxGeometry.js').RoundedBoxGeometry
 
 /** three/examples 애드온 — runtime 이 동적 import 해서 넘긴다(코드스플릿 유지). */
-export interface Addons {
+interface Addons {
   RoundedBox: RoundedBoxCtor
   LineSegments2: typeof import('three/examples/jsm/lines/LineSegments2.js').LineSegments2
   LineSegmentsGeometry: typeof import('three/examples/jsm/lines/LineSegmentsGeometry.js').LineSegmentsGeometry
@@ -29,7 +29,7 @@ export async function loadAddons(): Promise<Addons> {
 }
 
 /** 가산 팻 라인 머티리얼(px 폭). resolution 은 runtime.resize 가 갱신. */
-export function fatLineMat(A: Addons, width: number, vertexColors: boolean, color = 0xffffff) {
+function fatLineMat(A: Addons, width: number, vertexColors: boolean, color = 0xffffff) {
   const mat = new A.LineMaterial({
     color,
     linewidth: width,
@@ -135,7 +135,7 @@ export function buildLotShell(A: Addons) {
 
 // genealogy 그래프 생성 + three 빌더. 결정적(seeded) — 매 마운트 같은 그림.
 
-export interface Graph {
+interface Graph {
   n: number
   /** 레이어별 시작 인덱스(전역 노드 인덱스). */
   offset: number[]

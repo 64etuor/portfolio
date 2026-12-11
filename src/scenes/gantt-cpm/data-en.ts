@@ -290,7 +290,7 @@ function rowFor(row: Row): Row {
   }
 }
 
-export interface GanttData {
+interface GanttData {
   COMPANIES: Row[]
   PROJECTS: Row[]
   ROWS: Row[]

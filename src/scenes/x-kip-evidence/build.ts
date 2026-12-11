@@ -24,7 +24,7 @@ import {
 // 지오메트리/머티리얼/프로시저럴 텍스처 빌더. 런타임 상태는 runtime.ts.
 
 /** async setup 에서 동적 import 한 three addons. */
-export interface Addons {
+interface Addons {
   RoundedBoxGeometry: typeof RBG
   LineSegments2: typeof LS2
   LineSegmentsGeometry: typeof LSG
@@ -47,7 +47,7 @@ export async function loadAddons(): Promise<Addons> {
 }
 
 /** 팻 라인(픽셀 폭) — 1px GL 라인 대신. */
-export function fatLines(T: Three, A: Addons, pts: number[], color: THREE.Color, width: number, additive = true) {
+function fatLines(T: Three, A: Addons, pts: number[], color: THREE.Color, width: number, additive = true) {
   const geo = new A.LineSegmentsGeometry()
   geo.setPositions(pts)
   const mat = new A.LineMaterial({
@@ -65,10 +65,10 @@ export function fatLines(T: Three, A: Addons, pts: number[], color: THREE.Color,
 }
 
 /** 프레넬 글로우 — core: 정면이 밝고 실루엣에서 사라짐(빛 기둥), rim: 실루엣 가장자리가 밝음(유리 구). */
-export type GlowMat = THREE.ShaderMaterial & {
+type GlowMat = THREE.ShaderMaterial & {
   uniforms: { uColor: { value: THREE.Color }; uOpacity: { value: number } }
 }
-export function glowMat(T: Three, color: THREE.Color, opacity: number, pow = 2.2, rim = false): GlowMat {
+function glowMat(T: Three, color: THREE.Color, opacity: number, pow = 2.2, rim = false): GlowMat {
   return new T.ShaderMaterial({
     uniforms: { uColor: { value: color }, uOpacity: { value: opacity }, uPow: { value: pow } },
     vertexShader: /* glsl */ `
@@ -93,7 +93,7 @@ export function glowMat(T: Three, color: THREE.Color, opacity: number, pow = 2.2
   }) as GlowMat
 }
 
-export function rng(seed: number) {
+function rng(seed: number) {
   let a = seed >>> 0
   return () => {
     a = (a + 0x6d2b79f5) >>> 0
@@ -295,13 +295,13 @@ function pageCanvas(type: DocType, base: number) {
   return { c, W, H }
 }
 
-export function makeLibTexture(T: Three, type: DocType, seed: number) {
+function makeLibTexture(T: Three, type: DocType, seed: number) {
   const { c, W, H } = pageCanvas(type, 256)
   drawPage(c.getContext('2d')!, W, H, type, rng(seed))
   return canvasTex(T, c)
 }
 
-export function makeHeroTexture(T: Three, src: SourceDoc, seed: number) {
+function makeHeroTexture(T: Three, src: SourceDoc, seed: number) {
   const { c, W, H } = pageCanvas(src.type, 512)
   drawPage(c.getContext('2d')!, W, H, src.type, rng(seed), { hero: src })
   return canvasTex(T, c)
@@ -322,7 +322,7 @@ export function makeDotTexture(T: Three) {
 
 // ─────────────────────────── 라이브러리 필드 ───────────────────────────
 
-export interface LibPage {
+interface LibPage {
   mesh: THREE.InstancedMesh
   idx: number
   pos: THREE.Vector3
@@ -408,7 +408,7 @@ export function buildLibrary(T: Three, scene: THREE.Scene) {
 
 // ─────────────────────────── 근거 소스 페이지 + 표 승격 ───────────────────────────
 
-export interface HeroSource {
+interface HeroSource {
   src: SourceDoc
   group: THREE.Group
   face: THREE.MeshBasicMaterial

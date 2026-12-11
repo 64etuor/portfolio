@@ -4,9 +4,9 @@
 import type * as THREE from 'three'
 import type { ThreeContext } from '../_host/three/types'
 
-export type Pick = 'kill' | 'approve'
+type Pick = 'kill' | 'approve'
 
-export interface InputHandlers {
+interface InputHandlers {
   onPick(what: Pick): void
   /** 호버 대상이 지금 누를 수 있는지(커서 표시용) */
   canPick(what: Pick): boolean

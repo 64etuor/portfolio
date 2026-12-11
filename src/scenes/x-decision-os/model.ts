@@ -50,15 +50,15 @@ export interface Run {
 
 const r1 = (v: number) => Math.round(v * 10) / 10
 
-export const hex8 = (h: number) => '0x' + h.toString(16).padStart(8, '0')
+const hex8 = (h: number) => '0x' + h.toString(16).padStart(8, '0')
 
-export function djb2(str: string) {
+function djb2(str: string) {
   let h = 5381
   for (let i = 0; i < str.length; i++) h = ((h << 5) + h + str.charCodeAt(i)) >>> 0
   return h
 }
 
-export function rawScore(c: Candidate) {
+function rawScore(c: Candidate) {
   const a = c.axes
   return r1(a.info * WEIGHTS.info + a.dep * WEIGHTS.dep + a.ev * WEIGHTS.ev + a.ddl * WEIGHTS.ddl + a.irr * WEIGHTS.irr)
 }

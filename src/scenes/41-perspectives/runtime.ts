@@ -3,10 +3,10 @@ import { buildLayout, panEnv } from './draw'
 import type { LayoutState, ProcNode, Screen } from './types'
 import { setStyles } from '../legacy-style'
 
-export const labUrl = (file: string) => (file.startsWith('/') ? file : `/lab/${file}`)
+const labUrl = (file: string) => (file.startsWith('/') ? file : `/lab/${file}`)
 export const makeProcNodes = (count: number): ProcNode[] => Array.from({ length: count }, () => ({ root: null, scr: null, iframe: null }))
 
-export function layoutSide(nodes: ProcNode[], side: -1 | 1, w: number, h: number, pw: number, ph: number) {
+function layoutSide(nodes: ProcNode[], side: -1 | 1, w: number, h: number, pw: number, ph: number) {
   const left = side < 0 ? w * 0.045 : w - w * 0.045 - pw
   nodes.forEach((p, i) => {
     if (!p.root || !p.scr || !p.iframe) return

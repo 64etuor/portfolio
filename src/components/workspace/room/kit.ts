@@ -3,8 +3,25 @@ import * as THREE from 'three'
 import { drawBlob, tex } from '../textures'
 import { DESK_Y } from './constants'
 
-export function std(color: string | number, roughness = 0.6, metalness = 0, extra: THREE.MeshPhysicalMaterialParameters = {}) {
-  return new THREE.MeshPhysicalMaterial({ color, roughness, metalness, ...extra })
+/** 물리 재질에만 있는 값 — 하나라도 쓰면 MeshPhysicalMaterial, 아니면 더 가벼운 MeshStandardMaterial(값이 같으면 보이는 건 같다) */
+const PHYSICAL_ONLY = [
+  'clearcoat',
+  'sheen',
+  'transmission',
+  'thickness',
+  'iridescence',
+  'anisotropy',
+  'dispersion',
+  'specularIntensity',
+  'specularColor',
+  'ior',
+  'attenuationColor',
+]
+
+export function std(color: string | number, roughness = 0.6, metalness = 0, extra: THREE.MeshPhysicalMaterialParameters = {}): THREE.MeshStandardMaterial {
+  const params = { color, roughness, metalness, ...extra }
+  if (Object.keys(extra).some((k) => PHYSICAL_ONLY.some((p) => k.startsWith(p)))) return new THREE.MeshPhysicalMaterial(params)
+  return new THREE.MeshStandardMaterial(params as THREE.MeshStandardMaterialParameters)
 }
 
 export function mesh(geo: THREE.BufferGeometry, mat: THREE.Material | THREE.Material[], cast = true, receive = true) {
@@ -66,7 +83,7 @@ export function holeMesh(w: number, h: number, r = 0) {
 }
 
 /** 미리보기 평면 — 실제 페이지가 켜지면 투명도로 사라진다. */
-export function previewPlane(w: number, h: number, mat: THREE.MeshStandardMaterial | THREE.MeshPhysicalMaterial, geo?: THREE.BufferGeometry) {
+export function previewPlane(w: number, h: number, mat: THREE.MeshStandardMaterial, geo?: THREE.BufferGeometry) {
   const m = new THREE.Mesh(geo ?? new THREE.PlaneGeometry(w, h), mat)
   m.receiveShadow = true
   m.renderOrder = 2

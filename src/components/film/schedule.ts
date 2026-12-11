@@ -10,7 +10,7 @@ import { ACTS } from './acts'
  * never appears here; it only ever changes the TEXT a scene renders, never the
  * schedule that drives which scene is on screen or for how long.
  */
-export interface ScheduledShot {
+interface ScheduledShot {
   /** index into ACTS */
   actIdx: number
   /** index into ACTS[actIdx].scenes */

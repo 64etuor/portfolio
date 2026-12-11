@@ -16,7 +16,7 @@ export interface GalleryCard {
 
 export type SkillAreaKey = 'manufacturing' | 'process' | 'dev' | 'ops' | 'ai'
 
-export interface SkillArea {
+interface SkillArea {
   key: SkillAreaKey
   label: LocalizedString
   blurb: LocalizedString

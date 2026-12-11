@@ -114,7 +114,8 @@ export interface WorkspaceEngine {
 }
 
 export async function createWorkspace(canvas: HTMLCanvasElement, cssHost: HTMLElement, opts: WorkspaceOptions): Promise<WorkspaceEngine> {
-  const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true, powerPreference: 'high-performance' })
+  // preserveDrawingBuffer — 김 · 홀로그램만 움직일 땐 그 둘레만 다시 그린다(나머지 화면은 지난 그림을 그대로 둔다)
+  const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true, powerPreference: 'high-performance', preserveDrawingBuffer: true })
   const narrowDevice = Math.min(window.innerWidth, window.innerHeight) < 600
   renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, narrowDevice ? 1.75 : 2))
   renderer.setClearColor(0x000000, 0)
@@ -225,11 +226,66 @@ export async function createWorkspace(canvas: HTMLCanvasElement, cssHost: HTMLEl
   let raf = 0
   let last = performance.now()
   let steamAcc = 0
+
+  // ── 부분 다시 그리기 — 방은 그대로이고 김 · 홀로그램만 움직일 때 ─────────
+  // 그 물건들이 화면에서 차지하는 네모만 비우고 그린다. 카메라를 그 네모의 부분 시야(setViewOffset)로 좁혀
+  // 네모 밖 물건은 시야 절두체에서 걸러진다 — 그리는 호출 수 · 칠하는 화소 수가 함께 준다.
+  /** 투영기 범위 — 첫 전체 그림 뒤(세계 행렬이 맞춰진 뒤) 한 번 잰다 */
+  const holoBox = new THREE.Box3()
+  const box = new THREE.Box3()
+  const corner = new THREE.Vector3()
+  const full = new THREE.Vector2()
+  const rect = { x0: 0, y0: 0, x1: 0, y1: 0 }
+  /** 세계 상자 → 화면 네모(장치 화소)에 더한다. 카메라 뒤로 넘어가는 꼭짓점이 있으면 false(그땐 전체를 그린다) */
+  function addRect(b: THREE.Box3, W: number, H: number) {
+    for (let i = 0; i < 8; i++) {
+      corner.set(i & 1 ? b.max.x : b.min.x, i & 2 ? b.max.y : b.min.y, i & 4 ? b.max.z : b.min.z).applyMatrix4(camera.matrixWorldInverse)
+      if (corner.z > -camera.near) return false
+      corner.applyMatrix4(camera.projectionMatrix)
+      const x = ((corner.x + 1) / 2) * W
+      const y = ((1 - corner.y) / 2) * H
+      rect.x0 = Math.min(rect.x0, x)
+      rect.y0 = Math.min(rect.y0, y)
+      rect.x1 = Math.max(rect.x1, x)
+      rect.y1 = Math.max(rect.y1, y)
+    }
+    return true
+  }
+  /** 부분만 그렸으면 true — 네모가 화면의 절반을 넘거나 잴 수 없으면 false(전체를 그린다) */
+  function renderPart(boxes: THREE.Box3[]) {
+    const pr = renderer.getPixelRatio()
+    renderer.getSize(full)
+    const W = Math.round(full.x * pr)
+    const H = Math.round(full.y * pr)
+    rect.x0 = rect.y0 = Infinity
+    rect.x1 = rect.y1 = -Infinity
+    for (const b of boxes) if (b.isEmpty() || !addRect(b, W, H)) return false
+    // 가장자리 안티에일리어싱 몫으로 2px 넉넉히, 장치 화소 격자에 맞춘다(이음매가 비치지 않게)
+    const x0 = Math.max(0, Math.floor(rect.x0) - 2)
+    const y0 = Math.max(0, Math.floor(rect.y0) - 2)
+    const x1 = Math.min(W, Math.ceil(rect.x1) + 2)
+    const y1 = Math.min(H, Math.ceil(rect.y1) + 2)
+    const w = x1 - x0
+    const h = y1 - y0
+    if (w <= 0 || h <= 0) return true
+    if (w * h > W * H * 0.5) return false
+    camera.setViewOffset(W, H, x0, y0, w, h)
+    renderer.setViewport(x0 / pr, (H - y1) / pr, w / pr, h / pr)
+    renderer.setScissor(x0 / pr, (H - y1) / pr, w / pr, h / pr)
+    renderer.setScissorTest(true)
+    renderer.render(scene, camera)
+    renderer.setScissorTest(false)
+    renderer.setViewport(0, 0, full.x, full.y)
+    camera.clearViewOffset()
+    return true
+  }
+  const parts: THREE.Box3[] = []
   function frame(now: number) {
     raf = requestAnimationFrame(frame)
     const dt = Math.min(MAX_DT, (now - last) / 1000)
     last = now
     let moving = false
+    parts.length = 0
 
     ctx.clockT += dt
     if (lights.step(dt, cam.flying)) moving = true
@@ -241,14 +297,14 @@ export async function createWorkspace(canvas: HTMLCanvasElement, cssHost: HTMLEl
     if (lights.stepBlind(dt)) moving = true
     if (book.step(dt)) moving = true
     // 클립보드 앞 홀로그램 — 둘러볼 때와 클립보드 앞에 섰을 때(다른 물건 앞이면 멈춘다)
-    if ((!ctx.zone || ctx.zone === 'clipboard') && room.holo.step(dt, opts.reducedMotion, ctx.zone === 'clipboard')) moving = true
+    if ((!ctx.zone || ctx.zone === 'clipboard') && room.holo.step(dt, opts.reducedMotion, ctx.zone === 'clipboard')) parts.push(holoBox)
     // 머그의 김 — 둘러볼 때만, 초당 30장으로(그 밖엔 멈춰 있어 다시 그리지 않는다)
     if (!ctx.zone && !cam.flying && !opts.reducedMotion) {
       steamAcc += dt
       if (steamAcc >= STEAM_DT) {
         room.steam.step(steamAcc, camera)
         steamAcc = 0
-        moving = true
+        parts.push(box.setFromObject(room.steam.mesh))
       }
     }
     if (room.flag.step(dt, !ctx.zone && ctx.hover === 'flag', opts.reducedMotion)) {
@@ -264,7 +320,7 @@ export async function createWorkspace(canvas: HTMLCanvasElement, cssHost: HTMLEl
 
     tag.step(now)
 
-    if (moving || ctx.dirty) {
+    if (moving || ctx.dirty || ctx.shadowsDirty) {
       if (ctx.shadowsDirty) {
         renderer.shadowMap.needsUpdate = true
         ctx.shadowsDirty = false
@@ -272,6 +328,11 @@ export async function createWorkspace(canvas: HTMLCanvasElement, cssHost: HTMLEl
       renderer.render(scene, camera)
       frames.render(cam.flying)
       ctx.dirty = false
+      if (holoBox.isEmpty()) holoBox.setFromObject(room.holo.group)
+    } else if (parts.length) {
+      // 방은 그대로 — 김 · 홀로그램 둘레만. 홀로그램의 재생 화면(CSS3D 층)이 켜지고 꺼지는 것도 따라 그린다
+      if (!renderPart(parts)) renderer.render(scene, camera)
+      if (parts.includes(holoBox)) frames.render(cam.flying)
     }
   }
 

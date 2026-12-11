@@ -5,8 +5,7 @@
 export const BG = '#05060a'
 
 /** 하위 시스템 — copy.ts COPY.modules 와 같은 순서. */
-export const MODULES = ['ssot', 'docs', 'backlog', 'decision', 'okr', 'runbook', 'integrations'] as const
-export type ModuleId = (typeof MODULES)[number]
+const MODULES = ['ssot', 'docs', 'backlog', 'decision', 'okr', 'runbook', 'integrations'] as const
 
 /** 정본 수치: 하위 시스템 수. */
 export const SUBSYSTEMS = MODULES.length

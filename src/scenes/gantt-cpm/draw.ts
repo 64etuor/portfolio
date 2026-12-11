@@ -88,7 +88,7 @@ export interface GroupBox {
   slots: Slot[]
 }
 
-export const AXIS_H = 34
+const AXIS_H = 34
 const GROUP_GAP = 10
 const HEAD_H = 24
 const MIN_ROW = 22

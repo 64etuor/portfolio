@@ -9,7 +9,7 @@ import { D_SAT, FLOOR_Y, HS, K, RUNS, SPAN, START, defect, type Run } from './mo
 // 지오메트리/머티리얼 빌더.
 
 // ── three 애드온(코드스플릿 유지: 런타임에서 동적 import) ──
-export type Addons = {
+type Addons = {
   RoundedBoxGeometry: typeof RBG
   LineSegments2: typeof LS2
   LineSegmentsGeometry: typeof LSG
@@ -46,11 +46,11 @@ export function segBuffer(geo: THREE_NS.BufferGeometry, name: 'instanceStart' | 
   return (geo.getAttribute(name) as THREE_NS.InterleavedBufferAttribute).data
 }
 
-export const PHOS = 0xd7d7d7
+const PHOS = 0xd7d7d7
 export const TEAL = 0x4fe0c4
-export const BLUE = 0x4ab3cc
-export const AMBER = 0xd98a3d
-export const RED = 0xe0503a
+const BLUE = 0x4ab3cc
+const AMBER = 0xd98a3d
+const RED = 0xe0503a
 
 // ── 응답 곡면 셰이더 ────────────────────────────────────────────────
 const SURF_COMMON = /* glsl */ `
@@ -153,7 +153,7 @@ void main(){
 }
 `
 
-export type SurfUniforms = {
+type SurfUniforms = {
   uK: { value: number }
   uW: { value: number }
   uFit: { value: number }

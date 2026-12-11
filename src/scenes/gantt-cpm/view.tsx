@@ -50,9 +50,9 @@ const NAME_PX = 12.5
 const SIDE_PX = 11
 const BAR_H = 8
 const AXIS_Y = 22
-export const CARD_ID = 'gantt-detail'
+const CARD_ID = 'gantt-detail'
 
-export interface GanttViewProps {
+interface GanttViewProps {
   locale: Locale
   rootRef: RefObject<HTMLDivElement | null>
   plotRef: RefObject<HTMLDivElement | null>

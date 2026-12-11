@@ -8,10 +8,10 @@ import { DIM, LAYOUT, TEAL, type RoundedBoxCtor } from './build'
 /** 자리 수 · 입자 수 */
 export const FLEET = { slots: 8, req: 22, query: 3, repl: 12 } as const
 /** 선분 — ALB→대상 8 · 앱→DB 8 · 사용자→ALB 노드 2 · 사용자→옛 EC2 1 · migrate→DB primary 1 */
-export const SEGS = FLEET.slots * 2 + 4
-export const POINTS = FLEET.slots * (FLEET.req + FLEET.query) + FLEET.repl
+const SEGS = FLEET.slots * 2 + 4
+const POINTS = FLEET.slots * (FLEET.req + FLEET.query) + FLEET.repl
 
-export interface Box {
+interface Box {
   group: THREE_NS.Group
   body: THREE_NS.MeshStandardMaterial
   edges: THREE_NS.LineBasicMaterial
@@ -21,11 +21,11 @@ export interface Box {
   fill: THREE_NS.Plane
   floor: THREE_NS.Plane
 }
-export interface Flight {
+interface Flight {
   mesh: THREE_NS.Mesh
   mat: THREE_NS.MeshStandardMaterial
 }
-export interface Fleet {
+interface Fleet {
   group: THREE_NS.Group
   boxes: Box[]
   flights: Flight[]

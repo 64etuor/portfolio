@@ -71,7 +71,7 @@ export interface Shot {
   el: number
 }
 const S = (x: number, y: number, z: number, r: number, az: number, el: number): Shot => ({ x, y, z, r, az, el })
-export const SHOTS = {
+const SHOTS = {
   home: S(0.5, 0, 0.3, 18.2, -0.3, 0.72),
   wide: S(0, 0, 0.2, 22.5, -0.6, 0.88),
   /** CI 레일을 따라 낮고 가깝게 — 정거장 · 레지스트리 · migrate 가 한 화면에 */
@@ -86,7 +86,7 @@ export const SHOTS = {
 } as const
 type ShotKey = keyof typeof SHOTS
 /** 막마다 [막 시각, 컷] — 사이는 천천히 잇고 같은 컷이 이어지면 머문다. 모든 막은 home 에서 시작해 home 으로 끝난다 */
-export const CUTS: Record<ActKind, readonly (readonly [number, ShotKey])[]> = {
+const CUTS: Record<ActKind, readonly (readonly [number, ShotKey])[]> = {
   apply: [
     [0, 'wide'],
     [3.9, 'home'],

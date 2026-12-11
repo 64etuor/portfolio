@@ -13,7 +13,7 @@ import { type Addons, Kit, paperTexture, softShadowTexture } from './props'
 export const actAt = (x: number) => T.scan0 + Math.min(1, Math.max(0, (x - T.x0) / (T.x1 - T.x0))) * (T.scan1 - T.scan0)
 const fract = (v: number) => v - Math.floor(v)
 const hash12 = (x: number, y: number) => fract(Math.sin(x * 12.9898 + y * 78.233) * 43758.5453)
-export const ease3 = (p: number) => (p < 0.5 ? 4 * p * p * p : 1 - Math.pow(-2 * p + 2, 3) / 2)
+const ease3 = (p: number) => (p < 0.5 ? 4 * p * p * p : 1 - Math.pow(-2 * p + 2, 3) / 2)
 export function riseAt(x: number, z: number, t: number) {
   const a = actAt(x) + T.riseDelay + hash12(x, z) * T.riseJitter
   return ease3(Math.min(1, Math.max(0, (t - a) / T.riseDur)))
@@ -56,7 +56,7 @@ vec4 fatClip(vec3 a, vec3 b, float wcss){
 
 /* ─────────────── 레이아웃 ─────────────── */
 
-export interface Box {
+interface Box {
   x: number
   y: number
   z: number
@@ -65,13 +65,13 @@ export interface Box {
   d: number
   twin: boolean
 }
-export interface Src {
+interface Src {
   x: number
   y: number
   z: number
   kind: 'bc' | 'tab'
 }
-export interface Stack {
+interface Stack {
   x: number
   top: number
   z: number
@@ -514,7 +514,7 @@ function buildPhysical(TH: Three, A: Addons, lay: Layout) {
 
 /* ─────────────── 월드 ─────────────── */
 
-export interface World {
+interface World {
   U: Record<string, { value: number }>
   labels: Src[]
   tablets: Src[]

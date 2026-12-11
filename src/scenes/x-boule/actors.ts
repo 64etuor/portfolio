@@ -9,7 +9,7 @@ import { pipeY, pipeZ } from './model'
 
 const hitSphere = (T: ThreeContext['THREE'], r: number) => new T.Mesh(new T.SphereGeometry(r, 12, 8), new T.MeshBasicMaterial({ visible: false }))
 
-export interface AgentHandle {
+interface AgentHandle {
   group: THREE.Group
   core: THREE.Mesh
   coreMat: THREE.MeshBasicMaterial

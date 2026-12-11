@@ -54,7 +54,7 @@ export const TIMELINE = {
 const T = TIMELINE
 type Span = readonly [number, number]
 
-export const span = (u: number, s: Span) => seg(u, s[0], s[1])
+const span = (u: number, s: Span) => seg(u, s[0], s[1])
 export const ease = (u: number, s: Span) => easeInOutCubic(span(u, s))
 export const easeOut = (u: number, s: Span) => easeOutCubic(span(u, s))
 /** 들어왔다 나가는 구간 — in 끝에 1, out 시작부터 0 으로 */

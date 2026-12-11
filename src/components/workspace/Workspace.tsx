@@ -423,6 +423,8 @@ export function Workspace() {
           if (e.target === e.currentTarget && zone && arrived) back()
         }}
       />
+      {/* 3D 가 데워지는 동안 흐린 방 사진 — 준비되면 그 위로 선명한 방이 초점 맞듯 스민다(첫 그림 · LCP) */}
+      <div className={styles.poster} aria-hidden />
       <canvas ref={canvasRef} className={styles.canvas} aria-hidden />
 
       {/* 물건 위 이름표 */}

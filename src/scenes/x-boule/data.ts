@@ -23,7 +23,7 @@ export const STAGE_X = [-3.3, -1.65, 0, 1.65, 3.3] as const
 export const PIPE = { start: -4.0, end: 3.75, gateX: -2.48, y: 0.42, z: 0.7 } as const
 
 /** 에이전트 — 이름은 copy.agents 와 같은 순서. stage = 행동 펄스가 떨어지는 단계. */
-export interface AgentDef {
+interface AgentDef {
   home: Vec3
   stage: number
 }

@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useRef, useState, type CSSProperties } from 'react'
 import { useRouter } from 'next/navigation'
 import { exitTv, isInTv, postTvState, TV_BOOTED, TV_CMD, type TvCommand } from '@/lib/tv-embed'
+import { useHydrated, useReducedMotion } from '@/lib/motion'
 import { ACTS } from './acts'
 import { FILM_SCHEDULE, FILM_TOTAL_MS, firstShotOfAct } from './schedule'
 import { SceneSlot } from './SceneSlot'
@@ -62,15 +63,10 @@ export function Film() {
   const router = useRouter()
   const { t } = useLocale()
   const filmTitle = t(SITE.film.title)
-  const [reduced, setReduced] = useState(false)
-  const [ready, setReady] = useState(false)
+  const reduced = useReducedMotion()
+  const ready = useHydrated()
   const [ended, setEnded] = useState(false)
   const [paused, setPaused] = useState(false)
-
-  useEffect(() => {
-    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) setReduced(true)
-    setReady(true)
-  }, [])
 
   const onFilmEnd = useCallback(() => setEnded(true), [])
 

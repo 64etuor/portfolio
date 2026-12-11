@@ -24,7 +24,7 @@ export const COL = {
 
 type RoundedBoxCtor = typeof import('three/examples/jsm/geometries/RoundedBoxGeometry.js').RoundedBoxGeometry
 
-export interface Addons {
+interface Addons {
   RoundedBox: RoundedBoxCtor
   LineSegments2: typeof import('three/examples/jsm/lines/LineSegments2.js').LineSegments2
   LineSegmentsGeometry: typeof import('three/examples/jsm/lines/LineSegmentsGeometry.js').LineSegmentsGeometry
@@ -41,7 +41,7 @@ export async function loadAddons(): Promise<Addons> {
   return { RoundedBox: rb.RoundedBoxGeometry, LineSegments2: ls2.LineSegments2, LineSegmentsGeometry: lsg.LineSegmentsGeometry, LineMaterial: lm.LineMaterial }
 }
 
-export type LineMat = InstanceType<Addons['LineMaterial']>
+type LineMat = InstanceType<Addons['LineMaterial']>
 
 const fatMat = (A: Addons, width: number, vertexColors: boolean, color = 0xffffff): LineMat =>
   new A.LineMaterial({ color, linewidth: width, vertexColors, transparent: true, depthWrite: false, blending: 2 /* Additive */, worldUnits: false })
@@ -55,7 +55,7 @@ export const tableBaseY = (i: number) => (fractHash(i, 11) - 0.5) * 0.36
 export const stackHeight = (cols: number) => (cols - 1) * BLOCK.pitch + BLOCK.slat
 
 /** FK 선이 붙는 테이블 상단 중심. */
-export function tableAnchor(m: DbModel, i: number, out: { x: number; y: number; z: number }) {
+function tableAnchor(m: DbModel, i: number, out: { x: number; y: number; z: number }) {
   const t = m.tables[i]
   out.x = t.x
   out.y = tableBaseY(i) + stackHeight(t.cols.length) * BLOCK.spread + 0.05
@@ -68,7 +68,7 @@ export function tableAnchor(m: DbModel, i: number, out: { x: number; y: number; 
 /** 슬랫 종류 코드(slatKind 값). */
 export const SLAT = { plain: 0, pk: 1, fk: 2 } as const
 
-export interface Tables {
+interface Tables {
   slats: THREE.InstancedMesh
   /** 슬랫별 테이블 · 아래부터 층 · 종류. */
   slatTable: Uint8Array
@@ -176,7 +176,7 @@ export function buildStrips(T3: Three, m: DbModel, tex: THREE.Texture) {
 
 // ── FK 관계 곡선 ──
 
-export interface Relations {
+interface Relations {
   lines: InstanceType<Addons['LineSegments2']>
   mat: LineMat
   /** 세그먼트당 6 floats(시작 rgb, 끝 rgb) — runtime 이 매 프레임 쓴다. */
@@ -262,7 +262,7 @@ export function buildRelations(A: Addons, m: DbModel): Relations {
 
 // ── 도메인 바닥 브래킷 ──
 
-export interface Floor {
+interface Floor {
   lines: InstanceType<Addons['LineSegments2']>
   mat: LineMat
   /** 도메인 라벨 앵커(앞-왼 모서리, 바닥). */

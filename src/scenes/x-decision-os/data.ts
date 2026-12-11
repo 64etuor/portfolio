@@ -5,7 +5,7 @@
 export const BG = '#05070a'
 
 export type DecisionType = 'type1' | 'type2'
-export type NodeState = 'decided' | 'deferred' | 'proposed'
+type NodeState = 'decided' | 'deferred' | 'proposed'
 export type LedgerState = 'proposed' | 'decided' | 'superseded'
 
 export interface Axes {
@@ -16,7 +16,7 @@ export interface Axes {
   ev: number
 }
 
-export interface PriorNode {
+interface PriorNode {
   id: string
   state: NodeState
   deps: readonly string[]

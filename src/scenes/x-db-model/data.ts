@@ -11,9 +11,9 @@ export type Domain = (typeof DOMAINS)[number]
  * 컬럼 표기: 'name' · 'name:pk' · 'name>parent'(FK) · 'name:pk>parent'(PK 이면서 FK).
  * 컬럼은 DDL 순서(PK 먼저). model.ts 의 parseColumn 이 푼다.
  */
-export type ColumnSpec = string
+type ColumnSpec = string
 
-export interface TableSpec {
+interface TableSpec {
   name: string
   domain: Domain
   /** 바닥 평면 위치(월드 단위). y 는 0 기준. */

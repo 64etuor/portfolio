@@ -5,18 +5,18 @@ import type * as THREE_NS from 'three'
 import type { ThreeContext } from '../_host/three/types'
 import { DIM, LAYOUT, TEAL, regX, type RoundedBoxCtor } from './build'
 
-export interface Station {
+interface Station {
   frame: THREE_NS.MeshStandardMaterial
   lamp: THREE_NS.MeshBasicMaterial
   bar: THREE_NS.Mesh
   barMat: THREE_NS.MeshBasicMaterial
 }
-export interface ImageCube {
+interface ImageCube {
   mesh: THREE_NS.Mesh
   mat: THREE_NS.MeshStandardMaterial
   edge: THREE_NS.LineBasicMaterial
 }
-export interface Delivery {
+interface Delivery {
   group: THREE_NS.Group
   stations: Station[]
   rail: THREE_NS.MeshBasicMaterial

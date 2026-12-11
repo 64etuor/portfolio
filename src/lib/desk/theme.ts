@@ -8,7 +8,7 @@ import { useSyncExternalStore } from 'react'
 import { snapshotFade } from '@/lib/snapshotFade'
 import { THEME_STORAGE_KEY, type ThemeId } from './theme-boot'
 
-export { THEME_STORAGE_KEY, type ThemeId }
+export type { ThemeId }
 
 const EVENT = 'pf-theme-change'
 

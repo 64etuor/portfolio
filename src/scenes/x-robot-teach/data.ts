@@ -14,9 +14,9 @@ export const GUN = { open: 0.07, lowerTip: 0.522, yokeX: 0.57, yokeY: 0.22 } as 
 /** 공작물 — 로봇 둘레 호(弧) 위 2겹 플랜지 + 세로 벽, 지그 위에 클램프 */
 export const PART = { rIn: 1.18, rOut: 1.42, top: 0.62, sheet: 0.01, wallBottom: 0.3, half: 28 } as const
 
-export type PointKind = 'via' | 'spot' | 'home'
+type PointKind = 'via' | 'spot' | 'home'
 
-export interface Polar {
+interface Polar {
   /** 로봇 축에서의 수평 거리 */
   r: number
   /** 방위각(도) — 월드 (r·cos a, y, r·sin a) */
@@ -24,7 +24,7 @@ export interface Polar {
   y: number
 }
 
-export interface TaughtPoint {
+interface TaughtPoint {
   /** 펜던트 표기 */
   id: string
   kind: PointKind
@@ -47,7 +47,7 @@ export const POINTS: readonly TaughtPoint[] = [
 export const HOME = 5
 
 /** 스팟 용접 스케줄(SD) — 가압력 kN · 전류 kA · 통전 cyc */
-export interface WeldSchedule {
+interface WeldSchedule {
   sd: number
   force: number
   current: number

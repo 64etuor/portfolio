@@ -12,14 +12,14 @@ import { AFTER_H, GHOST_Y, H, U, W } from './model'
 
 export const TEAL = 0x4fe0c4
 export const AMBER = 0xe8925a
-export const BODY = 0x0b1a1d
-export const RAIL_GREY = 0x8d9aa0
+const BODY = 0x0b1a1d
+const RAIL_GREY = 0x8d9aa0
 
 /** 레일 · 라벨이 놓이는 카메라 기준 좌우 거리(단면 대각 바깥). */
 export const RAIL_X = W * 0.71 + 0.42
 export const LABEL_X = -(W * 0.71 + 0.2)
 
-export type Addons = {
+type Addons = {
   LineSegments2: typeof LS2
   LineSegmentsGeometry: typeof LSG
   LineMaterial: typeof LM
@@ -64,14 +64,14 @@ export function buildGlowTexture(ctx: ThreeContext, size = 128): THREE_NS.Canvas
   return tex
 }
 
-export type Part = {
+type Part = {
   mesh: THREE_NS.Mesh
   mat: THREE_NS.MeshStandardMaterial
   edge: LS2
   edgeMat: LM
 }
 
-export type Slab = {
+type Slab = {
   kept: Part
   waste: Part
   ghostEdge: LS2
@@ -80,7 +80,7 @@ export type Slab = {
   ghostFillMat: THREE_NS.MeshBasicMaterial
 }
 
-export type SlabsHandle = {
+type SlabsHandle = {
   group: THREE_NS.Group
   slabs: Slab[]
   /** 해상도 갱신이 필요한 팻 라인 재질 전부. */
@@ -176,7 +176,7 @@ export function buildRail(ctx: ThreeContext, A: Addons) {
   return { group, mat, markMat, lineMats: [mat, markMat] }
 }
 
-export type Spark = { slab: number; x: number; z: number; r: number; vx: number; vz: number; vy: number; life: number }
+type Spark = { slab: number; x: number; z: number; r: number; vx: number; vz: number; vy: number; life: number }
 
 /** 소산 입자 — 판별 낭비분에 비례한 수, 시드 고정. 매 프레임 위치 · 색은 runtime 이 t 로 계산. */
 export function buildSparks(ctx: ThreeContext, glow: THREE_NS.Texture, lines: readonly CostLine[]) {

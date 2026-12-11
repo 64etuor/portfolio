@@ -1,6 +1,6 @@
 'use client'
 
-import { useRef, useState, type ComponentType } from 'react'
+import { useState, type ComponentType } from 'react'
 import { useIntersectionObserver } from 'usehooks-ts'
 import { LazyScene } from './LazyScene'
 import type { SceneProps } from './types'
@@ -42,11 +42,12 @@ export function SceneFrame({
   })
   const [hovered, setHovered] = useState(false)
   // keepMounted: 한번이라도 보인 적 있으면 true 로 래치 — 이후 마운트를 유지.
-  const hasEverIntersectedRef = useRef(false)
-  if (isIntersecting) hasEverIntersectedRef.current = true
+  // 렌더 중 state 맞추기(ref 를 렌더에서 읽고 쓰지 않는다) — 한 번 true 가 되면 다시 거짓이 되지 않는다
+  const [everSeen, setEverSeen] = useState(false)
+  if (isIntersecting && !everSeen) setEverSeen(true)
 
   // keepMounted 면 한 번 보인 후에는 마운트를 유지(pause 만). 아니면 교차 중에만 마운트.
-  const mounted = keepMounted ? hasEverIntersectedRef.current : isIntersecting
+  const mounted = keepMounted ? everSeen || isIntersecting : isIntersecting
   // running 은 항상 실제 교차 여부에 따른다 — keepMounted 씬도 화면 밖이면 멈춘다.
   // hoverPlay 면 호버 중에만 재생(SceneHost 가 freeze-resume → 떠날 때 마지막 프레임에서 정지).
   const running = hoverPlay ? isIntersecting && hovered : isIntersecting
@@ -69,12 +70,16 @@ export function SceneFrame({
           running={running}
           errorFallback={
             <div style={fallbackStyle}>
-              <span>{t(SITE.scene.error)} · {title}</span>
+              <span>
+                {t(SITE.scene.error)} · {title}
+              </span>
             </div>
           }
           loadingFallback={
             <div style={fallbackStyle}>
-              <span>{t(SITE.scene.loading)} · {title}</span>
+              <span>
+                {t(SITE.scene.loading)} · {title}
+              </span>
             </div>
           }
         />

@@ -52,10 +52,7 @@ export function useSceneBuffer(args: SceneBufferArgs): SceneBuffer {
   const { currentFile, nextFile, reduced, ready } = args
 
   // Two stable iframe slots; we cross-fade between them.
-  const [slotFiles, setSlotFiles] = useState<[string | null, string | null]>(() => [
-    ACTS[0].scenes[0].file,
-    null,
-  ])
+  const [slotFiles, setSlotFiles] = useState<[string | null, string | null]>(() => [ACTS[0].scenes[0].file, null])
   const [visibleSlot, setVisibleSlot] = useState(0)
   // Bumps on each picture cut, so the flash overlay can be keyed off the very event
   // the audience sees. Bumped alongside setVisibleSlot (never in a follow-up effect)
@@ -85,24 +82,21 @@ export function useSceneBuffer(args: SceneBufferArgs): SceneBuffer {
   // Load the current scene into the hidden slot. The cut itself happens in
   // revealOnLoad (or the safety timer) — never here, because at this point the
   // incoming scene has not painted yet.
-  useEffect(() => {
-    if (reduced || !ready) return
+  // 렌더 중에 맞춘다(React 의 「prop 이 바뀌면 state 를 고친다」 패턴) — 이펙트에서 setState 하면
+  // 한 번 더 커밋한 뒤에야 슬롯이 차서 한 장면 늦는다. 조건이 곧 거짓이 되니 다시 돌지 않는다.
+  if (!reduced && ready) {
     const at = slotFiles.indexOf(currentFile)
-    if (at === visibleSlot) return
-    if (at >= 0) {
-      // Already loading in the hidden slot. Cut only if it has painted (this covers
-      // an onReady that landed before the current scene became current).
-      if (paintedFiles[at] === currentFile) cutTo(at)
-      return
+    if (at < 0) {
+      const n: [string | null, string | null] = [slotFiles[0], slotFiles[1]]
+      n[visibleSlot ^ 1] = currentFile
+      setSlotFiles(n)
+    } else if (at !== visibleSlot && paintedFiles[at] === currentFile) {
+      // Already loading in the hidden slot and painted (an onReady that landed before
+      // the current scene became current) — cut now.
+      setVisibleSlot(at)
+      setCutId((n) => n + 1)
     }
-    const hidden = visibleSlot ^ 1
-    setSlotFiles((prev) => {
-      if (prev[hidden] === currentFile) return prev
-      const n: [string | null, string | null] = [prev[0], prev[1]]
-      n[hidden] = currentFile
-      return n
-    })
-  }, [currentFile, slotFiles, paintedFiles, visibleSlot, reduced, ready, cutTo])
+  }
 
   // currentFile's own transition timestamp — stamped as soon as it changes,
   // independent of whether it has reached a slot yet. The safety timer below is

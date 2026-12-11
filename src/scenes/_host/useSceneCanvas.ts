@@ -43,8 +43,10 @@ export function useSceneCanvas(draw: TickFn, opts: UseSceneCanvasOptions = {}) {
     clockRef.current = clock
   }, [clock])
 
-  // 최신 draw 를 항상 참조(의존성으로 인한 재구독 없이).
-  drawRef.current = draw
+  // 최신 draw 를 항상 참조(의존성으로 인한 재구독 없이) — 커밋 뒤에 바꿔 단다(렌더 중 ref 쓰기 금지)
+  useLayoutEffect(() => {
+    drawRef.current = draw
+  })
 
   const applySize = useCallback(() => {
     const cv = canvasRef.current

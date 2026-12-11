@@ -28,18 +28,7 @@ import {
   stationX,
   type Tower,
 } from './build'
-import {
-  BOTTLENECKS,
-  heightOf,
-  ILLUSTRATIVE_AFTER,
-  ILLUSTRATIVE_BEFORE,
-  LEVEL,
-  PRODUCTIVITY_PCT,
-  SPACING,
-  STATIONS,
-  T,
-  TOWER_W,
-} from './data'
+import { BOTTLENECKS, heightOf, ILLUSTRATIVE_AFTER, ILLUSTRATIVE_BEFORE, LEVEL, PRODUCTIVITY_PCT, SPACING, STATIONS, T } from './data'
 import { buildStations, paintFtScreen, type StationRig } from './machines'
 import type { Resolved } from '../_host/copy'
 import type { COPY } from './copy'
@@ -465,7 +454,11 @@ export async function setupLob(ctx: ThreeContext, copy: Resolved<typeof COPY>): 
       ground.pools.setColorAt(i, stCol)
       if (bn) {
         const okP = seg(t, bn.cut[1] - 0.2, bn.cut[1] + 0.4)
-        stCol.copy(colRed).lerp(colAmber, seg(t, bn.drop[0], bn.cut[0])).lerp(colTeal, okP).multiplyScalar(2.2)
+        stCol
+          .copy(colRed)
+          .lerp(colAmber, seg(t, bn.drop[0], bn.cut[0]))
+          .lerp(colTeal, okP)
+          .multiplyScalar(2.2)
       } else stCol.setHex(COL.teal).multiplyScalar(1.1)
       benches.lights.setColorAt(i, stCol)
     }

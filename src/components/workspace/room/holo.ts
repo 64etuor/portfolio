@@ -20,10 +20,20 @@ const R = 10
 const CARD_H = 6.2
 const FILL = 0.84
 const LIFT = 17
-/** 도는 빠르기(rad/s) — 페이지의 투영기(11°/s)와 같다 · 묶음이 떠오르는 빠르기 · 고리가 돌아오는 빠르기(1/s) */
+/** 도는 빠르기(rad/s) — 페이지의 투영기(11°/s)와 같다 · 고리가 돌아오는 빠르기(1/s) */
 const SPIN = (11 * Math.PI) / 180
-const RISE = 3.2
 const RING_BACK = 3.5
+/**
+ * 고리가 켜지는 시간표(s) — 빛기둥이 렌즈에서 솟고 → 고리가 기둥을 타고 올라오며 펴지고 →
+ * 장마다 앞에서부터 양옆으로 빛 틀이 먼저 그어진 뒤 그림이 차오른다(한 번 깜빡). 스틸을 다 받기 전엔 시작하지 않는다(최대 RISE_WAIT)
+ */
+const RISE_END = 1.45
+const RISE_WAIT = 0.7
+const CARD_STAGGER = 0.08
+/** 묶음을 갈거나 끌 때 옛 고리가 빛기둥 속으로 가라앉는 시간(s) */
+const T_SINK = 0.42
+/** 받아 둔 스틸 텍스처 수(영역을 오가도 다시 받거나 다시 올리지 않게) */
+const TEX_CACHE = 32
 const TEAL = new THREE.Color('#7fe6ff')
 /** 큰 화면 — 높이 · 폭(16:10) · 아랫변 높이(cm, 원판 위) · 고리 가운데에서 앞으로 나온 거리 */
 const BIG_H = 20
@@ -168,7 +178,20 @@ void main() {
 export function buildHolo(kit: Kit, at: { x: number; z: number }) {
   const { onDesk } = kit
   const group = new THREE.Group()
-  const loader = new THREE.TextureLoader()
+  // 스틸은 ImageBitmap 으로 받는다 — 디코드가 메인 스레드 밖에서 끝나, 처음 그릴 때 화면이 걸리지 않는다
+  const loader = new THREE.ImageBitmapLoader().setOptions({ imageOrientation: 'flipY' })
+  const texCache = new Map<string, THREE.Texture>()
+  const evict = () => {
+    if (texCache.size <= TEX_CACHE) return
+    const inUse = new Set(cards.map((c) => c.mesh.material.map))
+    for (const [k, t] of texCache) {
+      if (texCache.size <= TEX_CACHE) break
+      if (inUse.has(t)) continue
+      texCache.delete(k)
+      t.dispose()
+      ;(t.image as ImageBitmap).close?.()
+    }
+  }
 
   // ── 원판(투영기) ─────────────────────────────────────────
   const base = mesh(new THREE.CylinderGeometry(6, 6.5, 1.2, 64), std('#1b2125', 0.32, 0.85))
@@ -188,8 +211,11 @@ export function buildHolo(kit: Kit, at: { x: number; z: number }) {
   // ── 빛기둥 — 원판에서 고리로 퍼진다(더하기 섞기, 깊이 안 씀). 고리가 떠 있을 때만 ──────────
   const beamH = LIFT - CARD_H / 2 - 1.2
   const beamMat = new THREE.MeshBasicMaterial({ color: TEAL, transparent: true, opacity: 0, blending: THREE.AdditiveBlending, depthWrite: false, side: THREE.DoubleSide })
-  const beam = new THREE.Mesh(new THREE.CylinderGeometry(R * 0.96, 2.1, beamH, 48, 1, true), beamMat)
-  beam.position.y = 1.2 + beamH / 2
+  // 원점을 아랫변(렌즈)에 둔다 — 켤 때 렌즈에서 위로 솟는다
+  const beamGeo = new THREE.CylinderGeometry(R * 0.96, 2.1, beamH, 48, 1, true)
+  beamGeo.translate(0, beamH / 2, 0)
+  const beam = new THREE.Mesh(beamGeo, beamMat)
+  beam.position.y = 1.2
   group.add(beam)
 
   const ring = new THREE.Group()
@@ -273,9 +299,14 @@ export function buildHolo(kit: Kit, at: { x: number; z: number }) {
   let locale: StillLocale = 'ko'
   let focus: number | null = null
   let angle = 0
-  /** 묶음이 떠오른 정도(0 꺼짐 ⇄ 1) — 장면 묶음이 바뀌면 0 에서 다시 */
+  /** 묶음이 떠오른 정도(0 꺼짐 ⇄ 1) — 켜는 시간표(riseT)에서 나온다 · 스틸을 기다린 시간 · 받은 스틸 수 */
   let shown = 0
-  let target = 0
+  let riseT = 0
+  let waitT = 0
+  let loaded = 0
+  /** 바꿀 묶음 — 지금 고리를 먼저 끄고(큰 화면 → 고리 가라앉기) 갈아 끼운다 */
+  let queued: { items: HoloItem[]; focus: number | null } | null = null
+  let reducedNow = false
   /** 고리가 보이는 정도 — 켜는 시간표에서 빨려 내려가고, 다 끈 뒤 고른 게 없으면 돌아온다 */
   let ringK = 1
   let ringFrom = 1
@@ -300,18 +331,42 @@ export function buildHolo(kit: Kit, at: { x: number; z: number }) {
     }, LIVE_SETTLE_MS)
   })
 
+  function applyTex(c: Card, t: THREE.Texture) {
+    const first = !c.mesh.material.map
+    c.mesh.material.map = t
+    c.mesh.material.color.set(c.own ? '#ffffff' : '#9fb4b8')
+    c.mesh.material.needsUpdate = true
+    if (first) loaded++
+  }
+
   function loadStill(c: Card) {
-    const want = `${c.file}.${locale}`
-    loader.load(stillUrl(c.file, locale), (t) => {
-      // 그 사이 장이 바뀌었거나 언어가 바뀌었으면 버린다
-      if (!cards.includes(c) || `${c.file}.${locale}` !== want) return t.dispose()
-      t.colorSpace = THREE.SRGBColorSpace
-      t.anisotropy = 8
-      c.mesh.material.map?.dispose()
-      c.mesh.material.map = t
-      c.mesh.material.color.set(c.own ? '#ffffff' : '#9fb4b8')
-      c.mesh.material.needsUpdate = true
-    })
+    const key = `${c.file}.${locale}`
+    const hit = texCache.get(key)
+    if (hit) {
+      // 최근에 쓴 것으로 — 맨 뒤로 옮긴다
+      texCache.delete(key)
+      texCache.set(key, hit)
+      return applyTex(c, hit)
+    }
+    loader.load(
+      stillUrl(c.file, locale),
+      (bmp) => {
+        const t = new THREE.Texture(bmp as unknown as HTMLImageElement)
+        t.flipY = false
+        t.colorSpace = THREE.SRGBColorSpace
+        t.anisotropy = 8
+        t.needsUpdate = true
+        texCache.set(key, t)
+        evict()
+        // 그 사이 장이 바뀌었거나 언어가 바뀌었으면 쓰지 않는다(받은 건 두고 다음에 쓴다)
+        if (cards.includes(c) && `${c.file}.${locale}` === key) applyTex(c, t)
+      },
+      undefined,
+      // 못 받아도 고리는 켠다(빈 장은 옅은 청록 틀로)
+      () => {
+        if (cards.includes(c)) loaded++
+      },
+    )
   }
 
   function stopLive() {
@@ -328,7 +383,6 @@ export function buildHolo(kit: Kit, at: { x: number; z: number }) {
     for (const c of cards) {
       ring.remove(c.mesh)
       c.mesh.geometry.dispose()
-      c.mesh.material.map?.dispose()
       c.mesh.material.dispose()
       c.edge.geometry.dispose()
       c.edge.material.dispose()
@@ -340,11 +394,23 @@ export function buildHolo(kit: Kit, at: { x: number; z: number }) {
     stopLive()
   }
 
-  /** 클립보드에서 고른 장면들 — 같은 묶음이면 고른 장만 바꾼다 */
+  /** 클립보드에서 고른 장면들 — 같은 묶음이면 고른 장만 바꾼다. 다른 묶음이면 지금 고리를 끄고 난 뒤 갈아 끼운다 */
   function setItems(items: HoloItem[], nextFocus: number | null) {
-    focus = nextFocus != null && nextFocus < items.length ? nextFocus : null
     const same = items.length === cards.length && items.every((it, i) => it.file === cards[i].file && it.own === cards[i].own)
-    if (same) return
+    if (same) {
+      queued = null
+      focus = nextFocus != null && nextFocus < items.length ? nextFocus : null
+      return
+    }
+    // 아무것도 안 떠 있으면 바로, 떠 있으면 끄는 연출 뒤에(step 이 이어 받는다)
+    if (!cards.length || reducedNow || shown === 0) return build(items, nextFocus)
+    queued = { items, focus: nextFocus }
+    focus = null
+  }
+
+  function build(items: HoloItem[], nextFocus: number | null) {
+    queued = null
+    focus = nextFocus != null && nextFocus < items.length ? nextFocus : null
     clear()
     const gap = (Math.PI * 2) / Math.max(items.length, 1)
     const arc = gap * FILL
@@ -361,10 +427,12 @@ export function buildHolo(kit: Kit, at: { x: number; z: number }) {
       ring.add(m)
       return { file: it.file, slug: it.slug, own: it.own, theta: i * gap, mesh: m, edge }
     })
-    for (const c of cards) loadStill(c)
     angle = 0
     shown = 0
-    target = cards.length ? 1 : 0
+    riseT = 0
+    waitT = 0
+    loaded = 0
+    for (const c of cards) loadStill(c)
     // 처음부터 장을 고른 채로 왔으면 고리 없이 바로 그 장을 켠다
     ringK = focus == null ? 1 : 0
   }
@@ -373,6 +441,7 @@ export function buildHolo(kit: Kit, at: { x: number; z: number }) {
     if (next === locale) return
     locale = next
     for (const c of cards) loadStill(c)
+    if (queued) queued = { ...queued }
   }
 
   // ── 그리기 ──────────────────────────────────────────────
@@ -380,21 +449,32 @@ export function buildHolo(kit: Kit, at: { x: number; z: number }) {
     const src = popIdx != null ? cards[popIdx] : null
     // 고리 — 빨려 내려갈 땐 세로로 납작해지며 빛기둥 속으로 가라앉는다
     const d = 1 - ringK
-    const k = shown * ringK
+    // 켜기 — 빛기둥이 솟고(0~0.4s), 고리가 기둥을 타고 올라오며 펴진다(0.12~0.9s)
+    const beamUp = outCubic(seg(riseT, 0, 0.4))
+    const up = outCubic(seg(riseT, 0.12, 0.9))
     ring.rotation.y = angle
-    ring.position.y = LIFT - (1 - shown) * 2 - inCubic(d) * 9
-    ring.scale.set(1 - 0.25 * d, 1 - 0.9 * d, 1 - 0.25 * d)
-    beamMat.opacity = 0.11 * shown * Math.max(ringK, phase === 'open' ? 0.6 * (1 - seg(tt, 0.4, 0.7)) : 0)
+    ring.position.y = LIFT - (1 - up) * 9 - inCubic(d) * 9
+    const rw = (1 - 0.25 * d) * (0.72 + 0.28 * up)
+    ring.scale.set(rw, (1 - 0.9 * d) * (0.08 + 0.92 * up), rw)
+    beam.scale.y = Math.max(0.001, beamUp)
+    const beamFlash = 0.1 * blip(riseT, 0.38, 0.3) * (riseT < RISE_END ? 1 : 0)
+    beamMat.opacity = 0.11 * beamUp * Math.max(ringK, phase === 'open' ? 0.6 * (1 - seg(tt, 0.4, 0.7)) : 0) + beamFlash * ringK
     // 고른 장은 켜는 첫머리에 한 번 밝아진다
     const pick = phase === 'open' ? Math.sin(Math.PI * seg(tt, 0, 0.32)) : 0
-    for (const c of cards) {
+    const n = cards.length
+    cards.forEach((c, i) => {
       const front = Math.max(0, Math.cos(c.theta + angle))
       const dim = c.own ? 1 : 0.5
       const boost = c === src ? pick : 0
-      c.mesh.material.opacity = Math.min(1, (0.1 + 0.88 * front) * dim * k + boost * 0.6)
-      c.edge.material.opacity = Math.min(1, (0.3 + 0.65 * front) * dim * k + boost)
+      // 장마다 — 앞(0번)에서 양옆으로 번져 간다: 빛 틀이 먼저 그어지고, 그림이 차오르며 한 번 깜빡인다
+      const s0 = 0.34 + Math.min(i, n - i) * CARD_STAGGER
+      const edgeIn = outCubic(seg(riseT, s0, s0 + 0.22))
+      const fillIn = outCubic(seg(riseT, s0 + 0.1, s0 + 0.5)) * (1 - 0.55 * blip(riseT, s0 + 0.24, 0.035))
+      const glow = 0.6 * Math.sin(Math.PI * seg(riseT, s0, s0 + 0.45))
+      c.mesh.material.opacity = Math.min(1, (0.1 + 0.88 * front) * dim * ringK * fillIn + boost * 0.6)
+      c.edge.material.opacity = Math.min(1, ((0.3 + 0.65 * front) * dim + glow) * ringK * edgeIn + boost)
       c.mesh.visible = c.edge.material.opacity > 0.002
-    }
+    })
     paintBig(src)
   }
 
@@ -480,13 +560,32 @@ export function buildHolo(kit: Kit, at: { x: number; z: number }) {
    * 차례: 고른 장이 바뀌면 재생을 걷고 → 끄고 → 다음 장을 켠다. 풀면 끈 뒤 고리가 돌아온다.
    */
   function step(dt: number, reduced: boolean, playing: boolean): boolean {
-    const s0 = shown
+    reducedNow = reduced
     const k0 = ringK
     const l0 = live
     const a0 = angle
     let anim = false
-    shown = reduced ? target : target + (shown - target) * Math.exp(-RISE * dt)
-    if (Math.abs(shown - target) < 0.002) shown = target
+    // 바꿀 묶음이 있으면 — 큰 화면이 다 꺼진 뒤 고리를 가라앉히고, 다 가라앉으면 갈아 끼운다
+    if (queued) {
+      if (reduced) build(queued.items, queued.focus)
+      else if (phase === 'none') {
+        ringK = Math.max(0, ringK - dt / T_SINK)
+        anim = true
+        if (ringK === 0) {
+          const q = queued
+          build(q.items, q.focus)
+          // 고른 채로 온 묶음이 아니면 새 고리는 렌즈에서 다시 솟는다
+          if (focus == null) ringK = 1
+        }
+      }
+    }
+    // 켜기 — 스틸을 다 받았거나(대개 바로) 오래 기다렸으면 시간표를 민다
+    if (cards.length && riseT < RISE_END) {
+      if (reduced) riseT = RISE_END
+      else if (loaded >= cards.length || (waitT += dt) >= RISE_WAIT || riseT > 0) riseT = Math.min(RISE_END, riseT + dt)
+      anim = true
+    }
+    shown = cards.length ? (reduced ? 1 : outCubic(seg(riseT, 0, 0.9))) : 0
 
     const keep = popIdx != null && popIdx === focus
     // 재생 — 고른 장이 다 켜져 서 있고 클립보드 앞일 때만
@@ -539,13 +638,13 @@ export function buildHolo(kit: Kit, at: { x: number; z: number }) {
     // 고리 — 켜는 동안 빨려 내려가고, 다 끈 뒤 고른 게 없으면 다시 떠오른다
     if (phase === 'open') ringK = ringFrom * (1 - inOutCubic(seg(tt, 0.08, 0.5)))
     else if (phase !== 'none') ringK = 0
-    else if (focus == null) {
+    else if (focus == null && !queued) {
       ringK = reduced ? 1 : 1 + (ringK - 1) * Math.exp(-RING_BACK * dt)
       if (ringK > 0.998) ringK = 1
     }
     if (cards.length && phase === 'none' && focus == null && !reduced) angle -= SPIN * dt * ringK
 
-    const moved = anim || Math.abs(shown - s0) > 1e-4 || Math.abs(ringK - k0) > 1e-4 || Math.abs(live - l0) > 1e-4 || Math.abs(angle - a0) > 1e-5
+    const moved = anim || Math.abs(ringK - k0) > 1e-4 || Math.abs(live - l0) > 1e-4 || Math.abs(angle - a0) > 1e-5
     if (!moved) return false
     paint()
     return true

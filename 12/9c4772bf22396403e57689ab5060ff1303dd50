@@ -1,0 +1,29 @@
+src/components/workspace/room/clipboard.ts
+  s_0c18dd2d544339::t_4e27fcc1f9644f 47
+  s_0c18dd2d544339::t_9b53c00f66c4a2 1,7,46,48,58-60,63
+src/components/workspace/room/index.ts
+  s_0c18dd2d544339::t_9b53c00f66c4a2 81-82,143
+src/components/workspace/room/holo.ts
+  s_0c18dd2d544339::t_874a34cf3b21c6 1-9,12,14-30,32-33,35,37,39,41-43,47-53,56-57,59-67,69-84,86-97,100-115
+  s_0c18dd2d544339::t_4e27fcc1f9644f 10-11,13,31,34,36,38,40,44-46,85,98-99
+  s_0c18dd2d544339::t_2dd5957a17bf0e 54-55,58,68
+src/components/workspace/engine/index.ts
+  s_0c18dd2d544339::t_9b53c00f66c4a2 141,221,267
+  s_0c18dd2d544339::t_2dd5957a17bf0e 216
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.6.19",
+  "base_commit_sha": "129c4772bf22396403e57689ab5060ff1303dd50",
+  "prompts": {},
+  "sessions": {
+    "s_0c18dd2d544339": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "231cf9c9-9cc7-4c16-9fd8-73ae938842f8",
+        "model": "claude-opus-5-5"
+      },
+      "human_author": "64etuor <64etuor@gmail.com>"
+    }
+  }
+}

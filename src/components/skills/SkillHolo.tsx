@@ -3,7 +3,7 @@
 import Link from 'next/link'
 import { useEffect, useRef, useState, type CSSProperties } from 'react'
 import { stillUrl, type StillLocale } from '@/lib/desk/stills'
-import { isInTv, TV_HOLO, type TvHolo } from '@/lib/tv-embed'
+import { isInTv, TV_FRAME_NAME, TV_HOLO, type TvHolo } from '@/lib/tv-embed'
 import type { HoloSlot } from './holoItems'
 import styles from './holo.module.css'
 
@@ -11,6 +11,10 @@ import styles from './holo.module.css'
 const SPIN = 11
 const SEEK = 5.5
 const RESUME_MS = 1400
+/** 고른 뒤 고리가 사라지는 동안 기다렸다 큰 화면을 펼친다 · 큰 화면이 접히는 시간 · 재생 페이지가 첫 그림을 앉히길 기다리는 시간(ms) */
+const BIG_DELAY_MS = 420
+const BIG_CLOSE_MS = 420
+const LIVE_SETTLE_MS = 700
 /** 화면 한 장의 호 길이(px) · 높이 — 반지름은 장 수에서 나온다(장 사이 틈 15%) */
 const CARD_W = 228
 const CARD_H = CARD_W * (10 / 16)
@@ -24,7 +28,8 @@ const nearest = (a: number, b: number) => b + 360 * Math.round((a - b) / 360)
 
 /**
  * 클립보드 옆 책상 위의 홀로그램 투영기 — 그 영역 작업의 장면 스틸이 고리로 떠서 돈다(장이 적으면 다른 영역 장면이 흐리게 채운다).
- * 점검표 줄에 손이 가면(focus = 그 영역의 줄 번호) 그 장면이 앞으로 돌아오고, 손을 떼면 그 자리에서 다시 천천히 돈다.
+ * 점검표 줄을 고르면(focus = 그 영역의 줄 번호) 고리는 가라앉으며 사라지고, 그 장 하나가 위로 크게 펼쳐져 실제 장면이 재생된다
+ * (스틸이 먼저 펼쳐지고, 장면 페이지가 그림을 앉히면 그 위로 스며든다). 다른 줄이면 접혔다가 다음 장이 펼쳐지고, 풀면 고리가 돌아와 다시 돈다.
  * 회전 · 장마다 앞을 보는 정도(--f)는 rAF 에서 직접 쓴다(리렌더 없이). 앞에 선 장이 바뀔 때만 이름표를 다시 그린다.
  * 화면에 안 보이거나 탭이 숨으면 멈추고, 움직임 줄이기 설정이면 돌지 않고 고른 장으로 바로 선다.
  */
@@ -53,6 +58,10 @@ export function SkillHolo({
   const focusRef = useRef<number | null>(focus)
   const resumeAt = useRef(0)
   const [front, setFront] = useState(0)
+  /** 크게 펼친 장(고리 위 자리) · 펼쳐졌나(전환용) · 재생 페이지가 앉았나 */
+  const [big, setBig] = useState<number | null>(null)
+  const [open, setOpen] = useState(false)
+  const [liveOn, setLiveOn] = useState(false)
 
   const n = items.length
   const ownCount = items.filter((it) => it.own != null).length
@@ -71,12 +80,37 @@ export function SkillHolo({
     focusRef.current = slot != null && slot >= 0 ? slot : null
   }, [focus, items])
 
+  // 큰 화면 — 다른 장이면 먼저 접고, 비어 있으면 고리가 사라지는 동안 기다렸다 펼친다
+  const slot = focus == null ? null : items.findIndex((it) => it.own === focus)
+  const want = slot != null && slot >= 0 ? slot : null
+  useEffect(() => {
+    if (big != null && big !== want) {
+      // 접히는 건 렌더에서 바로(shownOpen) — 다 접힌 뒤 비운다
+      const t = window.setTimeout(() => {
+        setBig(null)
+        setOpen(false)
+        setLiveOn(false)
+      }, BIG_CLOSE_MS)
+      return () => window.clearTimeout(t)
+    }
+    if (big == null && want != null) {
+      const t = window.setTimeout(() => setBig(want), BIG_DELAY_MS)
+      return () => window.clearTimeout(t)
+    }
+  }, [want, big])
+  // 붙인 다음 장면에서 펼친다(처음 자세에서 전환이 시작되게)
+  useEffect(() => {
+    if (big == null) return
+    const r = requestAnimationFrame(() => requestAnimationFrame(() => setOpen(true)))
+    return () => cancelAnimationFrame(r)
+  }, [big])
+
   // 작업실 안(iframe)에서는 페이지 옆 투영기가 숨는다 — 대신 작업실의 클립보드 앞 투영기가 같은 장면을 띄우게 알린다
   const files = items.map((it) => `${it.file}:${it.own == null ? 0 : 1}`).join(',')
   useEffect(() => {
     if (!isInTv()) return
     const slot = focus == null ? -1 : items.findIndex((it) => it.own === focus)
-    const msg: TvHolo = { type: TV_HOLO, items: items.map((it) => ({ file: it.file, own: it.own != null })), focus: slot >= 0 ? slot : null }
+    const msg: TvHolo = { type: TV_HOLO, items: items.map((it) => ({ file: it.file, slug: it.slug, own: it.own != null })), focus: slot >= 0 ? slot : null }
     window.parent.postMessage(msg, window.location.origin)
     // items 는 매 렌더 새 배열 — 내용(files)이 바뀔 때만 보낸다
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -158,9 +192,11 @@ export function SkillHolo({
   }, [n, step, radius, setKey])
 
   const cur = items[Math.min(front, n - 1)]
+  const bigItem = big != null ? items[big] : null
+  const shownOpen = open && big === want
 
   return (
-    <aside ref={root} className={styles.holo} data-skill-holo aria-label={label}>
+    <aside ref={root} className={styles.holo} data-skill-holo data-picked={want != null || big != null ? '' : undefined} aria-label={label}>
       <div className={styles.stick}>
         <div className={styles.stage}>
           <div className={styles.beam} aria-hidden />
@@ -210,6 +246,25 @@ export function SkillHolo({
               ))}
             </div>
           </div>
+          {bigItem && (
+            <Link key={bigItem.file} href={`/s/${bigItem.slug}`} className={styles.big} data-open={shownOpen ? '' : undefined} data-live={liveOn ? '' : undefined} aria-label={bigItem.title}>
+              <span className={styles.bigStill} style={{ backgroundImage: `url(${stillUrl(bigItem.file, locale)})` }} aria-hidden />
+              {open && (
+                <iframe
+                  className={styles.bigLive}
+                  name={TV_FRAME_NAME}
+                  src={`/s/${bigItem.slug}`}
+                  title={bigItem.title}
+                  tabIndex={-1}
+                  onLoad={(e) => {
+                    const el = e.currentTarget
+                    if (el.src.endsWith(`/s/${bigItem.slug}`)) window.setTimeout(() => setLiveOn(true), LIVE_SETTLE_MS)
+                  }}
+                />
+              )}
+              <span className={styles.bigFilm} aria-hidden />
+            </Link>
+          )}
           <div className={styles.base} aria-hidden>
             <span className={styles.disc} />
             <span className={`${styles.disc} ${styles.disc2}`} />

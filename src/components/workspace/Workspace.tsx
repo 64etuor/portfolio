@@ -179,20 +179,6 @@ export function Workspace() {
       router.push(path)
     })
   }
-  /** 클립보드의 「장면 열기」 — 홀로그램 앞 장으로 파고들어(덮개가 내려오며) 그 장면 페이지로 */
-  function openScene(path: string) {
-    const engine = engineRef.current
-    if (!engine || leavingRef.current) return
-    leavingRef.current = true
-    // 파고드는 모습이 보이게 — 장 앞에 다 선 뒤에 덮개를 내리고 넘어간다
-    Promise.race([engine.diveHolo(), new Promise((r) => window.setTimeout(r, DIVE_MS + 600))]).then(() => {
-      setVeil('in')
-      window.setTimeout(() => {
-        holdVeil()
-        router.push(path)
-      }, 320)
-    })
-  }
   /** 방 안의 다른 물건에서 바로 페이지로 — 덮개를 내리고 넘어간다(프린터 옆 전체 이력서) */
   function openPage(path: string) {
     if (leavingRef.current) return
@@ -218,7 +204,6 @@ export function Workspace() {
     deckCopy,
     setLocale,
     openFull,
-    openScene,
     enterFull,
     openPage,
   })
@@ -234,7 +219,6 @@ export function Workspace() {
       deckCopy,
       setLocale,
       openFull,
-      openScene,
       enterFull,
       openPage,
     }

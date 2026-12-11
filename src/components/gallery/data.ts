@@ -123,8 +123,7 @@ export const SKILLS_HUB = {
   total: copy('합계', 'Total'),
   sheetNo: copy('문서', 'Doc'),
   revised: copy('개정', 'Rev.'),
-  note: copy('줄을 누르면 그 장면이 홀로그램 앞으로 옵니다.', 'Pick a row to bring its scene to the front of the hologram.'),
-  open: copy('장면 열기', 'Play scene'),
+  note: copy('줄을 누르면 그 장면이 홀로그램에 크게 떠올라 재생됩니다.', 'Pick a row to project its scene, large and playing, on the hologram.'),
   holoIdle: copy('영역을 고르면 장면이 떠오릅니다', 'Pick an area to project its scenes'),
   hubNote: copy('영역을 누르면 작업 목록과 그 장면들이 떠오릅니다.', 'Open an area to list its works and project their scenes.'),
 }

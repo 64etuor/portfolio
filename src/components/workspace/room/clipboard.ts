@@ -4,7 +4,7 @@ import { RoundedBoxGeometry } from 'three/examples/jsm/geometries/RoundedBoxGeom
 import { drawWood, tex } from '../textures'
 import { DESK_Y } from './constants'
 import { blob, holeMesh, mesh, previewPlane, std, type Kit } from './kit'
-import { buildHolo, HOLO_R } from './holo'
+import { buildHolo, HOLO_HALF_W } from './holo'
 import type { Surface } from '.'
 
 /** 클립보드 자리(x) · 홀로그램 투영기 자리 */
@@ -42,11 +42,11 @@ export function buildClipboard(kit: Kit) {
   spring.rotation.z = Math.PI / 2
   spring.position.set(0, BH - 1.2 * K, 1.3)
   clipboard.add(spring)
-  onDesk(clipboard, CLIP_X, 10, 0.1)
+  onDesk(clipboard, CLIP_X, 14, 0.1)
   clipboard.rotation.order = 'YXZ'
   clipboard.rotation.x = -0.24
   const cbBlob = blob(blobTex, 30 * K, 10, 0.5)
-  cbBlob.position.set(CLIP_X, DESK_Y + 0.05, 9.5)
+  cbBlob.position.set(CLIP_X, DESK_Y + 0.05, 13.5)
   root.add(cbBlob)
 
   // 클립보드 오른쪽 책상 위 — 스킬 장면이 도는 홀로그램 투영기(실제 /skills 페이지와 같은 배치)
@@ -64,7 +64,7 @@ export function buildClipboard(kit: Kit) {
     pickables: [board, clipPreview, clamp, ...holo.pickables],
     extras: [],
     // 다가가면 오른쪽 홀로그램까지 함께 담는다 — 세로로 긴 판 옆 빈 가로 자리를 쓰니 판은 화면 높이를 그대로 채운다
-    frameRight: HOLO_AT.x + HOLO_R + 3 - (CLIP_X + CPW / 2),
+    frameRight: HOLO_AT.x + HOLO_HALF_W + 3 - (CLIP_X + CPW / 2),
     tilt: 0,
   }
   return { surface, holo }

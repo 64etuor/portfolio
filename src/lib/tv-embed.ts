@@ -30,17 +30,9 @@ export interface TvPages {
 export const TV_HOLO = 'pf:tv-holo'
 export interface TvHolo {
   type: typeof TV_HOLO
-  items: { file: string; own: boolean }[]
-  /** 앞으로 돌려 세울 장(items 의 자리) — 없으면 천천히 돈다 */
+  items: { file: string; slug: string; own: boolean }[]
+  /** 크게 띄워 재생할 장(items 의 자리) — 없으면 고리가 천천히 돈다 */
   focus: number | null
-}
-
-/** 페이지 → 홈. 스킬 클립보드의 「장면 열기」 — 클립보드(iframe) 안에서 틀지 않고, 홈이 홀로그램으로 파고들어 그 장면 페이지로 넘어간다 */
-export const TV_SCENE = 'pf:tv-scene'
-export interface TvScene {
-  type: typeof TV_SCENE
-  /** /s/<slug> */
-  path: string
 }
 
 /** 페이지 → 홈. `transport` = 되감기 · 재생 단추를 쓸 수 있는 페이지인가(필름). */

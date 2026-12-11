@@ -46,6 +46,10 @@
   top: 190px;
   transform-style: preserve-3d;
   transform: rotateX(-7deg);
+  transition:
+    opacity 480ms var(--ease-out, cubic-bezier(0.22, 1, 0.36, 1)),
+    translate 560ms var(--ease-out, cubic-bezier(0.22, 1, 0.36, 1)),
+    scale 560ms var(--ease-out, cubic-bezier(0.22, 1, 0.36, 1));
 }
 /* 고리 자체에는 opacity · filter 를 두지 않는다 — 둘 다 3D 를 납작하게 만들어(preserve-3d 해제)
    고리가 90° 넘게 돌면 장 전체가 뒷면으로 잘려 사라진다. 떠오르는 연출은 장마다(.card) 준다. */
@@ -148,6 +152,107 @@
   border: 1px dashed rgba(var(--h-c), 0.32);
   box-shadow: 0 0 14px rgba(var(--h-c), 0.12);
   pointer-events: none;
+}
+
+/* 고른 장이 있으면 고리는 가라앉으며 사라진다(풀면 떠오른다). 사라지는 동안만 잠깐 납작해져도 보이지 않는다 */
+.holo[data-picked] .pivot {
+  opacity: 0;
+  translate: 0 26px;
+  scale: 0.9;
+}
+.holo[data-picked] .orbit {
+  border-style: solid;
+}
+
+/* 크게 펼친 장 — 고리 앞 장 자리 · 크기에서 위로 오르며(먼저) 커진다(조금 늦게). 스틸이 먼저 서고 재생이 그 위로 스며든다 */
+.big {
+  --big-w: 400px;
+  --big-h: 250px;
+  position: absolute;
+  left: 50%;
+  top: 8px;
+  width: var(--big-w);
+  height: var(--big-h);
+  margin-left: calc(var(--big-w) / -2);
+  overflow: hidden;
+  pointer-events: auto;
+  outline: none;
+  background: rgba(var(--h-c), 0.06);
+  /* 접힌 자세 = 고리 앞 장(228 × 142, 가운데 190px) */
+  translate: 0 56px;
+  scale: 0.57;
+  opacity: 0;
+  filter: blur(6px) saturate(0.6);
+  transition:
+    translate 340ms cubic-bezier(0.5, 0, 0.75, 0),
+    scale 380ms cubic-bezier(0.5, 0, 0.75, 0),
+    opacity 300ms ease-in 80ms,
+    filter 300ms ease-in;
+}
+.big[data-open] {
+  translate: 0 0;
+  scale: 1;
+  opacity: 1;
+  filter: none;
+  transition:
+    translate 620ms cubic-bezier(0.2, 0.8, 0.2, 1),
+    scale 820ms cubic-bezier(0.16, 1, 0.3, 1) 90ms,
+    opacity 420ms var(--ease-out, cubic-bezier(0.22, 1, 0.36, 1)),
+    filter 600ms var(--ease-out, cubic-bezier(0.22, 1, 0.36, 1)) 120ms;
+}
+.bigStill {
+  position: absolute;
+  inset: 0;
+  background: center / cover no-repeat;
+  filter: saturate(0.7) brightness(1.06);
+  transition: opacity 700ms var(--ease-out, cubic-bezier(0.22, 1, 0.36, 1));
+}
+.big[data-live] .bigStill {
+  opacity: 0;
+}
+/* 재생 — 장면 페이지를 넓게(960 × 600) 그려 줄여 붙인다(작은 폭에서 장면 글자가 무너지지 않게) */
+.bigLive {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 960px;
+  height: 600px;
+  border: 0;
+  transform: scale(calc(400 / 960));
+  transform-origin: 0 0;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 700ms var(--ease-out, cubic-bezier(0.22, 1, 0.36, 1));
+}
+.big[data-live] .bigLive {
+  opacity: 1;
+}
+/* 홀로그램 막 — 옅은 주사선 · 청록 테두리 · 펼쳐질 때 한 번 번쩍이는 빛 */
+.bigFilm {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  border: 1px solid rgba(var(--h-c), 0.7);
+  box-shadow:
+    inset 0 0 40px rgba(var(--h-c), 0.22),
+    0 0 24px rgba(var(--h-c), 0.18);
+  background: repeating-linear-gradient(0deg, rgba(var(--h-c), 0.07) 0 1px, transparent 1px 4px);
+  mix-blend-mode: screen;
+}
+.big[data-open] .bigFilm {
+  animation: bigFlash 900ms var(--ease-out, cubic-bezier(0.22, 1, 0.36, 1)) 60ms both;
+}
+@keyframes bigFlash {
+  from {
+    background-color: rgba(var(--h-c), 0.5);
+  }
+  to {
+    background-color: transparent;
+  }
+}
+.big:focus-visible .bigFilm,
+.big:hover .bigFilm {
+  border-color: var(--h-ink);
 }
 
 /* 빛 원뿔 — 렌즈에서 위로 퍼지며 옅어진다 */
@@ -260,7 +365,15 @@
   .slice::after,
   .name,
   .beam,
-  .disc2 {
+  .disc2,
+  .big[data-open] .bigFilm {
     animation: none;
+  }
+  .pivot,
+  .big,
+  .big[data-open],
+  .bigStill,
+  .bigLive {
+    transition: none;
   }
 }

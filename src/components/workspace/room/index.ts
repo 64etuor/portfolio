@@ -71,6 +71,8 @@ export interface Room {
   windowCaster: THREE.Object3D
   /** 창 밖 하늘(uT: 0 낮 · 1 밤) · 블라인드(0..1 내려온 정도) · 누르면 낮/밤이 바뀌는 것들 */
   sky: THREE.ShaderMaterial
+  /** 창 유리 — 비 · 눈이 내리는 동안 엔진이 이 둘레만 다시 그린다 */
+  windowGlass: THREE.Object3D
   setBlind(k: number): void
   windowPick: THREE.Object3D[]
   /** 책장(블로그) — 누를 것들 · 뽑히는 책 · 이름표 자리(세계 좌표) */
@@ -82,7 +84,7 @@ export interface Room {
   /** 머그 위 김 */
   steam: Steam
   /** 책상 위 LCD 시계(한국 시간) — step() 이 초가 바뀌면 화면을 다시 그리고 true */
-  clock: Pick<DeskClock, 'face' | 'step'>
+  clock: Pick<DeskClock, 'face' | 'step' | 'setTemp'>
   /** 클립보드 앞 홀로그램 투영기 — 클립보드(iframe)에서 고른 장면들이 떠오른다 · 언어마다 장면 스틸 */
   holo: {
     /** 투영기 전체(원판 · 고리 · 큰 화면) — 부분 다시 그리기의 범위 */
@@ -119,7 +121,7 @@ export function buildRoom(): Room {
   const { steam } = buildProps(kit)
   const wall = buildWall(kit)
   const shelf = buildShelf(kit)
-  const { flag, sky, setBlind, winPick, windowCaster, blind, coplanar } = buildWindow(kit, wallMap)
+  const { flag, sky, setBlind, winPick, windowCaster, blind, coplanar, glass } = buildWindow(kit, wallMap)
   const clock = buildClock(kit)
 
   const surfaces: Record<ZoneId, Surface> = {
@@ -167,13 +169,14 @@ export function buildRoom(): Room {
     screenGlowAt,
     windowCaster,
     sky,
+    windowGlass: glass,
     setBlind,
     windowPick: winPick,
     stack: paper.stack,
     shelf,
     flag,
     steam,
-    clock: { face: clock.face, step: clock.step },
+    clock: { face: clock.face, step: clock.step, setTemp: clock.setTemp },
     holo: clipboard.holo,
     printer: paper.printer,
     paperObjects: paper.paperObjects,

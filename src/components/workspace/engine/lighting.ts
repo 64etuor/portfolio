@@ -4,6 +4,14 @@ import { Spring } from '../anim'
 import { LIGHTING, type ThemeId } from '../theme'
 import { DAYNIGHT_S, SCREEN_ON_S } from './constants'
 import type { Ctx } from './ctx'
+import { CLEAR, type Weather } from '../weather'
+
+/** 날씨가 바뀌면 이만큼(초)에 걸쳐 스민다 — 처음 받은 날씨도 맑은 방(첫 사진)에서 이렇게 번져 든다 */
+const WEATHER_S = 3.2
+const smooth = (a: number, b: number, x: number) => {
+  const t = Math.min(1, Math.max(0, (x - a) / (b - a)))
+  return t * t * (3 - 2 * t)
+}
 
 export type Lights = ReturnType<typeof createLighting>
 
@@ -65,6 +73,14 @@ export function createLighting(ctx: Ctx, narrowDevice: boolean) {
   /** 0 낮 · 1 밤 — 낮엔 햇빛을 이겨야 하니 하이라이트를 더 세게 */
   let nightE = 0
   let bulbBase = 0
+  /** 날씨 — 지금 값이 목표 값으로 WEATHER_S 동안 다가간다. 번개(flash)는 따로 튄다 */
+  const wx = { cloud: CLEAR.cloud, rain: 0, snow: 0, fog: 0 }
+  const wxGoal = { ...wx }
+  let storm = false
+  let flash = 0
+  let nextBolt = 6
+  let boltT = -1
+  const grey = new THREE.Color('#dfe3e8')
   function applyLighting() {
     const a = LIGHTING.light
     const b = LIGHTING.dark
@@ -90,6 +106,22 @@ export function createLighting(ctx: Ctx, narrowDevice: boolean) {
     renderer.toneMappingExposure = mixN(a.exposure, b.exposure, e)
     const sp = room.surfaces.computer.preview.material
     sp.emissiveIntensity = (0.75 + 0.35 * e) * screenPower
+    // 날씨 — 흐리면 해(밤엔 달빛)가 약해져 그림자가 옅어지고, 하늘빛이 잿빛으로 고르게 퍼진다. 낮일수록 크게
+    const ck = smooth(0.25, 1, wx.cloud)
+    const day = 1 - e
+    sun.intensity *= 1 - 0.8 * ck
+    sun.color.lerp(grey, 0.6 * ck)
+    hemi.color.lerp(grey, 0.45 * ck * day)
+    hemi.intensity *= 1 + (0.28 * day - 0.1 * e) * ck
+    fill.intensity *= 1 + 0.4 * ck * day
+    renderer.toneMappingExposure *= 1 - 0.07 * ck * day - 0.04 * Math.max(wx.rain, wx.snow) * day
+    hemi.intensity += flash * mixN(0.9, 0.35, e)
+    const u = room.sky.uniforms
+    u.uCloud.value = wx.cloud
+    u.uRain.value = wx.rain
+    u.uSnow.value = wx.snow
+    u.uFog.value = wx.fog
+    u.uFlash.value = flash
   }
   /** 모니터 화면의 전원(0 꺼짐 · 1 켜짐) — 필름에서 돌아오면 꺼진 채로 시작해 물러나는 동안 켜진다 */
   let screenPower = opts.start?.film ? 0 : 1
@@ -114,6 +146,17 @@ export function createLighting(ctx: Ctx, narrowDevice: boolean) {
     setTheme(theme: ThemeId) {
       dayNightGoal = theme === 'dark' ? 1 : 0
     },
+    setWeather(w: Weather) {
+      wxGoal.cloud = w.cloud
+      wxGoal.rain = w.rain
+      wxGoal.snow = w.snow
+      wxGoal.fog = w.fog
+      storm = w.storm
+    },
+    /** 비 · 눈이 내리는 중(엔진이 창 둘레를 다시 그린다) */
+    get falling() {
+      return wx.rain > 0.001 || wx.snow > 0.001
+    },
     /** 낮 · 밤이 넘어가는 중 · 화면이 켜지는 중이면 true. `flying` = 카메라가 날고 있다 */
     step(dt: number, flying: boolean) {
       let moving = false
@@ -123,6 +166,36 @@ export function createLighting(ctx: Ctx, narrowDevice: boolean) {
         applyLighting()
         // 블라인드가 움직이는 동안은 그림자도 따라 굽는다
         ctx.shadowsDirty = true
+        moving = true
+      }
+      // 날씨가 스미는 중
+      let wxMoved = false
+      const k = opts.reducedMotion ? 1 : Math.min(1, dt / WEATHER_S)
+      for (const key of ['cloud', 'rain', 'snow', 'fog'] as const) {
+        const d = wxGoal[key] - wx[key]
+        if (d === 0) continue
+        wx[key] = Math.abs(d) < 0.002 ? wxGoal[key] : wx[key] + Math.sign(d) * Math.min(Math.abs(d), Math.max(k, 0.002))
+        wxMoved = true
+      }
+      // 번개 — 몇 초에 한 번, 두 번 깜빡이고 스러진다(움직임 줄이기면 치지 않는다)
+      if (storm && !opts.reducedMotion && !flying) {
+        nextBolt -= dt
+        if (nextBolt <= 0) {
+          boltT = 0
+          nextBolt = 7 + Math.random() * 12
+        }
+      }
+      if (boltT >= 0) {
+        boltT += dt
+        flash = boltT < 0.08 ? 1 : boltT < 0.16 ? 0.25 : boltT < 0.24 ? 0.8 : Math.max(0, 0.8 * (1 - (boltT - 0.24) / 0.5))
+        if (boltT > 0.74) {
+          boltT = -1
+          flash = 0
+        }
+        wxMoved = true
+      }
+      if (wxMoved) {
+        applyLighting()
         moving = true
       }
       if (screenPower < 1 && (!opts.start?.film || flying)) {

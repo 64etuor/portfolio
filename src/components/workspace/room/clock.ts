@@ -57,6 +57,8 @@ const DIGITS: Record<string, string> = {
   '7': 'abc',
   '8': 'abcdefg',
   '9': 'abcdfg',
+  '-': 'g',
+  ' ': '',
 }
 
 /** 숫자 한 칸 — (x, y) 왼쪽 위, w × h. 살짝 기운(이탤릭) 칸에 육각 막대, 꺼진 막대는 옅게 */
@@ -168,7 +170,25 @@ function clockIcon(g: CanvasRenderingContext2D, cx: number, cy: number, r: numbe
   g.stroke()
 }
 
-function drawLcd(g: CanvasRenderingContext2D, t: ReturnType<typeof kstNow>) {
+/** 온도계(아래 칸) — 가는 대롱 · 아래 동그란 구 */
+function thermo(g: CanvasRenderingContext2D, cx: number, y: number, h: number) {
+  const r = h * 0.17
+  g.strokeStyle = INK
+  g.fillStyle = INK
+  g.lineWidth = h * 0.07
+  g.beginPath()
+  g.moveTo(cx - r * 0.5, y + h - r * 1.6)
+  g.lineTo(cx - r * 0.5, y + r * 0.5)
+  g.arc(cx, y + r * 0.5, r * 0.5, Math.PI, 0)
+  g.lineTo(cx + r * 0.5, y + h - r * 1.6)
+  g.stroke()
+  g.beginPath()
+  g.arc(cx, y + h - r, r, 0, Math.PI * 2)
+  g.fill()
+  g.fillRect(cx - r * 0.22, y + h * 0.35, r * 0.44, h * 0.5)
+}
+
+function drawLcd(g: CanvasRenderingContext2D, t: ReturnType<typeof kstNow>, temp: number | null) {
   // 바탕 — 위가 조금 밝은 회녹색 LCD, 가장자리는 살짝 어둡게(유리 아래 깊이)
   const bg = g.createLinearGradient(0, 0, 0, CH)
   bg.addColorStop(0, '#dfe1da')
@@ -202,11 +222,18 @@ function drawLcd(g: CanvasRenderingContext2D, t: ReturnType<typeof kstNow>) {
   hourglass(g, CW * 0.04, CH * 0.13, CH * 0.12)
   label(g, 'DAY', CW * 0.04, CH * 0.5, CH * 0.075)
   digits(g, t.day, left - CW * 0.025 - dw * 2 - dw * 0.18, CH * 0.1, dw, dh, dw * 0.18)
-  // 아래 칸 — 시계 · 연도
-  clockIcon(g, CW * 0.06, CH * 0.82, CH * 0.05)
+  // 아래 칸 — 서울 기온(날씨를 받았으면, 세 칸 오른쪽 맞춤 · °C), 못 받았으면 시계 · 연도
   const sh = CH * 0.16
   const sw = sh * 0.52
-  digits(g, t.year, CW * 0.105, CH * 0.74, sw, sh, sw * 0.22)
+  if (temp !== null) {
+    thermo(g, CW * 0.055, CH * 0.73, CH * 0.17)
+    const v = String(Math.round(temp)).padStart(3, ' ')
+    digits(g, v, CW * 0.1, CH * 0.74, sw, sh, sw * 0.22)
+    label(g, '°C', CW * 0.1 + sw * 1.22 * 3 + CW * 0.004, CH * 0.88, CH * 0.09)
+  } else {
+    clockIcon(g, CW * 0.06, CH * 0.82, CH * 0.05)
+    digits(g, t.year, CW * 0.105, CH * 0.74, sw, sh, sw * 0.22)
+  }
 
   // 시 · 분 · 초 — 큰 두 자리, 아래 오른쪽에 단위
   // 칸마다 양옆에 숫자 반 칸만큼 여백 — 시 · 분 · 초가 한 줄로 붙어 읽히지 않게
@@ -265,11 +292,12 @@ export function buildClock(kit: Kit) {
   root.add(shadow)
 
   let shown = -1
+  let temp: number | null = null
   const paint = () => {
     const s = Math.floor(Date.now() / 1000)
     if (s === shown) return false
     shown = s
-    drawLcd(g, kstNow())
+    drawLcd(g, kstNow(), temp)
     tex.needsUpdate = true
     return true
   }
@@ -281,6 +309,12 @@ export function buildClock(kit: Kit) {
     face: lcd as THREE.Object3D,
     /** 초가 바뀌었으면 화면을 다시 그리고 true */
     step: paint,
+    /** 서울 기온(°C) — 다음 초에 아래 칸에 뜬다. null 이면 연도 */
+    setTemp(t: number | null) {
+      if (t === temp) return
+      temp = t
+      shown = -1
+    },
   }
 }
 

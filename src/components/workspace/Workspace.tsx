@@ -10,6 +10,7 @@ import type { DeckKeySpec, HoverTarget, PreviewLabels, WorkspaceEngine, ZoneId }
 import type { PrintCopy } from './keys/draw'
 import { KEY_TONE } from './keys/theme'
 import { LIGHTING } from './theme'
+import { fetchWeather, weatherOverride } from './weather'
 import { DESK_ZONES, isZoneId } from '@/lib/desk/zones'
 import { DESK_COPY } from '@/lib/desk/copy'
 import { setTheme, useDeskTheme } from '@/lib/desk/theme'
@@ -364,6 +365,27 @@ export function Workspace() {
     engineRef.current?.setLabels(cur.labels)
     engineRef.current?.setDeck(cur.deckNav, cur.deckUtil, cur.deckCopy)
   }, [locale, theme])
+  // 창 밖 날씨(서울) — 방이 다 선 뒤에 받아 몇 초에 걸쳐 스민다(첫 화면은 맑은 방 사진과 같은 하늘), 15분마다 새로.
+  // ?weather=rain 처럼 못 박으면 그 날씨로만
+  useEffect(() => {
+    if (mode !== '3d') return
+    const fixed = weatherOverride(window.location.search)
+    if (fixed) {
+      engineRef.current?.setWeather(fixed)
+      return
+    }
+    const ac = new AbortController()
+    const pull = () =>
+      void fetchWeather(ac.signal).then((w) => {
+        if (w && !ac.signal.aborted) engineRef.current?.setWeather(w)
+      })
+    pull()
+    const timer = window.setInterval(() => document.visibilityState === 'visible' && pull(), 15 * 60_000)
+    return () => {
+      ac.abort()
+      window.clearInterval(timer)
+    }
+  }, [mode])
   // 게양대의 기 — 언어를 어디서 바꿨든(깃대 · 키 · 메뉴) 내렸다 바꿔 단다
   useEffect(() => {
     engineRef.current?.setLocale(locale)

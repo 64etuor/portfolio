@@ -16,6 +16,7 @@ import type { FlagId } from '../flag'
 import { createDeck, type DeckKeySpec, type DeckRect } from '../deck'
 import type { PrintCopy } from '../keys/draw'
 import type { Lighting, ThemeId } from '../theme'
+import type { Weather } from '../weather'
 import { FLY_S, FOV, MAX_DT, STEAM_DT } from './constants'
 import type { Ctx } from './ctx'
 import { createLighting } from './lighting'
@@ -88,6 +89,8 @@ export interface WorkspaceEngine {
   /** 실사 재질까지 다 섰다 — 페이지에서 돌아올 때 얹어 둔 화면을 이때 걷는다 */
   ready: Promise<void>
   setTheme(theme: ThemeId): void
+  /** 창 밖 날씨 · 시계의 기온(서울) — 몇 초에 걸쳐 스민다 */
+  setWeather(w: Weather): void
   setLabels(labels: PreviewLabels): void
   /** 게양대의 기를 바꿔 단다(내렸다 올린다) */
   setLocale(locale: FlagId): void
@@ -281,6 +284,8 @@ export async function createWorkspace(canvas: HTMLCanvasElement, cssHost: HTMLEl
   }
   const parts: THREE.Box3[] = []
   const clockBox = new THREE.Box3()
+  const glassBox = new THREE.Box3()
+  let fallAcc = 0
   function frame(now: number) {
     raf = requestAnimationFrame(frame)
     const dt = Math.min(MAX_DT, (now - last) / 1000)
@@ -306,6 +311,15 @@ export async function createWorkspace(canvas: HTMLCanvasElement, cssHost: HTMLEl
         room.steam.step(steamAcc, camera)
         steamAcc = 0
         parts.push(box.setFromObject(room.steam.mesh))
+      }
+    }
+    // 창 밖 비 · 눈 — 둘러볼 때만, 김처럼 초당 30장으로 창 둘레만(그 밖엔 멈춘 채 걸려 있다)
+    if (lights.falling && !ctx.zone && !cam.flying && !opts.reducedMotion) {
+      fallAcc += dt
+      if (fallAcc >= STEAM_DT) {
+        room.sky.uniforms.uTime.value += fallAcc
+        fallAcc = 0
+        parts.push(glassBox.isEmpty() ? glassBox.setFromObject(room.windowGlass) : glassBox)
       }
     }
     // 탁상시계 — 초가 바뀌면 화면 둘레만(멈춰 있어도 시각은 맞아야 하니 늘 돈다)
@@ -346,6 +360,10 @@ export async function createWorkspace(canvas: HTMLCanvasElement, cssHost: HTMLEl
 
   return {
     ready: warm,
+    setWeather(w) {
+      lights.setWeather(w)
+      room.clock.setTemp(w.temp)
+    },
     setTheme(theme) {
       lights.setTheme(theme)
       shots.setTheme(theme)

@@ -32,6 +32,16 @@ const MAX_LEVEL = 3
  */
 let learnedLevel = 0
 
+/**
+ * 홀로그램 속 재생(스킬 투영기 · `?holo`) — 화면에 줄여 띄우니 픽셀을 덜 그려도 차이가 안 보인다.
+ * DPR 1 · MSAA 2(품질 2단)에서 시작한다(옆의 작업실 · 페이지와 같은 메인 스레드를 나눠 쓴다).
+ */
+const HOLO_LEVEL = 2
+function hintedLevel(): number {
+  if (typeof window === 'undefined') return 0
+  return new URLSearchParams(window.location.search).has('holo') ? HOLO_LEVEL : 0
+}
+
 /** 성능 측정용 — 씬별 update/render JS 시간 누적(?perf 없이도 상시, 비용은 now() 3회). */
 interface Stats {
   frames: number
@@ -336,7 +346,7 @@ export function useThreeScene(setup: ThreeSetup, opts: ThreeSceneOptions = {}) {
       const w = Math.max(1, container.clientWidth)
       const h = Math.max(1, container.clientHeight)
       const deviceDpr = window.devicePixelRatio || 1
-      const startLevel = learnedLevel
+      const startLevel = Math.max(learnedLevel, hintedLevel())
       const dprFor = (lv: number) => Math.min(deviceDpr, lv >= 2 ? DPR_LOW : DPR_CAP)
       const samplesFor = (lv: number) => (lv >= 3 ? 0 : lv >= 1 ? 2 : MSAA_SAMPLES)
       const dpr = dprFor(startLevel)

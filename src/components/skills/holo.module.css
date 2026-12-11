@@ -154,71 +154,200 @@
   pointer-events: none;
 }
 
-/* 고른 장이 있으면 고리는 가라앉으며 사라진다(풀면 떠오른다). 사라지는 동안만 잠깐 납작해져도 보이지 않는다 */
+/* 고른 장이 있으면 고리는 세로로 납작해지며 빛 원뿔 속으로 빨려 내려간다(풀면 다시 떠오른다).
+   사라지는 동안만 잠깐 납작해져도(opacity) 보이지 않는다 */
 .holo[data-picked] .pivot {
   opacity: 0;
-  translate: 0 26px;
-  scale: 0.9;
-}
-.holo[data-picked] .orbit {
-  border-style: solid;
+  translate: 0 60px;
+  scale: 0.75 0.12;
+  transition:
+    opacity 360ms ease-in 60ms,
+    translate 420ms cubic-bezier(0.55, 0, 0.8, 0.2),
+    scale 420ms cubic-bezier(0.55, 0, 0.8, 0.2);
 }
 
-/* 크게 펼친 장 — 고리 앞 장 자리 · 크기에서 위로 오르며(먼저) 커진다(조금 늦게). 스틸이 먼저 서고 재생이 그 위로 스며든다 */
+/* 크게 켠 장 — 투영기의 문법: 아랫변에 빛줄이 옆으로 퍼지고 → 밝은 앞선이 아래에서 위로 쓸며 영상을 그리고
+   (색 번짐 · 줄 어긋남이 함께 잦아든다) → 두 번 깜빡이고 선다. 끌 때는 세로로 눌려 한 줄 빛이 되고, 줄이 좁아지며 렌즈로 떨어진다.
+   시간표는 SkillHolo 의 BIG_IN_MS(1250) · BIG_CLOSE_MS(620) 와 같다. 재생 페이지(iframe)는 켜는 연출이 끝난 뒤에 붙는다 */
 .big {
-  --big-w: 400px;
-  --big-h: 250px;
+  --big-w: var(--holo-w, 460px);
+  --big-h: calc(var(--big-w) * 0.625);
   position: absolute;
   left: 50%;
-  top: 8px;
+  top: 0;
   width: var(--big-w);
   height: var(--big-h);
   margin-left: calc(var(--big-w) / -2);
-  overflow: hidden;
+  display: block;
   pointer-events: auto;
   outline: none;
-  background: rgba(var(--h-c), 0.06);
-  /* 접힌 자세 = 고리 앞 장(228 × 142, 가운데 190px) */
-  translate: 0 56px;
-  scale: 0.57;
-  opacity: 0;
-  filter: blur(6px) saturate(0.6);
-  transition:
-    translate 340ms cubic-bezier(0.5, 0, 0.75, 0),
-    scale 380ms cubic-bezier(0.5, 0, 0.75, 0),
-    opacity 300ms ease-in 80ms,
-    filter 300ms ease-in;
+  transform-origin: 50% 100%;
 }
-.big[data-open] {
-  translate: 0 0;
-  scale: 1;
-  opacity: 1;
-  filter: none;
-  transition:
-    translate 620ms cubic-bezier(0.2, 0.8, 0.2, 1),
-    scale 820ms cubic-bezier(0.16, 1, 0.3, 1) 90ms,
-    opacity 420ms var(--ease-out, cubic-bezier(0.22, 1, 0.36, 1)),
-    filter 600ms var(--ease-out, cubic-bezier(0.22, 1, 0.36, 1)) 120ms;
+.bigImg {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  background: rgba(var(--h-c), 0.05);
+}
+.big[data-state='in'] {
+  animation: bigFlicker 1250ms linear both;
+}
+.big[data-state='in'] .bigImg {
+  animation: bigReveal 1250ms linear both;
+}
+.big[data-state='in'] .bigLine {
+  animation: bigLineIn 1250ms linear both;
+}
+.big[data-state='out'] {
+  animation: bigOut 620ms linear both;
+}
+.big[data-state='out'] .bigLine {
+  animation: none;
+  opacity: 0;
+}
+/* 0.25s 빛줄 퍼짐 → 0.3~0.85s 쓸어 올림 → 0.9 · 1.0s 깜빡 */
+@keyframes bigReveal {
+  0%,
+  22% {
+    clip-path: inset(100% 0 0 0);
+    filter: drop-shadow(5px 0 0 rgba(255, 40, 90, 0.55)) drop-shadow(-5px 0 0 rgba(40, 200, 255, 0.6));
+    translate: 0 0;
+  }
+  34% {
+    translate: -6px 0;
+  }
+  38% {
+    translate: 4px 0;
+  }
+  46% {
+    translate: 0 0;
+    filter: drop-shadow(3px 0 0 rgba(255, 40, 90, 0.45)) drop-shadow(-3px 0 0 rgba(40, 200, 255, 0.5));
+  }
+  58% {
+    translate: -3px 0;
+  }
+  61% {
+    translate: 0 0;
+  }
+  68% {
+    clip-path: inset(0 0 0 0);
+  }
+  86%,
+  100% {
+    clip-path: inset(0 0 0 0);
+    filter: none;
+    translate: 0 0;
+  }
+}
+@keyframes bigLineIn {
+  0% {
+    transform: translateY(0) scaleX(0);
+    opacity: 0;
+  }
+  4% {
+    opacity: 1;
+  }
+  20% {
+    transform: translateY(0) scaleX(1);
+    opacity: 1;
+  }
+  24% {
+    transform: translateY(0) scaleX(1);
+  }
+  68% {
+    transform: translateY(calc(var(--big-h) * -1)) scaleX(1);
+    opacity: 1;
+  }
+  74%,
+  100% {
+    transform: translateY(calc(var(--big-h) * -1)) scaleX(1);
+    opacity: 0;
+  }
+}
+@keyframes bigFlicker {
+  0%,
+  70% {
+    opacity: 1;
+  }
+  73% {
+    opacity: 0.45;
+  }
+  76% {
+    opacity: 1;
+  }
+  81% {
+    opacity: 0.7;
+  }
+  84%,
+  100% {
+    opacity: 1;
+  }
+}
+@keyframes bigOut {
+  0% {
+    transform: none;
+    opacity: 1;
+    filter: none;
+  }
+  6% {
+    opacity: 0.4;
+  }
+  12% {
+    opacity: 1;
+    transform: none;
+  }
+  55% {
+    transform: scale(1, 0.015);
+    filter: brightness(2.4) saturate(0.4);
+  }
+  82% {
+    transform: scale(0, 0.015);
+    opacity: 1;
+  }
+  100% {
+    transform: translateY(70px) scale(0, 0.015);
+    opacity: 0;
+    filter: brightness(2.4) saturate(0.4);
+  }
+}
+/* 빛줄 · 앞선 — 아랫변에서 옆으로 퍼진 뒤 위로 쓸어 올라간다 */
+.bigLine {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: -1px;
+  height: 2px;
+  background: linear-gradient(90deg, transparent, #fff 12%, #fff 88%, transparent);
+  box-shadow:
+    0 0 10px 2px rgba(var(--h-c), 0.9),
+    0 0 34px 6px rgba(var(--h-c), 0.45);
+  opacity: 0;
+  pointer-events: none;
 }
 .bigStill {
   position: absolute;
   inset: 0;
   background: center / cover no-repeat;
-  filter: saturate(0.7) brightness(1.06);
+  filter: saturate(0.75) brightness(1.05);
   transition: opacity 700ms var(--ease-out, cubic-bezier(0.22, 1, 0.36, 1));
 }
 .big[data-live] .bigStill {
   opacity: 0;
 }
-/* 재생 — 장면 페이지를 넓게(960 × 600) 그려 줄여 붙인다(작은 폭에서 장면 글자가 무너지지 않게) */
+/* 끌 때는 재생 페이지를 바로 떼고 스틸로 눌러 접는다 */
+.big[data-state='out'] .bigStill {
+  opacity: 1;
+  transition: none;
+}
+/* 재생 — 장면 페이지를 화면 폭의 1/0.6 배로 그려 줄여 붙인다(작은 폭에서 장면 글자가 무너지지 않게, 더 크게는 픽셀만 버린다) */
 .bigLive {
   position: absolute;
   left: 0;
   top: 0;
-  width: 960px;
-  height: 600px;
+  width: calc(100% / 0.6);
+  height: calc(100% / 0.6);
   border: 0;
-  transform: scale(calc(400 / 960));
+  transform: scale(0.6);
   transform-origin: 0 0;
   pointer-events: none;
   opacity: 0;
@@ -227,26 +356,27 @@
 .big[data-live] .bigLive {
   opacity: 1;
 }
-/* 홀로그램 막 — 옅은 주사선 · 청록 테두리 · 펼쳐질 때 한 번 번쩍이는 빛 */
+/* 홀로그램 막 — 옅은 주사선 · 청록 테두리와 가장자리 빛 · 다 그려질 때 한 번 번쩍. 섞기 모드는 쓰지 않는다(재생 중 매 장면 합성 비용) */
 .bigFilm {
   position: absolute;
   inset: 0;
   pointer-events: none;
   border: 1px solid rgba(var(--h-c), 0.7);
-  box-shadow:
-    inset 0 0 40px rgba(var(--h-c), 0.22),
-    0 0 24px rgba(var(--h-c), 0.18);
+  box-shadow: inset 0 0 44px rgba(var(--h-c), 0.24);
   background: repeating-linear-gradient(0deg, rgba(var(--h-c), 0.07) 0 1px, transparent 1px 4px);
-  mix-blend-mode: screen;
 }
-.big[data-open] .bigFilm {
-  animation: bigFlash 900ms var(--ease-out, cubic-bezier(0.22, 1, 0.36, 1)) 60ms both;
+.big[data-state='in'] .bigFilm {
+  animation: bigFlash 1250ms linear both;
 }
 @keyframes bigFlash {
-  from {
-    background-color: rgba(var(--h-c), 0.5);
+  0%,
+  62% {
+    background-color: rgba(var(--h-c), 0.12);
   }
-  to {
+  70% {
+    background-color: rgba(var(--h-c), 0.42);
+  }
+  100% {
     background-color: transparent;
   }
 }
@@ -366,14 +496,15 @@
   .name,
   .beam,
   .disc2,
-  .big[data-open] .bigFilm {
-    animation: none;
+  .big,
+  .bigImg,
+  .bigLine,
+  .bigFilm {
+    animation: none !important;
   }
   .pivot,
-  .big,
-  .big[data-open],
   .bigStill,
   .bigLive {
-    transition: none;
+    transition: none !important;
   }
 }

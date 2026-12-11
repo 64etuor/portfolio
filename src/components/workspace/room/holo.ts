@@ -1,8 +1,12 @@
 // 홀로그램 투영기(스킬) — 클립보드 오른쪽 책상 위. 처음엔 원판만 켜져 있고, 클립보드(iframe 의 /skills)에서 영역을 고르면
 // 그 영역 장면들의 스틸이 원판 위에 곡면 고리로 떠올라 돈다(페이지가 TV_HOLO 로 알린다).
-// 작업을 고르면 그 장이 앞으로 돈 뒤 — 고리는 가라앉으며 사라지고, 고른 장 하나만 위로 오르며 곡면이 펴지고 커진다.
-// 다 커지면 그 자리에 실제 장면 페이지(iframe, CSS3D 층)가 켜져 스틸에서 재생으로 스며든다.
-// 다른 작업을 고르면 재생이 스틸로 돌아가고 장이 내려앉은 뒤 다음 장이 오른다. 고른 걸 풀면 고리가 다시 떠서 돈다.
+//
+// 작업을 고르면 투영기의 문법으로 큰 화면 하나를 켠다(종이처럼 펴지 않는다):
+//   고른 장이 고리에서 한 번 밝아지고 → 고리가 빛기둥으로 빨려 내려가고 → 화면 아랫변에 빛줄이 옆으로 퍼지고 →
+//   밝은 앞선이 아래에서 위로 쓸며 영상을 그린다(색 번짐 · 줄 어긋남이 함께 잦아든다) → 두 번 깜빡이고 선다 →
+//   그 자리에 실제 장면 페이지(iframe, CSS3D 층)가 스며들어 재생된다.
+// 끌 때는 거꾸로: 재생이 걷히고, 한 번 튀고, 세로로 눌려 한 줄 빛이 되고, 그 줄이 좁아지며 렌즈로 떨어진다.
+// 연출은 정해진 시간표(초)로 그린다 — 다 선 뒤에는 다시 그리지 않는다(재생 중 작업실은 멈춰 있다).
 import * as THREE from 'three'
 import { CSS3DObject } from 'three/examples/jsm/renderers/CSS3DRenderer.js'
 import { stillUrl, type StillLocale } from '@/lib/desk/stills'
@@ -14,37 +18,41 @@ const R = 10
 const CARD_H = 6.2
 const FILL = 0.84
 const LIFT = 17
-/** 도는 빠르기(rad/s) — 페이지의 투영기(11°/s)와 같다 · 고른 장으로 돌아가는 감쇠(1/s) · 떠오르는 빠르기(1/s) · 고리가 사라지고 돌아오는 빠르기(1/s) */
+/** 도는 빠르기(rad/s) — 페이지의 투영기(11°/s)와 같다 · 묶음이 떠오르는 빠르기 · 고리가 돌아오는 빠르기(1/s) */
 const SPIN = (11 * Math.PI) / 180
-const SEEK = 5.5
 const RISE = 3.2
-const RING_FADE = 4
+const RING_BACK = 3.5
 const TEAL = new THREE.Color('#7fe6ff')
-/** 커진 장 — 높이 · 폭(16:10) · 가운데 높이(아랫변 = 고리 아랫변 자리) · 고리 가운데에서 앞으로 나온 거리(cm) · 곡면 가로 나눔 */
-const POP_H = 15
-const POP_W = POP_H * 1.6
-const POP_Y = LIFT - CARD_H / 2 + POP_H / 2
-const POP_Z = R * 0.5
-const SEG = 28
-/** 뜨기 전 고리가 그 장 앞에 다 섰다고 보는 각(rad) */
-const SETTLED = 0.035
-/** 재생 화면(iframe) 크기(px, 16:10) · 불러온 뒤 첫 그림이 앉기를 기다리는 시간(ms) · 스틸 → 재생 스며드는 · 재생 → 스틸 걷히는 빠르기(1/s) */
-const LIVE_W = 960
-const LIVE_H = 600
+/** 큰 화면 — 높이 · 폭(16:10) · 아랫변 높이(cm, 원판 위) · 고리 가운데에서 앞으로 나온 거리 */
+const BIG_H = 20
+const BIG_W = BIG_H * 1.6
+const BIG_BOTTOM = 8.5
+const BIG_Z = 1.5
+/** 켜는 · 끄는 시간표 길이(s) */
+const T_OPEN = 1.4
+const T_CLOSE = 0.62
+/** 재생 화면(iframe) 크기(px, 16:10) — 화면에 보이는 크기쯤으로(더 크게 그려 줄이면 픽셀만 버린다) */
+const LIVE_W = 900
+const LIVE_H = 562
+/** 불러온 뒤 첫 그림이 앉기를 기다리는 시간(ms) · 스틸 → 재생 스며드는 · 재생 → 스틸 걷히는 빠르기(1/s) */
 const LIVE_SETTLE_MS = 700
-const LIVE_IN = 3.5
-const LIVE_OUT = 9
-/** 다가갈 때 클립보드 옆에 함께 담을 반폭(고리 · 커진 장 중 넓은 쪽) */
-export const HOLO_HALF_W = Math.max(R, POP_W / 2)
+const LIVE_IN = 3.2
+const LIVE_OUT = 10
+/** 다가갈 때 클립보드 옆에 함께 담을 반폭(고리 · 큰 화면 중 넓은 쪽) */
+export const HOLO_HALF_W = Math.max(R, BIG_W / 2)
 
-const smooth = (x: number) => {
-  const t = Math.min(1, Math.max(0, x))
-  return t * t * (3 - 2 * t)
-}
+const clamp01 = (x: number) => Math.min(1, Math.max(0, x))
+/** 시간표의 한 구간에서 0..1 */
+const seg = (t: number, a: number, b: number) => clamp01((t - a) / (b - a))
+const outCubic = (x: number) => 1 - (1 - x) ** 3
+const inCubic = (x: number) => x * x * x
+const inOutCubic = (x: number) => (x < 0.5 ? 4 * x * x * x : 1 - (-2 * x + 2) ** 3 / 2)
+/** t 근처 짧은 깜빡임(0..1, 폭 w 초) */
+const blip = (t: number, at: number, w: number) => Math.max(0, 1 - Math.abs(t - at) / w)
 
 export interface HoloItem {
   file: string
-  /** /s/<slug> — 커진 장에서 재생할 장면 */
+  /** /s/<slug> — 큰 화면에서 재생할 장면 */
   slug: string
   /** 고른 영역의 작업인가(아니면 고리를 채우려 빌려 온 다른 영역 장 — 흐리게) */
   own: boolean
@@ -59,6 +67,62 @@ interface Card {
   edge: THREE.LineSegments<THREE.EdgesGeometry, THREE.LineBasicMaterial>
 }
 
+type Phase = 'none' | 'open' | 'shown' | 'close'
+
+// 큰 화면 — 아래에서 쓸어 올리는 앞선 · 주사선 · 가장자리 빛 · 줄 어긋남 · 색 번짐(레퍼런스: 홀로그램 셰이더의 scan · stripe · fresnel · glitch 조합)
+const BIG_VERT = /* glsl */ `
+varying vec2 vUv;
+void main() {
+  vUv = uv;
+  gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0);
+}
+`
+const BIG_FRAG = /* glsl */ `
+uniform sampler2D uMap;
+uniform float uHasMap;
+uniform float uReveal;
+uniform float uWidth;
+uniform float uGlitch;
+uniform float uAlpha;
+uniform float uLive;
+uniform float uFlash;
+uniform float uTime;
+uniform float uAspect;
+uniform vec3 uTint;
+varying vec2 vUv;
+float hash(float n) { return fract(sin(n) * 43758.5453); }
+void main() {
+  vec2 uv = vUv;
+  // 빛줄이 가운데에서 옆으로 퍼진다(끌 때는 거꾸로 좁아진다)
+  if (abs(uv.x - 0.5) * 2.0 > uWidth) discard;
+  // 줄 어긋남 — 가로 띠 몇 개가 옆으로 튄다(띠는 시간에 따라 바뀐다)
+  float band = floor(uv.y * 26.0) + floor(uTime * 22.0) * 13.0;
+  float jump = step(0.74, hash(band + 1.7)) * (hash(band) - 0.5) * 0.07 * uGlitch;
+  vec2 suv = vec2(uv.x + jump, uv.y);
+  float ca = 0.0014 + 0.012 * uGlitch;
+  vec3 img = uTint * 0.18;
+  if (uHasMap > 0.5) {
+    img = vec3(texture2D(uMap, suv + vec2(ca, 0.0)).r, texture2D(uMap, suv).g, texture2D(uMap, suv - vec2(ca, 0.0)).b);
+  }
+  // 홀로그램 색 — 밝기를 살리며 청록으로 조금 기운다
+  float l = dot(img, vec3(0.299, 0.587, 0.114));
+  img = mix(img, uTint * l * 1.35, 0.2);
+  // 아래에서 쓸어 올림 — 앞선 위는 아직 비어 있고, 앞선은 밝은 띠
+  float shown = 1.0 - smoothstep(uReveal - 0.006, uReveal, uv.y);
+  float lead = exp(-pow((uv.y - uReveal) / 0.03, 2.0)) * (1.0 - step(1.04, uReveal));
+  // 주사선 · 가장자리 빛
+  float scan = 0.5 + 0.5 * sin(uv.y * 520.0);
+  float e = min(min(uv.x, 1.0 - uv.x) * uAspect, min(uv.y, 1.0 - uv.y));
+  float rim = exp(-e * 70.0);
+  float aImg = shown * (1.0 - uLive) * 0.9 * (0.84 + 0.16 * scan);
+  float aOv = clamp(shown * (0.04 * scan + 0.4 * rim + 0.45 * uFlash) + lead, 0.0, 1.0);
+  float outA = aOv + aImg * (1.0 - aOv);
+  vec3 rgb = (uTint * aOv + img * aImg * (1.0 - aOv)) / max(outA, 1e-4);
+  gl_FragColor = vec4(rgb, outA * uAlpha);
+  #include <colorspace_fragment>
+}
+`
+
 export function buildHolo(kit: Kit, at: { x: number; z: number }) {
   const { onDesk } = kit
   const group = new THREE.Group()
@@ -68,11 +132,13 @@ export function buildHolo(kit: Kit, at: { x: number; z: number }) {
   const base = mesh(new THREE.CylinderGeometry(6, 6.5, 1.2, 64), std('#1b2125', 0.32, 0.85))
   base.position.y = 0.6
   group.add(base)
-  const rim = new THREE.Mesh(new THREE.TorusGeometry(5.2, 0.14, 8, 96), new THREE.MeshBasicMaterial({ color: TEAL, toneMapped: false }))
+  const rimMat = new THREE.MeshBasicMaterial({ color: TEAL, toneMapped: false })
+  const rim = new THREE.Mesh(new THREE.TorusGeometry(5.2, 0.14, 8, 96), rimMat)
   rim.rotation.x = -Math.PI / 2
   rim.position.y = 1.22
   group.add(rim)
-  const lens = new THREE.Mesh(new THREE.CircleGeometry(2.1, 48), new THREE.MeshBasicMaterial({ color: '#bff4ff', toneMapped: false }))
+  const lensMat = new THREE.MeshBasicMaterial({ color: '#bff4ff', toneMapped: false })
+  const lens = new THREE.Mesh(new THREE.CircleGeometry(2.1, 48), lensMat)
   lens.rotation.x = -Math.PI / 2
   lens.position.y = 1.23
   group.add(lens)
@@ -88,85 +154,88 @@ export function buildHolo(kit: Kit, at: { x: number; z: number }) {
   ring.position.y = LIFT
   group.add(ring)
 
-  // ── 커진 장 — 평면을 SEG 칸으로 나눠 두고 꼭짓점을 매 장면 곡면(고리 앞 자리) ⇄ 평면(위) 사이로 옮긴다 ──────────
-  const popGeo = new THREE.PlaneGeometry(1, 1, SEG, 1)
-  const popUV = Float32Array.from(popGeo.attributes.position.array)
-  const popMat = new THREE.MeshBasicMaterial({ color: TEAL, transparent: true, opacity: 0, depthWrite: false, side: THREE.DoubleSide, toneMapped: false })
-  const pop = new THREE.Mesh(popGeo, popMat)
-  pop.renderOrder = 5
-  // 같은 꼴에 더하는 청록 — 오르는 도중에 가장 밝다(빛으로 빚어지는 느낌), 다 서면 옅은 막만 남는다
-  const glowMat = new THREE.MeshBasicMaterial({ color: TEAL, transparent: true, opacity: 0, blending: THREE.AdditiveBlending, depthWrite: false, side: THREE.DoubleSide, toneMapped: false })
-  const glow = new THREE.Mesh(popGeo, glowMat)
-  glow.renderOrder = 6
-  // 테두리 — 위 줄 → 아래 줄(거꾸로) 한 바퀴
-  const rimGeo = new THREE.BufferGeometry()
-  rimGeo.setAttribute('position', new THREE.BufferAttribute(new Float32Array((SEG + 1) * 2 * 3), 3))
-  const rimMat = new THREE.LineBasicMaterial({ color: TEAL, transparent: true, opacity: 0, depthWrite: false, toneMapped: false })
-  const popRim = new THREE.LineLoop(rimGeo, rimMat)
-  popRim.renderOrder = 7
-  // 빛 다리 — 렌즈에서 커진 장의 아랫변으로 퍼진다(아래가 밝고 위로 옅어지는 더하기 섞기)
+  // ── 큰 화면 — 원점을 아랫변에 둔다(세로로 눌릴 때 아랫변으로 모인다) ──────────
+  const bigGeo = new THREE.PlaneGeometry(BIG_W, BIG_H)
+  bigGeo.translate(0, BIG_H / 2, 0)
+  const uni = {
+    uMap: { value: null as THREE.Texture | null },
+    uHasMap: { value: 0 },
+    uReveal: { value: 0 },
+    uWidth: { value: 0 },
+    uGlitch: { value: 0 },
+    uAlpha: { value: 0 },
+    uLive: { value: 0 },
+    uFlash: { value: 0 },
+    uTime: { value: 0 },
+    uAspect: { value: BIG_W / BIG_H },
+    uTint: { value: TEAL.clone() },
+  }
+  const bigMat = new THREE.ShaderMaterial({ uniforms: uni, vertexShader: BIG_VERT, fragmentShader: BIG_FRAG, transparent: true, depthWrite: false, side: THREE.DoubleSide })
+  const big = new THREE.Mesh(bigGeo, bigMat)
+  big.position.set(0, BIG_BOTTOM, BIG_Z)
+  big.renderOrder = 5
+  big.visible = false
+  group.add(big)
+  // 빛 다리 — 렌즈에서 큰 화면 아랫변으로 퍼지는 빛(아래가 밝고 위로 옅어지는 더하기 섞기)
   const bridgeGeo = new THREE.BufferGeometry()
   bridgeGeo.setAttribute('position', new THREE.BufferAttribute(new Float32Array(12), 3))
-  bridgeGeo.setAttribute('color', new THREE.BufferAttribute(new Float32Array([0.13, 0.26, 0.3, 0.13, 0.26, 0.3, 0.02, 0.05, 0.06, 0.02, 0.05, 0.06]), 3))
+  bridgeGeo.setAttribute('color', new THREE.BufferAttribute(new Float32Array([0.07, 0.15, 0.17, 0.07, 0.15, 0.17, 0.01, 0.025, 0.03, 0.01, 0.025, 0.03]), 3))
   bridgeGeo.setIndex([0, 1, 2, 1, 3, 2])
   const bridgeMat = new THREE.MeshBasicMaterial({ vertexColors: true, transparent: true, opacity: 0, blending: THREE.AdditiveBlending, depthWrite: false, side: THREE.DoubleSide, toneMapped: false })
   const bridge = new THREE.Mesh(bridgeGeo, bridgeMat)
   bridge.renderOrder = 4
-  const popParts = [pop, glow, popRim, bridge]
-  for (const o of popParts) {
-    o.visible = false
-    o.frustumCulled = false
-    group.add(o)
-  }
+  bridge.frustumCulled = false
+  bridge.visible = false
+  group.add(bridge)
 
-  // ── 재생 화면 — 커진 장 자리의 실제 장면 페이지(CSS3D 층, 캔버스 뒤). 구멍으로 비친다 ──────────
+  // ── 재생 화면 — 큰 화면 자리의 실제 장면 페이지(CSS3D 층, 캔버스 뒤). 구멍으로 비친다 ──────────
   const liveWrap = document.createElement('div')
   Object.assign(liveWrap.style, { position: 'relative', width: `${LIVE_W}px`, height: `${LIVE_H}px`, overflow: 'hidden', background: '#05090b', pointerEvents: 'none' })
   const liveFrame = document.createElement('iframe')
-  // TV 안 페이지로 연다 — 장면 페이지가 사이트 바 · 제목 줄을 숨기고 장면만 꽉 채운다
+  // TV 안 페이지로 연다 — 장면 페이지가 사이트 바 · 제목 줄을 숨기고 장면만 꽉 채운다. ?holo = 줄여 띄우니 낮은 화질에서 시작
   liveFrame.name = TV_FRAME_NAME
   liveFrame.title = 'hologram'
   liveFrame.tabIndex = -1
   Object.assign(liveFrame.style, { width: '100%', height: '100%', border: '0', display: 'block', background: 'transparent' })
   liveWrap.appendChild(liveFrame)
-  // 홀로그램 막 — 아주 옅은 주사선 · 청록으로 물든 가장자리
+  // 홀로그램 막 — 옅은 주사선 · 청록 가장자리. 섞기 모드는 쓰지 않는다(재생 중 매 장면 합성 비용)
   const liveFilm = document.createElement('div')
   Object.assign(liveFilm.style, {
     position: 'absolute',
     inset: '0',
     pointerEvents: 'none',
-    background: 'repeating-linear-gradient(0deg, rgba(127,230,255,0.06) 0 1px, transparent 1px 4px)',
-    boxShadow: 'inset 0 0 70px rgba(127,230,255,0.22)',
-    mixBlendMode: 'screen',
+    background: 'repeating-linear-gradient(0deg, rgba(127,230,255,0.05) 0 1px, transparent 1px 4px)',
+    boxShadow: 'inset 0 0 60px rgba(127,230,255,0.2), inset 0 0 0 1px rgba(127,230,255,0.55)',
   })
   liveWrap.appendChild(liveFilm)
   const liveObj = new CSS3DObject(liveWrap)
-  liveObj.scale.setScalar(POP_W / LIVE_W)
-  liveObj.position.set(0, POP_Y, POP_Z)
+  liveObj.scale.setScalar(BIG_W / LIVE_W)
+  liveObj.position.set(0, BIG_BOTTOM + BIG_H / 2, BIG_Z)
   liveObj.visible = false
   group.add(liveObj)
-  const liveHole = holeMesh(POP_W, POP_H)
-  liveHole.position.set(0, POP_Y, POP_Z)
+  const liveHole = holeMesh(BIG_W, BIG_H)
+  liveHole.position.set(0, BIG_BOTTOM + BIG_H / 2, BIG_Z)
   group.add(liveHole)
 
   let cards: Card[] = []
   let locale: StillLocale = 'ko'
   let focus: number | null = null
   let angle = 0
-  /** 고리가 떠오른 정도(0 꺼짐 ⇄ 1 다 떠오름) — 장면 묶음이 바뀌면 0 에서 다시 */
+  /** 묶음이 떠오른 정도(0 꺼짐 ⇄ 1) — 장면 묶음이 바뀌면 0 에서 다시 */
   let shown = 0
   let target = 0
-  /** 고리가 보이는 정도 — 장을 고르면 사라지고, 풀면 돌아온다 */
+  /** 고리가 보이는 정도 — 켜는 시간표에서 빨려 내려가고, 다 끈 뒤 고른 게 없으면 돌아온다 */
   let ringK = 1
-  /** 커진(오르는 · 내려앉는) 장 · 커진 정도(0 고리 앞 ⇄ 1 다 펴짐)와 그 빠르기 */
+  let ringFrom = 1
+  /** 큰 화면 — 단계 · 그 단계에 들어선 뒤 시간(s) · 띄운 장 */
+  let phase: Phase = 'none'
+  let tt = 0
   let popIdx: number | null = null
-  let p = 0
-  let pv = 0
-  let pTarget = 0
   /** 재생 — 띄운 장 · 첫 그림이 앉았나 · 스틸 ⇄ 재생(0..1) */
   let liveFor: number | null = null
   let liveReady = false
   let live = 0
+  let clock = 0
 
   liveFrame.addEventListener('load', () => {
     if (liveFor == null || !liveFrame.getAttribute('src') || liveFrame.src === 'about:blank') return
@@ -210,9 +279,9 @@ export function buildHolo(kit: Kit, at: { x: number; z: number }) {
       c.edge.material.dispose()
     }
     cards = []
+    phase = 'none'
     popIdx = null
-    p = pv = pTarget = 0
-    popMat.map = null
+    uni.uMap.value = null
     stopLive()
   }
 
@@ -238,7 +307,7 @@ export function buildHolo(kit: Kit, at: { x: number; z: number }) {
     angle = 0
     shown = 0
     target = cards.length ? 1 : 0
-    // 처음부터 장을 고른 채로 왔으면 고리 없이 바로 그 장이 오른다
+    // 처음부터 장을 고른 채로 왔으면 고리 없이 바로 그 장을 켠다
     ringK = focus == null ? 1 : 0
   }
 
@@ -248,156 +317,148 @@ export function buildHolo(kit: Kit, at: { x: number; z: number }) {
     for (const c of cards) loadStill(c)
   }
 
-  // ── 그리기 — 앞(+z, 보는 쪽)을 향한 장일수록 밝고, 뒤편 장은 빛 틀만. 떠오를 땐 아래에서 올라오고, 사라질 땐 가라앉는다 ──────────
+  // ── 그리기 ──────────────────────────────────────────────
   function paint() {
+    const src = popIdx != null ? cards[popIdx] : null
+    // 고리 — 빨려 내려갈 땐 세로로 납작해지며 빛기둥 속으로 가라앉는다
+    const d = 1 - ringK
     const k = shown * ringK
     ring.rotation.y = angle
-    ring.position.y = LIFT - (1 - shown) * 2 - (1 - ringK) * 3
-    ring.scale.setScalar(0.9 + 0.1 * ringK)
-    beamMat.opacity = 0.11 * k
-    const src = popIdx != null ? cards[popIdx] : null
+    ring.position.y = LIFT - (1 - shown) * 2 - inCubic(d) * 9
+    ring.scale.set(1 - 0.25 * d, 1 - 0.9 * d, 1 - 0.25 * d)
+    beamMat.opacity = 0.11 * shown * Math.max(ringK, phase === 'open' ? 0.6 * (1 - seg(tt, 0.4, 0.7)) : 0)
+    // 고른 장은 켜는 첫머리에 한 번 밝아진다
+    const pick = phase === 'open' ? Math.sin(Math.PI * seg(tt, 0, 0.32)) : 0
     for (const c of cards) {
       const front = Math.max(0, Math.cos(c.theta + angle))
       const dim = c.own ? 1 : 0.5
-      // 커지는 장은 고리에서 빠져나간다 — 그 자리는 비운다
-      const out = c === src ? 1 - smooth(p * 3) : 1
-      c.mesh.material.opacity = (0.1 + 0.88 * front) * dim * k * out
-      c.edge.material.opacity = (0.3 + 0.65 * front) * dim * k * out
+      const boost = c === src ? pick : 0
+      c.mesh.material.opacity = Math.min(1, (0.1 + 0.88 * front) * dim * k + boost * 0.6)
+      c.edge.material.opacity = Math.min(1, (0.3 + 0.65 * front) * dim * k + boost)
       c.mesh.visible = c.edge.material.opacity > 0.002
     }
-    paintPop(src)
+    paintBig(src)
   }
 
-  /**
-   * 커진 장 — 위로 오르기가 앞서고, 곡면이 펴지며 커지기가 조금 늦게 따라온다(한 덩어리로 툭 커지지 않게).
-   * 곡면 자리는 고리 앞(+z) — 뜨기 전에 고리가 그 장 앞에 다 서 있다.
-   */
-  function paintPop(src: Card | null) {
-    const on = src != null && p > 0.002
-    for (const o of popParts) o.visible = on
+  function paintBig(src: Card | null) {
+    const on = src != null && phase !== 'none'
+    big.visible = on
+    bridge.visible = on
     liveHole.visible = on && live > 0.001
     if (!src || !on) return
-    const rise = smooth(p * 1.15)
-    const open = smooth((p - 0.12) / 0.88)
-    const arc = ((Math.PI * 2) / cards.length) * FILL
-    const w0 = 2 * R * Math.sin(arc / 2)
-    const cy = LIFT + (POP_Y - LIFT) * rise
-    const h = CARD_H + (POP_H - CARD_H) * open
-    const w1 = w0 + (POP_W - w0) * open
-    const pos = popGeo.attributes.position as THREE.BufferAttribute
-    for (let i = 0; i < pos.count; i++) {
-      const u = popUV[i * 3]
-      const v = popUV[i * 3 + 1]
-      // 곡면 → 평면: 가로 자리는 호 위 → 곧은 폭으로, 깊이는 원통 → 한 면으로
-      const phi = u * arc
-      const xc = R * Math.sin(phi)
-      const zc = R * Math.cos(phi)
-      pos.setXYZ(i, xc + (u * w1 - xc) * open, cy + v * h, zc + (POP_Z - zc) * open)
+    const map = src.mesh.material.map
+    uni.uMap.value = map
+    uni.uHasMap.value = map ? 1 : 0
+    uni.uLive.value = live
+    uni.uTime.value = clock
+    let width = 1
+    let reveal = 1.1
+    let glitch = 0
+    let alpha = 1
+    let flash = 0
+    let sy = 1
+    let drop = 0
+    let ray = 0.35
+    if (phase === 'open') {
+      const t = tt
+      width = outCubic(seg(t, 0.34, 0.6))
+      reveal = 1.1 * inOutCubic(seg(t, 0.52, 1.1))
+      glitch = 0.9 * (1 - seg(t, 0.55, 1.35)) * seg(t, 0.34, 0.5)
+      flash = 0.7 * blip(t, 1.1, 0.18)
+      alpha = seg(t, 0.3, 0.38) * (1 - 0.5 * blip(t, 1.16, 0.04) - 0.32 * blip(t, 1.27, 0.035))
+      ray = 0.35 + 0.65 * blip(t, 0.75, 0.45)
+    } else if (phase === 'close') {
+      const t = tt
+      glitch = 0.75 * (1 - seg(t, 0, 0.36))
+      alpha = (1 - 0.55 * blip(t, 0.04, 0.04)) * (1 - seg(t, 0.52, T_CLOSE))
+      sy = 1 - 0.985 * inCubic(seg(t, 0.06, 0.34))
+      flash = 0.9 * seg(t, 0.1, 0.34)
+      width = 1 - inCubic(seg(t, 0.34, 0.54))
+      drop = inCubic(seg(t, 0.42, T_CLOSE))
+      ray = 0.35 + 0.5 * seg(t, 0.1, 0.34)
     }
-    pos.needsUpdate = true
-    const rimPos = rimGeo.attributes.position as THREE.BufferAttribute
-    for (let k = 0; k <= SEG; k++) {
-      rimPos.setXYZ(k, pos.getX(k), pos.getY(k), pos.getZ(k))
-      const j = SEG + 1 + (SEG - k)
-      rimPos.setXYZ(SEG + 1 + k, pos.getX(j), pos.getY(j), pos.getZ(j))
-    }
-    rimPos.needsUpdate = true
-    // 빛 다리 — 렌즈 → 커진 장의 아랫변 양 끝
+    uni.uWidth.value = width
+    uni.uReveal.value = reveal
+    uni.uGlitch.value = glitch
+    uni.uFlash.value = flash
+    uni.uAlpha.value = alpha * shown
+    big.scale.y = sy
+    big.position.y = BIG_BOTTOM - (BIG_BOTTOM - 1.3) * drop
+    // 빛 다리 — 렌즈 → 큰 화면 아랫변(퍼진 폭만큼)
     const br = bridgeGeo.attributes.position as THREE.BufferAttribute
+    const hw = (BIG_W / 2) * width
+    const by = big.position.y
     br.setXYZ(0, -1.6, 1.25, 0)
     br.setXYZ(1, 1.6, 1.25, 0)
-    const bl = SEG + 1
-    br.setXYZ(2, pos.getX(bl), pos.getY(bl), pos.getZ(bl))
-    br.setXYZ(3, pos.getX(bl + SEG), pos.getY(bl + SEG), pos.getZ(bl + SEG))
+    br.setXYZ(2, -hw, by, BIG_Z)
+    br.setXYZ(3, hw, by, BIG_Z)
     br.needsUpdate = true
-
-    const map = src.mesh.material.map
-    if (popMat.map !== map) {
-      popMat.map = map
-      popMat.color.set(map ? '#ffffff' : TEAL)
-      popMat.needsUpdate = true
-    }
-    const vis = smooth(p * 1.4) * shown
-    // 재생이 스며들면 스틸은 걷히고 옅은 청록 막만 남는다
-    popMat.opacity = 0.95 * vis * (1 - live)
-    glowMat.opacity = (0.04 + 0.32 * Math.sin(Math.PI * Math.min(1, p))) * vis
-    rimMat.opacity = 0.9 * vis
-    bridgeMat.opacity = vis * (0.5 + 0.5 * open)
+    bridgeMat.opacity = ray * alpha * shown * (1 - drop)
   }
   paint()
 
-  /** 임계 감쇠 용수철 — 멈춘 데서 부드럽게 출발해 넘치지 않고 선다. 오를 땐 느긋하게, 내려앉을 땐 조금 빠르게 */
-  function stepPop(dt: number, reduced: boolean) {
-    if (reduced) {
-      p = pTarget
-      pv = 0
-      return
-    }
-    const w = pTarget > p ? 6.5 : 9
-    const n = Math.max(1, Math.ceil(dt * 120))
-    const h = dt / n
-    for (let i = 0; i < n; i++) {
-      pv += (w * w * (pTarget - p) - 2 * w * pv) * h
-      p += pv * h
-    }
-    if (Math.abs(p - pTarget) < 5e-4 && Math.abs(pv) < 5e-3) {
-      p = pTarget
-      pv = 0
-    }
-  }
-
   /**
    * dt 만큼 민다 — 움직였으면 true(엔진이 다시 그린다). playing = 클립보드 앞에 서 있다(그때만 장면을 재생한다).
-   * 차례: 고른 장이 바뀌면 재생 → 스틸로 걷고, 장이 내려앉고, 고리(보이지 않으면 바로)가 다음 장 앞에 서고, 그 장이 오르고, 다 서면 재생.
+   * 차례: 고른 장이 바뀌면 재생을 걷고 → 끄고 → 다음 장을 켠다. 풀면 끈 뒤 고리가 돌아온다.
    */
   function step(dt: number, reduced: boolean, playing: boolean): boolean {
-    const a0 = angle
     const s0 = shown
-    const p0 = p
     const k0 = ringK
     const l0 = live
+    const a0 = angle
+    let anim = false
     shown = reduced ? target : target + (shown - target) * Math.exp(-RISE * dt)
     if (Math.abs(shown - target) < 0.002) shown = target
 
     const keep = popIdx != null && popIdx === focus
-    // 재생 — 고른 장이 다 커져 서 있고 클립보드 앞일 때만
-    const wantLive = keep && playing && p > 0.995 && pTarget === 1
+    // 재생 — 고른 장이 다 켜져 서 있고 클립보드 앞일 때만
+    const wantLive = keep && phase === 'shown' && playing
     if (wantLive && liveFor !== popIdx && popIdx != null) {
       liveFor = popIdx
       liveReady = false
       liveObj.visible = true
-      liveFrame.src = `/s/${cards[popIdx].slug}`
+      liveFrame.src = `/s/${cards[popIdx].slug}?holo`
     }
     const liveGoal = wantLive && liveReady ? 1 : 0
     live = reduced ? liveGoal : liveGoal + (live - liveGoal) * Math.exp(-(liveGoal > live ? LIVE_IN : LIVE_OUT) * dt)
-    if (Math.abs(live - liveGoal) < 0.002) live = liveGoal
+    if (Math.abs(live - liveGoal) < 0.003) live = liveGoal
     if (!wantLive && live === 0 && liveFor != null) stopLive()
 
-    // 커진 장이 고른 장과 다르면 — 재생을 먼저 걷고 내려앉힌다. 다 앉으면 고른 장으로 바꾼다
-    if (!keep && popIdx != null) {
-      pTarget = live > 0 ? p : 0
-      if (p < 0.004 && live === 0) {
+    // 단계 넘기기
+    if (phase === 'none' && focus != null && cards.length) {
+      popIdx = focus
+      phase = reduced ? 'shown' : 'open'
+      tt = 0
+      ringFrom = ringK
+    } else if ((phase === 'open' || phase === 'shown') && !keep && live === 0) {
+      phase = reduced ? 'none' : 'close'
+      tt = 0
+    }
+    if (phase === 'open' || phase === 'close') {
+      tt += dt
+      anim = true
+      if (phase === 'open' && tt >= T_OPEN) phase = 'shown'
+      else if (phase === 'close' && tt >= T_CLOSE) {
+        phase = 'none'
         popIdx = null
-        p = pv = 0
       }
     }
-    if (popIdx == null && focus != null) popIdx = focus
-    // 고리는 장을 고르면 사라지고, 커진 장이 거의 내려앉은 뒤에야 돌아온다
-    const ringGoal = focus == null && (popIdx == null || p < 0.35) ? 1 : 0
-    ringK = reduced ? ringGoal : ringGoal + (ringK - ringGoal) * Math.exp(-RING_FADE * dt)
-    if (Math.abs(ringK - ringGoal) < 0.002) ringK = ringGoal
-
-    if (cards.length) {
-      if (popIdx != null) {
-        const th = cards[popIdx].theta
-        const goal = -th + Math.PI * 2 * Math.round((angle + th) / (Math.PI * 2))
-        // 고리가 안 보이면 바로 선다 — 기다릴 까닭이 없다
-        angle = reduced || ringK < 0.02 ? goal : goal + (angle - goal) * Math.exp(-SEEK * dt)
-        if (popIdx === focus && Math.abs(angle - goal) < SETTLED) pTarget = 1
-      } else if (!reduced) angle -= SPIN * dt * ringK
+    if (phase === 'close' && reduced) {
+      phase = 'none'
+      popIdx = null
     }
-    stepPop(dt, reduced)
-    const moved = Math.abs(angle - a0) > 1e-5 || Math.abs(shown - s0) > 1e-4 || Math.abs(p - p0) > 1e-5 || Math.abs(ringK - k0) > 1e-4 || Math.abs(live - l0) > 1e-4
+    clock += dt
+
+    // 고리 — 켜는 동안 빨려 내려가고, 다 끈 뒤 고른 게 없으면 다시 떠오른다
+    if (phase === 'open') ringK = ringFrom * (1 - inOutCubic(seg(tt, 0.08, 0.5)))
+    else if (phase !== 'none') ringK = 0
+    else if (focus == null) {
+      ringK = reduced ? 1 : 1 + (ringK - 1) * Math.exp(-RING_BACK * dt)
+      if (ringK > 0.998) ringK = 1
+    }
+    if (cards.length && phase === 'none' && focus == null && !reduced) angle -= SPIN * dt * ringK
+
+    const moved = anim || Math.abs(shown - s0) > 1e-4 || Math.abs(ringK - k0) > 1e-4 || Math.abs(live - l0) > 1e-4 || Math.abs(angle - a0) > 1e-5
     if (!moved) return false
     paint()
     return true

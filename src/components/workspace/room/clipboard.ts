@@ -9,7 +9,7 @@ import type { Surface } from '.'
 
 /** 클립보드 자리(x) · 홀로그램 투영기 자리 */
 const CLIP_X = -118
-const HOLO_AT = { x: -84, z: 14 }
+const HOLO_AT = { x: -80, z: 14 }
 
 export function buildClipboard(kit: Kit) {
   const { root, keep, blobTex, onDesk } = kit
@@ -64,7 +64,7 @@ export function buildClipboard(kit: Kit) {
     pickables: [board, clipPreview, clamp, ...holo.pickables],
     extras: [],
     // 다가가면 오른쪽 홀로그램까지 함께 담는다 — 세로로 긴 판 옆 빈 가로 자리를 쓰니 판은 화면 높이를 그대로 채운다
-    frameRight: HOLO_AT.x + HOLO_HALF_W + 3 - (CLIP_X + CPW / 2),
+    frameRight: HOLO_AT.x + HOLO_HALF_W + 6 - (CLIP_X + CPW / 2),
     tilt: 0,
   }
   return { surface, holo }

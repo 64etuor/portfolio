@@ -11,9 +11,13 @@ import styles from './holo.module.css'
 const SPIN = 11
 const SEEK = 5.5
 const RESUME_MS = 1400
-/** 고른 뒤 고리가 사라지는 동안 기다렸다 큰 화면을 펼친다 · 큰 화면이 접히는 시간 · 재생 페이지가 첫 그림을 앉히길 기다리는 시간(ms) */
-const BIG_DELAY_MS = 420
-const BIG_CLOSE_MS = 420
+/**
+ * 큰 화면 시간표(ms) — 고리가 빨려 내려가는 사이 켜기 시작 · 켜는 연출(holo.module.css bigIn 과 같은 길이) · 끄는 연출(bigOut) ·
+ * 재생 페이지가 첫 그림을 앉히길 기다리는 시간. 재생 페이지는 켜는 연출이 다 끝난 뒤에 붙인다(같은 메인 스레드라 연출이 끊기지 않게)
+ */
+const BIG_DELAY_MS = 260
+const BIG_IN_MS = 1250
+const BIG_CLOSE_MS = 620
 const LIVE_SETTLE_MS = 700
 /** 화면 한 장의 호 길이(px) · 높이 — 반지름은 장 수에서 나온다(장 사이 틈 15%) */
 const CARD_W = 228
@@ -58,9 +62,9 @@ export function SkillHolo({
   const focusRef = useRef<number | null>(focus)
   const resumeAt = useRef(0)
   const [front, setFront] = useState(0)
-  /** 크게 펼친 장(고리 위 자리) · 펼쳐졌나(전환용) · 재생 페이지가 앉았나 */
+  /** 크게 켠 장(고리 위 자리) · 켜는 연출이 끝났나(그때 재생 페이지를 붙인다) · 재생 페이지가 앉았나 */
   const [big, setBig] = useState<number | null>(null)
-  const [open, setOpen] = useState(false)
+  const [played, setPlayed] = useState(false)
   const [liveOn, setLiveOn] = useState(false)
 
   const n = items.length
@@ -85,10 +89,10 @@ export function SkillHolo({
   const want = slot != null && slot >= 0 ? slot : null
   useEffect(() => {
     if (big != null && big !== want) {
-      // 접히는 건 렌더에서 바로(shownOpen) — 다 접힌 뒤 비운다
+      // 끄는 연출은 렌더에서 바로(data-state='out') — 다 끈 뒤 비운다
       const t = window.setTimeout(() => {
         setBig(null)
-        setOpen(false)
+        setPlayed(false)
         setLiveOn(false)
       }, BIG_CLOSE_MS)
       return () => window.clearTimeout(t)
@@ -98,11 +102,10 @@ export function SkillHolo({
       return () => window.clearTimeout(t)
     }
   }, [want, big])
-  // 붙인 다음 장면에서 펼친다(처음 자세에서 전환이 시작되게)
   useEffect(() => {
     if (big == null) return
-    const r = requestAnimationFrame(() => requestAnimationFrame(() => setOpen(true)))
-    return () => cancelAnimationFrame(r)
+    const t = window.setTimeout(() => setPlayed(true), BIG_IN_MS)
+    return () => window.clearTimeout(t)
   }, [big])
 
   // 작업실 안(iframe)에서는 페이지 옆 투영기가 숨는다 — 대신 작업실의 클립보드 앞 투영기가 같은 장면을 띄우게 알린다
@@ -193,7 +196,7 @@ export function SkillHolo({
 
   const cur = items[Math.min(front, n - 1)]
   const bigItem = big != null ? items[big] : null
-  const shownOpen = open && big === want
+  const bigState = big === want ? 'in' : 'out'
 
   return (
     <aside ref={root} className={styles.holo} data-skill-holo data-picked={want != null || big != null ? '' : undefined} aria-label={label}>
@@ -247,22 +250,25 @@ export function SkillHolo({
             </div>
           </div>
           {bigItem && (
-            <Link key={bigItem.file} href={`/s/${bigItem.slug}`} className={styles.big} data-open={shownOpen ? '' : undefined} data-live={liveOn ? '' : undefined} aria-label={bigItem.title}>
-              <span className={styles.bigStill} style={{ backgroundImage: `url(${stillUrl(bigItem.file, locale)})` }} aria-hidden />
-              {open && (
-                <iframe
-                  className={styles.bigLive}
-                  name={TV_FRAME_NAME}
-                  src={`/s/${bigItem.slug}`}
-                  title={bigItem.title}
-                  tabIndex={-1}
-                  onLoad={(e) => {
-                    const el = e.currentTarget
-                    if (el.src.endsWith(`/s/${bigItem.slug}`)) window.setTimeout(() => setLiveOn(true), LIVE_SETTLE_MS)
-                  }}
-                />
-              )}
-              <span className={styles.bigFilm} aria-hidden />
+            <Link key={bigItem.file} href={`/s/${bigItem.slug}`} className={styles.big} data-state={bigState} data-live={liveOn ? '' : undefined} aria-label={bigItem.title}>
+              <span className={styles.bigImg}>
+                <span className={styles.bigStill} style={{ backgroundImage: `url(${stillUrl(bigItem.file, locale)})` }} aria-hidden />
+                {played && bigState === 'in' && (
+                  <iframe
+                    className={styles.bigLive}
+                    name={TV_FRAME_NAME}
+                    src={`/s/${bigItem.slug}?holo`}
+                    title={bigItem.title}
+                    tabIndex={-1}
+                    onLoad={(e) => {
+                      const el = e.currentTarget
+                      if (el.src.includes(`/s/${bigItem.slug}`)) window.setTimeout(() => setLiveOn(true), LIVE_SETTLE_MS)
+                    }}
+                  />
+                )}
+                <span className={styles.bigFilm} aria-hidden />
+              </span>
+              <span className={styles.bigLine} aria-hidden />
             </Link>
           )}
           <div className={styles.base} aria-hidden>

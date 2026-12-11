@@ -79,7 +79,6 @@ export function Workspace() {
     href: z.href,
     zone: z.id,
     label: t(z.label),
-    index: z.index,
     icon: z.icon,
     tone: z.tone,
   }))
@@ -88,7 +87,6 @@ export function Workspace() {
     id: item.zone,
     icon: item.icon,
     label: item.label,
-    index: item.index,
     tone: item.tone,
   }))
   // 낮 · 밤은 방의 창, 언어는 창 옆 국기 게양대가 맡는다 — 넓은 화면엔 작은 판이 없다.
@@ -409,7 +407,7 @@ export function Workspace() {
         <span className={styles.tagDot} />
         {tagItem && (
           <span className={styles.tagText}>
-            <b>{tagItem.index}</b> {tagItem.label}
+            {tagItem.label}
           </span>
         )}
         {tagZone === 'window' && <span className={styles.tagText}>{windowLabel}</span>}
@@ -450,7 +448,6 @@ export function Workspace() {
                   onFocus={() => lightUp(item.zone)}
                   onBlur={() => lightUp(null)}
                 >
-                  <span className={styles.menuIndex}>{item.index}</span>
                   <span className={styles.menuLabel}>{item.label}</span>
                 </a>
               </li>
@@ -500,7 +497,6 @@ export function Workspace() {
           </button>
           {active && (
             <p className={styles.barTitle}>
-              <span className={styles.barIndex}>{active.index}</span>
               {active.label}
             </p>
           )}

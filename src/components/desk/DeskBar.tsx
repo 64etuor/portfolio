@@ -42,7 +42,7 @@ export function DeskBar({ zone, pathname }: { zone: DeskZone; pathname: string }
       </button>
 
       <p className="desk-bar__where" style={{ ['--zone-tone' as string]: zone.tone }}>
-        <span className="desk-bar__index">{zone.index}</span>
+        <span className="desk-bar__index" aria-hidden />
         <span className="desk-bar__title">{t(zone.label)}</span>
       </p>
 

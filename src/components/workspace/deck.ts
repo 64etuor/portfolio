@@ -356,7 +356,7 @@ export function createDeck(renderer: THREE.WebGLRenderer, camera: THREE.Perspect
     if (narrow) {
       const L = rowLayout(navSpecs.length, 92, 16, 12, 30)
       nav = buildPane(L.W, L.H, L.r, null)
-      nav.keys = navSpecs.map((s, i) => buildKey({ ...s, index: undefined }, L.rects[i], L.W, L.H, nav!.tilt, 0.35 + i * 0.06))
+      nav.keys = navSpecs.map((s, i) => buildKey(s, L.rects[i], L.W, L.H, nav!.tilt, 0.35 + i * 0.06))
       nav.rot.set(-0.42, 0, 0)
       nav.away.set(0, 1.4)
     } else {
@@ -485,7 +485,7 @@ export function createDeck(renderer: THREE.WebGLRenderer, camera: THREE.Perspect
         p?.keys.forEach((k, i) => {
           const before = JSON.stringify(k.spec) === JSON.stringify(specs[i]) ? null : copyCanvas(k.canvas)
           k.spec = specs[i]
-          drawLegend(k.canvas, k.w - KEY_BEVEL * 2, k.h - KEY_BEVEL * 2, narrow && p === nav ? { ...specs[i], index: undefined } : specs[i])
+          drawLegend(k.canvas, k.w - KEY_BEVEL * 2, k.h - KEY_BEVEL * 2, specs[i])
           if (!reduced && before) legendFades.push({ k, from: before, to: copyCanvas(k.canvas)!, t: 0 })
           k.tex.needsUpdate = true
         })

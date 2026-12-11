@@ -9,7 +9,6 @@ export interface KeyFace {
   /** 키 아래쪽 라벨(대문자로 찍힌다) */
   label?: string
   /** 왼쪽 위 작은 번호 */
-  index?: string
   /** icon = 'text' 일 때 가운데 글자 */
   text?: string
   /** 쓸 수 없는 단추 — 인쇄를 흐리게 찍고, 눌리지 않는다 */
@@ -313,13 +312,5 @@ export function drawLegend(canvas: HTMLCanvasElement, w: number, h: number, face
     const text = face.label.toUpperCase()
     const tw = trackedWidth(ctx, text, px * 0.14)
     tracked(ctx, text, w / 2 - tw / 2, h * 0.8, px * 0.14)
-  }
-  if (face.index) {
-    ctx.font = `500 ${Math.max(8, w * 0.062)}px ${FONT_MONO}`
-    ctx.textAlign = 'left'
-    ctx.textBaseline = 'top'
-    ctx.globalAlpha = 0.75
-    ctx.fillText(face.index, w * 0.1, h * 0.1)
-    ctx.globalAlpha = 1
   }
 }

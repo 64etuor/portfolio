@@ -20,8 +20,6 @@ export type ZoneIcon = 'film' | 'gantt' | 'scenes' | 'skills' | 'resume'
 
 export interface DeskZone {
   id: ZoneId
-  /** 메뉴의 순번(01..) */
-  index: string
   /** 메뉴가 여는 길 */
   href: string
   /** 이 물건에 속하는 길(앞부분 일치) — 페이지 위 막대 · 돌아가기가 이 표로 물건을 찾는다 */
@@ -37,7 +35,7 @@ const nav = SITE.landing.nav
 const at = (href: string) => {
   const i = nav.findIndex((n) => n.href === href)
   if (i < 0) throw new Error(`desk zone: no landing nav item for ${href}`)
-  return { index: String(i + 1).padStart(2, '0'), href, label: nav[i].label }
+  return { href, label: nav[i].label }
 }
 
 export const DESK_ZONES: readonly DeskZone[] = [

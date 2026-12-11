@@ -1,0 +1,53 @@
+src/lib/tv-embed.ts
+  s_0c18dd2d544339::t_ddfdc56ba7ba09 29-37
+src/components/gallery/data.ts
+  s_0c18dd2d544339::t_7bac8d01c90b92 126-127,129
+  s_0c18dd2d544339::t_ddfdc56ba7ba09 128
+src/components/skills/skills.module.css
+  s_0c18dd2d544339::t_7bac8d01c90b92 159-194
+src/components/workspace/engine/index.ts
+  s_0c18dd2d544339::t_616e8b8fb2cff5 14,92-93,219-221,269-271
+  s_0c18dd2d544339::t_843c0af0ab27a4 272
+src/components/skills/SkillsIndex.tsx
+  s_0c18dd2d544339::t_7bac8d01c90b92 19,54
+  s_0c18dd2d544339::t_ddfdc56ba7ba09 81
+src/components/skills/SkillHolo.tsx
+  s_0c18dd2d544339::t_ddfdc56ba7ba09 6,31-48,74-84,219
+src/components/workspace/room/holo.ts
+  s_0c18dd2d544339::t_078648613dd7ea 1-3,13,15-16,19-30,34,51,53,62-119,123,126,130,132-135,139-153,155,159,161
+  s_0c18dd2d544339::t_fe8367073db327 9-10,39-40,42,44,46,48,52,54-55,129
+  s_0c18dd2d544339::t_341ba4b31b361b 12
+src/components/workspace/hooks.ts
+  s_0c18dd2d544339::t_616e8b8fb2cff5 3,14,24-27
+src/components/workspace/room/index.ts
+  s_0c18dd2d544339::t_616e8b8fb2cff5 18,82-83
+src/components/workspace/room/clipboard.ts
+  s_0c18dd2d544339::t_616e8b8fb2cff5 59
+  s_0c18dd2d544339::t_341ba4b31b361b 47,61
+  s_0c18dd2d544339::t_7b267c39132446 60
+src/components/skills/SkillArea.tsx
+  s_0c18dd2d544339::t_7bac8d01c90b92 20-21,27,72,74-75,87-92
+  s_0c18dd2d544339::t_42b251a23f8e8d 106
+src/lib/desk/assets.json
+  s_0c18dd2d544339::t_85481fd28c495d 164-167
+tests/fixtures/previews/clipboard.en.txt
+  s_0c18dd2d544339::t_76a20ff6608dc5 36
+tests/fixtures/previews/clipboard.ko.txt
+  s_0c18dd2d544339::t_d74c894142903c 36
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.6.19",
+  "base_commit_sha": "da45125bcb5b01085cf8296bcadef4bfc7a9212a",
+  "prompts": {},
+  "sessions": {
+    "s_0c18dd2d544339": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "231cf9c9-9cc7-4c16-9fd8-73ae938842f8",
+        "model": "claude-opus-5-5"
+      },
+      "human_author": "64etuor <64etuor@gmail.com>"
+    }
+  }
+}

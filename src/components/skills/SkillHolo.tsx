@@ -1,8 +1,8 @@
 'use client'
 
 import Link from 'next/link'
-import { useEffect, useRef, useState } from 'react'
-import { STILL_SIZE, stillUrl, type StillLocale } from '@/lib/desk/stills'
+import { useEffect, useRef, useState, type CSSProperties } from 'react'
+import { stillUrl, type StillLocale } from '@/lib/desk/stills'
 import styles from './holo.module.css'
 
 export interface HoloItem {
@@ -16,11 +16,13 @@ export interface HoloItem {
 const SPIN = 11
 const SEEK = 5.5
 const RESUME_MS = 1400
-/** 카드 폭(px) — 반지름은 장 수에서 나온다 */
-const CARD_W = 208
+/** 화면 한 장의 호 길이(px) · 높이 — 반지름은 장 수에서 나온다(장 사이 틈 15%) */
+const CARD_W = 228
 const CARD_H = CARD_W * (10 / 16)
+/** 한 장을 세로로 몇 조각으로 꺾어 고리에 붙이나 — 많을수록 매끈한 원통 */
+const SLICES = 12
 
-const ringRadius = (n: number) => Math.min(236, Math.max(150, (CARD_W / (2 * Math.tan(Math.PI / Math.max(n, 3)))) * 1.18))
+const ringRadius = (n: number) => Math.min(250, Math.max(168, (n * CARD_W * 1.15) / (2 * Math.PI)))
 
 /** a 에서 가장 가까운, b 와 같은 각(360° 주기) */
 const nearest = (a: number, b: number) => b + 360 * Math.round((a - b) / 360)
@@ -43,6 +45,10 @@ export function SkillHolo({ items, focus, setKey, label, locale }: { items: Holo
   const n = items.length
   const step = 360 / Math.max(n, 1)
   const radius = ringRadius(n)
+  // 한 장이 고리에서 차지하는 각과, 조각 하나의 각 · 폭(현의 길이 + 이음매가 비치지 않게 조금 겹친다)
+  const arcDeg = ((CARD_W / radius) * 180) / Math.PI
+  const sliceDeg = arcDeg / SLICES
+  const sliceW = 2 * radius * Math.tan((sliceDeg * Math.PI) / 360) + 1.2
 
   // 고른 장면이 바뀌면 — 손을 뗀 때는 잠깐 그 자리에 머문 뒤 다시 돈다
   useEffect(() => {
@@ -148,14 +154,31 @@ export function SkillHolo({ items, focus, setKey, label, locale }: { items: Holo
                   }}
                   className={styles.card}
                   data-front={i === front ? '' : undefined}
-                  style={{ transform: `rotateY(${i * step}deg) translateZ(${radius}px)`, width: CARD_W, animationDelay: `${i * 60}ms` }}
+                  style={{ transform: `rotateY(${i * step}deg)` }}
                   tabIndex={i === front ? 0 : -1}
                   aria-label={it.title}
                 >
-                  {/* eslint-disable-next-line @next/next/no-img-element -- 정적 스틸(이미 webp) */}
-                  <img src={stillUrl(it.file, locale)} alt="" width={STILL_SIZE.w} height={STILL_SIZE.h} decoding="async" draggable={false} />
-                  <span className={styles.scan} aria-hidden />
-                  <span className={styles.edge} aria-hidden />
+                  {/* 절곡 화면 — 한 장을 세로 조각으로 꺾어 고리 곡면에 붙인다. 조각마다 같은 사진의 제 몫만 보인다 */}
+                  {Array.from({ length: SLICES }, (_, j) => (
+                    <span
+                      key={j}
+                      className={styles.slice}
+                      data-edge={j === 0 ? 'l' : j === SLICES - 1 ? 'r' : undefined}
+                      style={
+                        {
+                          width: sliceW,
+                          height: CARD_H,
+                          marginLeft: -sliceW / 2,
+                          marginTop: -CARD_H / 2,
+                          transform: `rotateY(${(j - (SLICES - 1) / 2) * sliceDeg}deg) translateZ(${radius}px)`,
+                          animationDelay: `${i * 60}ms`,
+                          '--src': `url(${stillUrl(it.file, locale)})`,
+                          '--bw': `${sliceW * SLICES}px`,
+                          '--bx': `${-j * sliceW}px`,
+                        } as CSSProperties
+                      }
+                    />
+                  ))}
                 </Link>
               ))}
             </div>

@@ -1,0 +1,21 @@
+src/components/workspace/room/holo.ts
+  s_0c18dd2d544339::t_a3c24abf423385 23,26-36,181-194,214-218,302,304-309,335-341,343-348,350-361,363-369,397,400-413,432-435,444,452-454,456-459,461,464-465,469-475,477,563,568-588,641,647
+  s_0c18dd2d544339::t_e3a7831781fdcf 334,349,362
+  s_0c18dd2d544339::t_9b93ee0b712176 460
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.6.19",
+  "base_commit_sha": "a4d952b36ce7fd35c5cac9bd4ecd2644d5b3b271",
+  "prompts": {},
+  "sessions": {
+    "s_0c18dd2d544339": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "231cf9c9-9cc7-4c16-9fd8-73ae938842f8",
+        "model": "unknown"
+      },
+      "human_author": "64etuor <64etuor@gmail.com>"
+    }
+  }
+}

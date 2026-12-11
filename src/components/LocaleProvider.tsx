@@ -1,7 +1,9 @@
 'use client'
 
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
+import { flushSync } from 'react-dom'
 import { usePathname } from 'next/navigation'
+import { snapshotFade } from '@/lib/snapshotFade'
 import { DEFAULT_LOCALE, type Locale, type LocalizedString, resolveCopy } from '@/i18n/content'
 import { SITE } from '@content/site'
 import { sceneForLocale } from '@/scenes/catalog'
@@ -34,6 +36,16 @@ function titleForPath(pathname: string, locale: Locale): string | undefined {
 export function LocaleProvider({ children }: { children: ReactNode }) {
   const [locale, setLocale] = useState<Locale>(DEFAULT_LOCALE)
   const [ready, setReady] = useState(false)
+  /** 사진 교차 페이드로 넘겼나 — 그땐 글 묶음마다 거는 흐림을 건너뛴다 */
+  const bySnapshot = useRef(false)
+  const swapLocale = useCallback((next: Locale) => {
+    bySnapshot.current = false
+    const used = snapshotFade('locale', () => {
+      bySnapshot.current = true
+      flushSync(() => setLocale(next))
+    })
+    if (!used) setLocale(next)
+  }, [])
   const pathname = usePathname()
   const selectedBeforeRestore = useRef(false)
 
@@ -55,18 +67,22 @@ export function LocaleProvider({ children }: { children: ReactNode }) {
     // app pages embedded as iframes inside scenes — without a reload.
     const onStorage = (event: StorageEvent) => {
       if (event.key !== 'pf-locale') return
-      if (event.newValue === 'ko' || event.newValue === 'en') setLocale(event.newValue)
+      const next = event.newValue
+      if (next === 'ko' || next === 'en') swapLocale(next)
     }
     window.addEventListener('storage', onStorage)
     return () => window.removeEventListener('storage', onStorage)
-  }, [])
+  }, [swapLocale])
 
-  const selectLocale = useCallback((nextLocale: Locale) => {
-    // The switcher can be clicked before the persisted preference effect runs.
-    // A direct user choice must always win over that deferred restoration.
-    selectedBeforeRestore.current = true
-    setLocale(nextLocale)
-  }, [])
+  const selectLocale = useCallback(
+    (nextLocale: Locale) => {
+      // The switcher can be clicked before the persisted preference effect runs.
+      // A direct user choice must always win over that deferred restoration.
+      selectedBeforeRestore.current = true
+      swapLocale(nextLocale)
+    },
+    [swapLocale],
+  )
 
   // 언어가 바뀌면 글자가 툭 바뀌지 않게 잠깐 흐렸다 맺히게 — 저장값 복원(첫 맞춤)은 빼고.
   // CSS animation 을 덮으면 원래 걸린 등장 애니메이션이 다시 돌므로, 따로 겹치는 Web Animations 로 건다.
@@ -75,6 +91,10 @@ export function LocaleProvider({ children }: { children: ReactNode }) {
     if (!ready) return
     const prev = shownLocale.current
     shownLocale.current = locale
+    if (bySnapshot.current) {
+      bySnapshot.current = false
+      return
+    }
     if (prev === null || prev === locale || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return
     const vh = window.innerHeight
     let n = 0
@@ -83,7 +103,13 @@ export function LocaleProvider({ children }: { children: ReactNode }) {
       const r = el.getBoundingClientRect()
       if (r.bottom < 0 || r.top > vh || r.width === 0) continue
       n++
-      el.animate([{ opacity: 0.15, filter: 'blur(3px)' }, { opacity: 1, filter: 'blur(0)' }], { duration: 500, easing: 'ease-out' })
+      el.animate(
+        [
+          { opacity: 0.15, filter: 'blur(3px)' },
+          { opacity: 1, filter: 'blur(0)' },
+        ],
+        { duration: 500, easing: 'ease-out' },
+      )
     }
   }, [locale, ready])
 
@@ -127,10 +153,7 @@ export function LocaleProvider({ children }: { children: ReactNode }) {
     }
   }, [locale, pathname, ready])
 
-  const value = useMemo(
-    () => ({ locale, setLocale: selectLocale, t: (value: LocalizedString) => resolveCopy(value, locale) }),
-    [locale, selectLocale],
-  )
+  const value = useMemo(() => ({ locale, setLocale: selectLocale, t: (value: LocalizedString) => resolveCopy(value, locale) }), [locale, selectLocale])
 
   return <LocaleContext.Provider value={value}>{children}</LocaleContext.Provider>
 }

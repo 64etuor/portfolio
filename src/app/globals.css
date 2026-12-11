@@ -343,3 +343,14 @@ html[data-dust-hold] [data-dust] {
   animation: none !important;
   transition: none !important;
 }
+
+/* 낮밤 · 언어 — 화면 전체 사진 교차 페이드(src/lib/snapshotFade.ts). 낮밤은 방의 빛처럼 천천히, 언어는 짧게 */
+::view-transition-old(root),
+::view-transition-new(root) {
+  animation-duration: 900ms;
+  animation-timing-function: cubic-bezier(0.37, 0, 0.23, 1);
+}
+html[data-vt='locale']::view-transition-old(root),
+html[data-vt='locale']::view-transition-new(root) {
+  animation-duration: 420ms;
+}

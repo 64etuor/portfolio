@@ -2,7 +2,7 @@
 
 import { useLocale } from '@/components/LocaleProvider'
 import { DESK_COPY } from '@/lib/desk/copy'
-import { setTheme, useDeskTheme } from '@/lib/desk/theme'
+import { setTheme, themeBySnapshot, useDeskTheme } from '@/lib/desk/theme'
 import { SunMoonGlyph } from './icons'
 
 const SHIFT_MS = 1000
@@ -19,11 +19,12 @@ export function ThemeToggle({ className }: { className?: string }) {
   const next = theme === 'light' ? 'dark' : 'light'
 
   function toggle() {
+    setTheme(next)
+    if (themeBySnapshot()) return
     const html = document.documentElement
     html.classList.add('desk-theme-shift')
     window.clearTimeout(shiftTimer)
     shiftTimer = window.setTimeout(() => html.classList.remove('desk-theme-shift'), SHIFT_MS)
-    setTheme(next)
   }
 
   return (

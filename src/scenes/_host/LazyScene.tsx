@@ -1,8 +1,9 @@
-import { Suspense, lazy, useMemo, type ComponentType, type ReactNode } from 'react'
+import { Suspense, lazy, useCallback, useLayoutEffect, useMemo, useRef, type ComponentType, type ReactNode } from 'react'
 import { ErrorBoundary } from 'react-error-boundary'
 import { loaderFor } from '@/scenes/loaders'
 import type { SceneProps } from './types'
 import { useLocale } from '@/components/LocaleProvider'
+import { holdSnapshot } from '@/lib/snapshotFade'
 
 type Loader = () => Promise<{ default: ComponentType<SceneProps> }>
 
@@ -10,6 +11,9 @@ type Loader = () => Promise<{ default: ComponentType<SceneProps> }>
 // re-used across re-renders (a fresh lazy() per render would remount/reload it).
 // Keyed by the file string when given, else by the loader function identity (loaderFor
 // returns a stable loader per file, so this stays one lazy() per scene module).
+/** 글을 locale prop 으로 그때그때 그리는 장면 — 언어가 바뀌어도 다시 마운트하지 않는다(펼친 카드 · 막대 등장이 그대로) */
+const LIVE_LOCALE = new Set(['gantt-cpm.html'])
+
 const lazyCache = new Map<string | Loader, ComponentType<SceneProps>>()
 
 function lazyFor(key: string | Loader, loader: Loader): ComponentType<SceneProps> {
@@ -58,13 +62,30 @@ export function LazyScene({
     return null
   }, [file, load])
 
+  // 언어가 바뀌어 다시 마운트하면 — 새 장면이 준비될 때까지 화면 교차 페이드가 옛 사진을 붙들고 있게
+  const live = file != null && LIVE_LOCALE.has(file)
+  const release = useRef<(() => void) | null>(null)
+  const seen = useRef(locale)
+  useLayoutEffect(() => {
+    if (seen.current === locale) return
+    seen.current = locale
+    if (live) return
+    release.current?.()
+    release.current = holdSnapshot()
+  }, [locale, live])
+  const ready = useCallback(() => {
+    release.current?.()
+    release.current = null
+    onReady?.()
+  }, [onReady])
+
   if (!Comp) return null
 
   return (
     <ErrorBoundary fallback={errorFallback}>
       <Suspense fallback={loadingFallback}>
         {/* 언어가 바뀌면 새로 마운트 — 장면은 마운트 때의 locale 로 글자(copy.ts)를 한 번 푼다 */}
-        <Comp key={locale} locale={locale} running={running} onReady={onReady} />
+        <Comp key={live ? undefined : locale} locale={locale} running={running} onReady={ready} />
       </Suspense>
     </ErrorBoundary>
   )

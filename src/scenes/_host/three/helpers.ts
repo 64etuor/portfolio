@@ -8,7 +8,6 @@ export const seg = (t: number, a: number, b: number): number => (t <= a ? 0 : t 
 
 export const easeOutCubic = (x: number): number => 1 - Math.pow(1 - x, 3)
 export const easeInOutCubic = (x: number): number => (x < 0.5 ? 4 * x * x * x : 1 - Math.pow(-2 * x + 2, 3) / 2)
-export const easeOutExpo = (x: number): number => (x >= 1 ? 1 : 1 - Math.pow(2, -10 * x))
 export const easeOutBack = (x: number): number => {
   const c1 = 1.70158
   const c3 = c1 + 1

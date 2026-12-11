@@ -22,8 +22,6 @@ export const EASE = {
 /** ms */
 export const DUR = { fast: 160, base: 240, slow: 420, page: 560 } as const
 
-export const easeOutCubic = (t: number) => 1 - (1 - t) ** 3
-
 export const reducedMotion = () => typeof matchMedia !== 'undefined' && matchMedia('(prefers-reduced-motion: reduce)').matches
 
 const REDUCED_QUERY = '(prefers-reduced-motion: reduce)'
@@ -44,7 +42,7 @@ export const useHydrated = () =>
     () => false,
   )
 
-export type PresenceState = 'in' | 'out'
+type PresenceState = 'in' | 'out'
 /**
  * 붙였다 떼는 것의 등장 · 퇴장 — 값이 사라져도 퇴장 애니메이션 동안은 마지막 값을 들고 있다.
  * 돌려준 state 를 data-state 로 달고, CSS 에서 [data-state='in'|'out'] 에 등장 · 퇴장 애니메이션을 건다(퇴장 길이 = exitMs).

@@ -8,12 +8,12 @@ import type { Resolved } from '../_host/copy'
 import { BELT_TOP, COL, CONV_Z, hdr, type Kit } from './build'
 import type { COPY } from './copy'
 
-export type FtScreenCopy = Resolved<typeof COPY.ftScreen>
+type FtScreenCopy = Resolved<typeof COPY.ftScreen>
 
 export type StationKind = 'asm' | 'neck' | 'weld' | 'label' | 'ft' | 'final'
 
 /** 왼쪽 → 오른쪽 공정 순서. */
-export const STATION_KIND: StationKind[] = ['asm', 'asm', 'neck', 'weld', 'asm', 'label', 'ft', 'final', 'final']
+const STATION_KIND: StationKind[] = ['asm', 'asm', 'neck', 'weld', 'asm', 'label', 'ft', 'final', 'final']
 
 export interface StationRig {
   kind: StationKind

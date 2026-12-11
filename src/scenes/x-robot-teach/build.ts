@@ -12,14 +12,14 @@ import { POINTS, PART } from './data'
 import type { Vec3 } from './model'
 
 export const TEAL = 0x4fe0c4
-export const TEAL_HI = 0xc4f8ee
+const TEAL_HI = 0xc4f8ee
 export const WARM = 0xd98a3d
-export const SPARK = 0xffb070
+const SPARK = 0xffb070
 
 /** 용접 섬광 세기 — 접점의 작은 핀포인트(블룸이 플랜지·건을 덮지 않게) */
 export const FX = { flash: 0.045, flashPulse: 0.03, flashA: 0.85, light: 0.35, lightDist: 0.35, spark: 1.25, ring: 0.08, ringMove: 0.7 }
 
-export type Addons = {
+type Addons = {
   RoundedBoxGeometry: typeof RBG
   LineSegments2: typeof LS2
   LineSegmentsGeometry: typeof LSG
@@ -91,7 +91,7 @@ export function buildFloor(THREE: Three, reach: number) {
 }
 
 // ── 교시점 마커 ──
-export interface MarkerHandle {
+interface MarkerHandle {
   group: THREE_NS.Group
   core: THREE_NS.Mesh<THREE_NS.SphereGeometry, THREE_NS.MeshBasicMaterial>
   halo: THREE_NS.Sprite

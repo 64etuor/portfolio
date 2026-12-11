@@ -4,7 +4,7 @@
 import type { ComponentType } from 'react'
 import type { SceneProps } from './_host/types'
 
-export type SceneLoader = () => Promise<{ default: ComponentType<SceneProps> }>
+type SceneLoader = () => Promise<{ default: ComponentType<SceneProps> }>
 
 // import() 리터럴은 Next 코드스플릿을 위해 반드시 정적 문자열로 남는다(catalog 로 추출 금지).
 const SCENE_LOADERS = {

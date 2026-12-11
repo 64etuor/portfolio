@@ -27,7 +27,7 @@ export interface FilmClockSource {
   state(): 'playing' | 'paused' | 'ended'
 }
 
-export interface MusicHost {
+interface MusicHost {
   /** live context + bus, or null if there is no context yet */
   target(): { ctx: AudioContext; bus: AudioNode } | null
   /** user wants sound and the context is running */

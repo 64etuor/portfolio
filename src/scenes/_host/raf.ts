@@ -4,7 +4,7 @@
 // document.hidden 동안에는 (브라우저가 이미 rAF 를 멈추지만) 명시적으로 일시정지해
 // 탭 복귀 시 dt 폭주를 막는다.
 
-export type RafCb = (now: number) => void
+type RafCb = (now: number) => void
 
 const subs = new Set<RafCb>()
 let rafId: number | null = null

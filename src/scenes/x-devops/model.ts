@@ -163,7 +163,7 @@ export function createWorld(): World {
 }
 
 /** 좋은 배포(시각 S) — CI → 이미지 → 새 태스크 넷(max 200%) → HEALTHY 하나마다 같은 AZ 의 옛 태스크 하나를 드레이닝(min 100%) */
-export function scheduleDeploy(w: World, S: number): World {
+function scheduleDeploy(w: World, S: number): World {
   const rev = w.next
   const tasks = w.tasks.map((k) => ({ ...k }))
   const old = tasks.filter(alive)
@@ -193,7 +193,7 @@ export function scheduleDeploy(w: World, S: number): World {
 }
 
 /** AZ 장애(시각 S) — DB primary 가 있는 AZ 가 끊긴다. 대상 제외 → 성한 AZ 에 대체 태스크 → standby 승격 → 복구 뒤 재분산 · 새 standby */
-export function injectFailure(w: World, S: number): World {
+function injectFailure(w: World, S: number): World {
   const f = w.primary
   const o = (1 - f) as Az
   const I = INCIDENT
@@ -230,7 +230,7 @@ export function injectFailure(w: World, S: number): World {
 }
 
 /** 결함 배포(시각 S) — CI 는 통과하지만 새 태스크가 헬스체크를 못 넘는다. 실패 3개 → 회로 차단기 → 롤백. 트래픽은 옛 리비전에서 움직이지 않는다 */
-export function scheduleBad(w: World, S: number): World {
+function scheduleBad(w: World, S: number): World {
   const rev = w.next
   const tasks = w.tasks.map((k) => ({ ...k }))
   let id = w.id
@@ -281,7 +281,7 @@ export function ensure(w: World, t: number): World {
   return x
 }
 
-export const lastAct = (w: World) => w.acts[w.acts.length - 1]
+const lastAct = (w: World) => w.acts[w.acts.length - 1]
 /** 사용자 막이 기다리거나 도는 중 — 그동안만 버튼을 잠근다(자동 막은 잠그지 않는다) */
 export function locked(w: World, t: number): Act | null {
   const a = lastAct(w)
@@ -564,7 +564,7 @@ function budgetOf(errSec: number) {
   return ((errSec * SERVICE.sim) / budgetSec) * 100
 }
 
-export interface Metrics {
+interface Metrics {
   p95: number
   /** 5xx 1분 평균(%) */
   err: number

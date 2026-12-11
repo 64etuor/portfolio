@@ -33,7 +33,7 @@ export const shelfY = (lvl: number) => SHELF_Y0 + lvl * PITCH_Y
 export const beltTop = () => BELT_Y + BOX.h / 2 + 0.02
 
 /** 랙 칸 중심(상자 중심). row 0 = 뒤, 1 = 앞. */
-export function slot(cx: number, col: number, lvl: number, row: number): V3 {
+function slot(cx: number, col: number, lvl: number, row: number): V3 {
   return [cx + (col - (COLS - 1) / 2) * PITCH_X, shelfY(lvl) + 0.02 + BOX.h / 2, ROW_Z[row]]
 }
 
@@ -180,7 +180,7 @@ export function countStock(crates: readonly Crate[], p: number) {
 
 // ── 개선 전/후 전환 리듀서 ──
 
-export type Blend = {
+type Blend = {
   /** null = 사용자 입력 전(자동 타임라인). */
   target: 0 | 1 | null
   from: number
@@ -191,7 +191,7 @@ export type Blend = {
 export const initialBlend = (): Blend => ({ target: null, from: 0, at: 0, dur: 0 })
 
 /** 전체 전환(0↔1) 소요 시간(초). */
-export const BLEND_DUR = 2.6
+const BLEND_DUR = 2.6
 
 /** 현재 블렌드 값. auto = 자동 타임라인 값. */
 export const blendAt = (b: Blend, auto: number, t: number) => (b.target === null ? auto : b.dur <= 0 ? b.target : b.from + (b.target - b.from) * seg(t, b.at, b.at + b.dur))

@@ -141,7 +141,7 @@ export const HUD_ZONES: [number, number, number, number][] = [
 /** 질의 빔 끝(라이브러리 깊은 곳). */
 export const BEAM_END: [number, number, number] = [3.0, 0.6, -30]
 
-export interface Metric {
+interface Metric {
   value: number
   digits: number
   prefix?: string

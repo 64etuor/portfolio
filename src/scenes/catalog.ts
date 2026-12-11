@@ -85,13 +85,11 @@ export const SCENE_CATALOG = [
 ] as const satisfies readonly SceneEntry[]
 
 /** 한 언어로 푼 씬 — 화면 · 메타데이터가 쓰는 모양 */
-export type LocalizedScene = Omit<SceneEntry, 'title' | 'domain'> & { title: string; domain?: string }
+type LocalizedScene = Omit<SceneEntry, 'title' | 'domain'> & { title: string; domain?: string }
 
 export function sceneForLocale(scene: SceneEntry, locale: Locale): LocalizedScene {
   return { ...scene, title: tr(scene.title, locale), domain: scene.domain ? tr(scene.domain, locale) : undefined }
 }
-
-export type SceneSlug = (typeof SCENE_CATALOG)[number]['slug']
 
 // 속성 접근/순회용 widened 뷰(optional 필드가 유니온 멤버에서 사라지지 않게).
 // 리터럴 유니온(SceneKey/SceneSlug/file)은 위 const 배열에서 그대로 파생된다.

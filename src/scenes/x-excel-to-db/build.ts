@@ -302,7 +302,7 @@ void main() {
 }
 `
 
-export interface SheetSet {
+interface SheetSet {
   mesh: THREE_NS.InstancedMesh
   glow: THREE_NS.InstancedBufferAttribute
   alpha: THREE_NS.InstancedBufferAttribute
@@ -324,7 +324,7 @@ export const SEED_STRIDE = 12
 export function slabY(s: number) {
   return SLAB_Y0 + s * SLAB_GAP
 }
-export function cellPos(s: number, r: number, c: number, out: number[]) {
+function cellPos(s: number, r: number, c: number, out: number[]) {
   out[0] = (c - (COLS - 1) / 2) * CELL_W
   out[1] = slabY(s) + 0.035
   out[2] = (r - (ROWS - 1) / 2) * CELL_D
@@ -437,7 +437,7 @@ export function makeSheets(THREE: Three, atlas: THREE_NS.Texture): SheetSet {
 type LineMaterialT = import('three/examples/jsm/lines/LineMaterial.js').LineMaterial
 
 /** three/examples 애드온 — runtime 이 동적 import 해서 넘긴다(코드스플릿 유지). */
-export interface Addons {
+interface Addons {
   RoundedBox: typeof import('three/examples/jsm/geometries/RoundedBoxGeometry.js').RoundedBoxGeometry
   LineSegments2: typeof import('three/examples/jsm/lines/LineSegments2.js').LineSegments2
   LineSegmentsGeometry: typeof import('three/examples/jsm/lines/LineSegmentsGeometry.js').LineSegmentsGeometry
@@ -523,7 +523,7 @@ function makeFloorPool(THREE: Three, radius: number, color: number) {
 }
 
 // ─────────────────────────── DB 슬랩 + 관계선 ───────────────────────────
-export interface Db {
+interface Db {
   group: THREE_NS.Group
   slabMat: THREE_NS.MeshPhysicalMaterial
   metalMat: THREE_NS.MeshStandardMaterial
@@ -700,7 +700,7 @@ export function makeDb(THREE: Three, A: Addons, fat: LineMaterialT[], dot: THREE
 }
 
 // ─────────────────────────── 451 다이얼(바닥 링) ───────────────────────────
-export interface Dial {
+interface Dial {
   group: THREE_NS.Group
   baseMat: THREE_NS.MeshBasicMaterial
   tickMat: LineMaterialT
@@ -713,7 +713,7 @@ export interface Dial {
   radius: number
 }
 
-export const DIAL_Y = SLAB_Y0 - 0.55
+const DIAL_Y = SLAB_Y0 - 0.55
 
 export function makeDial(THREE: Three, A: Addons, fat: LineMaterialT[], dot: THREE_NS.Texture): Dial {
   const group = new THREE.Group()
@@ -786,7 +786,7 @@ export interface StreamSpec {
   p3: THREE_NS.Vector3
   color: number
 }
-export interface Streams {
+interface Streams {
   /** 스트림별 호길이 균등 샘플 [x,y,z]×STREAM_LUT */
   lut: Float32Array[]
   base: THREE_NS.Color[]

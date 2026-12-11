@@ -9,7 +9,7 @@ import { ITEMS, MPS_MAX, WEEKS } from './data'
 import { SCALE } from './model'
 
 /** 표시 상태 — 품목 × 주 슬롯(오더는 입고 주 슬롯에 산다) */
-export interface Disp {
+interface Disp {
   poh: Float32Array
   q: Float32Array
   net: Float32Array

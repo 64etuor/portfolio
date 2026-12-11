@@ -97,7 +97,7 @@ export type DragonHeroState = {
   runeC: string[]
 }
 
-export function segScale(state: DragonHeroState, i: number): number {
+function segScale(state: DragonHeroState, i: number): number {
   if (i < 3) return (2.5 - i * 0.15) * CFG.scale
   const t = (i - 3) / (state.chainN - 3)
   return (2.0 * (1 - t * t) + 0.2) * CFG.scale
@@ -126,7 +126,7 @@ export function seedRunes(state: DragonHeroState): void {
   }
 }
 
-export function triggerShake(state: DragonHeroState, i: number): void {
+function triggerShake(state: DragonHeroState, i: number): void {
   if (!CFG.shake) return
   state.shakeIntensity = Math.max(state.shakeIntensity, Math.min(i, 6))
 }
@@ -143,7 +143,7 @@ export function updateShake(state: DragonHeroState): void {
   }
 }
 
-export function spawnEmber(state: DragonHeroState, x: number, y: number): void {
+function spawnEmber(state: DragonHeroState, x: number, y: number): void {
   if (state.emberCount >= state.emX.length) return
   const i = state.emberCount++
   const a = Math.random() * Math.PI * 2
@@ -292,7 +292,7 @@ export function interactLetters(state: DragonHeroState, dt: number): void {
   }
 }
 
-export function fireBlastAt(
+function fireBlastAt(
   state: DragonHeroState,
   bx: number,
   by: number,
@@ -407,7 +407,7 @@ export function updateParticlesAndEmbers(state: DragonHeroState, dt: number): vo
 }
 
 // ── Draw ──
-export function drawRunes(ctx: CanvasRenderingContext2D, state: DragonHeroState): void {
+function drawRunes(ctx: CanvasRenderingContext2D, state: DragonHeroState): void {
   const { runeX, runeY, runeSpd, runePhase, runeSz, runeOp, runeC, W, H, time } = state
   ctx.fillStyle = ACCENT
   ctx.textAlign = 'center'
@@ -455,7 +455,7 @@ export function drawLetters(ctx: CanvasRenderingContext2D, state: DragonHeroStat
   ctx.shadowBlur = 0
 }
 
-export function drawParticles(ctx: CanvasRenderingContext2D, state: DragonHeroState): void {
+function drawParticles(ctx: CanvasRenderingContext2D, state: DragonHeroState): void {
   const { emX, emY, emLife, emSize, emCh, pX, pY, pLife, pSize, pCh } = state
   ctx.textAlign = 'center'
   ctx.textBaseline = 'middle'

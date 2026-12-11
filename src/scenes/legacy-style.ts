@@ -4,7 +4,7 @@ type StringStyleKey = {
   [K in keyof CSSStyleDeclaration]: CSSStyleDeclaration[K] extends string ? K : never
 }[keyof CSSStyleDeclaration]
 
-export type StylePatch = Partial<Record<StringStyleKey, string>>
+type StylePatch = Partial<Record<StringStyleKey, string>>
 
 /**
  * Apply several inline style properties in one call, skipping any property

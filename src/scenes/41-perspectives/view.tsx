@@ -51,7 +51,7 @@ function ProcPanel({
   )
 }
 
-export interface PerspectivesViewProps {
+interface PerspectivesViewProps {
   copy: Copy
   canvasRef: React.Ref<HTMLCanvasElement>
   fieldHeroRef: React.MutableRefObject<HTMLDivElement | null>

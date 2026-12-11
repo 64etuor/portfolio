@@ -10,7 +10,7 @@ import { BREACH, HUMAN, KILL_SWITCH, LEDGER, PIPE, ROGUE, STAGE_X } from './data
 import { type Audit, type Breach, auditId, pipeY, pipeZ } from './model'
 import { TIMELINE, at } from './timeline'
 
-export interface HudState {
+interface HudState {
   tt: number
   killed: boolean
   latched: boolean

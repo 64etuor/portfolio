@@ -5,7 +5,7 @@ import type { BrowserContext, Frame, Page } from '@playwright/test'
 import { TV_FRAME_NAME } from '../../src/lib/tv-embed'
 
 /** 개발 서버의 Next 표시(왼쪽 아래 N)는 찍지 않는다 */
-export const HIDE_DEV = 'nextjs-portal{display:none!important}'
+const HIDE_DEV = 'nextjs-portal{display:none!important}'
 
 export async function routeHarness(context: BrowserContext, base: string) {
   await context.route(`${base}/__tv-harness`, (route) =>

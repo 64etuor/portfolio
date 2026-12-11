@@ -67,7 +67,7 @@ export function dotTexture(T: Three) {
 
 // ─────────────────────────── 권한 봉투 ───────────────────────────
 
-export type EnvelopeMat = THREE.ShaderMaterial & {
+type EnvelopeMat = THREE.ShaderMaterial & {
   uniforms: {
     uCol: { value: THREE.Color }
     uOp: { value: number }

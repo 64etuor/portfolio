@@ -24,7 +24,7 @@ export async function loadRoundedBox(): Promise<RoundedBoxCtor> {
 }
 
 /** 공유 텍스처: 발광 점 · 문서 한 장. */
-export interface Textures {
+interface Textures {
   dot: THREE.Texture
   page: THREE.Texture
 }
@@ -71,7 +71,7 @@ export function buildTextures(ctx: ThreeContext): Textures {
   return { dot, page }
 }
 
-export interface Fragments {
+interface Fragments {
   mesh: THREE.InstancedMesh
   start: Vec3[]
   swirl: Vec3[]
@@ -133,7 +133,7 @@ export function buildFragments(ctx: ThreeContext, tex: Textures): Fragments {
   return { mesh, start, swirl, target, spin, order, fade, phase }
 }
 
-export interface Slab {
+interface Slab {
   mesh: THREE.Mesh
   edgeMat: THREE.LineBasicMaterial
 }
@@ -145,7 +145,7 @@ function slab(T3: Three, geo: THREE.BufferGeometry, edgeGeo: THREE.BufferGeometr
   return { mesh, edgeMat }
 }
 
-export interface Core {
+interface Core {
   group: THREE.Group
   /** 회전하는 스택(글로우는 회전 밖) */
   stack: THREE.Group
@@ -180,7 +180,7 @@ export function buildCore(ctx: ThreeContext, RB: RoundedBoxCtor, tex: Textures):
   return { group, stack, layers, mat, glow, glowMat }
 }
 
-export interface Module {
+interface Module {
   group: THREE.Group
   /** 자전하는 문서 스택 */
   stack: THREE.Group
@@ -237,7 +237,7 @@ export function buildOrbitRing(ctx: ThreeContext) {
   return { line, mat }
 }
 
-export interface Link {
+interface Link {
   line: THREE.Line
   pos: Float32Array
   col: Float32Array
@@ -268,7 +268,7 @@ export function buildLinks(ctx: ThreeContext): Link[] {
   return links
 }
 
-export interface Points {
+interface Points {
   pts: THREE.Points
   positions: Float32Array
   colors: Float32Array

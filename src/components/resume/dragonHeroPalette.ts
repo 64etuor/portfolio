@@ -44,8 +44,6 @@ export const sans = (px: number) =>
   `800 ${px}px 'Pretendard Variable', sans-serif`
 export const sansMed = (px: number) =>
   `600 ${px}px 'Pretendard Variable', sans-serif`
-export const monoLabel = (px: number) =>
-  `500 ${px}px 'JetBrains Mono', 'Pretendard Variable', monospace`
 
 // ── Config (playground defaults, lightly tuned for a masthead) ──
 export const CFG: DragonConfig = {

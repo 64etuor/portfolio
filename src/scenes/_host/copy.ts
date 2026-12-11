@@ -43,7 +43,7 @@ export type Resolved<T> = T extends L
         : T
 
 /** copy 나무를 한 언어로 푼다 — 쌍이 아닌 값(숫자 · 색 · 좌표)은 그대로 둔다 */
-export function resolveCopy<T>(tree: T, locale: Locale | undefined): Resolved<T> {
+function resolveCopy<T>(tree: T, locale: Locale | undefined): Resolved<T> {
   const walk = (v: unknown): unknown => {
     if (isL(v)) return tr(v, locale)
     if (Array.isArray(v)) return v.map(walk)

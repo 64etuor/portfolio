@@ -107,7 +107,7 @@ export interface PegStep {
   rcpt: number
 }
 
-export interface Pegging {
+interface Pegging {
   steps: PegStep[]
   mpsWeek: number
 }

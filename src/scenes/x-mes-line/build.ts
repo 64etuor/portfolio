@@ -64,7 +64,7 @@ export interface Kit {
 }
 export type StaticKey = keyof Kit['mat'] | 'shadow'
 
-export function radialTexture(T: Three) {
+function radialTexture(T: Three) {
   const c = document.createElement('canvas')
   c.width = c.height = 128
   const g = c.getContext('2d')!
@@ -233,7 +233,7 @@ export function makeKit(T: Three, A: Addons, scene: THREE.Scene): Kit {
 export const flushKit = (k: Kit) => (k as Kit & { flush: () => void }).flush()
 
 /** 세로 그라디언트(아래 1 → 위 0) — 빔/콘. */
-export function beamMaterial(T: Three, hex: number, k: number, opacity: number) {
+function beamMaterial(T: Three, hex: number, k: number, opacity: number) {
   return new T.ShaderMaterial({
     uniforms: { uColor: { value: hdr(T, hex, k) }, uOpacity: { value: opacity } },
     vertexShader: /* glsl */ `varying vec2 vUv; void main(){ vUv = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4(position,1.0); }`,
@@ -247,7 +247,7 @@ export function beamMaterial(T: Three, hex: number, k: number, opacity: number) 
 }
 
 /** 프레넬 가장자리 발광(가산). uI = 세기. */
-export function fresnelMaterial(T: Three, hex: number, power = 2.2) {
+function fresnelMaterial(T: Three, hex: number, power = 2.2) {
   return new T.ShaderMaterial({
     uniforms: { uColor: { value: new T.Color(hex) }, uI: { value: 0 }, uP: { value: power } },
     vertexShader: /* glsl */ `varying vec3 vN; varying vec3 vV;
@@ -377,7 +377,7 @@ export function buildEnvironment(k: Kit) {
  * 파우치 — 스퀘어클 외곽 + 가장자리가 얇아지는 필로우 단면(실링 플랜지).
  * 단위 높이 1(y ±0.5) — 인스턴스 scale.y 로 두께를 정한다.
  */
-export function pouchGeometry(T: Three, w: number, d: number) {
+function pouchGeometry(T: Three, w: number, d: number) {
   const g = new T.BoxGeometry(1, 1, 1, 26, 1, 18)
   const pos = g.attributes.position as THREE.BufferAttribute
   const n = 8
@@ -450,7 +450,7 @@ function barcodeTexture(T: Three) {
 }
 
 /** 글라스울 배트 — 둥근 박스에 저주파 노이즈 변위(뭉실한 실루엣). 위치 기반이라 이음새가 벌어지지 않는다. */
-export function woolGeometry(k: Kit, w: number, h: number, d: number, amp: number, seed = 0) {
+function woolGeometry(k: Kit, w: number, h: number, d: number, amp: number, seed = 0) {
   const g = k.rbox(w, h, d, Math.min(h / 2 - 0.004, 0.05), 4)
   const pos = g.attributes.position as THREE.BufferAttribute
   const nrm = g.attributes.normal as THREE.BufferAttribute
@@ -622,7 +622,7 @@ export function buildLine(k: Kit) {
 
 /* ───────────────────────── 스테이션 ───────────────────────── */
 
-export interface StationHandle {
+interface StationHandle {
   def: StationDef
   strip: THREE.MeshBasicMaterial
   /** 바닥 광륜 인스턴스 인덱스 */
@@ -1003,7 +1003,7 @@ export function buildLegacy(k: Kit) {
 
 /* ───────────────────────── 데이터 경로 ───────────────────────── */
 
-export interface PathHandle {
+interface PathHandle {
   color: number
   curve: THREE.CubicBezierCurve3
   core: THREE.Mesh
@@ -1152,7 +1152,7 @@ export function buildPackets(k: Kit, count: number) {
 
 /* ───────────────────────── 홀로그램 패널 ───────────────────────── */
 
-export type PanelMat = { m: THREE.Material; base: number }
+type PanelMat = { m: THREE.Material; base: number }
 export const setOpacity = (m: THREE.Material, v: number) => {
   const u = (m as THREE.ShaderMaterial).uniforms
   if (u && u.uOpacity) u.uOpacity.value = v

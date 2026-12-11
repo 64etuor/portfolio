@@ -11,7 +11,7 @@ const TOOL = ARM.d6 + ARM.gun
 const RAD = Math.PI / 180
 
 /** 공구 수직(아래) 자세 IK — 팔꿈치 위. q4 = q6 = 0 이면 j6 +Y 가 반경 바깥을 향한다. */
-export function ik(r: number, aDeg: number, y: number): Six {
+function ik(r: number, aDeg: number, y: number): Six {
   const a = aDeg * RAD
   const x = r * Math.cos(a)
   const z = r * Math.sin(a)
@@ -72,7 +72,7 @@ const stepAt = (j: number): Step => STEPS[((j % N) + N) % N]
 const durAt = (j: number): number => TIMELINE.program.dur[((j % N) + N) % N]
 
 /** 단계 j 직전에 로봇이 서 있는 점 */
-export function pointBefore(j: number): number {
+function pointBefore(j: number): number {
   for (let i = 1; i <= N; i++) {
     const s = stepAt(j - i)
     if (s.k === 'move') return s.to
@@ -81,7 +81,7 @@ export function pointBefore(j: number): number {
 }
 
 /** 점 k 에 도착한 직후(스팟이면 용접까지 끝난 뒤)의 단계 번호 */
-export function stepAfter(k: number): number {
+function stepAfter(k: number): number {
   const m = STEPS.findIndex((s) => s.k === 'move' && s.to === k)
   const next = stepAt(m + 1)
   return (m + (next.k === 'weld' ? 2 : 1)) % N
@@ -90,7 +90,7 @@ export function stepAfter(k: number): number {
 const moveLine = (k: number) => STEPS.find((s) => s.k === 'move' && s.to === k)?.line ?? 0
 const weldLine = (k: number) => STEPS.find((s) => s.k === 'weld' && s.at === k)?.line ?? 0
 
-export interface Jog {
+interface Jog {
   from: Six
   to: number
   t0: number
@@ -101,7 +101,7 @@ export interface Jog {
 }
 
 /** 실행 상태(런타임의 작은 상호작용 객체) */
-export interface Drive {
+interface Drive {
   /** AUTO 가 base 시각에 단계 from 부터 돈다 */
   base: number
   from: number
@@ -111,7 +111,7 @@ export interface Drive {
   memoWeld: number[]
 }
 
-export interface FrameState {
+interface FrameState {
   q: Six
   line: number
   /** 향하는(또는 서 있는) 점 */

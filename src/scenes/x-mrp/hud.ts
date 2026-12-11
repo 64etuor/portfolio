@@ -52,7 +52,7 @@ export function findHud(container: HTMLElement) {
   }
 }
 
-export type Hud = ReturnType<typeof findHud>
+type Hud = ReturnType<typeof findHud>
 
 /** 레코드 패널 — 품목 i, 주별 드러남(0..1)과 발주 칸 드러남으로 값을 채운다 */
 export function writeRecord(h: Hud, c: Copy, plan: Plan, i: number, shown: (w: number) => boolean, relShown: (w: number) => number, relPDShown: number) {

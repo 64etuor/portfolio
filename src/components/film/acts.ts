@@ -18,7 +18,7 @@ interface Shot {
   ms: number // on-screen duration for this scene
 }
 
-export interface Act {
+interface Act {
   id: string
   scenes: Shot[]
 }

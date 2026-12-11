@@ -36,7 +36,7 @@ export interface TvHolo {
 }
 
 /** 페이지 → 홈. `transport` = 되감기 · 재생 단추를 쓸 수 있는 페이지인가(필름). */
-export interface TvState {
+interface TvState {
   type: typeof TV_STATE
   transport: boolean
   paused?: boolean

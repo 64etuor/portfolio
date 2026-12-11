@@ -12,7 +12,7 @@ import { COLORS, LAYOUT, SIGNALS_PER_SOURCE, SOURCES } from './data'
 type V3 = readonly [number, number, number]
 
 /** async setup 에서 동적 import 한 three addons. */
-export interface Addons {
+interface Addons {
   RoundedBoxGeometry: typeof RBG
   LineSegments2: typeof LS2
   LineSegmentsGeometry: typeof LSG
@@ -119,8 +119,8 @@ export function pointsMat(THREE: Three, map: T3.Texture, size: number) {
 }
 
 /** 프레넬 글로우 셸 — 정면은 밝고 실루엣 가장자리로 갈수록 사라진다(평평한 반투명 띠 대신). */
-export type GlowMat = T3.ShaderMaterial & { uniforms: { uColor: { value: T3.Color }; uOpacity: { value: number } } }
-export function glowMat(THREE: Three, hex: string, k: number, opacity: number, pow = 2.2): GlowMat {
+type GlowMat = T3.ShaderMaterial & { uniforms: { uColor: { value: T3.Color }; uOpacity: { value: number } } }
+function glowMat(THREE: Three, hex: string, k: number, opacity: number, pow = 2.2): GlowMat {
   return new THREE.ShaderMaterial({
     uniforms: {
       uColor: { value: hdr(THREE, hex, k) },
@@ -294,7 +294,7 @@ export function buildMatrix(THREE: Three, A: Addons, scene: T3.Scene) {
   return { group, tileMats, edgeMat: edge.mat, crossMat: cross.mat, tints }
 }
 
-export interface Rails {
+interface Rails {
   decA: T3.CatmullRomCurve3
   decB: T3.LineCurve3
   branches: T3.CatmullRomCurve3[]

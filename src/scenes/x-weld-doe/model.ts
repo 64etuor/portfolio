@@ -6,7 +6,7 @@
 export const SPAN = 3 // 코딩 단위 1 = 월드 3
 export const HS = 0.085 // 불량률 1% = 월드 높이 0.085
 export const FLOOR_Y = -0.45
-export const FLOOR_PCT = 0.4
+const FLOOR_PCT = 0.4
 export const START = { a: -0.85, p: 0.85 }
 
 export const center = (w: number): [number, number] => [0.25 + 0.2 * w, -0.2 - 0.1 * w]
@@ -40,10 +40,10 @@ export interface SurfState {
   ripA: number
 }
 
-export const fitLocal = (a: number, p: number, fit: number) =>
+const fitLocal = (a: number, p: number, fit: number) =>
   sstep(0, 1, Math.min(1, Math.max(0, fit * 2.2 - Math.hypot(a, p) * 0.8)))
 
-export function ripple(a: number, p: number, s: SurfState): number {
+function ripple(a: number, p: number, s: SurfState): number {
   const r = Math.hypot(a - START.a, p - START.p) * SPAN
   const front = s.ripT * 2.4
   return s.ripA * 0.06 * Math.sin(r * 10 - s.ripT * 16) * Math.exp(-r * 0.35) * (1 - sstep(front - 0.8, front, r))

@@ -1,6 +1,6 @@
 import { copy, type LocalizedString } from '@/i18n/content'
 
-export type LocalizedNavItem = {
+type LocalizedNavItem = {
   href: string
   label: LocalizedString
 }

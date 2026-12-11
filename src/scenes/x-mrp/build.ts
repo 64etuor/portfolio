@@ -41,10 +41,10 @@ export const LABEL_X = -4.2
 export const CELL = { stockZ: -0.15, stockD: 0.16, stockW: DX * 0.94, ordZ: 0.06, ordW: 0.32, ordD: 0.2, brZ: 0.235, brD: 0.075, h: 0.5, gap: 0.024, maxTiles: 6 }
 export const PILLAR = { w: 0.28, d: 0.18, h: 0.75 }
 /** 페깅 고리 — MPS 기둥 발치 */
-export const RING = { r0: 0.33, r1: 0.37 }
+const RING = { r0: 0.33, r1: 0.37 }
 /** 바닥 범위 */
 export const XA = TODAY_X - PD_W
-export const XB = X0 + (WEEKS - 0.5) * DX
+const XB = X0 + (WEEKS - 0.5) * DX
 const ZA = MPS_Z - 0.35
 const ZB = zOf(ROWS - 1) + DZ / 2
 
@@ -203,7 +203,7 @@ export function buildPillars(THREE: Three) {
 export type Pillars = ReturnType<typeof buildPillars>
 
 /** 빔 한 줄 — 부모 발주(또는 MPS) → 자식 행, 같은 주 */
-export interface Beam {
+interface Beam {
   /** 부모 행(-1 = MPS) · 자식 행 · 주 */
   from: number
   to: number
@@ -262,8 +262,6 @@ export function buildPeg(THREE: Three) {
   const ring = new THREE.Mesh(ringGeo, additive(THREE, COL.red, 0))
   return { tube, head, ring }
 }
-
-export type Peg = ReturnType<typeof buildPeg>
 
 /** 페깅 경로 점 — 오더 꼭대기 → 바닥 → (자식 소요 → 부모 발주 핀 → 부모 입고 주)… → MPS 고리 테두리(기둥 안으로 말려 들지 않는다) */
 export function pegPath(THREE: Three, steps: readonly { item: number; rel: number; rcpt: number }[], top0: number, mpsWeek: number) {

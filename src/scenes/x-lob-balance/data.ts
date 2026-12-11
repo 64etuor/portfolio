@@ -14,7 +14,7 @@ export const LEVEL = 2.0
 export const SPACING = 1.55
 export const TOWER_W = 0.86
 
-export type Bottleneck = {
+type Bottleneck = {
   key: 'neck' | 'ft'
   /** 스테이션 인덱스 */
   idx: number
@@ -64,7 +64,4 @@ export const T = {
   heroEnd: 7.0,
 }
 
-/** 생산성 +24% → 제품 흐름 속도도 1.24배. */
-export const FLOW_V0 = 0.62
-export const FLOW_GAIN = 1.24
 export const PRODUCTIVITY_PCT = 24

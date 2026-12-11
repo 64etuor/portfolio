@@ -19,10 +19,10 @@ const SANS = FONT_SANS
 
 /** 텍스처 px / rpx — 최종 프레이밍에서 2x DPR 기준 ≈1:1. */
 const TEX_SCALE = 2.4
-export const RPX = 0.01 // rpx → 월드
-export const PAGE_W = 960
-export const PAGE_H = 516
-export const REPORT_W = PAGE_W * RPX
+const RPX = 0.01 // rpx → 월드
+const PAGE_W = 960
+const PAGE_H = 516
+const REPORT_W = PAGE_W * RPX
 export const REPORT_H = PAGE_H * RPX
 
 // ─────────────────────────── 팔레트(Power BI 다크 리포트 + 씬 팔레트) ───────────────────────────
@@ -131,7 +131,7 @@ export function reportText(t: RT) {
 
 // ─────────────────────────── 레이아웃(rpx) ───────────────────────────
 export type VisualKind = 'kpi0' | 'kpi1' | 'kpi2' | 'kpi3' | 'trend' | 'stacked' | 'pareto' | 'table'
-export interface VisualDef {
+interface VisualDef {
   kind: VisualKind
   x: number
   y: number
@@ -151,7 +151,7 @@ const MID_H = 172
 const BOT_Y = MID_Y + MID_H + GAP
 const BOT_H = 162
 const KPI_W = (PAGE_W - M * 2 - GAP * 3) / 4
-export const VISUALS: VisualDef[] = [
+const VISUALS: VisualDef[] = [
   ...[0, 1, 2, 3].map((i) => ({
     kind: `kpi${i}` as VisualKind,
     x: M + i * (KPI_W + GAP),
@@ -726,7 +726,7 @@ void main() {
 }
 `
 
-export interface VisualMesh {
+interface VisualMesh {
   def: VisualDef
   mesh: THREE_NS.Mesh
   mat: THREE_NS.ShaderMaterial
@@ -736,7 +736,7 @@ export interface VisualMesh {
   /** 월드 좌표 앵커(카드 중심) — 스트림 도착점 */
   center: THREE_NS.Vector3
 }
-export interface Report {
+interface Report {
   group: THREE_NS.Group
   page: { mesh: THREE_NS.Mesh; mat: THREE_NS.ShaderMaterial; tex: THREE_NS.CanvasTexture; cv: HTMLCanvasElement; key: string }
   bezel: THREE_NS.Mesh

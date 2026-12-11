@@ -11,7 +11,7 @@
  *
  * Latin subsets only (unicode-range scoped, so a page downloads just what it uses).
  * Korean is served by Pretendard, imported below and already self-hosted for the app.
- * Regenerate the woff2 files by copying from node_modules/@fontsource/<family>/files/.
+ * Regenerate the woff2 files by copying from @fontsource/<family>/files/ (npm pack it; not a project dependency).
  * ───────────────────────────────────────────────────────────────────────── */
 @import url('/fonts/pretendard.css');
 

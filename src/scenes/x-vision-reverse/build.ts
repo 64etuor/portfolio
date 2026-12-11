@@ -19,7 +19,7 @@ export const C = {
 }
 
 // ── three 애드온(코드스플릿 유지: 런타임에서 동적 import) ──
-export type Addons = {
+type Addons = {
   RoundedBoxGeometry: typeof RBG
   mergeGeometries: typeof MG
   LineSegments2: typeof LS2
@@ -48,7 +48,7 @@ export async function loadAddons(): Promise<Addons> {
  * 정적 부품 수집기 — 머티리얼별로 지오메트리를 모아 하나의 메시로 병합(드로우콜 절약).
  * add() 는 넘겨받은 지오메트리를 소비(dispose)한다.
  */
-export function kit(THREE: Three, A: Addons) {
+function kit(THREE: Three, A: Addons) {
   const parts = new Map<THREE_NS.Material, THREE_NS.BufferGeometry[]>()
   const m4 = new THREE.Matrix4()
   const q = new THREE.Quaternion()
@@ -87,7 +87,7 @@ export function kit(THREE: Three, A: Addons) {
 }
 
 /** XZ 평면(법선 +Y) 직사각형 묶음 → 하나의 BufferGeometry. 프레임 브래킷·글리프용. */
-export function quadsGeometry(THREE: Three, rects: Array<[number, number, number, number]>) {
+function quadsGeometry(THREE: Three, rects: Array<[number, number, number, number]>) {
   const pos: number[] = []
   const idx: number[] = []
   rects.forEach(([x0, z0, x1, z1], i) => {
@@ -103,7 +103,7 @@ export function quadsGeometry(THREE: Three, rects: Array<[number, number, number
 }
 
 /** 모서리 브래킷 사각 프레임(검출 박스). */
-export function bracketGeometry(THREE: Three, half: number, len: number, th: number) {
+function bracketGeometry(THREE: Three, half: number, len: number, th: number) {
   const h = half
   const r: Array<[number, number, number, number]> = []
   for (const sx of [-1, 1])
@@ -120,12 +120,12 @@ export function bracketGeometry(THREE: Three, half: number, len: number, th: num
   return quadsGeometry(THREE, r)
 }
 
-export function minusGeometry(THREE: Three, s: number, th: number) {
+function minusGeometry(THREE: Three, s: number, th: number) {
   return quadsGeometry(THREE, [[-s, -th, s, th]])
 }
 
 /** 18650 형 셀: 수축튜브(wrap) lathe + 금속 단자(metal) lathe. y=0 바닥, +끝이 위. */
-export function cellGeometries(THREE: Three) {
+function cellGeometries(THREE: Three) {
   const r = CELL_R
   const H = CELL_H
   const V = (x: number, y: number) => new THREE.Vector2(x, y)
@@ -185,7 +185,7 @@ export function materials(THREE: Three) {
     })
   return { wrap, nickel, washer, anodized, holder, alu, brushed, frame, paint, paintLight, dark, rubber, matte, glass, additive }
 }
-export type Mats = ReturnType<typeof materials>
+type Mats = ReturnType<typeof materials>
 
 /** 부드러운 접지 그림자(라운드 사각 감쇠) — 바닥/상판 위 데칼 평면용. */
 export function shadowTexture(THREE: Three) {
@@ -211,7 +211,7 @@ export function shadowTexture(THREE: Three) {
 }
 
 /** 덮개 유리: 패널 가장자리 + 프레넬 글로우, 대각 반사 스트릭(평평한 면이 단색으로 뜨지 않게). */
-export function coverGlassMaterial(THREE: Three) {
+function coverGlassMaterial(THREE: Three) {
   return new THREE.ShaderMaterial({
     uniforms: { uColor: { value: new THREE.Color(0x9fd8e8) }, uOp: { value: 1 } },
     vertexShader: /* glsl */ `
@@ -241,7 +241,7 @@ export function coverGlassMaterial(THREE: Three) {
 }
 
 /** 픽셀 폭 팻 라인(LineSegments2). 좌표: [ax,ay,az,bx,by,bz, ...]. */
-export function fatLines(THREE: Three, A: Addons, pts: number[], color: number, width: number, opacity = 1, additive = true) {
+function fatLines(THREE: Three, A: Addons, pts: number[], color: number, width: number, opacity = 1, additive = true) {
   const geo = new A.LineSegmentsGeometry()
   geo.setPositions(pts)
   const mat = new A.LineMaterial({ color, linewidth: width, transparent: true, opacity, depthWrite: false })
@@ -252,7 +252,7 @@ export function fatLines(THREE: Three, A: Addons, pts: number[], color: number, 
 }
 
 /** 세로 그라디언트(아래 밝음) 캔버스 텍스처 — 구조광 시트. */
-export function sheetTexture(THREE: Three) {
+function sheetTexture(THREE: Three) {
   const c = document.createElement('canvas')
   c.width = 4
   c.height = 128
@@ -270,7 +270,7 @@ export function sheetTexture(THREE: Three) {
 }
 
 /** 머신 모니터 화면(검사 UI 미니어처). */
-export function screenTexture(THREE: Three, kind: 'kit' | 'insert' | 'battery' | 'spare') {
+function screenTexture(THREE: Three, kind: 'kit' | 'insert' | 'battery' | 'spare') {
   const c = document.createElement('canvas')
   c.width = 256
   c.height = 160

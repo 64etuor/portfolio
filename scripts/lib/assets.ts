@@ -17,7 +17,7 @@ import type { AssetManifest } from '../../src/lib/desk/assets'
 /** 저장소 뿌리 — npm 스크립트 · playwright 모두 뿌리에서 돈다(import.meta 는 playwright 의 CJS 변환에서 못 쓴다) */
 export const ROOT = process.cwd()
 if (!existsSync(join(ROOT, 'package.json'))) throw new Error(`저장소 뿌리에서 실행하세요 (지금: ${ROOT})`)
-export const MANIFEST_PATH = join(ROOT, 'src/lib/desk/assets.json')
+const MANIFEST_PATH = join(ROOT, 'src/lib/desk/assets.json')
 export const STILLS_DIR = join(ROOT, 'public/stills')
 export const PREVIEWS_DIR = join(ROOT, 'public/previews')
 export const PREVIEW_TEXT_DIR = join(ROOT, 'tests/fixtures/previews')

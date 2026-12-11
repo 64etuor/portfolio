@@ -801,7 +801,7 @@ export const PROJECTS: Row[] = [
 ]
 
 // flat render order: each company followed by its projects (chronological)
-export const ROWS: Row[] = (() => {
+const ROWS: Row[] = (() => {
   const out: Row[] = []
   COMPANIES.forEach((c) => {
     out.push(c)

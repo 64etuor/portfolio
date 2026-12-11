@@ -29,7 +29,7 @@ export const TIMELINE = {
   reducedStep: 6,
 } as const
 
-export type Span = readonly [number, number]
+type Span = readonly [number, number]
 
 /** 구간 진행도(선형/이징). */
 export const at = (t: number, s: Span) => seg(t, s[0], s[1])

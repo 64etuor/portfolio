@@ -5,7 +5,7 @@ import { DUR, EASE } from '@/lib/motion'
 
 const ID = 'desk-handoff'
 /** 'shot' = 작업실 화면 그대로(물건이 같은 자리에 있다) · 'veil' = 덮개 색 */
-export type HandoffKind = 'shot' | 'veil'
+type HandoffKind = 'shot' | 'veil'
 
 export function holdHandoff(node: HTMLElement, kind: HandoffKind, background: string, timeout = 4000) {
   document.getElementById(ID)?.remove()

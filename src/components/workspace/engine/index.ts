@@ -280,6 +280,7 @@ export async function createWorkspace(canvas: HTMLCanvasElement, cssHost: HTMLEl
     return true
   }
   const parts: THREE.Box3[] = []
+  const clockBox = new THREE.Box3()
   function frame(now: number) {
     raf = requestAnimationFrame(frame)
     const dt = Math.min(MAX_DT, (now - last) / 1000)
@@ -307,6 +308,8 @@ export async function createWorkspace(canvas: HTMLCanvasElement, cssHost: HTMLEl
         parts.push(box.setFromObject(room.steam.mesh))
       }
     }
+    // 탁상시계 — 초가 바뀌면 화면 둘레만(멈춰 있어도 시각은 맞아야 하니 늘 돈다)
+    if (room.clock.step()) parts.push(clockBox.setFromObject(room.clock.face))
     if (room.flag.step(dt, !ctx.zone && ctx.hover === 'flag', opts.reducedMotion)) {
       moving = true
       ctx.shadowsDirty = true

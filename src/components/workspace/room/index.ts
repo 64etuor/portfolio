@@ -1,6 +1,6 @@
 // 작업실 세트 — 단위는 cm. y 위, 뒷벽은 z = 0 평면(앞 = +z), 책상 윗면은 y = 74.
 //
-// 책상 위: 왼쪽 벽에 기댄 클립보드(스킬), 옛 올인원 컴퓨터(포트폴리오 필름), 키보드 · 마우스, 책 더미,
+// 책상 위: 왼쪽 벽에 기댄 클립보드(스킬), 옛 올인원 컴퓨터(포트폴리오 필름), 키보드 · 마우스, 탁상시계,
 // 가운데 이력서 종이 더미(이력서), 오른쪽 스탠드 · 머그 · 화분. 벽: 간트 포스터(프로젝트) · 코르크 보드(장면).
 // 왼쪽 화면 밖의 창(그림자만 드리우는 가림막)으로 햇빛이 들어와 창살 그림자가 벽과 책상에 진다.
 // 뒷벽 오른쪽엔 진짜 창이 있다 — 누르면 밖이 노을을 지나 밤으로(또는 아침으로) 바뀌고, 방의 빛이 따라간다.
@@ -22,6 +22,7 @@ import { buildWall } from './wall'
 import { buildShelf } from './shelf'
 import { buildWindow } from './window'
 import { batchStatic } from './batch'
+import { buildClock, type DeskClock } from './clock'
 
 export type { ZoneId }
 export { SCREEN_R_FRAC } from './constants'
@@ -80,6 +81,8 @@ export interface Room {
   flag: Flagpole
   /** 머그 위 김 */
   steam: Steam
+  /** 책상 위 LCD 시계(한국 시간) — step() 이 초가 바뀌면 화면을 다시 그리고 true */
+  clock: Pick<DeskClock, 'face' | 'step'>
   /** 클립보드 앞 홀로그램 투영기 — 클립보드(iframe)에서 고른 장면들이 떠오른다 · 언어마다 장면 스틸 */
   holo: {
     /** 투영기 전체(원판 · 고리 · 큰 화면) — 부분 다시 그리기의 범위 */
@@ -117,6 +120,7 @@ export function buildRoom(): Room {
   const wall = buildWall(kit)
   const shelf = buildShelf(kit)
   const { flag, sky, setBlind, winPick, windowCaster, blind, coplanar } = buildWindow(kit, wallMap)
+  const clock = buildClock(kit)
 
   const surfaces: Record<ZoneId, Surface> = {
     computer: computer.surface,
@@ -141,6 +145,7 @@ export function buildRoom(): Room {
       ...paper.paperObjects, // 종이 묶음 — 출력되어 움직이고, 종이 없는 책상을 찍을 때 숨긴다
       clipboard.holo.group, // 홀로그램 투영기 — 돌고 장면이 바뀐다
       steam.mesh, // 김
+      clock.clock, // 탁상시계 — 화면이 초마다 바뀐다
       ...Object.values(surfaces).map((s) => s.anchor), // 실제 페이지 자리(미리보기 · 구멍) — 엔진이 따로 켜고 끈다
     ],
     // 물건을 따로 쥔 목록 — 같은 목록끼리만 합치고 목록엔 합친 메시가 대신 든다(누르기 · 함께 숨기기가 그대로)
@@ -168,6 +173,7 @@ export function buildRoom(): Room {
     shelf,
     flag,
     steam,
+    clock: { face: clock.face, step: clock.step },
     holo: clipboard.holo,
     printer: paper.printer,
     paperObjects: paper.paperObjects,

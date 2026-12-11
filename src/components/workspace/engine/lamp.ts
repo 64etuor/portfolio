@@ -107,6 +107,13 @@ export function createLamp(ctx: Ctx, lights: Lights) {
       }
       const s = spotK.x
       lamp.intensity = lights.lampBase + (9 - 4.5 * lights.nightE) * s
+      // 꺼진 스탠드(낮)는 그림자를 다시 구울 때 제 몫(2048² 한 장)을 건너뛴다 — castShadow 를 끄면 셰이더가 다시 엮여 멈칫하니 굽기만 쉰다.
+      // 다시 켜지는 순간엔 꺼져 있던 동안의 움직임이 남지 않게 한 번 굽는다
+      const lit = lamp.intensity > 1e-3
+      if (lit !== lamp.shadow.autoUpdate) {
+        lamp.shadow.autoUpdate = lit
+        if (lit) ctx.shadowsDirty = true
+      }
       lamp.angle = 0.78 - 0.36 * s
       lamp.penumbra = 0.7 - 0.2 * s
       room.bulb.emissiveIntensity = Math.max(lights.bulbBase, 2.6 * s)

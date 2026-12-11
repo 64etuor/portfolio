@@ -20,6 +20,8 @@ export function buildWindow(kit: Kit, wallMap: THREE.Texture) {
   const win = new THREE.Group()
   const winPick: THREE.Object3D[] = []
   const DEPTH = 16
+  /** 창턱 윗면과 벽 두께 아랫면은 같은 평면이다 — 어느 쪽이 보일지가 정점 계산의 반올림에 달려 있어, 이 둘은 굽지 않는다(batch.ts) */
+  const coplanar: THREE.Object3D[] = []
   const paint = std('#f4f1ea', 0.42, 0, { clearcoat: 0.3, clearcoatRoughness: 0.35 })
   const reveal = std('#e6e0d4', 0.9, 0, { map: wallMap })
   // 벽 두께(안쪽 면 넷)
@@ -33,6 +35,7 @@ export function buildWindow(kit: Kit, wallMap: THREE.Texture) {
     const r = mesh(new THREE.BoxGeometry(0.6, WIN.h, DEPTH), reveal, false, true)
     r.position.set(WIN.w / 2 + 0.3, 0, -DEPTH / 2)
     win.add(top, bot, l, r)
+    coplanar.push(bot)
   }
   // 벽면의 몰딩(창 둘레) · 창턱
   {
@@ -57,6 +60,7 @@ export function buildWindow(kit: Kit, wallMap: THREE.Texture) {
     const sill = mesh(new RoundedBoxGeometry(WIN.w + 12, 2.4, DEPTH + 7, 2, 0.6), paint)
     sill.position.set(0, -WIN.h / 2 - 1.2, -DEPTH / 2 + 3.5)
     win.add(sill)
+    coplanar.push(sill)
     winPick.push(cm, sill)
   }
   // 창짝: 테두리 + 십자 창살, 벽 안쪽 중간쯤
@@ -103,7 +107,18 @@ export function buildWindow(kit: Kit, wallMap: THREE.Texture) {
     t.needsUpdate = true
   }
   const sky = new THREE.ShaderMaterial({
-    uniforms: { uT: { value: 0 }, uView: { value: viewTex }, uNear: { value: nearTex } },
+    uniforms: {
+      uT: { value: 0 },
+      uView: { value: viewTex },
+      uNear: { value: nearTex },
+      // 날씨(weather.ts) — 구름 · 비 · 눈 · 안개(0‥1), 번쩍임, 비 · 눈이 내려온 시간(초)
+      uCloud: { value: 0.15 },
+      uRain: { value: 0 },
+      uSnow: { value: 0 },
+      uFog: { value: 0 },
+      uFlash: { value: 0 },
+      uTime: { value: 0 },
+    },
     vertexShader: /* glsl */ `varying vec2 vP; varying vec2 vUv; void main(){ vP = position.xy; vUv = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }`,
     fragmentShader: /* glsl */ `
       varying vec2 vP;
@@ -111,11 +126,32 @@ export function buildWindow(kit: Kit, wallMap: THREE.Texture) {
       uniform float uT;
       uniform sampler2D uView;
       uniform sampler2D uNear;
+      uniform float uCloud, uRain, uSnow, uFog, uFlash, uTime;
       float h2(vec2 p){ return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }
       float noise(vec2 p){ vec2 i = floor(p), f = fract(p); f = f*f*(3.0-2.0*f);
         return mix(mix(h2(i), h2(i+vec2(1,0)), f.x), mix(h2(i+vec2(0,1)), h2(i+vec2(1,1)), f.x), f.y); }
       float fbm(vec2 p){ float v = 0.0, a = 0.5; for (int i = 0; i < 4; i++){ v += a * noise(p); p *= 2.03; a *= 0.5; } return v; }
       vec3 tri(vec3 a, vec3 b, vec3 c, float t){ return t < 0.5 ? mix(a, b, t * 2.0) : mix(b, c, t * 2.0 - 1.0); }
+      float lum(vec3 c){ return dot(c, vec3(0.299, 0.587, 0.114)); }
+      // 빗줄기 한 겹 — 칸마다 한 줄(있거나 없거나), 바람에 살짝 기울어 내려온다. sc 가 작을수록 가깝고 굵다
+      float rainL(vec2 p, float sc, float sp, float seed){
+        p.x += p.y * 0.12;
+        vec2 q = vec2(p.x * sc, p.y * sc * 0.07 + uTime * sp + seed);
+        vec2 id = floor(q);
+        float r = h2(id + seed);
+        vec2 f = fract(q);
+        float x = abs(f.x - 0.5 - (r - 0.5) * 0.7);
+        return smoothstep(0.07, 0.0, x) * smoothstep(0.0, 0.25, f.y) * smoothstep(1.0, 0.55, f.y) * step(0.5, r);
+      }
+      // 눈송이 한 겹 — 칸마다 한 송이, 좌우로 흔들리며 천천히
+      float snowL(vec2 p, float sc, float sp, float seed, float rad){
+        vec2 q = p * sc + vec2(0.0, uTime * sp + seed);
+        vec2 id = floor(q);
+        float r = h2(id + seed);
+        vec2 c = vec2(0.5 + 0.32 * sin(uTime * (0.6 + r) + r * 6.28), 0.5 + (r - 0.5) * 0.5);
+        float d = length(fract(q) - c);
+        return smoothstep(rad, rad * 0.3, d) * step(0.35, r);
+      }
       void main(){
         float t = clamp(uT, 0.0, 1.0);
         float night = smoothstep(0.55, 0.95, t);
@@ -123,20 +159,28 @@ export function buildWindow(kit: Kit, wallMap: THREE.Texture) {
         // 하늘 — 지평선 쪽이 밝고 탁하다
         vec3 top = tri(vec3(0.36, 0.58, 0.86), vec3(0.28, 0.30, 0.52), vec3(0.018, 0.03, 0.08), t);
         vec3 hor = tri(vec3(0.84, 0.90, 0.95), vec3(0.99, 0.64, 0.40), vec3(0.10, 0.12, 0.22), t);
+        // 흐린 날 — 하늘이 잿빛으로 낮게 깔린다(밝기는 남기고 색을 뺀다), 비 · 눈이면 더 어둡다
+        float wet = max(uRain, uSnow * 0.6);
+        float gray = smoothstep(0.35, 1.0, uCloud);
+        vec3 ovTop = tri(vec3(0.40, 0.43, 0.48), vec3(0.34, 0.30, 0.34), vec3(0.03, 0.035, 0.05), t) * mix(1.0, 0.72, wet);
+        vec3 ovHor = tri(vec3(0.56, 0.58, 0.62), vec3(0.52, 0.44, 0.42), vec3(0.08, 0.09, 0.12), t) * mix(1.0, 0.8, wet);
+        top = mix(top, ovTop, gray);
+        hor = mix(hor, ovHor, gray);
         vec3 c = mix(hor, top, pow(y, 0.7));
-        // 구름 — 여러 겹 잡음(가장자리가 부드럽게 풀린다)
-        float cl = smoothstep(0.5, 0.78, fbm(vP * vec2(0.022, 0.05) + vec2(3.0, 1.0)));
+        // 구름 — 여러 겹 잡음(가장자리가 부드럽게 풀린다), 구름이 많을수록 낮은 문턱으로 하늘을 덮는다
+        float cl = smoothstep(0.5 - 0.42 * uCloud, 0.78 - 0.3 * uCloud, fbm(vP * vec2(0.022, 0.05) + vec2(3.0, 1.0)));
         vec3 cloudC = tri(vec3(1.0, 0.99, 0.97), vec3(1.0, 0.76, 0.62), vec3(0.10, 0.12, 0.20), t);
-        c = mix(c, cloudC, cl * 0.6 * smoothstep(0.05, 0.45, y));
+        cloudC = mix(cloudC, ovTop * 0.86, gray); // 흐린 날의 구름 — 바탕보다 조금 어두운 덩어리
+        c = mix(c, cloudC, cl * mix(0.6, 0.85, uCloud) * smoothstep(0.05 - 0.2 * uCloud, 0.45, y));
         // 해(노을로 내려앉는다) · 달 · 별
         vec2 sunP = vec2(-34.0, mix(70.0, -12.0, smoothstep(0.0, 0.6, t)));
         float sd = length(vP - sunP);
-        c += vec3(1.0, 0.86, 0.62) * (smoothstep(6.5, 5.0, sd) * 0.9 + exp(-sd / 26.0) * 0.4) * (1.0 - smoothstep(0.45, 0.7, t));
+        c += vec3(1.0, 0.86, 0.62) * (smoothstep(6.5, 5.0, sd) * 0.9 + exp(-sd / 26.0) * 0.4) * (1.0 - smoothstep(0.45, 0.7, t)) * (1.0 - smoothstep(0.35, 0.85, uCloud));
         float md = length(vP - vec2(18.0, 58.0));
         float moon = smoothstep(4.6, 4.0, md) * (1.0 - 0.5 * smoothstep(3.6, 1.0, length(vP - vec2(19.6, 59.4))));
-        c += vec3(0.92, 0.94, 1.0) * (moon * 0.9 + exp(-md / 14.0) * 0.12) * night;
+        c += vec3(0.92, 0.94, 1.0) * (moon * 0.9 + exp(-md / 14.0) * 0.12) * night * (1.0 - smoothstep(0.4, 0.9, uCloud));
         vec2 sg = floor(vP * 0.7);
-        c += vec3(step(0.986, h2(sg)) * smoothstep(0.35, 0.0, length(fract(vP * 0.7) - 0.5)) * smoothstep(0.7, 1.0, t) * smoothstep(0.15, 0.5, y));
+        c += vec3(step(0.986, h2(sg)) * smoothstep(0.35, 0.0, length(fract(vP * 0.7) - 0.5)) * smoothstep(0.7, 1.0, t) * smoothstep(0.15, 0.5, y) * (1.0 - smoothstep(0.2, 0.6, uCloud)));
 
         vec4 L = texture2D(uView, vUv);
         vec4 N = texture2D(uNear, vUv);
@@ -158,8 +202,24 @@ export function buildWindow(kit: Kit, wallMap: THREE.Texture) {
         // 바로 앞 나무 — 초점 밖, 역광이라 어둡다
         vec3 leafC = tri(vec3(0.22, 0.32, 0.18), vec3(0.14, 0.11, 0.10), vec3(0.008, 0.012, 0.016), t) * mix(0.6, 1.35, N.b);
         c = mix(c, leafC, N.r * 0.96);
+        // 안개 · 빗기 — 멀수록 하늘빛에 묻힌다(먼 스카이라인은 거의 지워지고, 가까운 건물은 반쯤, 나무는 조금)
+        float haze = max(uFog, max(uRain, uSnow) * 0.45);
+        vec3 hazeC = mix(hor, vec3(lum(hor)), 0.6) * mix(0.97, 0.85, night);
+        c = mix(c, hazeC, haze * (L.r * 0.7 + L.g * 0.38 + N.r * 0.15 + (1.0 - max(L.r, max(L.g, N.r))) * 0.25));
+        // 비 · 눈 — 세 겹(먼 · 중간 · 가까운), 낮엔 밝은 줄, 밤엔 도시 불빛을 받은 희미한 줄
+        vec3 dropC = mix(vec3(0.86, 0.89, 0.93), vec3(0.32, 0.34, 0.42), night);
+        if (uRain > 0.001) {
+          float r = rainL(vP, 0.55, 9.0, 0.0) * 0.45 + rainL(vP, 0.32, 13.0, 7.0) * 0.7 + rainL(vP, 0.18, 19.0, 13.0);
+          c = mix(c, dropC, clamp(r * uRain * mix(0.5, 0.38, night), 0.0, 0.6));
+        }
+        if (uSnow > 0.001) {
+          float sn = snowL(vP, 0.18, 0.9, 0.0, 0.14) * 0.6 + snowL(vP, 0.11, 1.4, 5.0, 0.12) * 0.85 + snowL(vP, 0.07, 2.1, 11.0, 0.09);
+          c = mix(c, mix(vec3(0.97), vec3(0.62, 0.66, 0.74), night), clamp(sn * uSnow, 0.0, 0.9));
+        }
+        // 번개 — 하늘 전체가 잠깐 희게, 위쪽이 더
+        c += vec3(0.62, 0.68, 0.85) * uFlash * (0.35 + 0.65 * y);
         // 낮엔 밖이 안보다 밝다(살짝 넘친 노출)
-        c *= mix(1.12, 1.0, smoothstep(0.3, 0.6, t));
+        c *= mix(mix(1.12, 1.0, smoothstep(0.3, 0.6, t)), 1.0, gray);
         gl_FragColor = vec4(c, 1.0);
         #include <colorspace_fragment>
       }`,
@@ -218,5 +278,5 @@ export function buildWindow(kit: Kit, wallMap: THREE.Texture) {
   windowCaster.position.set(-230, 0, 0)
   root.add(windowCaster)
 
-  return { flag, sky, setBlind, winPick, windowCaster }
+  return { flag, sky, setBlind, winPick, windowCaster, blind, coplanar, glass: glassWin as THREE.Object3D }
 }

@@ -91,7 +91,10 @@ export function buildShelf(kit: Kit): Room['shelf'] {
           const a = 0.3
           const cx = end - (w / 2) * Math.cos(a) - (h / 2) * Math.sin(a)
           m.rotation.z = -a
-          m.position.set(Math.max(x + w / 2, cx), y0 + (h / 2) * Math.cos(a) + (w / 2) * Math.sin(a), SHD / 2 - d / 2 - 2)
+          // 기댄 책은 이웃 책과 겹치고 책등이 같은 평면이라 깊이가 다툰다(정점 계산이 조금만 달라져도 앞뒤가 뒤집힌다).
+          // 0.02cm 앞뒤로 갈라 늘 보이던 대로 고정한다 — 아래 칸은 기댄 책이 앞, 위 칸(블로그 칸)은 이웃이 앞
+          const dz = blogAt < 0 ? 0.02 : -0.02
+          m.position.set(Math.max(x + w / 2, cx), y0 + (h / 2) * Math.cos(a) + (w / 2) * Math.sin(a), SHD / 2 - d / 2 - 2 + dz)
           x = end
         } else m.position.set(x + w / 2, y0 + h / 2, SHD / 2 - d / 2 - 2)
         shelf.add(m)

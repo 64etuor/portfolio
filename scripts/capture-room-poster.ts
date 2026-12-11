@@ -12,7 +12,7 @@ import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { chromium } from '@playwright/test'
-import { THEME_STORAGE_KEY, type ThemeId } from '../src/lib/desk/theme-boot'
+import { THEME_PERIOD_KEY, THEME_STORAGE_KEY, seoulPhase, type ThemeId } from '../src/lib/desk/theme-boot'
 
 const base = (process.env.PREVIEW_BASE ?? 'http://localhost:3000').replace(/\/$/, '')
 const OUT = join(process.cwd(), 'public', 'room')
@@ -33,8 +33,16 @@ async function main() {
     for (const theme of THEMES) {
       for (const s of SHAPES) {
         const page = await browser.newPage({ viewport: { width: s.width, height: s.height }, deviceScaleFactor: s.scale })
-        await page.addInitScript(([k, v]) => localStorage.setItem(k, v), [THEME_STORAGE_KEY, theme] as const)
-        await page.goto(`${base}/`, { waitUntil: 'load' })
+        // 낮 · 밤은 지금 구간 이름과 함께 둬야 고른 값으로 선다(아니면 서울 시각대로)
+        await page.addInitScript(
+          ([k, v, pk, pid]) => {
+            localStorage.setItem(k, v)
+            localStorage.setItem(pk, pid)
+          },
+          [THEME_STORAGE_KEY, theme, THEME_PERIOD_KEY, seoulPhase().id] as const,
+        )
+        // 첫 사진은 맑은 하늘 — 날씨는 방이 선 뒤에 스민다
+        await page.goto(`${base}/?weather=clear`, { waitUntil: 'load' })
         // 개발 서버의 배지 등 캔버스 위에 뜨는 것은 찍지 않는다
         await page.addStyleTag({ content: 'nextjs-portal{display:none!important}' })
         // 3D 가 서는 그 순간의 첫 장면(다가오기 전 넓은 시점, 판은 아직 숨어 있다)을 찍는다 — 화면에선 이 사진 위로 같은 장면이 스미고 거기서 카메라가 다가간다.

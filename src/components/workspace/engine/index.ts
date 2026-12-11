@@ -16,6 +16,7 @@ import type { FlagId } from '../flag'
 import { createDeck, type DeckKeySpec, type DeckRect } from '../deck'
 import type { PrintCopy } from '../keys/draw'
 import type { Lighting, ThemeId } from '../theme'
+import type { Weather } from '../weather'
 import { FLY_S, FOV, MAX_DT, STEAM_DT } from './constants'
 import type { Ctx } from './ctx'
 import { createLighting } from './lighting'
@@ -88,6 +89,8 @@ export interface WorkspaceEngine {
   /** 실사 재질까지 다 섰다 — 페이지에서 돌아올 때 얹어 둔 화면을 이때 걷는다 */
   ready: Promise<void>
   setTheme(theme: ThemeId): void
+  /** 창 밖 날씨 · 시계의 기온(서울) — 몇 초에 걸쳐 스민다 */
+  setWeather(w: Weather): void
   setLabels(labels: PreviewLabels): void
   /** 게양대의 기를 바꿔 단다(내렸다 올린다) */
   setLocale(locale: FlagId): void
@@ -183,6 +186,7 @@ export async function createWorkspace(canvas: HTMLCanvasElement, cssHost: HTMLEl
   const cam = createCamera(ctx, frames, () => input.hasDrag())
   // 실사 재질이 들어온 뒤 첫 그림은 무겁다(텍스처 올리기 · 셰이더 다시 짓기 · 그림자) — 그 일을 미리 다 해 둔 뒤를 「섰다」로 친다.
   // 페이지에서 돌아올 때는 얹어 둔 화면 아래에서 이 일을 끝내고, 그다음에 화면을 걷고 물러난다(끊김 없이)
+  let compiling = false
   const warm = room.ready.then(async () => {
     // 텍스처를 GPU 로 미리 올린다 — 한 번에 다 올리면 수백 ms 한 덩어리로 화면이 멈추니, 한 장면에 ~6ms 씩 나눠 올린다
     const texs = new Set<THREE.Texture>()
@@ -198,7 +202,23 @@ export async function createWorkspace(canvas: HTMLCanvasElement, cssHost: HTMLEl
         t0 = performance.now()
       }
     }
-    await renderer.compileAsync(scene, camera)
+    // 셰이더도 미리 — compile 은 보이는 것만 짓는다. 아직 숨은 것(유리 키 판 · 키 · 사진 잔상 등)도 잠깐 켜서 함께 지어 두면
+    // 처음 나타나는 프레임에 셰이더를 엮느라 멈추지 않는다(그리지는 않으니 화면엔 아무것도 비치지 않는다)
+    const hidden: THREE.Object3D[] = []
+    scene.traverse((o) => {
+      if (!o.visible) {
+        hidden.push(o)
+        o.visible = true
+      }
+    })
+    // 짓는 동안은 그리지 않는다(잠깐 켠 것이 화면에 비치지 않게)
+    compiling = true
+    try {
+      await renderer.compileAsync(scene, camera)
+    } finally {
+      for (const o of hidden) o.visible = false
+      compiling = false
+    }
     ctx.dirty = true
     ctx.shadowsDirty = true
     await new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r)))
@@ -280,8 +300,12 @@ export async function createWorkspace(canvas: HTMLCanvasElement, cssHost: HTMLEl
     return true
   }
   const parts: THREE.Box3[] = []
+  const clockBox = new THREE.Box3()
+  const glassBox = new THREE.Box3()
+  let fallAcc = 0
   function frame(now: number) {
     raf = requestAnimationFrame(frame)
+    if (compiling) return
     const dt = Math.min(MAX_DT, (now - last) / 1000)
     last = now
     let moving = false
@@ -307,6 +331,17 @@ export async function createWorkspace(canvas: HTMLCanvasElement, cssHost: HTMLEl
         parts.push(box.setFromObject(room.steam.mesh))
       }
     }
+    // 창 밖 비 · 눈 — 둘러볼 때만, 김처럼 초당 30장으로 창 둘레만(그 밖엔 멈춘 채 걸려 있다)
+    if (lights.falling && !ctx.zone && !cam.flying && !opts.reducedMotion) {
+      fallAcc += dt
+      if (fallAcc >= STEAM_DT) {
+        room.sky.uniforms.uTime.value += fallAcc
+        fallAcc = 0
+        parts.push(glassBox.isEmpty() ? glassBox.setFromObject(room.windowGlass) : glassBox)
+      }
+    }
+    // 탁상시계 — 초가 바뀌면 화면 둘레만(멈춰 있어도 시각은 맞아야 하니 늘 돈다)
+    if (room.clock.step()) parts.push(clockBox.setFromObject(room.clock.face))
     if (room.flag.step(dt, !ctx.zone && ctx.hover === 'flag', opts.reducedMotion)) {
       moving = true
       ctx.shadowsDirty = true
@@ -343,6 +378,10 @@ export async function createWorkspace(canvas: HTMLCanvasElement, cssHost: HTMLEl
 
   return {
     ready: warm,
+    setWeather(w) {
+      lights.setWeather(w)
+      room.clock.setTemp(w.temp)
+    },
     setTheme(theme) {
       lights.setTheme(theme)
       shots.setTheme(theme)

@@ -1,4 +1,4 @@
-// 책 더미 · 이력서 — 프린터가 뽑아 내는 한 장 이력서와, 이미 뽑혀 프린터 옆에 쌓인 전체 이력서 더미.
+// 이력서 — 프린터가 뽑아 내는 한 장 이력서와, 이미 뽑혀 프린터 옆에 쌓인 전체 이력서 더미.
 import * as THREE from 'three'
 import { RoundedBoxGeometry } from 'three/examples/jsm/geometries/RoundedBoxGeometry.js'
 import { tex } from '../textures'
@@ -13,31 +13,6 @@ export const PRINT_HOLD = 0.62
 
 export function buildPaper(kit: Kit, { beige, beigeDark }: { beige: THREE.MeshStandardMaterial; beigeDark: THREE.MeshStandardMaterial }) {
   const { root, keep, blobTex, onDesk } = kit
-  // ── 책 더미 ──────────────────────────────────────────────
-  const books = new THREE.Group()
-  const bookSpecs: [number, number, number, string, number][] = [
-    [24, 3.2, 17, '#3c4a5c', 0],
-    [22, 2.6, 15.5, '#b4532f', 0.08],
-    [20, 3.4, 14, '#e2d9c6', -0.06],
-  ]
-  let by = 0
-  for (const [w, h, d, color, ry] of bookSpecs) {
-    const b = new THREE.Group()
-    const cover = mesh(new RoundedBoxGeometry(w, h, d, 2, 0.3), std(color, 0.7))
-    b.add(cover)
-    const pages = mesh(new THREE.BoxGeometry(w - 0.6, h - 0.8, d - 0.6), std('#f3eee2', 0.85))
-    pages.position.x = 0.4
-    b.add(pages)
-    b.position.y = by + h / 2
-    b.rotation.y = ry
-    by += h
-    books.add(b)
-  }
-  onDesk(books, 2, 16, 0.12)
-  const bBlob = blob(blobTex, 34, 26, 0.5)
-  bBlob.position.set(2, DESK_Y + 0.06, 16)
-  root.add(bBlob)
-
   // ── 이력서(종이 더미) ──────────────────────────────────────
   // 전체 이력서 더미의 자리 — 프린터 출구 축의 왼쪽. 뽑힌 한 장은 그 위에 얹힌다
   const STACK = { x: 34 + STACK_DX, z: 46, ry: 0.04 }
@@ -290,6 +265,8 @@ export function buildPaper(kit: Kit, { beige, beigeDark }: { beige: THREE.MeshSt
   return {
     surface,
     printer: printerApi,
+    /** 프린터 몸통 묶음 — 출력 중 떨려 움직인다 */
+    printerBody: printer,
     stack,
     /** 책상 위 종이 묶음 전부(출력된 장 · 전체 이력서 더미 · 그 접지 그림자) — 페이지로 넘어갈 때 종이 없는 책상을 찍으려고 */
     paperObjects: [paperStack, fullStack, pBlob, sBlob] as THREE.Object3D[],

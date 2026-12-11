@@ -1,0 +1,30 @@
+src/components/workspace/room/index.ts
+  s_0c18dd2d544339::t_b527255a565fbb 119,139
+  s_0c18dd2d544339::t_b331a8b1174ab6 24,130-138,140-148
+  s_0c18dd2d544339::t_c00f667c22bad8 149
+src/components/workspace/room/window.ts
+  s_0c18dd2d544339::t_b527255a565fbb 23-24,38,63,225
+src/components/workspace/room/shelf.ts
+  s_0c18dd2d544339::t_97110e032a60d2 94-97
+src/components/workspace/room/batch.ts
+  s_0c18dd2d544339::t_531b86cc22315a 1-59,72-123
+  s_0c18dd2d544339::t_d4348185dd8f04 60-71
+src/components/workspace/room/paper.ts
+  s_0c18dd2d544339::t_8e228f49c9205b 293-294
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.6.19",
+  "base_commit_sha": "f25af74b44f2ffe20b5932cf349226607d2d2a1c",
+  "prompts": {},
+  "sessions": {
+    "s_0c18dd2d544339": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "231cf9c9-9cc7-4c16-9fd8-73ae938842f8",
+        "model": "claude-opus-5-5"
+      },
+      "human_author": "64etuor <64etuor@gmail.com>"
+    }
+  }
+}

@@ -16,7 +16,10 @@
     "gen:image-dims": "node scripts/gen-image-dims.mjs",
     "gen:previews": "tsx scripts/capture-previews.ts",
     "gen:stills": "tsx scripts/capture-stills.ts",
-    "check:copy": "tsx scripts/check-scene-copy.ts"
+    "check:copy": "tsx scripts/check-scene-copy.ts",
+    "check:assets": "tsx scripts/check-assets.ts",
+    "check:sync": "tsx scripts/check-sync.ts",
+    "check": "npm run check:copy && npm run check:sync && npm run check:assets"
   },
   "dependencies": {
     "@fontsource/dm-mono": "^5.2.7",

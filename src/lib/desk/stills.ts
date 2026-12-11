@@ -1,6 +1,8 @@
 // 코르크 보드(/scenes)의 폴라로이드 사진 = 장면을 미리 찍어 둔 스틸(scripts/capture-stills.ts).
 // 보드에서는 장면을 돌리지 않는다 — 열두 장면을 한꺼번에 돌리면 무겁다. 누르면 그 장면이 열린다.
 
+import { stillVersion } from './assets'
+
 export type StillLocale = 'ko' | 'en'
 
 /** 카드 사진 칸과 같은 16 : 10 */
@@ -30,9 +32,10 @@ export const STILL_FREEZE_T: Record<string, number> = {
   'x-boule': 4.2,
 }
 
-/** 다시 찍으면 올린다(브라우저 캐시 무효화) */
-export const STILL_VERSION = 6
-
 export const stillFile = (key: string, locale: StillLocale) => `${key}.${locale}.webp`
 
-export const stillUrl = (file: string, locale: StillLocale) => `/stills/${stillFile(file.replace(/\.html$/, ''), locale)}?v=${STILL_VERSION}`
+/** ?v= 는 사진 파일 해시(assets.json) — 다시 찍으면 캐시가 저절로 풀린다 */
+export const stillUrl = (file: string, locale: StillLocale) => {
+  const key = file.replace(/\.html$/, '')
+  return `/stills/${stillFile(key, locale)}?v=${stillVersion(key, locale)}`
+}

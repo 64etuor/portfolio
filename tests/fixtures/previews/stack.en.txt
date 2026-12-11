@@ -1,0 +1,179 @@
+Skip to content
+RÉSUMÉ // CURRICULUM VITAE
+Yangha Park — Operations PM · Process Engineering · Data and AI Systems Builder
+Humanities-grounded engineer building practical operating systems through manufacturing, data, automation, and AI.
+EMAIL
+64etuor@gmail.com
+GITHUB
+github.com/64etuor
+BLOG
+blog.yanghapark.com
+WEB
+yanghapark.com
+//
+COVER LETTER
+To whom it may concern,
+I work where manufacturing operations, data, and software meet. My focus is not just to identify a field problem, but to design and deliver the system that resolves it.
+Across production operations, process engineering, and product delivery, I have built systems for traceability, MES, warehouse logistics, workflow automation, and knowledge operations.
+I bring a field-first perspective to technical work: start with the decision that people need to make, structure the evidence, and build a dependable path from data to action.
+Sincerely,
+— Yangha Park
+//
+EXPERIENCE
+Startup
+Head of Operations / Director
+Aug 2025 – Present
+Leading development of a beauty-retail product suite and AI-enabled operating systems.
+Defined CRM, kiosk, collaboration-software, and app requirements and delivery plans.
+Built FastAPI services, MySQL models, AWS/GCP infrastructure, and CI/CD.
+Led kiosk hardware prototyping (in production design since Nov 2026) and AI/MCP-enabled workflow design.
+SolarEdge Technologies Korea
+Process Engineer
+Sep 2023 – Dec 2024
+Built manufacturing-data, quality, KPI, standard-time, and OPEX operating systems while establishing MES workflows for a new product line.
+Collected, cleansed, and operated production and quality data in databases and dashboards.
+Improved process capability, jigs, standard time, and inspection workflows.
+Built traceability and automated inspection-report capabilities.
+Elentec
+Production-line PM / Team Lead
+Nov 2022 – Sep 2023
+Led productivity, welding DOE, and logistics-improvement work across manufacturing operations.
+Analyzed capacity, line balance, and cycle time for productivity improvement.
+Optimized spot, laser, and ultrasonic welding processes.
+Led warehouse SCM improvement with Samsung manufacturing mentoring.
+Eunsung SIT
+Production Control Manager
+Aug 2020 – Nov 2022
+Led battery-pack and component manufacturing operations, cost analysis, production planning, and inventory improvement.
+Managed production operations for battery packs, purifier components, and wiring harnesses.
+Analyzed manufacturing cost and operating-cost structures using capacity, labor, output, and inventory data.
+Introduced ERP and production-material status systems and managed quality certifications.
+//
+SELECTED PROJECTS
+Project background, implementation, and outcomes are documented with supporting detail. View all project details →
+New Product Line Setup — In-house MES
+SolarEdge
+New product line setup and MES delivery
+When the automated line for a new product, a glass-wool pouch for battery fire prevention, moved to Korea, I found that MES outsourcing had been omitted from an already-overrun equipment budget. I planned and delivered a React, Django, and PostgreSQL MES prototype in three months.
+Delivery: - Designed the production-history and serial-number validation model in PostgreSQL. - Built Django APIs, a React and Electron registration flow, and equipment ETL adapters. - Connected barcode scanning, OPC UA equipment data, a legacy test rig via Python and MS Access, and TCP/IP vision data.
+Outcome: Achieved barcode registration responses within 150 ms over Wi-Fi and completed the prototype in three months without outsourcing. The project stopped before mass production when the business was wound down.
+View project details →
+DV Data Management Platform
+SolarEdge
+Product planning, application development, and data analytics
+A data-management platform for time-boxed Design Verification (DV) work across multiple sites, built to increase usable evidence and make test status visible in real time.
+Delivery: - Built a production and defect-entry prototype with Google AppSheet. - Added Python process analysis and a live Google Sheets dashboard. - Prototyped QR-based serial-number history lookup for traceability.
+Outcome: Created a unified DV operating view and validated the traceability pattern later used as a foundation for MES database design.
+View project details →
+Process Traceability Management System
+SolarEdge
+System design, data analysis, and application development
+A raw-material defect surfaced in the field, and handwritten S/N records made the risk scope impossible to measure. I planned and built a Power Apps traceability app so it could not happen again.
+Delivery: - Modeled serial-number lineage across production and inspection steps. - Built data-collection and lookup workflows for operators. - Automated inspection-report issuance from the captured evidence.
+Outcome: Made serial-level production history searchable and reduced manual reconstruction work during quality investigations.
+View project details →
+Process Data Management System
+SolarEdge
+Requirements discovery, database architecture, and solution delivery
+Production, labor-hour, and defect data scattered across per-owner Excel files moved into one SharePoint database, with a Power Apps entry solution and a unified Power BI dashboard — office work cut by 451 minutes a day and product ST by 50%.
+Delivery: - Defined a normalized database architecture for core manufacturing entities. - Connected collection, cleansing, and dashboard workflows. - Designed the system around practical decisions: output, defects, standard time, and operating cost.
+Outcome: Established a single operating data structure that supports both daily dashboards and longer-term process improvement.
+View project details →
+Warehouse Logistics Improvement
+Elentec / Samsung Academy
+Cross-functional improvement project lead
+A three-month warehouse and inventory-flow improvement program delivered with Samsung manufacturing-leader mentoring.
+Delivery: - Led a cross-functional team across purchasing, sales, manufacturing, and production control. - Redesigned inventory-transfer workflows and clarified liability zones. - Applied workplace organization and visual-management practices in both warehouses.
+Outcome: Improved inventory turnover by 17% and increased the transparency of warehouse operations.
+View project details →
+Idle Equipment Reuse Program
+Elentec
+Project planning and equipment-utilization review
+Four idle vision-inspection machines (about ₩40M each when new) were reused instead of scrapped, bringing vision inspection to processes that had none and saving about ₩4M in equipment cost.
+Delivery: - One unit: supplied to the builder of a semi-automatic medical-kit assembly machine, offsetting part of its vision-system cost. - One unit: general-purpose vision software checking for missing inserts and nuts on molded parts. - One unit: vision check against reversed cells in battery modules. - One unit: kept as a spare. Coordinated the suppliers (Davichi Vision, TOS) end to end.
+Outcome: Saved about ₩4M against the vendor quote and added vision inspection to molding and battery-module lines that had none.
+View project details →
+Annual Production-line Innovation Program
+Elentec
+Manufacturing improvement project lead
+A multi-track manufacturing improvement program spanning welding quality, cycle time, line balancing, MES adoption, and cost reduction.
+Delivery: - Ran DOE to optimize ultrasonic welding conditions. - Designed cutting and inspection jigs to shorten cycle times. - Rebalanced the line, introduced MES-based monitoring, and standardized project-management practices.
+Outcome: Reduced welding defects to below one percent, improved small-pack line productivity by 24%, and delivered recurring savings across quality, speed, and cost.
+View project details →
+Smart Factory Introduction Program
+Eunsung SIT
+Project application, delivery management, and requirements definition
+A government-supported digitalization program that introduced ERP, barcode management, and tablet-based production visibility.
+Delivery: - Defined requirements and managed the implementation program. - Introduced ERP for core operating data. - Added barcode control and tablet-based production-status capture.
+Outcome: Established a practical digital operating baseline while minimizing cost through the government support program.
+View project details →
+Work Radar — Local-first AI Workflow Desktop App
+Independent Project
+Product strategy, frontend, Rust backend, and local-automation architecture
+A local-first desktop app that gathers scattered work signals into an Eisenhower matrix and lets a person decide what becomes backlog, agenda, schedule, or a job. Automation (Codex) never enters the decision rail — it only proposes and executes inside bounded rails.
+Delivery: - Built capture, timeline, governance, and review surfaces as one desktop app. - Added bounded agent execution with time, turn, cost, and approval controls. - Designed external writes through proposal-first human gates.
+Outcome: Created a repeatable local operating system that makes AI-assisted work observable and controllable rather than opaque.
+View project details →
+Notion OS — Organizational Operating System
+Startup
+Information architecture and operating-system design
+An operating layer that routes discussion into decisions, actions, OKRs, backlog items, PRDs, and runbooks around a clear source-of-truth model.
+Delivery: - Defined canonical locations for code facts, documentation, work items, goals, and decisions. - Modeled review cycles and ownership in Notion. - Designed an AI-assisted meeting-notes routing workflow.
+Outcome: Turned a wiki into an operating layer where people can see whether a document is authoritative and what should happen next.
+View project details →
+Beauty-store Kiosk — Software Architecture
+Startup
+Beauty-store kiosk — software architecture
+Software architecture for an Electron kiosk in beauty stores. UI (renderer), backend (main), and device-helper processes talk only across a safe IPC boundary, and multi-camera capture, recording, and external AI calls are handled idempotently with offline integrity.
+Media and devices: Multi-camera preview, still capture, and long recordings run through one media pipeline, and camera identification and permission changes are handled in one place. - Idempotency — every capture or request command carries a unique key so it never runs twice. - Offline integrity — sessions, media, and processing records are stored in a local database and survive network loss. - Device abstraction — OS-level camera differences sit behind one interface.
+External integrations: External AI calls are split into preprocessing, upload, request, and result collection, and the integration layer is isolated so swapping a provider does not ripple through the rest of the code. Results are stored locally before they reach the screen.
+View project details →
+KIP — Internal Document Search That Cites Its Sources (RAG)
+Independent Project
+Product design, retrieval pipeline, parser isolation, and operating documentation
+An evidence-first retrieval system for organizations whose knowledge is scattered across shared folders, HWP/HWPX files, scanned PDFs, slides, spreadsheets, and chat.
+Delivery: - Designed one retrieval service behind CLI, REST/OpenAPI, and optional MCP surfaces. - Required locators in every response and tested whether they point to real pages or blocks. - Isolated parsers in bounded processes and kept safe rollback paths for document backends.
+Outcome: Delivered a verifiable, evidence-first foundation with measurable parsing gains and no observed ACL leakage in evaluation.
+View project details →
+//
+SKILLS
+OPERATIONS & MANUFACTURING
+Production Operations
+Process Engineering
+MES
+SCM
+Lean Improvement
+Quality
+DATA & SOFTWARE
+Python
+SQL
+PostgreSQL
+FastAPI
+React
+TypeScript
+Rust
+AI & KNOWLEDGE SYSTEMS
+RAG
+MCP
+Automation
+Information Architecture
+Governance
+//
+EDUCATION
+Kirana College (Australia)
+Social Media Marketing · Apr 2018 – Apr 2019 · Graduated
+CTIC International College (Australia)
+Business Administration · Feb 2017 – Feb 2018 · Graduated
+Hankuk University of Foreign Studies, Seoul
+Italian · Mar 2005 – Mar 2006 · Withdrew
+Beyond SW Bootcamp, Hanwha Systems (Playdata)
+Backend, frontend, and DevOps · Jan 2025 – Jul 2025
+Data Analytics Bootcamp (Metacode)
+Python, SQL, BI, and machine learning · Nov 2024 – Apr 2025
+Yangha Park
+·
+ASCII dragon & layout ported from pretext-playground (MIT)
+— 1 —
+
+--- images ---
+

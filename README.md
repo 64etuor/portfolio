@@ -25,8 +25,11 @@ npm install          # 의존성 설치
 npm run dev          # 개발 서버 (http://localhost:3000)
 npm run build        # 타입체크 + 프로덕션 빌드
 npm run lint         # eslint (빌드 비차단)
-npm run test:e2e     # Playwright (smoke · i18n · film-cut · visual)
+npm run test:e2e     # Playwright (smoke · i18n · film-cut · desk-previews · visual)
 npm run gen:resume   # content/ → public/resume.json 생성
+npm run check        # 커밋 전 가드(CI 차단): 장면 글자 · 간트 정본↔lab 거울 · 장면 링크 · 미리 찍은 사진
+npm run gen:stills   # 갤러리 카드 스틸 (STILL_STALE=1 → 소스가 바뀐 장면만) · PREVIEW_BASE 로 개발 서버 지정
+npm run gen:previews # 작업실 물건 위 미리보기 사진 + 페이지 지문(tests/fixtures/previews)
 ```
 
 ## 라우트
@@ -69,6 +72,7 @@ npm run gen:resume   # content/ → public/resume.json 생성
 | `content/resume.ts` | `toResumeData(PROFILE)` → `gen:resume` 가 `public/resume.json` 생성 |
 | `content/site.ts` | 공용 UI 카피(KO/EN)·내비·도메인 |
 | `src/scenes/catalog.ts` | 씬 카탈로그 — registry/loaders/gallery/`/s` params 파생, `SceneKey` 리터럴 타입 |
+| `src/lib/desk/assets.json` | 미리 찍은 사진 장부 — 스틸의 장면 소스 해시 · 사진 해시(?v=). `gen:*` 가 쓰고 `check:assets` 가 검사 |
 | `src/components/film/acts.ts` | 필름 비트·씬별 지속시간(ms) — 마스터 시계(`useFilmClock`)가 컷·효과음 동기 |
 
 ## 구조

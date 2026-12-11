@@ -86,34 +86,64 @@ export function drawTokens(g: CanvasRenderingContext2D, w: number, h: number, ti
     const bi = Math.round(blur / BLUR_STEP)
     buckets[bi].push({ o, px, py, sharp })
   }
-  g.textAlign = 'center'
-  g.textBaseline = 'middle'
+  const dpr = g.getTransform().a || 1
   for (let bi = 0; bi < NB; bi++) {
     const bucket = buckets[bi]
-    if (!bucket.length) continue
-    const bv = bi * BLUR_STEP
-    g.save()
-    g.filter = bv > 0.15 ? `blur(${bv.toFixed(2)}px)` : 'none'
-    const heavy = bv > 1.5
     for (const e of bucket) {
-      const o = e.o
-      const sharp = e.sharp
-      const a = lerp(0.09, 0.86, sharp) * 0.92
-      if (a < 0.045) continue
-      const col = o.side === 'F' ? mix([150, 150, 150], WARMB, sharp) : mix([86, 98, 112], COLD, sharp)
-      g.font = o.side === 'F' ? `600 ${o.sz.toFixed(1)}px 'Pretendard Variable', sans-serif` : `500 ${o.sz.toFixed(1)}px 'JetBrains Mono', 'Pretendard Variable', monospace`
-      if (sharp > 0.5 && !heavy) {
-        g.shadowColor = rgba(col, 0.5 * sharp)
-        g.shadowBlur = 10 * sharp
-      } else {
-        g.shadowBlur = 0
-      }
-      g.fillStyle = rgba(col, a)
-      g.fillText(o.t, e.px, e.py)
+      const sp = tokenSprite(e.o, bi, dpr)
+      if (sp) g.drawImage(sp.cv, e.px - sp.ox, e.py - sp.oy, sp.w, sp.h)
     }
-    g.restore()
   }
-  g.filter = 'none'
+}
+
+// ── 낱말 스프라이트 ─────────────────────────────────────────
+// 흐림 단계마다 낱말을 한 번만 그려(흐림 · 빛번짐 · 색 · 투명도까지 구워) 두고, 프레임마다는 옮겨 찍기만 한다.
+// 캔버스 filter: blur() 는 그리기 호출마다 따로 흐림 층을 만들어, 낱말 수십 개를 매 프레임 흐리면 한 프레임이 25ms 를 넘겼다.
+type Sprite = { cv: HTMLCanvasElement; ox: number; oy: number; w: number; h: number } | null
+const sprites = new Map<Token, Array<Sprite | undefined>>()
+let spriteDpr = 0
+let spriteFonts = ''
+
+function tokenSprite(o: Token, bi: number, dpr: number): Sprite {
+  // 글꼴이 늦게 도착하거나 화면 배율이 바뀌면 다시 굽는다
+  const fonts = typeof document !== 'undefined' ? document.fonts.status : ''
+  if (dpr !== spriteDpr || fonts !== spriteFonts) {
+    sprites.clear()
+    spriteDpr = dpr
+    spriteFonts = fonts
+  }
+  let row = sprites.get(o)
+  if (!row) sprites.set(o, (row = []))
+  const hit = row[bi]
+  if (hit !== undefined) return hit
+  const bv = bi * BLUR_STEP
+  const sharp = 1 - bv / 9
+  const a = lerp(0.09, 0.86, sharp) * 0.92
+  if (a < 0.045) return (row[bi] = null)
+  const col = o.side === 'F' ? mix([150, 150, 150], WARMB, sharp) : mix([86, 98, 112], COLD, sharp)
+  const font = o.side === 'F' ? `600 ${o.sz.toFixed(1)}px 'Pretendard Variable', sans-serif` : `500 ${o.sz.toFixed(1)}px 'JetBrains Mono', 'Pretendard Variable', monospace`
+  const glow = sharp > 0.5 && bv <= 1.5 ? 10 * sharp : 0
+  const cv = document.createElement('canvas')
+  const c = cv.getContext('2d')
+  if (!c) return (row[bi] = null)
+  c.font = font
+  const pad = Math.ceil(bv * 3 + glow * 1.5 + 2)
+  const w = Math.ceil(c.measureText(o.t).width) + pad * 2
+  const h = Math.ceil(o.sz * 1.4) + pad * 2
+  cv.width = Math.ceil(w * dpr)
+  cv.height = Math.ceil(h * dpr)
+  c.scale(dpr, dpr)
+  c.font = font
+  c.textAlign = 'center'
+  c.textBaseline = 'middle'
+  if (bv > 0.15) c.filter = `blur(${bv.toFixed(2)}px)`
+  if (glow) {
+    c.shadowColor = rgba(col, 0.5 * sharp)
+    c.shadowBlur = glow
+  }
+  c.fillStyle = rgba(col, a)
+  c.fillText(o.t, w / 2, h / 2)
+  return (row[bi] = { cv, ox: w / 2, oy: h / 2, w, h })
 }
 
 export function drawGears(g: CanvasRenderingContext2D, time: number, vis: number, gears: Gear[]) {
@@ -122,8 +152,9 @@ export function drawGears(g: CanvasRenderingContext2D, time: number, vis: number
   const blur = Math.min(recede * 5.0, 5.0)
   const vm = 0.3 + 0.7 * vis
   const heavyBlur = blur > 1.5
+  const out = g
+  g = layerBegin(out, blur)
   g.save()
-  g.filter = blur > 0.2 ? `blur(${blur.toFixed(1)}px)` : 'none'
   for (const ge of gears) {
     const r = ge.r * lerp(0.9, 1, vis)
     const a = (0.05 + 0.05 * Math.sin(time * 0.4 + ge.ph)) * vm
@@ -175,7 +206,7 @@ export function drawGears(g: CanvasRenderingContext2D, time: number, vis: number
     g.restore()
   }
   g.restore()
-  g.filter = 'none'
+  layerEnd(out, g, blur)
 }
 
 function roundRect(g: CanvasRenderingContext2D, x: number, y: number, w: number, h: number, r: number) {
@@ -214,8 +245,9 @@ export function drawSystem(g: CanvasRenderingContext2D, w: number, h: number, ti
     }
     g.restore()
   }
+  const out = g
+  g = layerBegin(out, blur)
   g.save()
-  g.filter = blur > 0.2 ? `blur(${blur.toFixed(1)}px)` : 'none'
   g.textAlign = 'center'
   g.textBaseline = 'middle'
   g.strokeStyle = rgba(COLD, 0.26 * vm)
@@ -287,7 +319,38 @@ export function drawSystem(g: CanvasRenderingContext2D, w: number, h: number, ti
   }
   g.shadowBlur = 0
   g.restore()
-  g.filter = 'none'
+  layerEnd(out, g, blur)
+}
+
+// ── 흐린 무리 ───────────────────────────────────────────────
+// 톱니 · 코드처럼 한 무리가 같은 만큼 흐려질 땐, 맨 그림을 빈 층에 다 그린 뒤 그 층을 한 번만 흐려 얹는다
+// (filter 를 건 채 그리면 선 · 글자 하나마다 흐림 층이 따로 생긴다).
+let scratch: HTMLCanvasElement | null = null
+
+function layerBegin(g: CanvasRenderingContext2D, blur: number): CanvasRenderingContext2D {
+  if (blur <= 0.2) return g
+  scratch ??= document.createElement('canvas')
+  const { width, height } = g.canvas
+  if (scratch.width !== width || scratch.height !== height) {
+    scratch.width = width
+    scratch.height = height
+  }
+  const c = scratch.getContext('2d')
+  if (!c) return g
+  c.setTransform(1, 0, 0, 1, 0, 0)
+  c.clearRect(0, 0, width, height)
+  c.setTransform(g.getTransform())
+  return c
+}
+
+function layerEnd(g: CanvasRenderingContext2D, layer: CanvasRenderingContext2D, blur: number) {
+  if (layer === g) return
+  // 캔버스 filter 의 흐림 반경은 변환(DPR 배율)을 따르지 않는다 — 원래 그리던 것과 같은 값 그대로
+  g.save()
+  g.setTransform(1, 0, 0, 1, 0, 0)
+  g.filter = `blur(${blur.toFixed(1)}px)`
+  g.drawImage(layer.canvas, 0, 0)
+  g.restore()
 }
 
 export function drawSeam(g: CanvasRenderingContext2D, w: number, h: number, time: number, sf: number) {
@@ -316,7 +379,7 @@ function setFilterQ(el: HTMLElement, b: number, state: WeakMap<HTMLElement, { fb
     st = { fb: -99, ty: -99 }
     state.set(el, st)
   }
-  if (Math.abs(b - st.fb) >= 0.25 || (b <= 0.04) !== (st.fb <= 0.04)) {
+  if (Math.abs(b - st.fb) >= 0.25 || b <= 0.04 !== st.fb <= 0.04) {
     el.style.filter = b > 0.04 ? `blur(${b.toFixed(2)}px)` : 'none'
     st.fb = b
   }

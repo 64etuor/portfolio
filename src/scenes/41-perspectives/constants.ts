@@ -10,8 +10,6 @@ export const COLDB: RGB = [207, 224, 255]
 export const COLDD: RGB = [35, 70, 127]
 export const DIM: RGB = PALETTE_DIM
 
-
-
 export const FIELD: Screen[] = [
   { file: 'x-weld-doe.html', tag: 'ULTRASONIC' },
   { file: 'x-lob-balance.html', tag: 'LOB' },

@@ -12,7 +12,7 @@ export type BucketItem = { o: Token; px: number; py: number; sharp: number }
 export type ProcNode = {
   root: HTMLDivElement | null
   scr: HTMLDivElement | null
-  iframe: HTMLIFrameElement | null
+  img: HTMLImageElement | null
 }
 export type Gear = { x: number; y: number; r: number; teeth: number; ph: number; spd: number }
 export type CodeCol = { x: number; y: number; lines: string[]; lh: number }

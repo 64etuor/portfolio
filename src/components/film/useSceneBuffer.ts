@@ -5,8 +5,7 @@ import { loaderFor } from '@/scenes/loaders'
 /** Hard cap on how long any single shot can keep the audience on the OUTGOING
  * scene while it waits for its own paint — anchored to when `currentFile` itself
  * became current, not to whether it has made it into a slot yet. A contended main
- * thread (e.g. 41-perspectives' iframes, each running their own independent rAF
- * loop) can delay BOTH the staging effect and this timer, but anchoring to the
+ * thread (a heavy scene boot, a long GC) can delay BOTH the staging effect and this timer, but anchoring to the
  * file transition (not slot occupancy) means the cap still applies even if staging
  * itself never got a turn — the previous version returned early whenever the file
  * hadn't reached a slot yet, which is exactly the condition heavy contention causes. */
@@ -144,8 +143,7 @@ export function useSceneBuffer(args: SceneBufferArgs): SceneBuffer {
   // staged into a slot. `loaderFor` returns the same per-file loader `LazyScene`
   // uses, so calling it here just warms the chunk/module cache; it does not mount
   // anything. This trims the "module still loading" slice of a late reveal — it
-  // does not by itself fix a reveal that is late because the main thread is busy
-  // (see 41-perspectives' SceneClock-driven iframe unload for that half).
+  // does not by itself fix a reveal that is late because the main thread is busy.
   useEffect(() => {
     if (reduced || !ready || !nextFile) return
     loaderFor(nextFile)?.()

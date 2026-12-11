@@ -81,6 +81,8 @@ export interface Room {
   steam: Steam
   /** 클립보드 앞 홀로그램 투영기 — 클립보드(iframe)에서 고른 장면들이 떠오른다 · 언어마다 장면 스틸 */
   holo: {
+    /** 투영기 전체(원판 · 고리 · 큰 화면) — 부분 다시 그리기의 범위 */
+    group: THREE.Group
     step(dt: number, reduced: boolean, playing: boolean): boolean
     setItems(items: HoloItem[], focus: number | null): void
     setLocale(locale: 'ko' | 'en'): void

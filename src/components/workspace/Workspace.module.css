@@ -38,6 +38,35 @@
   opacity: 1;
 }
 
+/* 첫 화면 — 둘러보기 시점의 방 사진(scripts/capture-room-poster.ts)을 흐리게. 낮밤은 첫 페인트 전에 맞춰지는 html[data-theme] 를 따른다.
+   3D 가 서면 캔버스가 위로 0.9s 스미고, 그 뒤 사진은 걷혀 합성에서 빠진다. 3D 를 못 쓰면(html) 바로 걷는다 */
+.poster {
+  position: absolute;
+  inset: 0;
+  background: center / cover no-repeat url('/room/poster.light.wide.webp');
+  filter: blur(14px) saturate(0.92);
+  transform: scale(1.05);
+  pointer-events: none;
+  transition:
+    opacity 0.6s ease 0.9s,
+    visibility 0s linear 1.5s;
+}
+:global(html[data-theme='dark']) .poster {
+  background-image: url('/room/poster.dark.wide.webp');
+}
+@media (orientation: portrait) {
+  .poster {
+    background-image: url('/room/poster.light.tall.webp');
+  }
+  :global(html[data-theme='dark']) .poster {
+    background-image: url('/room/poster.dark.tall.webp');
+  }
+}
+.root:not([data-ready='load']) .poster {
+  opacity: 0;
+  visibility: hidden;
+}
+
 /* ── 글자 층 ─────────────────────────────────────────────── */
 .ui {
   position: absolute;

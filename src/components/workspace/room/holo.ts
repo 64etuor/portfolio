@@ -6,15 +6,17 @@ import { stillUrl, type StillLocale } from '@/lib/desk/stills'
 import { mesh, std, type Kit } from './kit'
 
 /** 고리 — 반지름 · 장 높이 · 장이 차지하는 호의 비율(나머지는 틈) · 원판 위로 떠 있는 높이(cm) */
-const R = 8.5
-const CARD_H = 5.2
+const R = 10
+const CARD_H = 6.2
 const FILL = 0.84
-const LIFT = 5.8
+const LIFT = 17
 /** 도는 빠르기(rad/s) — 페이지의 투영기(11°/s)와 같다 · 고른 장으로 돌아가는 감쇠(1/s) · 떠오르는 빠르기(1/s) */
 const SPIN = (11 * Math.PI) / 180
 const SEEK = 5.5
 const RISE = 3.2
 const TEAL = new THREE.Color('#7fe6ff')
+/** 고리 반지름 — 다가갈 때 클립보드 옆에 함께 담을 폭 */
+export const HOLO_R = R
 
 export interface HoloItem {
   file: string

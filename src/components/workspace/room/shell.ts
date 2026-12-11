@@ -2,7 +2,7 @@
 import * as THREE from 'three'
 import { RoundedBoxGeometry } from 'three/examples/jsm/geometries/RoundedBoxGeometry.js'
 import { drawPlanks, drawPlaster, drawWood, tex } from '../textures'
-import { DESK_Y, WIN } from './constants'
+import { DESK_L, DESK_R, DESK_Y, WIN } from './constants'
 import { blob, mesh, std, type Kit } from './kit'
 
 export function buildShell(kit: Kit) {
@@ -102,26 +102,27 @@ export function buildShell(kit: Kit) {
     },
     { repeat: [1.4, 0.55], rotation: Math.PI / 2 },
   )
-  const top = mesh(new RoundedBoxGeometry(196, 3.6, 72, 3, 0.8), deskMat)
-  top.position.set(0, DESK_Y - 1.8, 38)
+  // 책상 — 왼쪽으로 넓혔다(클립보드 + 옆 홀로그램 투영기 자리). DESK_L · DESK_R = 왼 · 오른 끝(x)
+  const top = mesh(new RoundedBoxGeometry(DESK_R - DESK_L, 3.6, 72, 3, 0.8), deskMat)
+  top.position.set((DESK_L + DESK_R) / 2, DESK_Y - 1.8, 38)
   root.add(top)
   const steel = std('#1e1e20', 0.42, 0.65)
   for (const sx of [-1, 1]) {
     for (const z of [8, 68]) {
       const leg = mesh(new THREE.BoxGeometry(3.2, DESK_Y - 3.6, 3.2), steel)
-      leg.position.set(sx * 92, (DESK_Y - 3.6) / 2, z)
+      leg.position.set(sx < 0 ? DESK_L + 6 : DESK_R - 6, (DESK_Y - 3.6) / 2, z)
       root.add(leg)
     }
     const rail = mesh(new THREE.BoxGeometry(3.2, 3.2, 60), steel)
-    rail.position.set(sx * 92, 12, 38)
+    rail.position.set(sx < 0 ? DESK_L + 6 : DESK_R - 6, 12, 38)
     root.add(rail)
   }
-  const apron = mesh(new THREE.BoxGeometry(184, 7, 2), steel)
-  apron.position.set(0, DESK_Y - 7, 9)
+  const apron = mesh(new THREE.BoxGeometry(DESK_R - DESK_L - 12, 7, 2), steel)
+  apron.position.set((DESK_L + DESK_R) / 2, DESK_Y - 7, 9)
   root.add(apron)
   // 책상 밑 그늘
-  const deskBlob = blob(blobTex, 230, 110, 0.5)
-  deskBlob.position.set(0, 0.05, 40)
+  const deskBlob = blob(blobTex, DESK_R - DESK_L + 34, 110, 0.5)
+  deskBlob.position.set((DESK_L + DESK_R) / 2, 0.05, 40)
   root.add(deskBlob)
 
   return { wallMap }

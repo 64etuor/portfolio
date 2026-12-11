@@ -152,7 +152,7 @@ export function buildRoom(): Room {
     setPaperNight: paper.setPaperNight,
     photoTint: paper.photoTint,
     // 오른쪽 끝 = 벽걸이 깃대에 걸린 성조기(더 긴 기)의 끝
-    overview: new THREE.Box3(new THREE.Vector3(-100, 16, 0), new THREE.Vector3(250, 186, 72)),
+    overview: new THREE.Box3(new THREE.Vector3(-146, 16, 0), new THREE.Vector3(250, 186, 72)),
     dispose() {
       root.traverse((o) => {
         const m = o as THREE.Mesh

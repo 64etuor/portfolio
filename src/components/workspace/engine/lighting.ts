@@ -88,7 +88,7 @@ export function createLighting(ctx: Ctx, narrowDevice: boolean) {
     bulbBase = mixN(a.bulbK, b.bulbK, e)
     glow.intensity = mixN(a.screenK, b.screenK, e) * 900
     renderer.toneMappingExposure = mixN(a.exposure, b.exposure, e)
-    const sp = room.surfaces.computer.preview.material as THREE.MeshPhysicalMaterial
+    const sp = room.surfaces.computer.preview.material
     sp.emissiveIntensity = (0.75 + 0.35 * e) * screenPower
   }
   /** 모니터 화면의 전원(0 꺼짐 · 1 켜짐) — 필름에서 돌아오면 꺼진 채로 시작해 물러나는 동안 켜진다 */

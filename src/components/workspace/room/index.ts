@@ -33,7 +33,7 @@ export interface Surface {
   w: number
   h: number
   /** 미리보기 인쇄물(실제 페이지가 켜지면 사라진다) */
-  preview: THREE.Mesh<THREE.BufferGeometry, THREE.MeshStandardMaterial | THREE.MeshPhysicalMaterial>
+  preview: THREE.Mesh<THREE.BufferGeometry, THREE.MeshStandardMaterial>
   previewCanvas: HTMLCanvasElement
   previewTex: THREE.CanvasTexture
   /** 실제 페이지 자리 — 투명으로 뚫어 뒤의 CSS 층(iframe)을 보이게 하는 구멍 */
@@ -74,7 +74,7 @@ export interface Room {
   /** 책장(블로그) — 누를 것들 · 뽑히는 책 · 이름표 자리(세계 좌표) */
   shelf: { pick: THREE.Object3D[]; book: THREE.Object3D; tagAt: THREE.Vector3 }
   /** 프린터 옆에 이미 뽑혀 있는 전체 이력서 더미 — 윗장 인쇄면 캔버스 · 이름표 자리 */
-  stack: { pick: THREE.Object3D[]; top: THREE.Object3D; canvas: HTMLCanvasElement; tex: THREE.Texture; topMat: THREE.MeshPhysicalMaterial; tagAt: THREE.Vector3 }
+  stack: { pick: THREE.Object3D[]; top: THREE.Object3D; canvas: HTMLCanvasElement; tex: THREE.Texture; topMat: THREE.MeshStandardMaterial; tagAt: THREE.Vector3 }
   /** 벽걸이 국기 꽂이(언어) — 창 오른쪽 벽 */
   flag: Flagpole
   /** 머그 위 김 */

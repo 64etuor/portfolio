@@ -1,0 +1,30 @@
+src/components/workspace/engine/lighting.ts
+  s_1d006e4bf3ef1d::t_698e61f79cb97b 18-19,21,24-26,110
+  s_1d006e4bf3ef1d::t_3ba5b90b677039 20
+src/components/workspace/room/props.ts
+  s_1d006e4bf3ef1d::t_3ba5b90b677039 35
+  s_1d006e4bf3ef1d::t_698e61f79cb97b 32
+  s_1d006e4bf3ef1d::t_dee3c5c0057327 33-34,36-38
+  s_1d006e4bf3ef1d::t_353c8e708464c7 30-31
+src/lib/desk/opening-geometry.ts
+  s_1d006e4bf3ef1d::t_c14a630746a68b 62-67,69-72,76-79,84-85
+src/lib/desk/opening.ts
+  s_1d006e4bf3ef1d::t_7304b21d28073a 46
+  s_1d006e4bf3ef1d::t_4cd8ac19a9e633 44-45
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.6.19",
+  "base_commit_sha": "0687d9f60f2a77265c6912c42b85254136bede9b",
+  "prompts": {},
+  "sessions": {
+    "s_1d006e4bf3ef1d": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "0a89b9f3-839d-4443-a700-aa2363d0a428",
+        "model": "unknown"
+      },
+      "human_author": "64etuor <64etuor@gmail.com>"
+    }
+  }
+}

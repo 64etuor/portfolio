@@ -9,6 +9,7 @@ import '@fontsource/reenie-beanie/latin-400.css'
 import { drawCork, drawWood, tex } from './textures'
 import { canvas, HAND, rng } from '@/lib/desk/canvas'
 import { BOARD_ITEMS, BOARD_STRING, drawItem, onItem, pinOf, PX, tacksOf } from '@/lib/desk/boardArt'
+import { PHOTO_TIMEOUT_MS, type Kit } from './room/kit'
 
 /** 깊이(벽 = 0, 앞 = +z) — 코르크 면 · 종이 · 내용 평면(핀 머리보다 앞) · 틀 두께 */
 const CORK_Z = 0.9
@@ -16,9 +17,6 @@ const ITEM_Z = CORK_Z + 0.08
 const ANCHOR_Z = 3.2
 const FRAME_W = 3.4
 const BEVEL = 0.35
-
-type Keep = <T extends { dispose(): void }>(x: T) => T
-type Photo = (url: string, srgb: boolean, set: (t: THREE.Texture) => void, opts?: { repeat?: [number, number]; rotation?: number }) => void
 
 export interface CorkBoard {
   group: THREE.Group
@@ -34,7 +32,7 @@ export interface CorkBoard {
   ready: Promise<void>
 }
 
-function canvasTex(c: HTMLCanvasElement, keep: Keep) {
+function canvasTex(c: HTMLCanvasElement, keep: Kit['keep']) {
   return keep(tex(c, true, undefined, 8))
 }
 
@@ -178,19 +176,17 @@ function tack(k: PinKit, parent: THREE.Object3D, out: THREE.Object3D[], x: numbe
   out.push(t, dot)
 }
 
-export function buildCorkBoard(KW: number, KH: number, kit: { keep: Keep; photo: Photo }): CorkBoard {
-  const { keep, photo } = kit
+export function buildCorkBoard(KW: number, KH: number, kit: Pick<Kit, 'keep' | 'photo' | 'blank' | 'late'>): CorkBoard {
+  const { keep, photo, blank, late } = kit
   const group = new THREE.Group()
   const pick: THREE.Object3D[] = []
   const extras: THREE.Object3D[] = []
 
   // ── 틀: 네 쪽 각재를 45° 로 맞춘다(결이 각재를 따라 돈다) ─────
-  const woodTex = canvasTex(drawWood(1024, 256, '#c29a6c', '#6b4a2a', 29), keep)
-  woodTex.wrapS = woodTex.wrapT = THREE.RepeatWrapping
-  woodTex.repeat.set(1 / 60, 1 / 14)
+  // 사진이 올 자리는 1×1 흰 텍스처로(맵 조합이 그대로라 사진이 들어와도 셰이더를 다시 짓지 않는다)
   const woodMat = new THREE.MeshPhysicalMaterial({
     color: '#ffffff',
-    map: woodTex,
+    map: blank.white,
     roughness: 0.5,
     clearcoat: 0.3,
     clearcoatRoughness: 0.45,
@@ -204,6 +200,14 @@ export function buildCorkBoard(KW: number, KH: number, kit: { keep: Keep; photo:
       woodMat.needsUpdate = true
     },
     { repeat: [1 / 40, 1 / 40], rotation: Math.PI / 2 },
+    () => {
+      // 사진이 없으면 캔버스 결(그때에만 그린다)
+      const woodTex = canvasTex(drawWood(1024, 256, '#c29a6c', '#6b4a2a', 29), keep)
+      woodTex.wrapS = woodTex.wrapT = THREE.RepeatWrapping
+      woodTex.repeat.set(1 / 60, 1 / 14)
+      woodMat.map = woodTex
+      woodMat.needsUpdate = true
+    },
   )
   const depth = ANCHOR_Z - BEVEL
   for (const [len, rot, px, py, seed] of [
@@ -274,10 +278,13 @@ export function buildCorkBoard(KW: number, KH: number, kit: { keep: Keep; photo:
   group.add(wallShadow)
 
   // ── 코르크 ──────────────────────────────────────────────
+  // 캔버스 코르크는 늘 그린다 — 보드 미리보기 평면의 바탕 결로도 쓴다(wall.ts). 사진의 요철(bump)이 올 자리는 평평한 1×1 로 먼저 채운다
   const corkMat = new THREE.MeshStandardMaterial({
     color: '#ffffff',
     roughness: 0.95,
     map: canvasTex(drawCork(1024, 736), keep),
+    bumpMap: blank.white,
+    bumpScale: 1.2,
   })
   photo(
     '/textures/cork.webp',
@@ -285,10 +292,13 @@ export function buildCorkBoard(KW: number, KH: number, kit: { keep: Keep; photo:
     (t) => {
       corkMat.map = t
       corkMat.bumpMap = t
-      corkMat.bumpScale = 1.2
       corkMat.needsUpdate = true
     },
     { repeat: [1.6, 1.15] },
+    () => {
+      corkMat.bumpMap = null
+      corkMat.needsUpdate = true
+    },
   )
   const cork = new THREE.Mesh(new THREE.PlaneGeometry(KW + 0.4, KH + 0.4), corkMat)
   cork.receiveShadow = true
@@ -378,6 +388,8 @@ export function buildCorkBoard(KW: number, KH: number, kit: { keep: Keep; photo:
   const shadowGeo = new THREE.PlaneGeometry(1, 1)
   const redraws: (() => void)[] = []
   let fontsOk = false
+  /** 처음 다 그렸다(ready) — 그 뒤에 온 사진 · 글꼴은 그 자리에서 다시 그린다 */
+  let built = false
   let layer = 0
   /** 종이 한 장을 꽂는다 — 그림 · 크기(cm) · 자리 · 기울기 · 들림. 돌아온 값: 그 종이 위 z */
   const place = (
@@ -432,6 +444,7 @@ export function buildCorkBoard(KW: number, KH: number, kit: { keep: Keep; photo:
     const c = canvas(Math.round(it.w * PX), Math.round(it.h * PX))
     let img: HTMLImageElement | null = null
     const z = place(c, () => drawItem(c, it, fontsOk, img), it.w, it.h, it.x, it.y, it.rz, it.curl, it.seed, it.kind === 'polaroid' ? 0.6 : it.kind === 'ticket' ? 0.75 : 0.82)
+    const redraw = redraws[redraws.length - 1]
     if (it.kind === 'polaroid') {
       const im = new Image()
       im.decoding = 'async'
@@ -439,9 +452,16 @@ export function buildCorkBoard(KW: number, KH: number, kit: { keep: Keep; photo:
         new Promise<void>((done) => {
           im.onload = () => {
             img = im
+            // 시한을 넘겨 방이 이미 섰으면 이 한 장만 다시 그린다
+            if (built) {
+              redraw()
+              late()
+            }
             done()
           }
           im.onerror = () => done()
+          // 걸린 요청이 방이 서는 것을 붙잡지 않게 — 시한이 지나면 사진 없이 먼저 그리고, 늦게 오면 그때 다시 그린다
+          window.setTimeout(done, PHOTO_TIMEOUT_MS)
           im.src = `/stills/${it.file}.ko.webp`
         }),
       )
@@ -492,10 +512,18 @@ export function buildCorkBoard(KW: number, KH: number, kit: { keep: Keep; photo:
   group.add(anchor)
 
   // 손글씨 글꼴 · 장면 사진이 오면 한 번 다시 그린다
-  const fonts = document.fonts?.load(`400 32px ${HAND}`, 'SCENES').catch(() => []) ?? Promise.resolve([])
+  // 글꼴도 사진과 같은 시한 — 걸린 요청이 방이 서는 것을 붙잡지 않게. 늦게 오면 그때 모두 다시 그린다
+  const fontLoad = document.fonts?.load(`400 32px ${HAND}`, 'SCENES').catch(() => []) ?? Promise.resolve([])
+  const fonts = Promise.race([fontLoad, new Promise((r) => window.setTimeout(r, PHOTO_TIMEOUT_MS))])
   const ready = Promise.all([fonts, ...loads]).then(() => {
     fontsOk = true
+    built = true
     for (const f of redraws) f()
+  })
+  void fontLoad.then(() => {
+    if (!built) return
+    for (const f of redraws) f()
+    late()
   })
 
   return { group, anchor, corkMat, pick, extras, ready }

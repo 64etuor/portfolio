@@ -73,7 +73,8 @@ export function createInput(ctx: Ctx, cam: Cam, pullBook: () => void, toggleMusi
   }
   const onMove = (e: PointerEvent) => {
     setNdc(e)
-    if (ctx.zone) return
+    // 첫 화면의 클로즈업에 서 있는 동안(캔버스는 첫 화면 층 아래)엔 아무것도 고르지 않는다 — 물러나기 시작하면 받는다
+    if (ctx.zone || cam.atOpening) return
     if (drag) {
       const dx = e.clientX - drag.x
       const dy = e.clientY - drag.y
@@ -101,6 +102,7 @@ export function createInput(ctx: Ctx, cam: Cam, pullBook: () => void, toggleMusi
   }
   const onDown = (e: PointerEvent) => {
     setNdc(e)
+    if (cam.atOpening) return
     const hit = ctx.zone ? null : pick()
     downAt = { x: e.clientX, y: e.clientY, hit }
     if (!ctx.zone && !cam.flying && e.button === 0 && !hit?.startsWith('deck:')) drag = { x: e.clientX, y: e.clientY, ox: orbitGoal.x, oy: orbitGoal.y, on: false }

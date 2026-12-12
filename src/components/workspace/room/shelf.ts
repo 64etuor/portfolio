@@ -12,7 +12,7 @@ export const SHELF_TOP = 86
 const VASE_X = 22
 
 export function buildShelf(kit: Kit): Room['shelf'] {
-  const { root, keep, photo, blobTex } = kit
+  const { root, keep, photo, blank, blobTex } = kit
   // 가운데 칸의 주황 책 한 권이 블로그다: 포인터가 오면 조금 빠져나오고, 누르면 쑥 뽑히며 블로그가 열린다.
   const shelf = new THREE.Group()
   const shelfPick: THREE.Object3D[] = []
@@ -20,12 +20,21 @@ export function buildShelf(kit: Kit): Room['shelf'] {
   const SHH = SHELF_TOP
   const SHD = 30
   const T = 2
-  const walnut = std('#ffffff', 0.55, 0, { map: keep(tex(drawWood(512, 256, '#8a6142', '#4e3321', 41))), clearcoat: 0.2, clearcoatRoughness: 0.5 })
-  photo('/textures/walnut_diff.webp', true, (t) => {
-    walnut.map = t
-    walnut.color.set('#a88466')
-    walnut.needsUpdate = true
-  })
+  const walnut = std('#ffffff', 0.55, 0, { map: blank.white, clearcoat: 0.2, clearcoatRoughness: 0.5 })
+  photo(
+    '/textures/walnut_diff.webp',
+    true,
+    (t) => {
+      walnut.map = t
+      walnut.color.set('#a88466')
+      walnut.needsUpdate = true
+    },
+    {},
+    () => {
+      walnut.map = keep(tex(drawWood(512, 256, '#8a6142', '#4e3321', 41)))
+      walnut.needsUpdate = true
+    },
+  )
   const plank = (w: number, h: number, d: number, x: number, y: number, z: number) => {
     const m = mesh(new THREE.BoxGeometry(w, h, d), walnut)
     m.position.set(x, y, z)

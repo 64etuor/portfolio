@@ -16,7 +16,13 @@
     background-color 0.8s ease,
     color 0.8s ease;
 }
-.root[data-theme='dark'] {
+/* 밤 — 첫 페인트 전에 맞춰지는 html[data-theme] 를 따른다(React 의 테마는 하이드레이션 뒤에야 읽혀, 그 값으로 칠하면 밤에 낮 색으로 떴다가 바뀐다).
+   값은 theme.ts LIGHTING 과 같다 */
+:global(html[data-theme='dark']) .root {
+  --ws-veil: #0b0b0d;
+  --ws-ink: #efe9df;
+  --ws-muted: #a39a8d;
+  --ws-accent: #f0b36a;
   --ws-paper: color-mix(in oklab, var(--ws-veil) 70%, #2a2a2e);
 }
 
@@ -42,37 +48,203 @@
   transition: none;
 }
 
-/* 첫 화면 — 3D 가 서는 첫 장면을 그대로 찍어 둔 방 사진(scripts/capture-room-poster.ts, 판 없이 방만).
-   방이 다 서면 같은 장면의 캔버스가 위로 0.35s 스미고 거기서 카메라가 날기 시작한다 — 사진과 3D 의 이음매가 보이지 않게.
-   낮밤은 첫 페인트 전에 맞춰지는 html[data-theme], 구도는 화면 비율(16:10 · 16:9 · 세로)을 따른다. 3D 를 못 쓰면(html) 바로 걷는다 */
-.poster {
+/* 첫 화면 「커피 오프닝」 — 방의 그 머그 클로즈업. 층은 엔진이 같은 자세에서 찍은 그림이다(scripts/capture-coffee-opening.ts):
+   빈 잔의 판 · 커피 수면(transform 으로 오른다) · 머그 둘레(입구 안쪽이 뚫려 수면이 입구 밖으로 비어져 보이지 않게) · 김 영상.
+   움직임은 모두 합성기(transform · opacity · 영상)가 돌아 메인 스레드가 막혀도 멈추지 않는다. 첫 페인트부터 CSS 가 붓기 시작하고
+   JS 가 받으면 실제 로딩에 맞춰 이어 붓는다(opening.ts). 다 차면 같은 구도의 캔버스(이 층 아래) 위로 걷힌다.
+   칸(16:10 · 16:9 · 세로)은 화면 비율로 고르고 object-fit: cover 처럼 가운데를 잘라 본다 — 엔진도 같은 셈으로 확대해 선다(opening.ts openingZoom) */
+.opening {
   position: absolute;
   inset: 0;
-  background: center / cover no-repeat url('/room/poster.light.wide.webp');
+  overflow: hidden;
+  container-type: size;
   pointer-events: none;
-  transition: visibility 0s linear 0.4s;
+  background: var(--ws-veil);
+  transition: opacity 0.55s cubic-bezier(0.45, 0, 0.25, 1);
+  /* 첫 페인트부터 JS 가 받을 때까지 홀로 붓는 시간 · 곡선 — opening.ts PREPOUR 와 같은 값 */
+  --pour: 7s cubic-bezier(0.25, 0.55, 0.35, 1);
 }
-:global(html[data-theme='dark']) .poster {
-  background-image: url('/room/poster.dark.wide.webp');
+.opening:is([data-state='out'], [data-state='deck']) {
+  opacity: 0;
 }
-@media (min-aspect-ratio: 17/10) {
-  .poster {
-    background-image: url('/room/poster.light.hd.webp');
+.openStage {
+  --a: 1.6;
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  display: none;
+  width: max(100cqw, 100cqh * var(--a));
+  height: max(100cqh, 100cqw / var(--a));
+  transform: translate(-50%, -50%);
+  transition: opacity 0.35s ease; /* 링크로 왔을 때 스미기(data-fade='wait' 아래) */
+}
+.openStage[data-b='wide'] {
+  display: block;
+}
+.openStage[data-b='hd'] {
+  --a: 1.7778;
+}
+.openStage[data-b='tall'] {
+  --a: 0.46137;
+}
+@container (min-aspect-ratio: 17/10) {
+  .openStage[data-b='wide'] {
+    display: none;
   }
-  :global(html[data-theme='dark']) .poster {
-    background-image: url('/room/poster.dark.hd.webp');
+  .openStage[data-b='hd'] {
+    display: block;
   }
+}
+@container (orientation: portrait) {
+  .openStage[data-b='wide'],
+  .openStage[data-b='hd'] {
+    display: none;
+  }
+  .openStage[data-b='tall'] {
+    display: block;
+  }
+}
+.openLayer {
+  position: absolute;
+  background: var(--l) center / 100% 100% no-repeat;
+}
+:global(html[data-theme='dark']) .openLayer {
+  background-image: var(--d);
+}
+.openPlate {
+  inset: 0;
+}
+/* 다른 페이지에서 링크로 왔다(부트 스크립트가 그림을 미리 받지 않았다) — 그림이 풀릴 때까지 바탕 색으로 두었다가 스민다 */
+.opening[data-fade='wait'] .openStage {
+  opacity: 0;
+  transition: none;
+}
+/* 폰: 이름이 스탠드 기둥 위에 앉는다 — 위쪽만 벽 색으로 옅게 덮어 글자가 읽히게. 첫 화면 층 밖에 두어 3D 캔버스로 넘어간 뒤에도 그대로 있다가
+   (이음매에서 위쪽 밝기가 바뀌지 않게) 카메라가 물러나며 이름이 판으로 넘어갈 때 함께 걷힌다 */
+.openHaze {
+  position: absolute;
+  inset: 0 0 auto;
+  height: 34%;
+  display: none;
+  background: linear-gradient(var(--ws-veil), transparent);
+  opacity: 0.62;
+  pointer-events: none;
+  transition: opacity 0.9s ease 0.4s;
 }
 @media (orientation: portrait) {
-  .poster {
-    background-image: url('/room/poster.light.tall.webp');
-  }
-  :global(html[data-theme='dark']) .poster {
-    background-image: url('/room/poster.dark.tall.webp');
+  .openHaze {
+    display: block;
   }
 }
-.root:not([data-ready='load']) .poster {
-  visibility: hidden;
+.openHaze[data-state='deck'] {
+  opacity: 0;
+}
+@media (prefers-reduced-motion: reduce) {
+  .openHaze:is([data-state='out'], [data-state='deck']) {
+    opacity: 0;
+    transition: opacity 0.45s ease;
+  }
+}
+/* 첫 페인트부터 JS 가 받을 때까지 홀로 붓는다(--pour) */
+.openLiquid {
+  animation: openPour var(--pour) both;
+  will-change: transform;
+}
+@keyframes openPour {
+  from {
+    transform: var(--p0);
+  }
+  to {
+    transform: var(--p1);
+  }
+}
+.openSteam {
+  position: absolute;
+  transform-origin: 50% 100%;
+  animation: openSteamPour var(--pour) both;
+  will-change: transform, opacity;
+}
+@keyframes openSteamPour {
+  from {
+    opacity: var(--s0);
+    transform: var(--k0);
+  }
+  to {
+    opacity: var(--s1);
+    transform: var(--k1);
+  }
+}
+.openSteamIn {
+  position: absolute;
+  inset: 0;
+  transform-origin: 50% 100%;
+}
+.openVideo {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: fill;
+  opacity: 0;
+  transition: opacity 0.9s ease;
+}
+/* 재생되면 드러난다. lean(소프트웨어 렌더러)은 멈춘 첫 장으로 — 사라지면 잔이 식어 보이고, 멈춘 영상은 합성할 것이 없다 */
+.openVideo[data-on] {
+  opacity: 1;
+}
+/* 가득 차면 김이 한 번 피어오른다 — 잔 위로 부푼 김 한 덩이가 오르며 흩어지고, 김 기둥이 잠깐 부푼다 */
+.openPuff {
+  position: absolute;
+  left: 14%;
+  right: 14%;
+  bottom: 4%;
+  height: 58%;
+  border-radius: 50%;
+  /* 낮엔 밝은 벽 위라 짙게 — 흰 김이 벽에 묻히지 않게 */
+  background: radial-gradient(closest-side, rgb(255 255 255 / 0.85), rgb(255 253 249 / 0.32) 55%, transparent);
+  opacity: 0;
+  transform-origin: 50% 100%;
+}
+:global(html[data-theme='dark']) .openPuff {
+  background: radial-gradient(closest-side, rgb(232 216 192 / 0.28), rgb(232 216 192 / 0.1) 55%, transparent);
+}
+.opening:is([data-state='bloom'], [data-state='out'], [data-state='deck']) .openSteamIn {
+  animation: openBloom 1.2s cubic-bezier(0.22, 0.7, 0.3, 1) both;
+}
+.opening:is([data-state='bloom'], [data-state='out'], [data-state='deck']) .openPuff {
+  animation: openPuff 1.2s cubic-bezier(0.25, 0.6, 0.35, 1) both;
+}
+@keyframes openBloom {
+  40% {
+    transform: scale(1.08, 1.05);
+  }
+  to {
+    transform: scale(1.03, 1.06);
+  }
+}
+@keyframes openPuff {
+  from {
+    opacity: 0;
+    transform: translateY(18%) scale(0.5, 0.42);
+  }
+  30% {
+    opacity: 1;
+  }
+  to {
+    opacity: 0;
+    transform: translateY(-34%) scale(1.15, 1.25);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  /* 움직임 줄이기: 가득 찬 잔 한 장 — 붓지 않고 김도 없다. 3D 가 서면 비행 없이 방으로 스민다 */
+  .openLiquid,
+  .openSteam {
+    animation: none;
+    transform: none;
+  }
+  .openSteam {
+    display: none;
+  }
 }
 
 /* ── 글자 층 ─────────────────────────────────────────────── */
@@ -355,7 +527,7 @@
 /* 다가가 있는 동안: 이름 · 메뉴는 물러난다 */
 /* 넓은 화면에서 3D 가 서면 이름은 조작판 위쪽에 새겨진다 — HTML 글자는 읽는 이(스크린 리더 · 검색)에게만 남긴다 */
 @media (min-width: 760px) {
-  .root[data-ready='1'] .brand {
+  .root[data-ready='1']:not([data-opening]) .brand {
     position: absolute;
     width: 1px;
     height: 1px;
@@ -382,14 +554,43 @@
 .root:not([data-ready='1']) .tag {
   display: none;
 }
-/* 3D 를 세우는 동안엔 HTML 글자 층을 보이지 않게 둔다 — 2D 화면이 먼저 떴다가 3D 로 바뀌는 깜빡임을 막는다.
+/* 3D 를 세우는 동안 — 첫 화면(커피 오프닝)이 있으면 이름 · 메뉴가 그 위에 처음부터 선다(누르면 보통 링크로 넘어간다).
+   첫 화면이 없는 길(페이지에서 돌아옴)은 HTML 글자 층을 숨겨 둔다 — 2D 화면이 먼저 떴다가 3D 로 바뀌는 깜빡임을 막는다.
    (읽는 이에겐 그대로 남는다. 실패하면 data-ready='0' 으로 드러난다. JS 가 없으면 noscript 가 되돌린다) */
-.root[data-ready='load'] .brand,
-.root[data-ready='load'] .menu,
+.root[data-ready='load']:not([data-opening]) .brand,
+.root[data-ready='load']:not([data-opening]) .menu,
 .root[data-ready='load'] .util {
   opacity: 0;
   pointer-events: none !important;
   transition: none;
+}
+/* 첫 화면이 걷히고 카메라가 물러나기 시작하면 메뉴(와 넓은 화면의 이름)는 스러지고 유리 키 판이 그 자리를 넘겨받는다 — 다 스러진 뒤 눈에서 숨긴다 */
+.root[data-ready='1'][data-opening='deck'] .menu {
+  opacity: 0;
+  pointer-events: none !important;
+  transition: opacity 0.6s ease 0.5s;
+}
+/* 넓은 화면의 이름은 판의 각인(레이저로 한 줄씩 새긴다)에 넘겨준다 — 각인이 「It's me.」를 새기기 시작할 즈음 다 스러진다.
+   각인 자리는 HTML 이름보다 한 줄쯤 아래라 겹쳐 두면 두 이름이 엇갈려 보인다 — 겹치지 않고 바로 이어지게. Workspace 의 'deck' 길이(DECK_MS) 안에 끝난다 */
+@media (min-width: 760px) {
+  .root[data-ready='1'][data-opening='deck'] .brand {
+    opacity: 0;
+    transition: opacity 0.6s ease 0.55s;
+  }
+}
+/* 움직임 줄이기 — 물러나는 비행 없이 판이 바로 서 있으니, 첫 화면과 함께 곧바로 스러진다(이름이 겹쳐 보이지 않게) */
+@media (prefers-reduced-motion: reduce) {
+  .root[data-ready='1']:is([data-opening='out'], [data-opening='deck']) .menu {
+    opacity: 0;
+    pointer-events: none !important;
+    transition: opacity 0.45s ease;
+  }
+}
+@media (prefers-reduced-motion: reduce) and (min-width: 760px) {
+  .root[data-ready='1']:is([data-opening='out'], [data-opening='deck']) .brand {
+    opacity: 0;
+    transition: opacity 0.45s ease;
+  }
 }
 
 /* 덮개 — 전체 화면으로 열 때 · 필름에서 넘어올 때 */
@@ -507,7 +708,7 @@
 
 /* 3D 가 서면 메뉴 · 테마/언어 단추는 유리 키 판 · 창이 맡는다 — 글은 남겨 두되(스크린리더 · 키보드) 눈에선 숨긴다.
    키보드로 링크에 포커스가 가면 해당 유리 키에 불이 들어온다. */
-.root[data-ready='1'] .menu,
+.root[data-ready='1']:not([data-opening]) .menu,
 .root[data-ready='1'] .util {
   position: absolute;
   width: 1px;

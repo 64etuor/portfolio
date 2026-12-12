@@ -6,7 +6,7 @@ import { DESK_L, DESK_R, DESK_Y, WIN } from './constants'
 import { blob, mesh, std, type Kit } from './kit'
 
 export function buildShell(kit: Kit) {
-  const { root, keep, photo, blobTex } = kit
+  const { root, keep, photo, blank, blobTex } = kit
   // ── 방 ────────────────────────────────────────────────────
   const plaster = drawPlaster(512)
   const wallMap = keep(tex(plaster, true, [6, 3]))
@@ -31,23 +31,28 @@ export function buildShell(kit: Kit) {
     const uv = wallGeo.attributes.uv
     for (let i = 0; i < pos.count; i++) uv.setXY(i, (pos.getX(i) + 450) / 900, pos.getY(i) / 360)
   }
-  const wallMat = std('#ece6da', 0.92, 0, { map: wallMap, roughnessMap: wallRough, bumpMap: wallRough, bumpScale: 0.25 })
+  // 사진(노멀)이 올 자리는 평평한 노멀로 먼저 채워 둔다 — 사진이 들어와도 셰이더가 그대로다
+  const wallMat = std('#ece6da', 0.92, 0, { map: wallMap, roughnessMap: wallRough, normalMap: blank.normal, normalScale: new THREE.Vector2(0.45, 0.45), bumpScale: 0.25 })
   // 실사: 칠한 미장벽의 요철(노멀) — 창으로 드는 햇빛이 비스듬히 긁을 때 벽이 진짜 벽처럼 보인다
   photo(
     '/textures/plaster_nor.webp',
     false,
     (t) => {
       wallMat.normalMap = t
-      wallMat.normalScale.set(0.45, 0.45)
-      wallMat.bumpMap = null
       wallMat.needsUpdate = true
     },
     { repeat: [5, 2] },
+    () => {
+      // 사진이 없으면 캔버스 결로 요철을 낸다
+      wallMat.normalMap = null
+      wallMat.bumpMap = wallRough
+      wallMat.needsUpdate = true
+    },
   )
   const wall = mesh(wallGeo, wallMat, false, true)
   root.add(wall)
-  const floorMap = keep(tex(drawPlanks(1024, 1024), true, [3, 3]))
-  const floorMat = std('#ffffff', 0.55, 0, { map: floorMap, clearcoat: 0.25, clearcoatRoughness: 0.4 })
+  // 사진이 올 자리(색 · 거칠기)는 1×1 흰 텍스처로 — 거칠기 맵이 1 이라 보이는 값은 roughness 그대로다
+  const floorMat = std('#ffffff', 0.55, 0, { map: blank.white, roughnessMap: blank.white, clearcoat: 0.25, clearcoatRoughness: 0.4 })
   photo(
     '/textures/floor_diff.webp',
     true,
@@ -56,6 +61,10 @@ export function buildShell(kit: Kit) {
       floorMat.needsUpdate = true
     },
     { repeat: [4.5, 3] },
+    () => {
+      floorMat.map = keep(tex(drawPlanks(1024, 1024), true, [3, 3]))
+      floorMat.needsUpdate = true
+    },
   )
   photo(
     '/textures/floor_rough.webp',
@@ -66,6 +75,10 @@ export function buildShell(kit: Kit) {
       floorMat.needsUpdate = true
     },
     { repeat: [4.5, 3] },
+    () => {
+      floorMat.roughnessMap = null
+      floorMat.needsUpdate = true
+    },
   )
   const floor = mesh(new THREE.PlaneGeometry(900, 600), floorMat, false, true)
   floor.rotation.x = -Math.PI / 2
@@ -80,8 +93,7 @@ export function buildShell(kit: Kit) {
   root.add(plate)
 
   // ── 책상 ──────────────────────────────────────────────────
-  const oak = keep(tex(drawWood(2048, 512, '#c79a6a', '#6e4626', 3), true))
-  const deskMat = std('#ffffff', 0.48, 0, { map: oak, clearcoat: 0.35, clearcoatRoughness: 0.32 })
+  const deskMat = std('#ffffff', 0.48, 0, { map: blank.white, roughnessMap: blank.white, clearcoat: 0.35, clearcoatRoughness: 0.32 })
   // 실사 오크 무늬목 — 결이 상판의 긴 쪽으로 흐르게 돌린다
   photo(
     '/textures/oak_diff.webp',
@@ -91,6 +103,10 @@ export function buildShell(kit: Kit) {
       deskMat.needsUpdate = true
     },
     { repeat: [1.4, 0.55], rotation: Math.PI / 2 },
+    () => {
+      deskMat.map = keep(tex(drawWood(2048, 512, '#c79a6a', '#6e4626', 3), true))
+      deskMat.needsUpdate = true
+    },
   )
   photo(
     '/textures/oak_rough.webp',
@@ -101,6 +117,10 @@ export function buildShell(kit: Kit) {
       deskMat.needsUpdate = true
     },
     { repeat: [1.4, 0.55], rotation: Math.PI / 2 },
+    () => {
+      deskMat.roughnessMap = null
+      deskMat.needsUpdate = true
+    },
   )
   // 책상 — 왼쪽으로 넓혔다(클립보드 + 옆 홀로그램 투영기 자리). DESK_L · DESK_R = 왼 · 오른 끝(x)
   const top = mesh(new RoundedBoxGeometry(DESK_R - DESK_L, 3.6, 72, 3, 0.8), deskMat)

@@ -9,15 +9,18 @@ import { TV_CMD, type TvCommand } from '@/lib/tv-embed'
 import type { DeckKeySpec, HoverTarget, PreviewLabels, WorkspaceEngine, ZoneId } from './engine'
 import type { PrintCopy } from './keys/draw'
 import { KEY_TONE } from './keys/theme'
-import { LIGHTING } from './theme'
 import { fetchWeather, weatherOverride } from './weather'
 import { DESK_ZONES, isZoneId } from '@/lib/desk/zones'
 import { DESK_COPY } from '@/lib/desk/copy'
 import { setTheme, useDeskTheme } from '@/lib/desk/theme'
 import { takeReturn, type Return } from '@/lib/desk/handoff'
-import { holdBackdrop, holdHandoff, releaseHandoff } from '@/lib/desk/page-handoff'
+import { holdBackdrop, holdHandoff, keepHandoff, releaseHandoff } from '@/lib/desk/page-handoff'
 import { useFrameBridge, usePaperBox } from './hooks'
 import { usePresence, useSwap } from '@/lib/motion'
+import { OPENING_BUCKETS, attachOpeningSteam, isOpeningCapture, openingBase, openingBucket, openingFile, type OpeningBucket } from '@/lib/desk/opening'
+import { OPENING_GEOMETRY, OPENING_STEAM } from '@/lib/desk/opening-geometry'
+import { createPour, prepourVars, takeBootMark, type Pour } from './opening'
+import { installBootDebug } from './bootDebug'
 import styles from './Workspace.module.css'
 
 const DIVE_MS = 600
@@ -57,11 +60,39 @@ function deckRects() {
  * 페이지가 된다. 3D 는 그 메뉴를 공간으로 보여 주는 무대다.
  */
 
-/** 방이 다 서기를 기다리는 최대 시간(ms) — 느린 기기 · 텍스처가 늦어도 이때는 3D 를 연다 */
-const READY_MAX_MS = 8000
+/** 방이 다 서기를 기다리는 최대 시간(ms, 이 화면을 연 때부터) — 그 전엔 첫 화면(커피 오프닝)을 그대로 둔다.
+ *  넘기면 다 데우지 못했어도 3D 를 연다 — 단 방(실사 재질 또는 그 대신의 캔버스 결)은 다 지어진 뒤에. 사진마다 받는 시한이 따로 있어
+ *  걸린 요청 하나가 방을 붙잡지 않는다(room/kit PHOTO_TIMEOUT_MS) */
+const READY_MAX_MS = 25000
+
+const BUCKETS = Object.keys(OPENING_BUCKETS) as OpeningBucket[]
+const wait = (ms: number) => new Promise((r) => window.setTimeout(r, ms))
+/** 카메라가 물러나기 시작해 HTML 이름 · 메뉴가 판으로 넘어가는 동안(ms) — 이름 · 메뉴가 다 스러진 뒤(Workspace.module.css) */
+const DECK_MS = 1300
+/** 가득 차기 이만큼(ms) 전에 김이 피어오르기 시작한다 */
+const BLOOM_LEAD_MS = 140
+/** 첫 화면이 캔버스로 스미기 시작해 카메라가 물러나기까지(ms) — 스미는 중(.opening opacity 0.55s)에 물러나기 시작한다 */
+const OUT_MS = 470
+/** 첫 화면이 다 걷히기까지(ms, .opening opacity 0.55s 뒤) — 움직임 줄이기 · HTML 로 떨어질 때 */
+const OUT_DONE_MS = 650
+/** 링크로 왔을 때 첫 화면 그림이 풀리길 기다리는 최대 시간(ms) — 넘기면 바탕 색 위에 잔이 늦게라도 뜬다 */
+const FADE_MAX_MS = 1500
+/** 첫 화면의 김 영상이 보여 주던 순간 → 엔진 김의 시각. 영상의 처음 이음 섞기 구간 앞 절반은 한 바퀴 뒤의 장면이 더 짙다 */
+function steamTimeAt(videoT: number) {
+  const { t0, loop, blend } = OPENING_STEAM
+  return t0 + (videoT < blend / 2 ? loop + videoT : videoT)
+}
+const pctRect = (r: { x: number; y: number; w: number; h: number }) => ({ left: `${r.x}%`, top: `${r.y}%`, width: `${r.w}%`, height: `${r.h}%` })
+const themed = (b: OpeningBucket, layer: 'plate' | 'liquid' | 'lip') => ({
+  ['--l' as string]: `url(${openingFile('light', b, layer)})`,
+  ['--d' as string]: `url(${openingFile('dark', b, layer)})`,
+})
 
 /** 필름 끝에서 넘어오는 중인가(html[data-from-film] — takeReturn 이 읽고 지운다) */
 const fromFilmNow = () => typeof document !== 'undefined' && document.documentElement.dataset.fromFilm === '1'
+/** 필름 끝이나 페이지(떠 둔 화면)에서 넘어오는 중인가 — 그 길엔 첫 화면(커피 오프닝)을 쓰지 않는다 */
+const arrivingNow = () => fromFilmNow() || (typeof document !== 'undefined' && !!document.documentElement.dataset.deskHandoff)
+const reducedNow = () => window.matchMedia('(prefers-reduced-motion: reduce)').matches
 export function Workspace() {
   const router = useRouter()
   const { locale, setLocale, t } = useLocale()
@@ -138,13 +169,74 @@ export function Workspace() {
 
   // 어디서 돌아왔나(필름이 끝남 · 페이지의 「작업실」) — 하이드레이션 뒤에만 읽을 수 있는 외부 값
   const returnRef = useRef<Return | null>(null)
-  // 돌아온 길이면 첫 방 사진(둘러보기 시점)을 쓰지 않는다 — 카메라는 그 물건 앞에서 출발하고, 그 사이는 덮개 · 떠 둔 페이지 화면이 덮는다
-  const [returning, setReturning] = useState(() => fromFilmNow() || (typeof document !== 'undefined' && !!document.documentElement.dataset.deskHandoff))
+  // 돌아온 길이면 첫 화면(커피 오프닝)을 쓰지 않는다 — 카메라는 그 물건 앞에서 출발하고, 그 사이는 덮개 · 떠 둔 페이지 화면이 덮는다
+  const [returning, setReturning] = useState(arrivingNow)
+  /** 첫 화면 — on: 잔이 차오름 · bloom: 가득 차 김이 한 번 피어오름 · out: 같은 구도의 3D 캔버스로 스미며 걷힘 ·
+   *  deck: 카메라가 물러나며 HTML 이름 · 메뉴가 스러지고 유리 키 판이 넘겨받음 · off: 없음 */
+  const [opening, setOpening] = useState<'on' | 'bloom' | 'out' | 'deck' | 'off'>(() => (arrivingNow() ? 'off' : 'on'))
+  const openingRef = useRef<HTMLDivElement>(null)
+  const pourRef = useRef<Pour | null>(null)
+  /** 방이 손에 들어왔다 — 첫 화면이 있으면 카메라가 물러나기 시작한 뒤(play), 없으면 3D 가 선 뒤. 그 전엔 메뉴는 보통 링크,
+   *  방의 물건 · 키는 누르지 않는다(물러나기 전에 다가가면 시작 비행이 그 비행을 덮어쓴다) */
+  const [live, setLive] = useState(false)
+  const liveRef = useRef(false)
+  function goLive(eng: WorkspaceEngine) {
+    eng.play()
+    liveRef.current = true
+    setLive(true)
+  }
   useLayoutEffect(() => {
     returnRef.current = takeReturn()
-    if (!returnRef.current) return
-    setReturning(true)
-    if (returnRef.current.film) setVeil('film')
+    if (returnRef.current) {
+      setReturning(true)
+      setOpening('off')
+      if (returnRef.current.film) setVeil('film')
+      return
+    }
+    const el = openingRef.current
+    if (!el) return
+    // 잔 채우기를 넘겨받는다(첫 페인트부터 CSS 가 붓고 있었다). 하드 로드가 아니면(다른 페이지에서 링크로) 부트 스크립트가 그림을 미리 받지도,
+    // 김 영상을 걸지도 않았다 — 그림은 풀릴 때까지 바탕 색으로 두었다가 스미게 하고(덜 받은 판이 툭 뜨지 않게), 김은 여기서 건다
+    const hard = takeBootMark()
+    const reduced = reducedNow()
+    pourRef.current = createPour(el, reduced, hard)
+    const theme = () => (document.documentElement.dataset.theme === 'dark' ? 'dark' : 'light')
+    const bucket = () => {
+      const r = el.getBoundingClientRect()
+      return openingBucket(r.width || window.innerWidth, r.height || window.innerHeight)
+    }
+    let fadeTimer = 0
+    if (!hard) {
+      el.dataset.fade = 'wait'
+      const b = bucket()
+      const show = () => {
+        window.clearTimeout(fadeTimer)
+        if (el.dataset.fade === 'wait') el.dataset.fade = 'in'
+      }
+      Promise.all(
+        (['plate', 'lip', 'liquid'] as const).map((k) => {
+          const img = new Image()
+          img.src = openingFile(theme(), b, k)
+          return img.decode().catch(() => undefined)
+        }),
+      ).then(show)
+      fadeTimer = window.setTimeout(show, FADE_MAX_MS)
+    }
+    // 보이는 칸의 김 — 화면을 돌리거나 창 크기가 바뀌어 다른 칸이 보이게 되면 그 칸에도 건다
+    const steam = () => {
+      if (reduced) return
+      const b = bucket()
+      const v = el.querySelector<HTMLVideoElement>(`video[data-steam="${b}"]`)
+      if (v) attachOpeningSteam(v, openingBase(theme(), b))
+    }
+    steam()
+    window.addEventListener('resize', steam)
+    return () => {
+      window.clearTimeout(fadeTimer)
+      window.removeEventListener('resize', steam)
+      pourRef.current?.dispose()
+      pourRef.current = null
+    }
   }, [])
   const toggleTheme = () => setTheme(latest.current.theme === 'light' ? 'dark' : 'light')
   // 필름 끝의 검은 화면은 방이 서고 나서 걷는다 — 먼저 걷으면 데워지는 동안의 빈 화면이 비친다
@@ -155,7 +247,7 @@ export function Workspace() {
   }, [veil, mode])
 
   function select(z: ZoneId) {
-    if (leavingRef.current) return
+    if (leavingRef.current || !liveRef.current) return
     engineRef.current?.focus(z)
   }
   function back() {
@@ -242,6 +334,9 @@ export function Workspace() {
     engineRef.current?.frameWindow('paper')?.postMessage({ type: TV_CMD, cmd: 'page', step } satisfies TvCommand, window.location.origin)
   }
 
+  // 실기 진단(?boot-debug) — 엔진보다 먼저 기록을 시작한다
+  useEffect(() => installBootDebug() ?? undefined, [])
+
   // 엔진 — three.js 는 이 라우트에서만, 첫 페인트 뒤에 싣는다
   useEffect(() => {
     let disposed = false
@@ -249,16 +344,28 @@ export function Workspace() {
     const canvas = canvasRef.current
     const stage = stageRef.current
     if (!canvas || !stage) return
+    // 시한은 지금부터 — 엔진을 싣고 만드는 시간도 기다린 시간이다
+    let capTimer = 0
+    const cap = new Promise<void>((r) => (capTimer = window.setTimeout(r, READY_MAX_MS)))
+    // 페이지에서 돌아오며 얹어 둔 화면은 이 작업실이 맡는다 — 방이 그려진 뒤(또는 시한 · 실패 · 떠날 때) 걷는다.
+    // 얹은 쪽의 안전 시한이 먼저 와 아직 비어 있는 캔버스가 드러나지 않게
+    const keeping = document.documentElement.dataset.deskHandoff === 'shot'
+    if (keeping) keepHandoff()
     ;(async () => {
       try {
         const { createWorkspace } = await import('./engine')
         await Promise.all(["600 16px 'Playfair Display'", "500 16px 'JetBrains Mono'", "600 16px 'JetBrains Mono'"].map((f) => document.fonts?.load(f).catch(() => undefined)))
         if (disposed) return
+        performance.mark('desk:chunk')
+        pourRef.current?.stage('chunk', true)
+        // 잔 채우기의 다음 구간이 합성기에 넘어간 뒤에 방을 짓는다(곧 몇 초씩 막힌다 — 그동안 잔은 합성기가 계속 채운다)
+        if (pourRef.current) await new Promise((r) => requestAnimationFrame(() => window.setTimeout(r, 0)))
+        if (disposed) return
         const cur = latest.current
         const src = Object.fromEntries(cur.nav.map((n) => [n.zone, n.href])) as Record<ZoneId, string>
         engine = await createWorkspace(canvas, stage, {
           theme: cur.theme,
-          reducedMotion: window.matchMedia('(prefers-reduced-motion: reduce)').matches,
+          reducedMotion: reducedNow(),
           labels: cur.labels,
           src,
           start: returnRef.current,
@@ -286,6 +393,23 @@ export function Workspace() {
             const gutter = Math.min(40, Math.max(10, vw * 0.03))
             const w = Math.min(vw - 2 * gutter, 1000)
             return { x: (vw - w) / 2, y: 76 + Math.min(18, Math.max(4, vw * 0.014)), w }
+          },
+          onStage: (s) => {
+            performance.mark(`desk:${s}`)
+            pourRef.current?.stage(s)
+          },
+          // GPU 없이 그린다 — 김 영상은 스러져 멈추고 잔은 단계마다 한 걸음씩(합성이 데우기와 CPU 를 다투지 않게). 가득 채울 때 다시 오른다
+          onSoftware: () => {
+            pourRef.current?.lean()
+            for (const v of openingRef.current?.querySelectorAll<HTMLVideoElement>('video[data-steam]') ?? []) {
+              v.dataset.lean = '1'
+              v.pause()
+              // 재생을 기다리지 않고 받은 첫 장을 멈춘 김으로 보인다
+              if (v.readyState >= 2) v.dataset.on = '1'
+              else v.addEventListener('loadeddata', () => (v.dataset.on = '1'), { once: true })
+              const hold = () => (v.dataset.lean ? v.pause() : v.removeEventListener('playing', hold))
+              v.addEventListener('playing', hold)
+            }
           },
           onZone: (z, done) => {
             setZone(z)
@@ -327,21 +451,70 @@ export function Workspace() {
         const held = document.documentElement.dataset.deskHandoff === 'shot'
         if (held) canvas.style.transition = 'none'
         // 방이 다 선 뒤(실사 재질 · 셰이더 · 그림자까지)를 「섰다」로 친다 — 그 전엔 벽 · 책상이 빠진 덜 지은 방이 비친다.
-        // 첫 방 사진 · 필름 끝의 검은 덮개는 그때까지 덮고 있다. 떠 둔 페이지 화면을 얹고 돌아온 길은 캔버스가 그 밑에서 바로 선다
-        const settled = Promise.race([engine.ready, new Promise((r) => window.setTimeout(r, READY_MAX_MS))])
+        // 첫 화면 · 필름 끝의 검은 덮개는 그때까지 덮고 있다. 떠 둔 페이지 화면을 얹고 돌아온 길은 캔버스가 그 밑에서 바로 선다
+        const eng = engine
+        // 시한이 먼저 오면 엔진이 그리기 시작하고(방이 다 지어진 뒤에) 그때 연다 — 덜 지은 방을 비추지 않는다
+        const settled = Promise.race([eng.ready, cap.then(() => (disposed ? undefined : eng.reveal()))])
+        // 첫 화면이 없는 길 — 돌아온 길이면 카메라가 그 물건 앞에서 물러나고(play 는 아무 일도 않는다), 돌아온 기록이 없으면
+        // (뒤로 가기로 덮개만 남았거나 저장소가 막혔다) 클로즈업에서 물러난다 — 어느 쪽이든 클로즈업에 갇히지 않게 늘 play 한다
         if (held) {
           requestAnimationFrame(() => setMode('3d'))
-          void settled.then(() => !disposed && releaseHandoff())
-        } else void settled.then(() => !disposed && requestAnimationFrame(() => setMode('3d')))
+          void settled.then(() => {
+            if (disposed) return
+            releaseHandoff()
+            goLive(eng)
+          })
+        } else if (!pourRef.current)
+          void settled.then(() => {
+            if (disposed) return
+            requestAnimationFrame(() => setMode('3d'))
+            goLive(eng)
+          })
+        else if (!isOpeningCapture())
+          void settled.then(async () => {
+            // 첫 화면 → 3D: 남은 만큼 잔을 채우고(가득 = 3D 의 커피 높이), 김이 한 번 피어오르는 사이 같은 구도의 캔버스로 스민 뒤 물러난다
+            const pour = pourRef.current
+            const reduced = reducedNow()
+            for (const v of openingRef.current?.querySelectorAll<HTMLVideoElement>('video[data-lean]') ?? []) {
+              delete v.dataset.lean
+              if (v.dataset.src) v.play().catch(() => {})
+            }
+            // 가득 차기 조금 전에 김이 피어오르기 시작해, 가득 찬 순간 같은 구도의 캔버스로 스미기 시작한다
+            if (pour) await pour.finish(reduced ? 0 : BLOOM_LEAD_MS)
+            if (disposed) return
+            setMode('3d')
+            if (!reduced) {
+              setOpening('bloom')
+              await wait(BLOOM_LEAD_MS)
+              if (disposed) return
+              // 김은 영상이 보여 주던 그 순간에서 이어 오르게
+              const v = openingRef.current?.querySelector<HTMLVideoElement>('video[data-on]')
+              if (v && !v.paused) eng.setSteamTime(steamTimeAt(v.currentTime))
+            }
+            performance.mark('desk:full')
+            setOpening('out')
+            await wait(reduced ? OUT_DONE_MS : OUT_MS)
+            if (disposed) return
+            goLive(eng)
+            setOpening('deck')
+            await wait(DECK_MS)
+            if (!disposed) setOpening('off')
+          })
       } catch (err) {
         // WebGL 이 없거나 실패 — HTML 메뉴가 그대로 페이지다
         console.warn('[workspace] fallback to HTML:', err)
-        if (!disposed) setMode('html')
+        if (!disposed) {
+          setMode('html')
+          setOpening((o) => (o === 'off' ? o : 'out'))
+          window.setTimeout(() => !disposed && setOpening('off'), OUT_DONE_MS)
+        }
         releaseHandoff()
       }
     })()
     return () => {
       disposed = true
+      window.clearTimeout(capTimer)
+      if (keeping) releaseHandoff()
       engine?.dispose()
       engineRef.current = null
     }
@@ -368,10 +541,10 @@ export function Workspace() {
     engineRef.current?.setLabels(cur.labels)
     engineRef.current?.setDeck(cur.deckNav, cur.deckUtil, cur.deckCopy)
   }, [locale, theme])
-  // 창 밖 날씨(서울) — 방이 다 선 뒤에 받아 몇 초에 걸쳐 스민다(첫 화면은 맑은 방 사진과 같은 하늘), 15분마다 새로.
-  // ?weather=rain 처럼 못 박으면 그 날씨로만
+  // 창 밖 날씨(서울) — 15분마다 새로 받아 몇 초에 걸쳐 스민다. ?weather=rain 처럼 못 박으면 그 날씨로만.
+  // 방이 다 서고 첫 화면이 걷히는 동안엔 하늘을 그대로 둔다(캔버스가 맑은 날 찍은 첫 화면 그림과 맞물려 있다)
   useEffect(() => {
-    if (mode !== '3d') return
+    if (mode !== '3d' || !live) return
     const fixed = weatherOverride(window.location.search)
     if (fixed) {
       engineRef.current?.setWeather(fixed)
@@ -388,13 +561,12 @@ export function Workspace() {
       ac.abort()
       window.clearInterval(timer)
     }
-  }, [mode])
+  }, [mode, live])
   // 게양대의 기 — 언어를 어디서 바꿨든(깃대 · 키 · 메뉴) 내렸다 바꿔 단다
   useEffect(() => {
     engineRef.current?.setLocale(locale)
   }, [locale])
 
-  const L = LIGHTING[theme]
   const active = zone ? nav.find((n) => n.zone === zone) : null
   const lightUp = (z: ZoneId | null) => {
     setLit(z)
@@ -450,13 +622,8 @@ export function Workspace() {
       data-ready={mode === '3d' ? '1' : mode === 'load' ? 'load' : '0'}
       data-zone={zone ?? ''}
       data-return={returning ? '1' : undefined}
+      data-opening={opening === 'off' ? undefined : opening}
       data-arrived={arrived ? '1' : '0'}
-      style={{
-        ['--ws-veil' as string]: L.veil,
-        ['--ws-ink' as string]: L.ink,
-        ['--ws-muted' as string]: L.muted,
-        ['--ws-accent' as string]: L.accent,
-      }}
     >
       {/* 실제 페이지 층(CSS3D) — 캔버스 뒤. 다가가 서면 이 층의 iframe 이 포인터를 받는다 */}
       <div
@@ -467,9 +634,36 @@ export function Workspace() {
           if (e.target === e.currentTarget && zone && arrived) back()
         }}
       />
-      {/* 3D 가 데워지는 동안 흐린 방 사진 — 준비되면 그 위로 선명한 방이 초점 맞듯 스민다(첫 그림 · LCP) */}
-      {!returning && <div className={styles.poster} aria-hidden />}
       <canvas ref={canvasRef} className={styles.canvas} aria-hidden />
+      {/* 첫 화면 — 방의 그 머그 클로즈업(엔진에서 찍은 층: scripts/capture-coffee-opening.ts). 커피가 실제 로딩만큼 차오르고,
+          가득 차면 같은 구도의 3D 캔버스(이 층 아래)로 스민다. 칸(화면 비율)마다 층이 있고 CSS 컨테이너 질의가 하나만 보인다 */}
+      {opening !== 'off' && (
+        <div ref={openingRef} className={styles.opening} data-state={opening} aria-hidden>
+          {BUCKETS.map((b) => {
+            const g = OPENING_GEOMETRY[b]
+            const pv = prepourVars(b)
+            return (
+              <div key={b} className={styles.openStage} data-b={b}>
+                <div className={`${styles.openLayer} ${styles.openPlate}`} style={themed(b, 'plate')} />
+                <div
+                  className={`${styles.openLayer} ${styles.openLiquid}`}
+                  data-pour="liquid"
+                  style={{ ...pctRect(g.liquid), transformOrigin: `${g.liquid.ox}% ${g.liquid.oy}%`, ...themed(b, 'liquid'), ...pv.liquid }}
+                />
+                <div className={styles.openLayer} style={{ ...pctRect(g.lip), ...themed(b, 'lip') }} />
+                <div className={styles.openSteam} data-pour="steam" style={{ ...pctRect(g.steam), ...pv.steam }}>
+                  <div className={styles.openSteamIn}>
+                    <video className={styles.openVideo} data-steam={b} muted loop playsInline autoPlay preload="auto" suppressHydrationWarning />
+                    <div className={styles.openPuff} />
+                  </div>
+                </div>
+              </div>
+            )
+          })}
+        </div>
+      )}
+
+      {opening !== 'off' && <div className={styles.openHaze} data-state={opening} aria-hidden />}
 
       {/* 물건 위 이름표 */}
       <div ref={tagRef} className={styles.tag} aria-hidden>
@@ -509,7 +703,8 @@ export function Workspace() {
                   data-hover={hover === item.zone ? '1' : '0'}
                   aria-current={zone === item.zone ? 'true' : undefined}
                   onClick={(e) => {
-                    if (!engineRef.current) return
+                    // 방이 손에 들어오기 전(첫 화면 · 걷히는 중)엔 보통 링크로 넘어간다
+                    if (!engineRef.current || mode !== '3d' || !liveRef.current) return
                     e.preventDefault()
                     select(item.zone)
                   }}

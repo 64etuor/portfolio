@@ -11,6 +11,8 @@ export interface Steam {
   step(dt: number, camera: THREE.Camera): void
   /** 0 낮 · 1 밤 — 밤엔 조금 옅고 따뜻하게 */
   setNight(k: number): void
+  /** 김의 시각(초) — 첫 화면(미리 찍은 김 영상)이 보여 주던 그 순간에서 이어 오르게 맞춘다 */
+  time: number
   dispose(): void
 }
 
@@ -88,6 +90,12 @@ export function buildSteam(at: THREE.Vector3, w = 14, h = 30): Steam {
     step(dt, camera) {
       mat.uniforms.uT.value += dt
       mesh.rotation.y = Math.atan2(camera.position.x - mesh.position.x, camera.position.z - mesh.position.z)
+    },
+    get time() {
+      return mat.uniforms.uT.value as number
+    },
+    set time(t: number) {
+      mat.uniforms.uT.value = t
     },
     setNight(k) {
       mat.uniforms.uA.value = THREE.MathUtils.lerp(0.85, 0.5, k)

@@ -19,10 +19,11 @@ import type { HoloItem } from './holo'
 import { buildLamp } from './lamp'
 import { buildProps } from './props'
 import { buildWall } from './wall'
-import { buildShelf } from './shelf'
+import { buildShelf, SHELF_AT, SHELF_TOP } from './shelf'
 import { buildWindow } from './window'
 import { batchStatic } from './batch'
 import { buildClock, type DeskClock } from './clock'
+import { buildTurntable, type Turntable } from './turntable'
 
 export type { ZoneId }
 export { SCREEN_R_FRAC } from './constants'
@@ -85,6 +86,8 @@ export interface Room {
   steam: Steam
   /** 책상 위 LCD 시계(한국 시간) — step() 이 초가 바뀌면 화면을 다시 그리고 true */
   clock: Pick<DeskClock, 'face' | 'step' | 'setTemp'>
+  /** 책장 위 턴테이블 — 누르면 판이 돌고 바늘이 내려앉아 음악(엔진의 bgm)이 흐른다 */
+  turntable: Turntable
   /** 클립보드 앞 홀로그램 투영기 — 클립보드(iframe)에서 고른 장면들이 떠오른다 · 언어마다 장면 스틸 */
   holo: {
     /** 투영기 전체(원판 · 고리 · 큰 화면) — 부분 다시 그리기의 범위 */
@@ -125,6 +128,11 @@ export function buildRoom(): Room {
   const shelf = buildShelf(kit)
   const { flag, sky, setBlind, winPick, windowCaster, blind, coplanar, glass } = buildWindow(kit, wallMap)
   const clock = buildClock(kit)
+  // 책장 위판 왼쪽 — 꽃병은 오른쪽으로 비켜 있다
+  const turntable = buildTurntable(kit)
+  turntable.root.position.set(SHELF_AT.x - 9, SHELF_TOP, SHELF_AT.z + 0.1)
+  root.add(turntable.root)
+  turntable.tagAt.set(SHELF_AT.x - 9, SHELF_TOP + 24, SHELF_AT.z)
 
   const surfaces: Record<ZoneId, Surface> = {
     computer: computer.surface,
@@ -150,10 +158,11 @@ export function buildRoom(): Room {
       clipboard.holo.group, // 홀로그램 투영기 — 돌고 장면이 바뀐다
       steam.mesh, // 김
       clock.clock, // 탁상시계 — 화면이 초마다 바뀐다
+      ...turntable.moving, // 턴테이블의 판 · 톤암 · 불빛 — 돌고 움직이고 켜진다
       ...Object.values(surfaces).map((s) => s.anchor), // 실제 페이지 자리(미리보기 · 구멍) — 엔진이 따로 켜고 끈다
     ],
     // 물건을 따로 쥔 목록 — 같은 목록끼리만 합치고 목록엔 합친 메시가 대신 든다(누르기 · 함께 숨기기가 그대로)
-    [winPick, shelf.pick, flag.pick, paper.stack.pick, ...Object.values(surfaces).flatMap((s) => [s.pickables, s.extras])],
+    [winPick, shelf.pick, flag.pick, paper.stack.pick, turntable.pick, ...Object.values(surfaces).flatMap((s) => [s.pickables, s.extras])],
   )
 
   const screenGlowAt = new THREE.Vector3()
@@ -179,6 +188,7 @@ export function buildRoom(): Room {
     flag,
     steam,
     clock: { face: clock.face, step: clock.step, setTemp: clock.setTemp },
+    turntable,
     holo: clipboard.holo,
     printer: paper.printer,
     paperObjects: paper.paperObjects,

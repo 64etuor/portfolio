@@ -27,6 +27,7 @@ export function createTag(ctx: Ctx) {
         else if (tagZone === 'shelf') tagAt.copy(room.shelf.tagAt).project(camera)
         else if (tagZone === 'flag') tagAt.copy(room.flag.tagAt).project(camera)
         else if (tagZone === 'stack') tagAt.copy(room.stack.tagAt).project(camera)
+        else if (tagZone === 'music') tagAt.copy(room.turntable.tagAt).project(camera)
         else {
           const s = room.surfaces[tagZone]
           s.anchor.updateWorldMatrix(true, false)

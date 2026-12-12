@@ -79,6 +79,8 @@ export function Workspace() {
   const [zone, setZone] = useState<ZoneId | null>(null)
   const [arrived, setArrived] = useState(false)
   const [hover, setHover] = useState<HoverTarget | null>(null)
+  /** 책장 위 턴테이블이 돌고 있다(이름표의 말) */
+  const [musicOn, setMusicOn] = useState(false)
   const [lit, setLit] = useState<ZoneId | null>(null)
   // 이력서 종이의 장 — 종이(iframe)가 알려 준다. 다가가 섰을 때 종이 옆 화살표로 넘긴다
   const [pages, setPages] = useState<{ at: number; total: number } | null>(null)
@@ -267,6 +269,7 @@ export function Workspace() {
           onShelf: () => openBlog(),
           onStack: () => latest.current.openPage('/resume'),
           locale: cur.locale,
+          onMusic: setMusicOn,
           onFlag: () => latest.current.setLocale(latest.current.locale === 'ko' ? 'en' : 'ko'),
           onDeck: (id) => {
             if (id === 'locale') latest.current.setLocale(latest.current.locale === 'ko' ? 'en' : 'ko')
@@ -410,6 +413,7 @@ export function Workspace() {
     shelf: ko ? '블로그 ↗' : 'Blog ↗',
     stack: ko ? '전체 이력서 ↗' : 'Full résumé ↗',
     flag: ko ? 'English' : '한국어',
+    music: musicOn ? (ko ? '음악 끄기' : 'Stop music') : ko ? '음악 틀기 ♪' : 'Play music ♪',
   }
   const tagLabel = tagItem?.label ?? (tagZone ? (tagExtra[tagZone] ?? null) : null)
   // 이름표 — 포인터가 떠나도 알약이 사라지는 동안(.tag opacity 0.2s, 엔진이 다음 프레임에 끈다 — 여유를 둔다)은 마지막 이름을 든다.

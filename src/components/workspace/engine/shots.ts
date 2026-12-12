@@ -155,6 +155,8 @@ export function createShots(ctx: Ctx, frames: Frames) {
   return {
     syncShots,
     setLabels(next: PreviewLabels) {
+      // 인쇄물은 글자만으로 그려진다 — 글자가 같으면(만든 직후 · 테마만 바뀜) 큰 캔버스 다섯 장을 다시 그리고 올리지 않는다
+      if ((Object.keys(next) as (keyof PreviewLabels)[]).every((k) => next[k] === labels[k])) return
       labels = next
       drawPreviews()
     },

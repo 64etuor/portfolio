@@ -5,13 +5,19 @@ import { drawWood, tex } from '../textures'
 import { blob, mesh, std, type Kit } from './kit'
 import type { Room } from '.'
 
+/** 책장 자리(세계) · 치수 — 위판에 턴테이블을 얹을 때도 쓴다 */
+export const SHELF_AT = { x: 150, z: 15.5 }
+export const SHELF_TOP = 86
+/** 위판의 꽃병 자리(책장 기준 x) */
+const VASE_X = 22
+
 export function buildShelf(kit: Kit): Room['shelf'] {
   const { root, keep, photo, blobTex } = kit
   // 가운데 칸의 주황 책 한 권이 블로그다: 포인터가 오면 조금 빠져나오고, 누르면 쑥 뽑히며 블로그가 열린다.
   const shelf = new THREE.Group()
   const shelfPick: THREE.Object3D[] = []
   const SHW = 66
-  const SHH = 86
+  const SHH = SHELF_TOP
   const SHD = 30
   const T = 2
   const walnut = std('#ffffff', 0.55, 0, { map: keep(tex(drawWood(512, 256, '#8a6142', '#4e3321', 41))), clearcoat: 0.2, clearcoatRoughness: 0.5 })
@@ -113,19 +119,8 @@ export function buildShelf(kit: Kit): Room['shelf'] {
   }
   fillRow(7, 38, -1)
   fillRow(6 + (SHH - 6) / 2 + 1, 37, 5)
-  // 위: 누운 책 몇 권과 작은 꽃병
+  // 위: 작은 꽃병(오른쪽) — 왼쪽엔 턴테이블이 놓인다(turntable.ts, 방 짓기에서 얹는다)
   {
-    let y = SHH
-    for (let i = 0; i < 3; i++) {
-      const h = 2.2 + rb() * 1.4
-      const m = mesh(bookGeo, bookMats[(i * 3 + 2) % bookMats.length])
-      m.scale.set(20 - i * 2.5, h, 14 - i)
-      m.position.set(-14 + i * 0.6, y + h / 2, 2)
-      m.rotation.y = (rb() - 0.5) * 0.2
-      shelf.add(m)
-      shelfPick.push(m)
-      y += h
-    }
     const vase = mesh(
       new THREE.LatheGeometry(
         [new THREE.Vector2(0, 0), new THREE.Vector2(3.4, 0.2), new THREE.Vector2(4.2, 5), new THREE.Vector2(2.2, 11), new THREE.Vector2(1.6, 14), new THREE.Vector2(2, 15)],
@@ -133,12 +128,12 @@ export function buildShelf(kit: Kit): Room['shelf'] {
       ),
       std('#d8d2c4', 0.35, 0, { clearcoat: 0.6 }),
     )
-    vase.position.set(16, SHH, 0)
+    vase.position.set(VASE_X, SHH, 0)
     shelf.add(vase)
     shelfPick.push(vase)
     for (let i = 0; i < 3; i++) {
       const stem = mesh(new THREE.CylinderGeometry(0.15, 0.15, 16 + i * 3, 5), std('#6f7a4c', 0.8), false, false)
-      stem.position.set(16 + (i - 1) * 0.8, SHH + 14 + (16 + i * 3) / 2 - 2, (i - 1) * 0.6)
+      stem.position.set(VASE_X + (i - 1) * 0.8, SHH + 14 + (16 + i * 3) / 2 - 2, (i - 1) * 0.6)
       stem.rotation.z = (i - 1) * 0.18
       shelf.add(stem)
     }
@@ -146,9 +141,9 @@ export function buildShelf(kit: Kit): Room['shelf'] {
   const shelfBlob = blob(blobTex, SHW + 10, SHD + 12, 0.5)
   shelfBlob.position.set(0, 0.06, 2)
   shelf.add(shelfBlob)
-  shelf.position.set(150, 0, SHD / 2 + 0.5)
+  shelf.position.set(SHELF_AT.x, 0, SHELF_AT.z)
   root.add(shelf)
   for (const o of shelfPick) o.traverse((x) => (x.userData.action = 'shelf'))
 
-  return { pick: shelfPick, book: blogBook, tagAt: new THREE.Vector3(150, SHH + 32, SHD / 2) }
+  return { pick: shelfPick, book: blogBook, tagAt: new THREE.Vector3(SHELF_AT.x, SHH + 32, SHD / 2) }
 }

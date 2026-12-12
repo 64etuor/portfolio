@@ -45,3 +45,15 @@ The sprite still contains every key above, but only `tick`, `type`, `whoosh`, `s
 All other sounds (`beep`, `data`, `scan`, `lock`, `confirm`, `chime`, `chime2`, `pop`, `glitch`, `riser`, plus `cut`, `boot`,
 `reject`, `pulse` and `crack`) are synthesized in `src/lib/sfx/engine.ts`.
 That file also has a synthesized fallback for every sample, used if the sprite fails to load.
+
+## Desk turntable BGM — `bgm-chill-lofi.mp3`
+
+97.216 s seamless loop (4,287,228 samples at 44.1 kHz), stereo, 128 kbps. It is played in `src/components/workspace/bgm.ts`
+and loops gaplessly with Web Audio. Downloaded 2026-12-12 from OpenGameArt and re-encoded from Ogg Vorbis to MP3. No other edits.
+
+| Title | Creator | Source page | License |
+|-------|---------|-------------|---------|
+| Chill lofi inspired | omfgdude | https://opengameart.org/content/chill-lofi-inspired | CC0 1.0 |
+| Chill lofi inspired (loop edit) | qubodup (seamless loop edit of the above) | https://opengameart.org/content/chill-lofi-inspired-loop-edit | CC0 1.0 |
+
+CC0 needs no attribution. The creator is still credited on the record label in the 3D desk (`room/turntable.ts`) and here.

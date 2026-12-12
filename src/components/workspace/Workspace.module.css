@@ -16,7 +16,13 @@
     background-color 0.8s ease,
     color 0.8s ease;
 }
-.root[data-theme='dark'] {
+/* 밤 — 첫 페인트 전에 맞춰지는 html[data-theme] 를 따른다(React 의 테마는 하이드레이션 뒤에야 읽혀, 그 값으로 칠하면 밤에 낮 색으로 떴다가 바뀐다).
+   값은 theme.ts LIGHTING 과 같다 */
+:global(html[data-theme='dark']) .root {
+  --ws-veil: #0b0b0d;
+  --ws-ink: #efe9df;
+  --ws-muted: #a39a8d;
+  --ws-accent: #f0b36a;
   --ws-paper: color-mix(in oklab, var(--ws-veil) 70%, #2a2a2e);
 }
 
@@ -105,18 +111,37 @@
 .openPlate {
   inset: 0;
 }
-/* 폰: 이름이 스탠드 기둥 위에 앉는다 — 위쪽만 벽 색으로 옅게 덮어 글자가 읽히게(첫 화면에만 — 걷히며 함께 사라진다) */
-.openStage[data-b='tall']::after {
-  content: '';
+/* 다른 페이지에서 링크로 왔다(부트 스크립트가 그림을 미리 받지 않았다) — 그림이 풀릴 때까지 바탕 색으로 두었다가 스민다 */
+.openStage {
+  transition: opacity 0.35s ease;
+}
+.opening[data-fade='wait'] .openStage {
+  opacity: 0;
+  transition: none;
+}
+/* 폰: 이름이 스탠드 기둥 위에 앉는다 — 위쪽만 벽 색으로 옅게 덮어 글자가 읽히게. 첫 화면 층 밖에 두어 3D 캔버스로 넘어간 뒤에도 그대로 있다가
+   (이음매에서 위쪽 밝기가 바뀌지 않게) 카메라가 물러나며 이름이 판으로 넘어갈 때 함께 걷힌다 */
+.openHaze {
   position: absolute;
   inset: 0 0 auto;
   height: 34%;
+  display: none;
   background: linear-gradient(var(--ws-veil), transparent);
   opacity: 0.62;
+  pointer-events: none;
+  transition: opacity 0.9s ease 0.4s;
+}
+@media (orientation: portrait) {
+  .openHaze {
+    display: block;
+  }
+}
+.openHaze[data-state='deck'] {
+  opacity: 0;
 }
 /* 첫 페인트부터 JS 가 받을 때까지 홀로 붓는 몫 — opening.ts PREPOUR 와 같은 값 */
 .openLiquid {
-  animation: openPour 2.6s cubic-bezier(0.3, 0.6, 0.4, 1) both;
+  animation: openPour 7s cubic-bezier(0.25, 0.55, 0.35, 1) both;
   will-change: transform;
 }
 @keyframes openPour {
@@ -130,7 +155,7 @@
 .openSteam {
   position: absolute;
   transform-origin: 50% 100%;
-  animation: openSteamPour 2.6s cubic-bezier(0.3, 0.6, 0.4, 1) both;
+  animation: openSteamPour 7s cubic-bezier(0.25, 0.55, 0.35, 1) both;
   will-change: transform, opacity;
 }
 @keyframes openSteamPour {
@@ -157,7 +182,8 @@
   opacity: 0;
   transition: opacity 0.9s ease;
 }
-.openVideo[data-on]:not([data-lean]) {
+/* lean(소프트웨어 렌더러)엔 멈춘 한 장으로 둔다 — 사라지면 잔이 식어 보인다. 멈춘 영상은 합성할 것이 없다 */
+.openVideo[data-on] {
   opacity: 1;
 }
 /* 가득 차면 김이 한 번 피어오른다 — 잔 위로 부푼 김 한 덩이가 오르며 흩어지고, 김 기둥이 잠깐 부푼다 */
@@ -168,7 +194,8 @@
   bottom: 4%;
   height: 58%;
   border-radius: 50%;
-  background: radial-gradient(closest-side, rgb(255 252 246 / 0.5), rgb(255 252 246 / 0.18) 55%, transparent);
+  /* 낮엔 밝은 벽 위라 짙게 — 흰 김이 벽에 묻히지 않게 */
+  background: radial-gradient(closest-side, rgb(255 255 255 / 0.85), rgb(255 253 249 / 0.32) 55%, transparent);
   opacity: 0;
   transform-origin: 50% 100%;
 }
@@ -537,10 +564,12 @@
   pointer-events: none !important;
   transition: opacity 0.6s ease 0.5s;
 }
+/* 넓은 화면의 이름은 판의 각인(레이저로 한 줄씩 새긴다)에 넘겨준다 — 각인이 「It's me.」를 새기기 시작할 즈음 다 스러진다.
+   각인 자리는 HTML 이름보다 한 줄쯤 아래라 겹쳐 두면 두 이름이 엇갈려 보인다 — 겹치지 않고 바로 이어지게. Workspace 의 'deck' 길이(DECK_MS) 안에 끝난다 */
 @media (min-width: 760px) {
   .root[data-ready='1'][data-opening='deck'] .brand {
     opacity: 0;
-    transition: opacity 0.6s ease 0.5s;
+    transition: opacity 0.6s ease 0.55s;
   }
 }
 /* 움직임 줄이기 — 물러나는 비행 없이 판이 바로 서 있으니, 첫 화면과 함께 곧바로 스러진다(이름이 겹쳐 보이지 않게) */
@@ -798,4 +827,10 @@
   overflow: hidden;
   clip-path: inset(50%);
   white-space: nowrap;
+}
+@media (prefers-reduced-motion: reduce) {
+  .openHaze:is([data-state='out'], [data-state='deck']) {
+    opacity: 0;
+    transition: opacity 0.45s ease;
+  }
 }

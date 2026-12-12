@@ -86,7 +86,10 @@ export function attachOpeningSteam(v: HTMLVideoElement, base: string) {
  */
 function openingBoot(bucketOf: typeof openingBucket, steam: typeof attachOpeningSteam) {
   const d = document.documentElement
-  const b = bucketOf(window.innerWidth, window.innerHeight)
+  // 하드 로드 표시 — 잔 채우기(opening.ts)가 전체 로딩 시간을 문서를 연 때부터 잰다
+  ;(window as unknown as { __deskBoot?: number }).__deskBoot = 1
+  // 칸은 첫 화면 층(.root — 고정, 화면 가득)의 크기로 — 스크롤바를 뺀 크기(CSS 컨테이너 질의와 같은 값)
+  const b = bucketOf(d.clientWidth || window.innerWidth, d.clientHeight || window.innerHeight)
   const base = '/room/opening/' + (d.dataset.theme === 'dark' ? 'dark' : 'light') + '.' + b + '.'
   for (const k of ['plate', 'lip', 'liquid']) {
     const l = document.createElement('link')

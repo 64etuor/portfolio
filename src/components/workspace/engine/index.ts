@@ -127,7 +127,9 @@ export async function createWorkspace(canvas: HTMLCanvasElement, cssHost: HTMLEl
   renderer.shadowMap.enabled = true
   // 프린터에서 나오는 종이: 출구 뒤(속)는 잘라 그리지 않는다
   renderer.localClippingEnabled = true
-  renderer.shadowMap.type = THREE.PCFSoftShadowMap
+  // r184 은 PCFSoft 를 첫 그림자 굽기 때 PCF 로 바꿔 그린다(WebGLShadowMap) — 처음부터 PCF 로 둬야 그 전에 미리 지은 셰이더
+  // (SHADOWMAP_TYPE 정의가 다르다)를 굽는 순간 통째로 다시 짓지 않는다. 그려지는 그림자는 같다
+  renderer.shadowMap.type = THREE.PCFShadowMap
   // 빛 · 물건이 움직이지 않으니 그림자 지도는 필요할 때만 다시 굽는다
   renderer.shadowMap.autoUpdate = false
 

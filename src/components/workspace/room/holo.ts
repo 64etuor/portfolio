@@ -40,16 +40,18 @@ const BIG_H = 20
 const BIG_W = BIG_H * 1.6
 const BIG_BOTTOM = 8.5
 const BIG_Z = 1.5
+/** 재생 구멍은 큰 화면보다 살짝 뒤에 — 같은 평면이면 깊이가 엇갈려 화면 위에 체커 무늬로 구멍이 뚫린다 */
+const HOLE_BACK = 0.08
 /** 켜는 · 끄는 시간표 길이(s) */
 const T_OPEN = 1.4
 const T_CLOSE = 0.62
 /** 재생 화면(iframe) 크기(px, 16:10) — 화면에 보이는 크기쯤으로(더 크게 그려 줄이면 픽셀만 버린다) */
 const LIVE_W = 900
 const LIVE_H = 562
-/** 불러온 뒤 첫 그림이 앉기를 기다리는 시간(ms) · 신호를 잡는 최소 시간 · 스틸이 부서져 재생으로 넘어가는 · 거꾸로 돌아오는 시간(s) */
-const LIVE_SETTLE_MS = 700
+/** 불러온 뒤 첫 그림이 앉기를 기다리는 시간(ms — 3D 로 기운 iframe 은 브라우저가 타일을 다 굽기 전엔 빈 칸(체커)으로 비친다) · 신호를 잡는 최소 시간 · 스틸이 부서져 재생으로 넘어가는 · 거꾸로 돌아오는 시간(s) */
+const LIVE_SETTLE_MS = 900
 const MIN_TUNE = 0.9
-const T_SWITCH = 0.6
+const T_SWITCH = 0.95
 const T_UNSWITCH = 0.22
 /** 재생 중 잔글리치 — 주기(s) · 길이(s) */
 const MICRO_EVERY = 5.5
@@ -96,11 +98,153 @@ interface Card {
   slug: string
   own: boolean
   theta: number
-  mesh: THREE.Mesh<THREE.CylinderGeometry, THREE.MeshBasicMaterial>
-  edge: THREE.LineSegments<THREE.EdgesGeometry, THREE.LineBasicMaterial>
+  mesh: THREE.Mesh<THREE.CylinderGeometry, THREE.ShaderMaterial>
 }
 
 type Phase = 'none' | 'open' | 'shown' | 'close'
+
+// ── 홀로그램 셰이더 공통 ─────────────────────────────────────
+// 레퍼런스: 홀로그램 셰이더(가장자리 프레넬 · 흐르는 주사선 · 짧은 글리치 · 더하기 섞기 — Three.js Journey · ektogamat holographic material)와
+// 부피 스포트라이트(시선과 면의 각도로 가장자리를 녹이고 멀어질수록 옅어지는 빛 원뿔 — threex/drei SpotLightMaterial).
+// 섞기는 미리 곱한 알파: rgb·a 는 더하고(빛), a·uCover 만큼 뒤를 덮는다. 밤엔 덮지 않아 순수한 빛, 낮엔 조금 덮어
+// 흰 벽 위에서도 하얗게 날아가지 않고 청록으로 선다(setNight).
+const HOLO_OUT = /* glsl */ `
+uniform float uCover;
+void holoOut(vec3 rgb, float a) {
+  vec4 c = linearToOutputTexel(vec4(rgb, 1.0));
+  gl_FragColor = vec4(c.rgb * a, a * uCover);
+}
+`
+function holoMat(vertexShader: string, fragmentShader: string, uniforms: Record<string, THREE.IUniform>) {
+  return new THREE.ShaderMaterial({
+    uniforms: { uCover: COVER, ...uniforms },
+    vertexShader,
+    fragmentShader,
+    transparent: true,
+    depthWrite: false,
+    side: THREE.DoubleSide,
+    blending: THREE.CustomBlending,
+    blendEquation: THREE.AddEquation,
+    blendSrc: THREE.OneFactor,
+    blendDst: THREE.OneMinusSrcAlphaFactor,
+    blendSrcAlpha: THREE.OneFactor,
+    blendDstAlpha: THREE.OneMinusSrcAlphaFactor,
+  })
+}
+/** 모든 홀로그램 재질이 함께 쓰는 덮기 값(낮 0.5 ⇄ 밤 0) */
+const COVER: THREE.IUniform<number> = { value: 0.5 }
+
+const FACE_VERT = /* glsl */ `
+varying vec2 vUv;
+varying vec3 vN;
+varying vec3 vV;
+void main() {
+  vUv = uv;
+  vec4 wp = modelMatrix * vec4(position, 1.0);
+  vN = normalize(mat3(modelMatrix) * normal);
+  vV = cameraPosition - wp.xyz;
+  gl_Position = projectionMatrix * viewMatrix * wp;
+}
+`
+// 빛기둥 · 빛 다리 — 렌즈 쪽이 밝고 멀수록 옅다. 원뿔은 시선과 면이 비스듬할수록(실루엣) 녹아 부피처럼, 위로 흐르는 가는 빛줄기
+const BEAM_FRAG = /* glsl */ `
+uniform float uOpacity;
+uniform float uTime;
+uniform float uFlat;
+uniform vec3 uTint;
+varying vec2 vUv;
+varying vec3 vN;
+varying vec3 vV;
+float h1(float n) { return fract(sin(n) * 43758.5453); }
+float vnoise(vec2 p) {
+  vec2 i = floor(p), f = fract(p);
+  f = f * f * (3.0 - 2.0 * f);
+  float a = h1(i.x + i.y * 57.0), b = h1(i.x + 1.0 + i.y * 57.0), c = h1(i.x + (i.y + 1.0) * 57.0), d = h1(i.x + 1.0 + (i.y + 1.0) * 57.0);
+  return mix(mix(a, b, f.x), mix(c, d, f.x), f.y);
+}
+${HOLO_OUT}
+void main() {
+  float v = vUv.y;
+  float side = uFlat > 0.5 ? 1.0 - pow(abs(vUv.x - 0.5) * 2.0, 2.2) : pow(abs(dot(normalize(vN), normalize(vV))), 1.8);
+  float fall = pow(1.0 - v, 1.6) * 0.85 + 0.15;
+  fall *= smoothstep(0.0, 0.06, v) * 0.6 + 0.4;
+  fall *= 1.0 - smoothstep(0.82, 1.0, v) * 0.7;
+  float rays = 0.55 + 0.45 * vnoise(vec2(vUv.x * (uFlat > 0.5 ? 18.0 : 46.0), v * 2.5 - uTime * 0.7));
+  float a = uOpacity * side * fall * rays * (1.0 + uCover * 1.4);
+  holoOut(uTint * (1.0 + 0.6 * (1.0 - v)), clamp(a, 0.0, 1.0));
+}
+`
+// 고리의 장 — 어두운 바탕은 비고 밝은 그림만 빛으로 선다(밝기로 알파), 청록으로 기운 색 · 흐르는 주사선 · 빛 틀(가운데에서 양옆으로 그어진다).
+// 뒷면(고리 안쪽에서 비치는 반대편 장)은 흐리게
+const CARD_FRAG = /* glsl */ `
+uniform sampler2D uMap;
+uniform float uHasMap;
+uniform float uFill;
+uniform float uEdge;
+uniform float uGlow;
+uniform float uTime;
+uniform float uAspect;
+uniform vec3 uTint;
+varying vec2 vUv;
+varying vec3 vN;
+varying vec3 vV;
+${HOLO_OUT}
+void main() {
+  vec2 uv = vUv;
+  vec3 img = uHasMap > 0.5 ? texture2D(uMap, uv).rgb : vec3(0.0);
+  float l = dot(img, vec3(0.2126, 0.7152, 0.0722));
+  float key = smoothstep(0.01, 0.22, l);
+  // 장면 스틸은 어두운 화면이 많다 — 바탕은 옅은 청록 빛 막으로 남기고, 그림은 밝혀 읽히게
+  vec3 col = uTint * 0.16 + mix(img * 1.8, uTint * (0.3 + 1.6 * l), 0.2);
+  float scan = 0.78 + 0.22 * sin(uv.y * 170.0 - uTime * 4.0);
+  float e = min(min(uv.x, 1.0 - uv.x) * uAspect, min(uv.y, 1.0 - uv.y));
+  float frame = exp(-e * 90.0) * step(abs(uv.x - 0.5) * 2.0, uEdge);
+  // 모서리 꺾쇠 — 틀보다 조금 더 밝게
+  vec2 q = abs(uv - 0.5) * 2.0;
+  float corner = step(0.86, q.x) * step(0.8, q.y) * exp(-e * 45.0) * uEdge;
+  float face = gl_FrontFacing ? 1.0 : 0.32;
+  float fres = pow(1.0 - abs(dot(normalize(vN), normalize(vV))), 2.0);
+  float aImg = (0.5 + 0.45 * key) * scan * uFill;
+  float aLine = clamp(frame * 0.9 + corner * 0.8 + fres * 0.25 * uFill, 0.0, 1.0) * (0.6 + uGlow);
+  float a = clamp(aImg + aLine * (1.0 - aImg), 0.0, 1.0) * face;
+  vec3 rgb = (col * aImg + uTint * 1.6 * aLine * (1.0 - aImg)) / max(aImg + aLine * (1.0 - aImg), 1e-4);
+  holoOut(rgb, a);
+}
+`
+// 고리 둘레의 가이드 — 위 · 아래 가는 레일, 아래 레일의 눈금, 레일을 따라 도는 빛 한 점
+const RAIL_FRAG = /* glsl */ `
+uniform float uOpacity;
+uniform float uTime;
+uniform float uPad;
+uniform vec3 uTint;
+varying vec2 vUv;
+varying vec3 vN;
+varying vec3 vV;
+${HOLO_OUT}
+void main() {
+  float y = vUv.y;
+  float rail = exp(-abs(y - uPad) * 260.0) + exp(-abs(y - 1.0 + uPad) * 260.0);
+  float ticks = step(0.75, fract(vUv.x * 96.0)) * step(y, uPad) * step(uPad * 0.45, y);
+  float run = exp(-pow(fract(vUv.x - uTime * 0.06) - 0.5, 2.0) * 900.0) * (exp(-abs(y - uPad) * 120.0) + exp(-abs(y - 1.0 + uPad) * 120.0));
+  float face = gl_FrontFacing ? 1.0 : 0.4;
+  float a = clamp(rail * 0.7 + ticks * 0.35 + run * 0.9, 0.0, 1.0) * uOpacity * face;
+  holoOut(uTint * 1.5, a);
+}
+`
+// 렌즈 위 빛무리 — 원판 위에 얹힌 둥근 번짐
+const HALO_FRAG = /* glsl */ `
+uniform float uOpacity;
+uniform vec3 uTint;
+varying vec2 vUv;
+varying vec3 vN;
+varying vec3 vV;
+${HOLO_OUT}
+void main() {
+  float d = length(vUv - 0.5) * 2.0;
+  float a = (exp(-d * d * 6.0) * 0.9 + exp(-d * 3.0) * 0.25) * smoothstep(1.0, 0.7, d) * uOpacity;
+  holoOut(uTint * 1.4, a);
+}
+`
 
 // 큰 화면 — 아래에서 쓸어 올리는 앞선 · 주사선 · 가장자리 빛 · 줄 어긋남 · 색 번짐(레퍼런스: 홀로그램 셰이더의 scan · stripe · fresnel · glitch 조합)
 const BIG_VERT = /* glsl */ `
@@ -124,7 +268,10 @@ uniform float uFlash;
 uniform float uTime;
 uniform float uAspect;
 uniform vec3 uTint;
+uniform float uTune;
+uniform float uHole;
 varying vec2 vUv;
+${HOLO_OUT}
 float hash(float n) { return fract(sin(n) * 43758.5453); }
 float hash2(vec2 p) { return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }
 void main() {
@@ -149,7 +296,7 @@ void main() {
   img = mix(img, uTint * l * 1.35, 0.2);
   // 정전기 — 굵은 알갱이가 매 장면 바뀐다 · 간섭 띠는 밝게
   float st = hash2(floor(uv * vec2(300.0, 190.0)) + tq * 1.37);
-  img = mix(img, vec3(st) * 0.9, uNoise * 0.2);
+  img = mix(img, vec3(st) * 0.8, uNoise * 0.12);
   img *= 1.0 + roll * 0.45;
   // 아래에서 쓸어 올림 — 앞선 위는 아직 비어 있고, 앞선은 밝은 띠
   float shown = 1.0 - smoothstep(uReveal - 0.006, uReveal, uv.y);
@@ -160,18 +307,25 @@ void main() {
   float rim = exp(-e * 70.0);
   // 끊긴 줄 — 하얗게 튀는 가는 선(글리치 · 정전기 때). 재생 위에도 그어진다
   float row = floor(uv.y * 180.0);
-  float tear = step(0.986 - 0.05 * uGlitch, hash(row + tq * 3.1)) * clamp(uGlitch + uNoise * 0.4, 0.0, 1.0);
-  // 신호가 잡히면 스틸이 블록으로 부서져 나간다(그 틈으로 재생이 비친다) — 곧 떨어질 블록은 먼저 번쩍인다
-  float th = hash2(floor(uv * vec2(9.0, 14.0)) + 3.7) * 0.86;
-  float gone = step(th, uDissolve);
-  float soon = (1.0 - gone) * step(th - 0.14, uDissolve) * step(0.001, uDissolve);
-  float aImg = shown * (1.0 - gone) * 0.9 * (0.84 + 0.16 * scan);
-  float aOv = clamp(shown * (0.04 * scan + 0.4 * rim + 0.45 * uFlash + 0.5 * soon + 0.85 * tear), 0.0, 1.0) + lead;
+  float tear = step(0.992 - 0.04 * uGlitch, hash(row + tq * 3.1)) * uGlitch;
+  // 신호가 잡히면 위에서 아래로 쓸며 스틸을 걷는다(그 뒤로 재생이 비친다) — 켤 때와 같은 문법, 앞선은 밝은 줄 · 줄마다 살짝 어긋난다
+  float sweep = uDissolve * 1.08 - 0.04 + (hash(floor(uv.y * 90.0)) - 0.5) * 0.012;
+  float gone = smoothstep(sweep + 0.004, sweep - 0.004, 1.0 - uv.y);
+  float soon = exp(-pow((1.0 - uv.y - sweep) / 0.012, 2.0)) * step(0.001, uDissolve) * step(uDissolve, 0.999);
+  // 그림은 밝은 데가 더 짙게(어두운 바탕은 살짝 비친다) — 읽히는 화면이되 빛으로 선 막
+  float lk = smoothstep(0.02, 0.35, dot(img, vec3(0.2126, 0.7152, 0.0722)));
+  float aImg = shown * (1.0 - gone) * (0.84 + 0.14 * lk) * (0.9 + 0.1 * scan);
+  // 재생 구멍이 열린 뒤엔 아직 안 걷힌 스틸이 뒤를 완전히 가린다(브라우저가 iframe 을 다 굽기 전의 빈 칸이 비치지 않게)
+  if (uHole > 0.5) aImg = shown * (1.0 - gone);
+  // 모서리 꺾쇠 · 신호를 잡는 동안 아랫변의 가는 진행 막대
+  vec2 q = abs(uv - 0.5) * 2.0;
+  float corner = step(0.93, q.x) * step(0.88, q.y) * exp(-e * 30.0);
+  float bar = step(uv.y, 0.012) * step(0.004, uv.y) * step(uv.x, uTune) * step(0.001, uTune);
+  float aOv = clamp(shown * (0.04 * scan + 0.4 * rim + 0.6 * corner + 0.45 * uFlash + 0.9 * soon + 0.85 * tear + 0.9 * bar), 0.0, 1.0) + lead;
   aOv = clamp(aOv, 0.0, 1.0);
   float outA = aOv + aImg * (1.0 - aOv);
   vec3 rgb = (uTint * aOv + img * aImg * (1.0 - aOv)) / max(outA, 1e-4);
-  gl_FragColor = vec4(rgb, outA * uAlpha);
-  #include <colorspace_fragment>
+  holoOut(rgb, outA * uAlpha);
 }
 `
 
@@ -183,7 +337,7 @@ export function buildHolo(kit: Kit, at: { x: number; z: number }) {
   const texCache = new Map<string, THREE.Texture>()
   const evict = () => {
     if (texCache.size <= TEX_CACHE) return
-    const inUse = new Set(cards.map((c) => c.mesh.material.map))
+    const inUse = new Set(cards.map((c) => c.mesh.material.uniforms.uMap.value))
     for (const [k, t] of texCache) {
       if (texCache.size <= TEX_CACHE) break
       if (inUse.has(t)) continue
@@ -210,7 +364,7 @@ export function buildHolo(kit: Kit, at: { x: number; z: number }) {
 
   // ── 빛기둥 — 원판에서 고리로 퍼진다(더하기 섞기, 깊이 안 씀). 고리가 떠 있을 때만 ──────────
   const beamH = LIFT - CARD_H / 2 - 1.2
-  const beamMat = new THREE.MeshBasicMaterial({ color: TEAL, transparent: true, opacity: 0, blending: THREE.AdditiveBlending, depthWrite: false, side: THREE.DoubleSide })
+  const beamMat = holoMat(FACE_VERT, BEAM_FRAG, { uOpacity: { value: 0 }, uTime: { value: 0 }, uFlat: { value: 0 }, uTint: { value: TEAL } })
   // 원점을 아랫변(렌즈)에 둔다 — 켤 때 렌즈에서 위로 솟는다
   const beamGeo = new THREE.CylinderGeometry(R * 0.96, 2.1, beamH, 48, 1, true)
   beamGeo.translate(0, beamH / 2, 0)
@@ -218,9 +372,38 @@ export function buildHolo(kit: Kit, at: { x: number; z: number }) {
   beam.position.y = 1.2
   group.add(beam)
 
+  // 렌즈 위 빛무리 — 투영이 켜진 만큼
+  const haloMat = holoMat(FACE_VERT, HALO_FRAG, { uOpacity: { value: 0 }, uTint: { value: TEAL } })
+  const halo = new THREE.Mesh(new THREE.PlaneGeometry(9, 9), haloMat)
+  halo.rotation.x = -Math.PI / 2
+  halo.position.y = 1.3
+  halo.renderOrder = 2
+  group.add(halo)
+
   const ring = new THREE.Group()
   ring.position.y = LIFT
   group.add(ring)
+  // 고리 둘레 가이드 레일 — 장보다 조금 크고 높게, 한 번의 그리기
+  const RAIL_PAD = 0.9
+  const railH = CARD_H + RAIL_PAD * 2
+  const railMat = holoMat(FACE_VERT, RAIL_FRAG, { uOpacity: { value: 0 }, uTime: { value: 0 }, uPad: { value: RAIL_PAD / railH }, uTint: { value: TEAL } })
+  const rails = new THREE.Mesh(new THREE.CylinderGeometry(R + 0.15, R + 0.15, railH, 96, 1, true), railMat)
+  rails.renderOrder = 2
+  ring.add(rails)
+  // 장의 셰이더를 미리 — 숨은 본보기 한 장(엔진이 방을 세울 때 숨은 것까지 지어 둔다). 고리가 처음 떠오르는 순간 셰이더를 엮느라 멈추지 않게
+  const cardUniforms = () => ({
+    uMap: { value: null as THREE.Texture | null },
+    uHasMap: { value: 0 },
+    uFill: { value: 0 },
+    uEdge: { value: 0 },
+    uGlow: { value: 0 },
+    uTime: { value: 0 },
+    uAspect: { value: 1.6 },
+    uTint: { value: TEAL },
+  })
+  const cardProto = new THREE.Mesh(new THREE.PlaneGeometry(1, 1), holoMat(FACE_VERT, CARD_FRAG, cardUniforms()))
+  cardProto.visible = false
+  ring.add(cardProto)
 
   // ── 큰 화면 — 원점을 아랫변에 둔다(세로로 눌릴 때 아랫변으로 모인다) ──────────
   const bigGeo = new THREE.PlaneGeometry(BIG_W, BIG_H)
@@ -239,8 +422,12 @@ export function buildHolo(kit: Kit, at: { x: number; z: number }) {
     uTime: { value: 0 },
     uAspect: { value: BIG_W / BIG_H },
     uTint: { value: TEAL.clone() },
+    uTune: { value: 0 },
+    uHole: { value: 0 },
   }
-  const bigMat = new THREE.ShaderMaterial({ uniforms: uni, vertexShader: BIG_VERT, fragmentShader: BIG_FRAG, transparent: true, depthWrite: false, side: THREE.DoubleSide })
+  const bigMat = holoMat(BIG_VERT, BIG_FRAG, uni)
+  // 큰 화면은 읽혀야 하니 더 덮는다(낮 1 ⇄ 밤 0.65)
+  bigMat.uniforms.uCover = { value: 1 }
   const big = new THREE.Mesh(bigGeo, bigMat)
   big.position.set(0, BIG_BOTTOM, BIG_Z)
   big.renderOrder = 5
@@ -249,17 +436,10 @@ export function buildHolo(kit: Kit, at: { x: number; z: number }) {
   // 빛 다리 — 렌즈에서 큰 화면 아랫변으로 퍼지는 빛(아래가 밝고 위로 옅어지는 더하기 섞기)
   const bridgeGeo = new THREE.BufferGeometry()
   bridgeGeo.setAttribute('position', new THREE.BufferAttribute(new Float32Array(12), 3))
-  bridgeGeo.setAttribute('color', new THREE.BufferAttribute(new Float32Array([0.07, 0.15, 0.17, 0.07, 0.15, 0.17, 0.01, 0.025, 0.03, 0.01, 0.025, 0.03]), 3))
+  bridgeGeo.setAttribute('uv', new THREE.BufferAttribute(new Float32Array([0, 0, 1, 0, 0, 1, 1, 1]), 2))
+  bridgeGeo.setAttribute('normal', new THREE.BufferAttribute(new Float32Array([0, 0, 1, 0, 0, 1, 0, 0, 1, 0, 0, 1]), 3))
   bridgeGeo.setIndex([0, 1, 2, 1, 3, 2])
-  const bridgeMat = new THREE.MeshBasicMaterial({
-    vertexColors: true,
-    transparent: true,
-    opacity: 0,
-    blending: THREE.AdditiveBlending,
-    depthWrite: false,
-    side: THREE.DoubleSide,
-    toneMapped: false,
-  })
+  const bridgeMat = holoMat(FACE_VERT, BEAM_FRAG, { uOpacity: { value: 0 }, uTime: { value: 0 }, uFlat: { value: 1 }, uTint: { value: TEAL } })
   const bridge = new THREE.Mesh(bridgeGeo, bridgeMat)
   bridge.renderOrder = 4
   bridge.frustumCulled = false
@@ -288,11 +468,11 @@ export function buildHolo(kit: Kit, at: { x: number; z: number }) {
   liveWrap.appendChild(liveFilm)
   const liveObj = new CSS3DObject(liveWrap)
   liveObj.scale.setScalar(BIG_W / LIVE_W)
-  liveObj.position.set(0, BIG_BOTTOM + BIG_H / 2, BIG_Z)
+  liveObj.position.set(0, BIG_BOTTOM + BIG_H / 2, BIG_Z - HOLE_BACK)
   liveObj.visible = false
   group.add(liveObj)
   const liveHole = holeMesh(BIG_W, BIG_H)
-  liveHole.position.set(0, BIG_BOTTOM + BIG_H / 2, BIG_Z)
+  liveHole.position.set(0, BIG_BOTTOM + BIG_H / 2, BIG_Z - HOLE_BACK)
   group.add(liveHole)
 
   let cards: Card[] = []
@@ -332,10 +512,10 @@ export function buildHolo(kit: Kit, at: { x: number; z: number }) {
   })
 
   function applyTex(c: Card, t: THREE.Texture) {
-    const first = !c.mesh.material.map
-    c.mesh.material.map = t
-    c.mesh.material.color.set(c.own ? '#ffffff' : '#9fb4b8')
-    c.mesh.material.needsUpdate = true
+    const u = c.mesh.material.uniforms
+    const first = !u.uMap.value
+    u.uMap.value = t
+    u.uHasMap.value = 1
     if (first) loaded++
   }
 
@@ -384,8 +564,6 @@ export function buildHolo(kit: Kit, at: { x: number; z: number }) {
       ring.remove(c.mesh)
       c.mesh.geometry.dispose()
       c.mesh.material.dispose()
-      c.edge.geometry.dispose()
-      c.edge.material.dispose()
     }
     cards = []
     phase = 'none'
@@ -416,16 +594,14 @@ export function buildHolo(kit: Kit, at: { x: number; z: number }) {
     const arc = gap * FILL
     cards = items.map((it, i) => {
       const geo = new THREE.CylinderGeometry(R, R, CARD_H, 24, 1, true, i * gap - arc / 2, arc)
-      const mat = new THREE.MeshBasicMaterial({ color: TEAL, transparent: true, opacity: 0, depthWrite: false, side: THREE.DoubleSide, toneMapped: false })
+      // 본보기와 같은 셰이더(이미 지어 둔 프로그램을 그대로 쓴다) — 장마다 값만 따로
+      const mat = cardProto.material.clone()
+      mat.uniforms = { ...cardUniforms(), uCover: COVER }
+      mat.uniforms.uAspect.value = (R * arc) / CARD_H
       const m = new THREE.Mesh(geo, mat)
       m.renderOrder = 3
-      const edge = new THREE.LineSegments(
-        new THREE.EdgesGeometry(geo, 30),
-        new THREE.LineBasicMaterial({ color: TEAL, transparent: true, opacity: 0, depthWrite: false, toneMapped: false }),
-      )
-      m.add(edge)
       ring.add(m)
-      return { file: it.file, slug: it.slug, own: it.own, theta: i * gap, mesh: m, edge }
+      return { file: it.file, slug: it.slug, own: it.own, theta: i * gap, mesh: m }
     })
     angle = 0
     shown = 0
@@ -458,7 +634,17 @@ export function buildHolo(kit: Kit, at: { x: number; z: number }) {
     ring.scale.set(rw, (1 - 0.9 * d) * (0.08 + 0.92 * up), rw)
     beam.scale.y = Math.max(0.001, beamUp)
     const beamFlash = 0.1 * blip(riseT, 0.38, 0.3) * (riseT < RISE_END ? 1 : 0)
-    beamMat.opacity = 0.11 * beamUp * Math.max(ringK, phase === 'open' ? 0.6 * (1 - seg(tt, 0.4, 0.7)) : 0) + beamFlash * ringK
+    const beamK = beamUp * Math.max(ringK, phase === 'open' ? 0.6 * (1 - seg(tt, 0.4, 0.7)) : 0)
+    beamMat.uniforms.uOpacity.value = 0.34 * beamK + beamFlash * 2.5 * ringK
+    beamMat.uniforms.uTime.value = clock
+    beam.visible = beamMat.uniforms.uOpacity.value > 0.002
+    // 렌즈 빛무리 — 고리든 큰 화면이든 투영이 켜진 만큼
+    const projK = Math.max(beamK, phase !== 'none' ? 1 : 0) * shown
+    haloMat.uniforms.uOpacity.value = 0.18 + 0.55 * projK
+    // 레일 — 고리가 펴진 뒤 그어진다
+    railMat.uniforms.uOpacity.value = outCubic(seg(riseT, 0.3, 0.75)) * ringK * (cards.length ? 1 : 0)
+    railMat.uniforms.uTime.value = clock
+    rails.visible = railMat.uniforms.uOpacity.value > 0.002
     // 고른 장은 켜는 첫머리에 한 번 밝아진다
     const pick = phase === 'open' ? Math.sin(Math.PI * seg(tt, 0, 0.32)) : 0
     const n = cards.length
@@ -471,9 +657,12 @@ export function buildHolo(kit: Kit, at: { x: number; z: number }) {
       const edgeIn = outCubic(seg(riseT, s0, s0 + 0.22))
       const fillIn = outCubic(seg(riseT, s0 + 0.1, s0 + 0.5)) * (1 - 0.55 * blip(riseT, s0 + 0.24, 0.035))
       const glow = 0.6 * Math.sin(Math.PI * seg(riseT, s0, s0 + 0.45))
-      c.mesh.material.opacity = Math.min(1, (0.1 + 0.88 * front) * dim * ringK * fillIn + boost * 0.6)
-      c.edge.material.opacity = Math.min(1, ((0.3 + 0.65 * front) * dim + glow) * ringK * edgeIn + boost)
-      c.mesh.visible = c.edge.material.opacity > 0.002
+      const u = c.mesh.material.uniforms
+      u.uFill.value = Math.min(1, (0.25 + 0.75 * front) * dim * ringK * fillIn + boost * 0.6)
+      u.uEdge.value = edgeIn * ringK
+      u.uGlow.value = Math.min(1, glow + boost) * ringK
+      u.uTime.value = clock
+      c.mesh.visible = ringK * edgeIn > 0.002
     })
     paintBig(src)
   }
@@ -484,10 +673,12 @@ export function buildHolo(kit: Kit, at: { x: number; z: number }) {
     bridge.visible = on
     liveHole.visible = on && live > 0.001
     if (!src || !on) return
-    const map = src.mesh.material.map
+    const map = src.mesh.material.uniforms.uMap.value as THREE.Texture | null
     uni.uMap.value = map
     uni.uHasMap.value = map ? 1 : 0
-    uni.uDissolve.value = live
+    // 구멍이 열리고 잠깐(전환의 앞 30%) 덮은 채로 기다렸다가 쓸어 걷는다 — 그 사이 iframe 이 화면에 보이는 것으로 쳐져 타일을 굽는다
+    uni.uDissolve.value = seg(live, 0.3, 1)
+    uni.uHole.value = live > 0.001 ? 1 : 0
     uni.uTime.value = clock
     let width = 1
     let reveal = 1.1
@@ -499,12 +690,15 @@ export function buildHolo(kit: Kit, at: { x: number; z: number }) {
     let ray = 0.35
     let noise = 0
     let jitter = 0
+    let tune = 0
     if (phase === 'shown' && liveFor != null && live < 1) {
       // 신호를 잡는 중(재생 페이지를 불러오는 동안) · 잡혀서 부서지는 중
       const b = burstAt(tuneT)
       const sw = Math.sin(Math.PI * live)
-      noise = live > 0 ? 0.35 * sw : 0.14 + 0.5 * b
-      glitch = live > 0 ? 0.25 + 0.75 * sw : 0.12 + 0.88 * b
+      // 신호를 잡는 동안 — 잔잔한 간섭 띠에 가끔 튀는 정도(화면이 고장 나 보이지 않게), 아랫변 막대가 차오른다
+      noise = live > 0 ? 0.25 * sw : 0.06 + 0.3 * b
+      glitch = live > 0 ? 0.08 + 0.3 * sw : 0.04 + 0.45 * b
+      tune = live > 0 ? 1 - live : liveReady ? 1 : 0.85 * (1 - Math.exp(-tuneT / 1.2))
       alpha = 1 - 0.3 * b * hash(Math.floor(clock * 30))
       flash = 0.25 * sw
       jitter = glitch
@@ -531,6 +725,7 @@ export function buildHolo(kit: Kit, at: { x: number; z: number }) {
       ray = 0.35 + 0.5 * seg(t, 0.1, 0.34)
     }
     uni.uNoise.value = noise
+    uni.uTune.value = tune
     uni.uRoll.value = (clock * 0.55) % 1
     // 재생 화면도 글리치 때 옆으로 튄다(합성 단계의 이동만 — 비용 없음)
     const jx = jitter > 0 ? (hash(Math.floor(clock * 30)) - 0.5) * 14 * jitter : 0
@@ -551,7 +746,8 @@ export function buildHolo(kit: Kit, at: { x: number; z: number }) {
     br.setXYZ(2, -hw, by, BIG_Z)
     br.setXYZ(3, hw, by, BIG_Z)
     br.needsUpdate = true
-    bridgeMat.opacity = ray * alpha * shown * (1 - drop)
+    bridgeMat.uniforms.uOpacity.value = 0.55 * ray * alpha * shown * (1 - drop)
+    bridgeMat.uniforms.uTime.value = clock
   }
   paint()
 
@@ -654,5 +850,11 @@ export function buildHolo(kit: Kit, at: { x: number; z: number }) {
   group.traverse((o) => (o.castShadow = false))
   base.castShadow = true
 
-  return { group, pickables: [base], step, setItems, setLocale }
+  /** 0 낮 · 1 밤 — 밤엔 뒤를 덮지 않는 순수한 빛, 낮엔 조금 덮어 흰 벽 위에서도 청록으로 선다 */
+  function setNight(e: number) {
+    COVER.value = 0.5 * (1 - e)
+    bigMat.uniforms.uCover.value = 1 - 0.35 * e
+  }
+
+  return { group, pickables: [base], step, setItems, setLocale, setNight }
 }

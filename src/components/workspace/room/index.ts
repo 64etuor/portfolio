@@ -92,6 +92,8 @@ export interface Room {
     step(dt: number, reduced: boolean, playing: boolean): boolean
     setItems(items: HoloItem[], focus: number | null): void
     setLocale(locale: 'ko' | 'en'): void
+    /** 0 낮 · 1 밤 — 홀로그램이 뒤를 덮는 정도(낮엔 흰 벽 위에서도 청록으로 서게) */
+    setNight(e: number): void
   }
   /** 밤이면 종이 더미 밑장도 밤 페이지(어두운 종이) 색으로 — 맨 위 장(사진)과 어긋나지 않게 */
   setPaperNight(k: number): void

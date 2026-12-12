@@ -89,6 +89,7 @@ export function createLighting(ctx: Ctx, narrowDevice: boolean) {
     // 창 밖이 먼저 저물고(노을), 방 안 불은 조금 늦게 켜진다
     room.sky.uniforms.uT.value = k
     room.steam.setNight(e)
+    room.holo.setNight(e)
     room.setPaperNight(e)
     blindBase = 0.06 + 0.34 * e
     deck.setDark(e)

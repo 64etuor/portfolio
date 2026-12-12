@@ -564,7 +564,9 @@ export async function createWorkspace(canvas: HTMLCanvasElement, cssHost: HTMLEl
   opts.onStage?.('built')
   await renderer.compileAsync(scene, camera)
   raf = requestAnimationFrame(frame)
-  if (new URLSearchParams(window.location.search).has('opening-capture')) void warm.then(() => !disposed && exposeCapture())
+  // 이 기기(로컬)에서만 — 방문자 주소에 붙어 와도 프레임을 멈추지 않는다
+  if (/^(localhost|127\.0\.0\.1|\[::1\])$/.test(window.location.hostname) && new URLSearchParams(window.location.search).has('opening-capture'))
+    void warm.then(() => !disposed && exposeCapture())
 
   /**
    * 찍는 스크립트(scripts/capture-coffee-opening.ts)의 손잡이 — ?opening-capture 일 때만 window.__deskOpening 에 단다.
@@ -715,6 +717,8 @@ export async function createWorkspace(canvas: HTMLCanvasElement, cssHost: HTMLEl
     },
     focus(z) {
       if (ctx.zone === z && (ctx.arrived || cam.flying)) return
+      // 클로즈업에 서 있는 채로 불렸다 — 시작 비행은 하지 않는다(확대 · 심도는 이 비행에서 풀린다)
+      cam.leaveOpening()
       const prev = ctx.zone
       if (prev && prev !== z) frames.leaveZone(prev)
       ctx.zone = z

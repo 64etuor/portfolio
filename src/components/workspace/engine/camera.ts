@@ -4,6 +4,7 @@ import type { ZoneId } from '../room'
 import { clamp01, damp, easeInOut } from '../anim'
 import { BACK_DELAY_MS, FLY_S, FOV, ORBIT_RATE, ORBIT_RATE_REDUCED, PARALLAX_RATE, VIEW_DIR } from './constants'
 import type { Ctx, Pose } from './ctx'
+import { OPENING_DOF, OPENING_SHOTS, openingBucket, openingZoom, type OpeningShot } from '@/lib/desk/opening'
 
 /** 시차 · 끌어 돌린 각이 이만큼 안으로 다가오면 바로 닿은 것으로(시차 1e-3 ≈ 0.006cm · 각 2e-4rad ≈ 방 건너편 0.04cm) */
 const SETTLE = 1e-3
@@ -158,10 +159,44 @@ export function createCamera(ctx: Ctx, frames: Frames, hasDrag: () => boolean) {
     return lookPose(eye, eye.clone().addScaledVector(n, -d), u)
   }
 
+  /** 첫 화면(커피 오프닝)의 클로즈업 — 화면 비율 칸마다 정해 둔 구도(찍는 스크립트가 같은 자세에서 사진 · 영상을 뜬다).
+   *  shotOverride = 찍는 스크립트가 구도를 고를 때만 */
+  let shotOverride: OpeningShot | null = null
+  function openingPose(): Pose {
+    const s = shotOverride ?? OPENING_SHOTS[openingBucket(ctx.vw, ctx.vh)]
+    const look = room.mug.rim.clone().add(new THREE.Vector3(...s.look))
+    const dir = new THREE.Vector3(Math.sin(s.az) * Math.cos(s.el), Math.sin(s.el), Math.cos(s.az) * Math.cos(s.el))
+    return lookPose(look.clone().addScaledVector(dir, s.dist), look, new THREE.Vector3(0, 1, 0))
+  }
+  /** 카메라에서 본 깊이(시선 방향 거리, cm) */
+  const depthOf = (p: THREE.Vector3, pos: THREE.Vector3, quat: THREE.Quaternion) => tmpV.copy(p).sub(pos).dot(new THREE.Vector3(0, 0, -1).applyQuaternion(quat))
+  /** 심도 — radius 0 이면 끔(평소대로 그린다). 엔진의 프레임이 읽는다 */
+  const dof = { radius: 0, focus: 100 }
+  /** 클로즈업에 서 있는 동안의 확대(cover) · 물러나는 동안 1 로 */
+  let zoom = 1
+  function setZoom(z: number) {
+    if (Math.abs(camera.zoom - z) < 1e-6) return
+    camera.zoom = z
+    camera.updateProjectionMatrix()
+  }
+  /** 첫 비행을 시작하라는 신호(받는 쪽이 첫 화면을 걷은 뒤) */
+  let play!: () => void
+  const playing = new Promise<void>((r) => (play = r))
+
   // ── 카메라 비행 ────────────────────────────────────────────
   const cur: Pose = { pos: new THREE.Vector3(), quat: new THREE.Quaternion() }
   /** aim = 보던 물건을 계속 바라보며 물러난다 — 처음엔 그 물건(a)을, 갈수록 도착 자세가 보는 곳을 본다(두 자세를 그냥 섞으면 중간에 바닥을 본다) */
-  let fly: { from: Pose; to: () => Pose; t: number; dur: number; arc: number; done?: () => void; aim?: { a: THREE.Vector3; up: THREE.Vector3 } } | null = null
+  let fly: {
+    from: Pose
+    to: () => Pose
+    t: number
+    dur: number
+    arc: number
+    done?: () => void
+    aim?: { a: THREE.Vector3; up: THREE.Vector3 }
+    /** 첫 화면에서 물러남 — 확대 · 심도가 함께 풀린다 */
+    intro?: { zoom: number; radius: number }
+  } | null = null
   /** 돌아와 물러나기 전까지 서 있을 자리 — 그사이 창 크기가 바뀌어도(스크롤바가 사라지는 등) 둘러보기로 건너뛰지 않는다 */
   let hold: (() => Pose) | null = null
   const parallax = new THREE.Vector2()
@@ -208,6 +243,10 @@ export function createCamera(ctx: Ctx, frames: Frames, hasDrag: () => boolean) {
       const p = hold ? hold() : ctx.zone ? zonePose(ctx.zone) : overviewPose()
       cur.pos.copy(p.pos)
       cur.quat.copy(p.quat)
+      if (hold === openingPose) {
+        zoom = openingZoom(ctx.vw, ctx.vh)
+        dof.focus = depthOf(room.mug.rim, p.pos, p.quat)
+      }
     }
     resizeDeck()
     ctx.dirty = true
@@ -252,19 +291,26 @@ export function createCamera(ctx: Ctx, frames: Frames, hasDrag: () => boolean) {
       // 방이 다 선 뒤에 물러난다(필름 끝은 그때까지 검은 덮개가 덮고 있다)
       void ready.then(() => window.setTimeout(back, film ? BACK_DELAY_MS.film : BACK_DELAY_MS.page))
     } else {
-      const start = { pos: end.pos.clone(), quat: end.quat.clone() }
-      start.pos.addScaledVector(new THREE.Vector3(0, 0, -1).applyQuaternion(end.quat), -70).add(new THREE.Vector3(0, 14, 0))
-      tmpM.lookAt(start.pos, end.pos.clone().addScaledVector(new THREE.Vector3(0, 0, -1).applyQuaternion(end.quat), 300), new THREE.Vector3(0, 1, 0))
-      start.quat.setFromRotationMatrix(tmpM)
+      // 첫 방문 — 머그 클로즈업(첫 화면의 커피 오프닝과 같은 구도 · 같은 심도)에 서 있다가, 받는 쪽이 첫 화면을 걷으면(play)
+      // 머그에서 눈을 떼지 않은 채 물러나며 초점이 방으로 옮겨 가고, 마지막에 방 전체로 고개를 든다. 판은 그때 들어온다
+      hold = openingPose
+      const start = openingPose()
       cur.pos.copy(start.pos)
       cur.quat.copy(start.quat)
-      // 방이 다 서고(첫 방 사진이 걷히는 그때) 날기 시작한다 — 사진(방만, 판 없이)과 같은 첫 장면에서 이어지고,
-      // 판은 그때 들어와 히어로를 새기고 키가 솟는다
-      hold = () => start
+      zoom = openingZoom(ctx.vw, ctx.vh)
+      dof.radius = OPENING_DOF.radius
+      dof.focus = depthOf(room.mug.rim, start.pos, start.quat)
       deck.setShown(false, true)
-      void ready.then(() => {
+      void Promise.all([ready, playing]).then(() => {
+        if (hold !== openingPose) return
         hold = null
-        flyTo(overviewPose, FLY_S.intro)
+        const from = { pos: cur.pos.clone(), quat: cur.quat.clone() }
+        flyTo(overviewPose, FLY_S.opening, undefined, true)
+        if (fly) {
+          fly.aim = { a: room.mug.rim.clone(), up: new THREE.Vector3(0, 1, 0).applyQuaternion(from.quat) }
+          fly.arc = Math.min(60, from.pos.distanceTo(overviewPose().pos) * 0.16)
+          fly.intro = { zoom, radius: dof.radius }
+        }
         deck.setShown(true)
       })
     }
@@ -283,6 +329,15 @@ export function createCamera(ctx: Ctx, frames: Frames, hasDrag: () => boolean) {
     resize,
     resizeDeck,
     start,
+    openingPose,
+    /** 첫 비행을 시작한다(받는 쪽이 첫 화면을 걷었다) — 방이 서기 전이면 선 뒤에 */
+    play: () => play(),
+    dof,
+    /** 찍는 스크립트 — 클로즈업 구도를 바꿔 본다(null = 정해 둔 구도) */
+    overrideShot(s: OpeningShot | null) {
+      shotOverride = s
+      if (hold === openingPose) resize()
+    },
     parallaxGoal,
     orbitGoal,
     /** 날고 있나 */
@@ -313,9 +368,23 @@ export function createCamera(ctx: Ctx, frames: Frames, hasDrag: () => boolean) {
           aimQ.setFromRotationMatrix(tmpM)
           cur.quat.slerpQuaternions(fly.from.quat, aimQ, smoothstep(0, 0.15, k)).slerp(to.quat, smoothstep(0.85, 1, k))
         } else cur.quat.slerpQuaternions(fly.from.quat, to.quat, e)
+        if (fly.intro) {
+          // 물러나기 시작하며 확대(cover)가 풀리고, 초점이 머그에서 방 가운데로 옮겨 가며 흐림이 닫힌다(rack focus)
+          zoom = THREE.MathUtils.lerp(fly.intro.zoom, 1, smoothstep(0, 0.45, k))
+          const open = 1 - smoothstep(0.02, 0.5, k)
+          dof.radius = fly.intro.radius * open
+          const mugD = depthOf(room.mug.rim, cur.pos, cur.quat)
+          const roomD = depthOf(orbitPivot, cur.pos, cur.quat)
+          dof.focus = THREE.MathUtils.lerp(mugD, roomD, smoothstep(0.04, 0.42, k))
+          if (open <= 0) dof.radius = 0
+        }
         moving = true
         if (k >= 1) {
           const done = fly.done
+          if (fly.intro) {
+            zoom = 1
+            dof.radius = 0
+          }
           fly = null
           done?.()
         }
@@ -357,6 +426,7 @@ export function createCamera(ctx: Ctx, frames: Frames, hasDrag: () => boolean) {
       }
       camera.position.copy(camPos)
       camera.updateMatrixWorld()
+      setZoom(zoom)
       return moving
     },
   }

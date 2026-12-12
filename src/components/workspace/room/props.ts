@@ -8,22 +8,31 @@ export function buildProps(kit: Kit) {
   const { root, blobTex, onDesk } = kit
   // ── 머그 ─────────────────────────────────────────────────
   const mug = new THREE.Group()
+  // 입구 · 안쪽 바닥의 꺾인 모서리는 아주 작게 둥글린다 — 돌림 꼴은 꼭짓점마다 양쪽 면의 법선을 섞으니, 꺾인 채 두면 그 섞인 법선이
+  // 벽 전체에 번져 안쪽 벽이 면마다 톱니처럼 반짝인다(첫 화면이 이 머그를 가까이 찍는다). 벽 중간 점은 그 번짐을 입구 둘레에 가둔다
   const mugPts = [
     new THREE.Vector2(0, 0),
     new THREE.Vector2(3.6, 0),
     new THREE.Vector2(3.9, 0.4),
-    new THREE.Vector2(4, 9),
-    new THREE.Vector2(3.6, 9),
-    new THREE.Vector2(3.5, 1),
+    new THREE.Vector2(3.99, 8),
+    new THREE.Vector2(4, 8.94),
+    new THREE.Vector2(3.97, 9),
+    new THREE.Vector2(3.63, 9),
+    new THREE.Vector2(3.6, 8.94),
+    new THREE.Vector2(3.5875, 8),
+    new THREE.Vector2(3.5, 1.06),
+    new THREE.Vector2(3.44, 1),
     new THREE.Vector2(0, 1),
   ]
   const ceramic = std('#f1ece2', 0.28, 0, { clearcoat: 0.6, clearcoatRoughness: 0.15 })
-  mug.add(mesh(new THREE.LatheGeometry(mugPts, 40), ceramic))
-  const coffee = mesh(new THREE.CircleGeometry(3.5, 32), std('#2b1a10', 0.15, 0, { clearcoat: 1 }), false, false)
+  // 첫 화면이 이 머그를 가까이 찍는다 — 입구 · 커피 수면의 둘레가 각져 보이지 않게 잘게 나눈다(수면과 안쪽 벽의 각 수가 같아야 경계가 톱니처럼 엇갈리지 않는다)
+  mug.add(mesh(new THREE.LatheGeometry(mugPts, 96), ceramic))
+  // 환경 반사는 줄인다 — 방 환경이 고르게 밝아 비스듬히 보면(물러나는 첫 비행) 수면이 우유처럼 하얗게 뜬다. 맑은 윤기는 코트층이 맡는다
+  const coffee = mesh(new THREE.CircleGeometry(3.5, 96), std('#2b1a10', 0.15, 0, { clearcoat: 0.55, clearcoatRoughness: 0.08, envMapIntensity: 0.35 }), false, false)
   coffee.rotation.x = -Math.PI / 2
   coffee.position.y = 7.6
   mug.add(coffee)
-  const handleM = mesh(new THREE.TorusGeometry(2.3, 0.55, 12, 24, Math.PI), ceramic)
+  const handleM = mesh(new THREE.TorusGeometry(2.3, 0.55, 16, 40, Math.PI), ceramic)
   handleM.rotation.z = -Math.PI / 2
   handleM.position.set(4, 4.6, 0)
   mug.add(handleM)
@@ -63,5 +72,8 @@ export function buildProps(kit: Kit) {
   plBlob.position.set(86, DESK_Y + 0.06, 55)
   root.add(plBlob)
 
-  return { steam }
+  // 커피 수면 · 머그 입구(세계 좌표) — 첫 화면(커피가 차오르는 클로즈업)이 같은 머그를 찍고, 그 자리에서 카메라가 물러난다
+  mug.updateMatrixWorld(true)
+  const rim = mug.localToWorld(new THREE.Vector3(0, 9, 0))
+  return { steam, coffee, mug, rim }
 }

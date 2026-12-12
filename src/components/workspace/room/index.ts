@@ -83,6 +83,8 @@ export interface Room {
   flag: Flagpole
   /** 머그 위 김 */
   steam: Steam
+  /** 머그 — 커피 수면(합치지 않고 따로 둔다 · 첫 화면을 찍을 때 숨긴다) · 머그 무리 · 입구 가운데(세계 좌표) */
+  mug: { coffee: THREE.Mesh; group: THREE.Group; rim: THREE.Vector3 }
   /** 책상 위 LCD 시계(한국 시간) — step() 이 초가 바뀌면 화면을 다시 그리고 true */
   clock: Pick<DeskClock, 'face' | 'step' | 'setTemp'>
   /** 클립보드 앞 홀로그램 투영기 — 클립보드(iframe)에서 고른 장면들이 떠오른다 · 언어마다 장면 스틸 */
@@ -122,7 +124,7 @@ export function buildRoom(): Room {
   const paper = buildPaper(kit, computer)
   const clipboard = buildClipboard(kit)
   const { lampHead, lampRig, lampTarget, bulbMat } = buildLamp(kit)
-  const { steam } = buildProps(kit)
+  const { steam, coffee, mug, rim } = buildProps(kit)
   const wall = buildWall(kit)
   const shelf = buildShelf(kit)
   const { flag, sky, setBlind, winPick, windowCaster, blind, coplanar, glass } = buildWindow(kit, wallMap)
@@ -151,6 +153,7 @@ export function buildRoom(): Room {
       ...paper.paperObjects, // 종이 묶음 — 출력되어 움직이고, 종이 없는 책상을 찍을 때 숨긴다
       clipboard.holo.group, // 홀로그램 투영기 — 돌고 장면이 바뀐다
       steam.mesh, // 김
+      coffee, // 커피 수면 — 첫 화면을 찍을 때(빈 잔) 숨긴다
       clock.clock, // 탁상시계 — 화면이 초마다 바뀐다
       ...Object.values(surfaces).map((s) => s.anchor), // 실제 페이지 자리(미리보기 · 구멍) — 엔진이 따로 켜고 끈다
     ],
@@ -182,6 +185,7 @@ export function buildRoom(): Room {
     shelf,
     flag,
     steam,
+    mug: { coffee, group: mug, rim },
     clock: { face: clock.face, step: clock.step, setTemp: clock.setTemp },
     holo: clipboard.holo,
     printer: paper.printer,

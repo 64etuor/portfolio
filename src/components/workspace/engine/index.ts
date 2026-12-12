@@ -28,9 +28,14 @@ import { createInput } from './input'
 import { createLamp } from './lamp'
 import { createPrint } from './print'
 import { createTag } from './tag'
+import { createDof } from './dof'
+import { COFFEE_LEVEL, OPENING_DOF, type OpeningShot } from '@/lib/desk/opening'
 
 export type { ZoneId } from '../room'
 export type { DeckKeySpec, DeckRect } from '../deck'
+/** 방을 세우는 단계 — 첫 화면(커피 오프닝)이 이 박자에 맞춰 잔을 채운다. built = 방을 다 짓고 첫 셰이더를 엮는 중 ·
+ *  photos = 실사 재질이 다 들어옴 · compiled = 데우기의 셰이더 짓기 끝 · ready = 다 데워 그리기 시작 */
+export type EngineStage = 'built' | 'photos' | 'compiled' | 'ready'
 /** 포인터가 올라간 것 — 물건(영역) · 창 · 유리 키 */
 export type HoverTarget = ZoneId | 'window' | 'shelf' | 'flag' | 'stack'
 
@@ -81,6 +86,10 @@ export interface WorkspaceOptions {
   onFull?: (zone: ZoneId) => void
   /** 전체 화면 페이지가 그 물건(종이)을 그릴 자리(px, 왼쪽 위 · 폭) — 카메라가 꼭 그 자리에 서서 이음매 없이 넘어간다 */
   pageRect?: () => { x: number; y: number; w: number }
+  /** 방을 세우는 단계가 넘어갔다 */
+  onStage?: (stage: EngineStage) => void
+  /** WebGL 이 소프트웨어 렌더러(GPU 없음)다 — 화면 합성도 같은 CPU 를 쓰니, 받는 쪽은 로딩 중 끊임없이 움직이는 층을 줄인다 */
+  onSoftware?: () => void
   /** 화면에서 비워 둘 자리(px) — 위 막대 · 아래 여백 · 왼쪽 글자 칸 */
   insets: () => { top: number; bottom: number; left: number; right: number; overviewLeft: number; overviewTop: number; overviewBottom: number }
 }
@@ -91,6 +100,10 @@ export interface WorkspaceEngine {
   /** 다 데우기를 더 기다리지 않고 그리기 시작한다(받는 쪽의 안전 시한) — 방(실사 재질 또는 그 대신의 캔버스 결)이 다 지어진 뒤에
    *  그리기 시작하면 풀린다. 덜 지은 방은 그리지 않는다. 보통은 ready 가 오며 저절로 시작한다 */
   reveal(): Promise<void>
+  /** 첫 방문의 클로즈업에서 방 전체로 물러나기 시작한다(첫 화면을 걷은 뒤) — 방이 서기 전이면 선 뒤에. 돌아온 길 · 움직임 줄이기엔 쓰지 않는다 */
+  play(): void
+  /** 김의 시각(초) — 첫 화면의 김 영상이 보여 주던 순간에 맞춰 이어 오르게 */
+  setSteamTime(t: number): void
   setTheme(theme: ThemeId): void
   /** 창 밖 날씨 · 시계의 기온(서울) — 몇 초에 걸쳐 스민다 */
   setWeather(w: Weather): void
@@ -122,6 +135,15 @@ export interface WorkspaceEngine {
 export async function createWorkspace(canvas: HTMLCanvasElement, cssHost: HTMLElement, opts: WorkspaceOptions): Promise<WorkspaceEngine> {
   // preserveDrawingBuffer — 김 · 홀로그램만 움직일 땐 그 둘레만 다시 그린다(나머지 화면은 지난 그림을 그대로 둔다)
   const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true, powerPreference: 'high-performance', preserveDrawingBuffer: true })
+  let software = false
+  {
+    // 소프트웨어 렌더러면 GPU 프로세스의 한 CPU 가 WebGL 과 화면 합성을 함께 진다 — 첫 화면이 쉼 없이 움직이면(매 프레임 합성) 데우기가 몇 배로 늘어진다
+    const gl = renderer.getContext()
+    const info = gl.getExtension('WEBGL_debug_renderer_info')
+    const name = String(gl.getParameter(info ? info.UNMASKED_RENDERER_WEBGL : gl.RENDERER) ?? '')
+    software = /swiftshader|llvmpipe|softpipe|software|basic render/i.test(name)
+    if (software) opts.onSoftware?.()
+  }
   const narrowDevice = Math.min(window.innerWidth, window.innerHeight) < 600
   renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, narrowDevice ? 1.75 : 2))
   renderer.setClearColor(0x000000, 0)
@@ -188,6 +210,7 @@ export async function createWorkspace(canvas: HTMLCanvasElement, cssHost: HTMLEl
   room.ready.then(() => {
     ctx.dirty = true
     ctx.shadowsDirty = true
+    opts.onStage?.('photos')
   })
   // 시한을 넘겨 늦게 온 사진 · 글꼴이 바꿔 끼워졌다 — 한 번 다시 그린다
   room.onLate(() => {
@@ -196,6 +219,22 @@ export async function createWorkspace(canvas: HTMLCanvasElement, cssHost: HTMLEl
   /** 엔진을 치웠다 — 데우기가 치운 렌더러에 다시 올리고 짓지 않게 await 마다 본다 */
   let disposed = false
   const cam = createCamera(ctx, frames, () => input.hasDrag())
+  const dof = createDof(renderer, scene, camera, room.steam.mesh)
+  /** 심도를 걸고 있나 — 클로즈업(첫 화면)에서 물러나는 동안만. 다 닫히면 타깃을 놓는다 */
+  let dofLive = false
+  /** 방 전체를 한 장 그린다 — 심도가 열려 있으면 심도를 걸어서 */
+  const renderFull = () => {
+    if (cam.dof.radius > 1e-4) {
+      dofLive = true
+      dof.render(cam.dof.radius, cam.dof.focus, OPENING_DOF.band)
+      return
+    }
+    if (dofLive) {
+      dofLive = false
+      dof.release()
+    }
+    renderer.render(scene, camera)
+  }
   // 실사 재질이 들어온 뒤 첫 그림은 무겁다(텍스처 올리기 · 셰이더 다시 짓기 · 그림자) — 그 일을 미리 다 해 둔 뒤를 「섰다」로 친다.
   // 페이지에서 돌아올 때는 얹어 둔 화면 아래에서 이 일을 끝내고, 그다음에 화면을 걷고 물러난다(끊김 없이)
   // 방이 다 서기 전(캔버스는 아직 보이지 않거나 덮개 · 떠 둔 화면 아래)엔 프레임을 그리지 않는다 — 그리면 데우는 도중에
@@ -305,12 +344,14 @@ export async function createWorkspace(canvas: HTMLCanvasElement, cssHost: HTMLEl
     let compiled: Promise<unknown>
     showHidden(true)
     try {
-      compiled = Promise.all([renderer.compileAsync(scene, camera), compileTransmission()])
+      // 첫 화면이 클로즈업이면 심도 길의 셰이더(옮기기 · 김의 빛 없는 변형)도 — 열자마자 엮지 않게
+      compiled = Promise.all([renderer.compileAsync(scene, camera), compileTransmission(), cam.dof.radius > 1e-4 ? dof.compile() : null])
     } finally {
       showHidden(false)
     }
     await compiled
     if (disposed) return
+    opts.onStage?.('compiled')
     if (!live) {
       // 아직 보이지 않는 캔버스(또는 덮개 · 떠 둔 화면 아래)에 미리 그려 둔다. 시야 밖도 거르지 않고 그려
       // compile 이 못 짓는 변형(그림자 깊이 재질 · 자르는 면 수 · 투과 패스)과 처음 그리는 상태 조합까지 이때 엮는다.
@@ -341,6 +382,7 @@ export async function createWorkspace(canvas: HTMLCanvasElement, cssHost: HTMLEl
     if (disposed) return
     startLive()
     await new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r)))
+    opts.onStage?.('ready')
   }).catch((err: unknown) => {
     // 데우다 실패해도(컨텍스트 잃음 등) 방은 그대로 그린다 — 받는 쪽이 포스터에 갇히지 않게
     console.warn('[workspace] warm-up failed:', err)
@@ -366,6 +408,12 @@ export async function createWorkspace(canvas: HTMLCanvasElement, cssHost: HTMLEl
     return revealedP
   }
   cam.start(lights.powerOn, Promise.race([warm, revealedP]))
+  // 첫 방문의 클로즈업에 서 있는 동안(캔버스는 첫 화면 층 아래)엔 김 · 홀로그램을 멈춰 둔다 — 심도를 건 방 전체를 매 프레임 다시 그리지 않게.
+  // 받는 쪽이 김 영상의 시각을 넘겨줄 때(첫 화면이 걷히기 시작) 또는 물러나기 시작할 때 다시 움직인다
+  let ambientHeld = cam.dof.radius > 1e-4
+  // 소프트웨어 렌더러는 심도를 걸지 않는다 — 방 전체를 두 번(다중 표본 타깃 + 흐림 32 표본) 그리는 한 장이 몇 초씩 걸린다.
+  // 첫 화면(심도가 구워진 사진)에서 선명한 캔버스로 스미는 차이는 그 기기에서만 감수한다
+  if (software) cam.dof.radius = 0
 
   const lamp = createLamp(ctx, lights)
   /** 종이는 서는 자리가 곧 전체 화면 — 화면을 꽉 덮도록 다가가 서면 페이지로 넘어간다 */
@@ -439,9 +487,11 @@ export async function createWorkspace(canvas: HTMLCanvasElement, cssHost: HTMLEl
   const clockBox = new THREE.Box3()
   const glassBox = new THREE.Box3()
   let fallAcc = 0
+  /** 찍는 스크립트가 프레임을 멈췄다(?opening-capture) */
+  let frozen = false
   function frame(now: number) {
     raf = requestAnimationFrame(frame)
-    if (!live) return
+    if (!live || frozen) return
     const dt = Math.min(MAX_DT, (now - last) / 1000)
     last = now
     let moving = false
@@ -457,9 +507,10 @@ export async function createWorkspace(canvas: HTMLCanvasElement, cssHost: HTMLEl
     if (lights.stepBlind(dt)) moving = true
     if (book.step(dt)) moving = true
     // 클립보드 앞 홀로그램 — 둘러볼 때와 클립보드 앞에 섰을 때(다른 물건 앞이면 멈춘다)
-    if ((!ctx.zone || ctx.zone === 'clipboard') && room.holo.step(dt, opts.reducedMotion, ctx.zone === 'clipboard')) parts.push(holoBox)
-    // 머그의 김 — 둘러볼 때만, 초당 30장으로(그 밖엔 멈춰 있어 다시 그리지 않는다)
-    if (!ctx.zone && !cam.flying && !opts.reducedMotion) {
+    if (!ambientHeld && (!ctx.zone || ctx.zone === 'clipboard') && room.holo.step(dt, opts.reducedMotion, ctx.zone === 'clipboard')) parts.push(holoBox)
+    // 머그의 김 — 둘러볼 때만, 초당 30장으로(그 밖엔 멈춰 있어 다시 그리지 않는다). 둘러보기로 물러나는 비행 중에도 오른다
+    // (어차피 방 전체를 다시 그린다 — 첫 클로즈업에서 물러날 때 김이 멈춰 보이지 않게)
+    if (!ambientHeld && !ctx.zone && !opts.reducedMotion) {
       steamAcc += dt
       if (steamAcc >= STEAM_DT) {
         room.steam.step(steamAcc, camera)
@@ -496,26 +547,142 @@ export async function createWorkspace(canvas: HTMLCanvasElement, cssHost: HTMLEl
         renderer.shadowMap.needsUpdate = true
         ctx.shadowsDirty = false
       }
-      renderer.render(scene, camera)
+      renderFull()
       frames.render(cam.flying)
       ctx.dirty = false
       drewFirst()
       if (holoBox.isEmpty()) holoBox.setFromObject(room.holo.group)
     } else if (parts.length) {
       // 방은 그대로 — 김 · 홀로그램 둘레만. 홀로그램의 재생 화면(CSS3D 층)이 켜지고 꺼지는 것도 따라 그린다
-      if (!renderPart(parts)) renderer.render(scene, camera)
+      if (cam.dof.radius > 1e-4 || !renderPart(parts)) renderFull()
       if (parts.includes(holoBox)) frames.render(cam.flying)
     }
   }
 
   lights.applyLighting()
   shots.syncShots()
+  opts.onStage?.('built')
   await renderer.compileAsync(scene, camera)
   raf = requestAnimationFrame(frame)
+  if (new URLSearchParams(window.location.search).has('opening-capture')) void warm.then(() => !disposed && exposeCapture())
+
+  /**
+   * 찍는 스크립트(scripts/capture-coffee-opening.ts)의 손잡이 — ?opening-capture 일 때만 window.__deskOpening 에 단다.
+   * 프레임을 멈추고, 클로즈업 자세에서 빈 잔 · 가득 · 커피 수면만 · 김만을 그 자리에서 그려 캔버스를 읽고, 머그의 테두리 · 수면 · 김 판을 화면에 투영한다
+   */
+  function exposeCapture() {
+    // 프레임을 멈춘다 — 찍는 동안 김 · 카메라가 저절로 움직이지 않게
+    frozen = true
+    const coffee = room.mug.coffee
+    const steamMesh = room.steam.mesh
+    /** only 에 든 것만 보이게 잠깐 숨긴다 */
+    const isolate = (only: THREE.Object3D[], fn: () => void) => {
+      const keep = new Set<THREE.Object3D>(only)
+      const hidden: THREE.Object3D[] = []
+      scene.traverse((o) => {
+        if (keep.has(o) || !o.visible) return
+        if ((o as THREE.Mesh).isMesh || (o as THREE.Points).isPoints || (o as THREE.Line).isLine || (o as THREE.Sprite).isSprite) {
+          hidden.push(o)
+          o.visible = false
+        }
+      })
+      try {
+        fn()
+      } finally {
+        for (const o of hidden) o.visible = true
+      }
+    }
+    const project = (p: THREE.Vector3) => {
+      const v = p.clone().project(camera)
+      return [((v.x + 1) / 2) * ctx.vw, ((1 - v.y) / 2) * ctx.vh]
+    }
+    const circle = (y: number, r: number, n = 96) => {
+      const out: number[][] = []
+      for (let i = 0; i < n; i++) {
+        const a = (i / n) * Math.PI * 2
+        out.push(project(room.mug.group.localToWorld(new THREE.Vector3(Math.cos(a) * r, y, Math.sin(a) * r))))
+      }
+      return out
+    }
+    const api = {
+      /** 구도를 바꿔 본다(null = 정해 둔 구도) */
+      shot(s: OpeningShot | null) {
+        cam.overrideShot(s)
+        cam.step(0)
+      },
+      /** 그 자리에서 한 장 그려 PNG 로. what: full(가득 · 김 없음) · empty(빈 잔) · coffee(커피 수면만) · steam(김만, t = 김의 시각) · live(가득 + 김) */
+      render(what: 'full' | 'empty' | 'coffee' | 'steam' | 'live', t?: number, sharp = false) {
+        cam.step(0)
+        room.steam.step(0, camera)
+        if (t != null) room.steam.time = t
+        const radius = sharp ? 0 : cam.dof.radius || OPENING_DOF.radius
+        const draw = (hideScene = false) => {
+          if (radius > 0) dof.render(radius, cam.dof.focus, OPENING_DOF.band, hideScene)
+          else renderer.render(scene, camera)
+        }
+        const coffeeShown = coffee.visible
+        const steamShown = steamMesh.visible
+        try {
+          if (what === 'full') {
+            steamMesh.visible = false
+            draw()
+          } else if (what === 'empty') {
+            steamMesh.visible = false
+            coffee.visible = false
+            draw()
+          } else if (what === 'coffee') {
+            steamMesh.visible = false
+            isolate([coffee], () => draw())
+          } else if (what === 'steam') {
+            steamMesh.visible = true
+            draw(true)
+          } else draw()
+        } finally {
+          coffee.visible = coffeeShown
+          steamMesh.visible = steamShown
+        }
+        return canvas.toDataURL('image/png')
+      },
+      /** 화면 좌표(CSS px)로 투영 — 입구 안쪽 테두리 · 높이별 커피 수면 · 김 판 네 모서리, 그리고 지금 화면 · 확대 */
+      geometry(levels: number[] = [COFFEE_LEVEL.empty, COFFEE_LEVEL.full]) {
+        cam.step(0)
+        room.steam.step(0, camera)
+        steamMesh.updateMatrixWorld(true)
+        const g = steamMesh.geometry
+        g.computeBoundingBox()
+        const b = g.boundingBox!
+        const steamCorners = [
+          [b.min.x, b.min.y],
+          [b.max.x, b.min.y],
+          [b.max.x, b.max.y],
+          [b.min.x, b.max.y],
+        ].map(([x, y]) => project(steamMesh.localToWorld(new THREE.Vector3(x, y, 0))))
+        return {
+          vw: ctx.vw,
+          vh: ctx.vh,
+          zoom: camera.zoom,
+          rim: circle(9, 3.6),
+          levels: levels.map((h) => ({ h, pts: circle(h, 3.5) })),
+          steam: steamCorners,
+          steamTime: room.steam.time,
+        }
+      },
+    }
+    ;(window as unknown as { __deskOpening: typeof api }).__deskOpening = api
+  }
 
   return {
     ready: warm,
     reveal,
+    play() {
+      ambientHeld = false
+      cam.play()
+    },
+    setSteamTime(t) {
+      room.steam.time = t
+      ambientHeld = false
+      ctx.dirty = true
+    },
     setWeather(w) {
       lights.setWeather(w)
       room.clock.setTemp(w.temp)
@@ -631,6 +798,7 @@ export async function createWorkspace(canvas: HTMLCanvasElement, cssHost: HTMLEl
       room.dispose()
       envTex.dispose()
       shots.dispose()
+      dof.dispose()
       renderer.dispose()
     },
   }

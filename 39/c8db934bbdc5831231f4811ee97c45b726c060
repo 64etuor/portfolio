@@ -1,0 +1,38 @@
+src/components/workspace/Workspace.tsx
+  s_1d006e4bf3ef1d::t_240220bd2c963f 408,426
+  s_1d006e4bf3ef1d::t_e6cbc9119c480b 341-348,403-406
+  s_1d006e4bf3ef1d::t_d70bf807b8e542 21-23,68-80,157,162-163,166-186,304,397-402,407,410-422,425,430-434,549,568-594,634-635
+  s_1d006e4bf3ef1d::t_634b002271755f 159-161,423
+  s_1d006e4bf3ef1d::t_69d98d284032b4 303,337-340,349,409
+  s_1d006e4bf3ef1d::t_2367c5dd6a7ab7 424
+src/components/workspace/opening.ts
+  s_1d006e4bf3ef1d::t_2fd924359ce128 140,149
+  s_1d006e4bf3ef1d::t_1bfecf6619de4f 1-8,12-26,29-110,112-139,141-148,150-200,205-206,215-235
+  s_1d006e4bf3ef1d::t_e6cbc9119c480b 201-204
+  s_1d006e4bf3ef1d::t_d624a460d2e206 9-11,27-28,111,207-214
+src/components/workspace/Workspace.module.css
+  s_1d006e4bf3ef1d::t_41d7cb1d833ee3 159,545-559
+  s_1d006e4bf3ef1d::t_634b002271755f 59,178,181,534-535,541
+  s_1d006e4bf3ef1d::t_2367c5dd6a7ab7 538,543
+  s_1d006e4bf3ef1d::t_d624a460d2e206 160
+  s_1d006e4bf3ef1d::t_30874f7182f0c6 45-50,53-54,56-58,60,62-70,72-83,85-86,89-92,94-95,98-107,117-158,161-177,179-180,182-214,497,524-525,527-528,536-537,539-540,542,544,676
+  s_1d006e4bf3ef1d::t_69d98d284032b4 108-116
+src/app/page.tsx
+  s_1d006e4bf3ef1d::t_d70bf807b8e542 4,20-21
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.6.19",
+  "base_commit_sha": "39c8db934bbdc5831231f4811ee97c45b726c060",
+  "prompts": {},
+  "sessions": {
+    "s_1d006e4bf3ef1d": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "0a89b9f3-839d-4443-a700-aa2363d0a428",
+        "model": "claude-opus-5-5"
+      },
+      "human_author": "64etuor <64etuor@gmail.com>"
+    }
+  }
+}

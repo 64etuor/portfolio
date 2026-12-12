@@ -646,7 +646,7 @@ export function Workspace() {
                   data-pour="liquid"
                   style={{ ...pctRect(g.liquid), transformOrigin: `${g.liquid.ox}% ${g.liquid.oy}%`, ...themed(b, 'liquid'), ...pv.liquid }}
                 />
-                <div className={`${styles.openLayer} ${styles.openLip}`} style={{ ...pctRect(g.lip), ...themed(b, 'lip') }} />
+                <div className={styles.openLayer} style={{ ...pctRect(g.lip), ...themed(b, 'lip') }} />
                 <div className={styles.openSteam} data-pour="steam" style={{ ...pctRect(g.steam), ...pv.steam }}>
                   <div className={styles.openSteamIn}>
                     <video className={styles.openVideo} data-steam={b} muted loop playsInline autoPlay preload="auto" suppressHydrationWarning />

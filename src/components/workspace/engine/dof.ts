@@ -65,8 +65,6 @@ void main() {
 }
 `
 
-export type Dof = ReturnType<typeof createDof>
-
 export function createDof(renderer: THREE.WebGLRenderer, scene: THREE.Scene, camera: THREE.PerspectiveCamera, steam: THREE.Mesh) {
   let rt: THREE.WebGLRenderTarget | null = null
   const size = new THREE.Vector2()
@@ -115,6 +113,11 @@ export function createDof(renderer: THREE.WebGLRenderer, scene: THREE.Scene, cam
     return rt
   }
 
+  const release = () => {
+    rt?.dispose()
+    rt = null
+  }
+
   return {
     /**
      * 심도를 걸어 한 장 그린다. radius = 무한히 먼 것의 흐림 반지름(화면 높이에 대한 비), focus = 초점 거리(cm).
@@ -152,13 +155,9 @@ export function createDof(renderer: THREE.WebGLRenderer, scene: THREE.Scene, cam
       return Promise.all([renderer.compileAsync(quad, camera), renderer.compileAsync(steam, camera)])
     },
     /** 다 쓰고 나면 타깃을 놓는다(큰 화면이면 수십 MB) — 다시 쓰면 새로 만든다 */
-    release() {
-      rt?.dispose()
-      rt = null
-    },
+    release,
     dispose() {
-      rt?.dispose()
-      rt = null
+      release()
       quad.geometry.dispose()
       mat.dispose()
     },

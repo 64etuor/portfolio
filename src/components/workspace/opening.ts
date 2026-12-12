@@ -28,7 +28,7 @@ const ORDER: PourStage[] = ['chunk', 'built', 'photos', 'compiled', 'ready']
 const STAGE_CEIL = 0.93
 /** 첫 페인트에서 JS 가 받기 전까지 CSS 가 홀로 붓는 몫 · 시간(Workspace.module.css openPour 와 같은 값) —
  *  엔진 코드를 받고 첫 긴 작업(방 짓기)이 끝날 때까지 멎지 않게 길게, 끝이 느려지는 곡선으로 */
-export const PREPOUR = { to: 0.14, ms: 7000, ease: [0.25, 0.55, 0.35, 1] as const }
+const PREPOUR = { to: 0.14, ms: 7000, ease: [0.25, 0.55, 0.35, 1] as const }
 /** 끝으로 채우기 — 남은 높이 1 을 채우는 데 걸리는 시간(ms, lean 은 그 배 — 오래 서 있던 잔이 한 번에 차 보이지 않게) ·
  *  최소 · 최대 · 첫 페인트부터 채움이 보이는 최소 시간(그만큼 이미 보였으면 더 끌지 않는다) */
 const FINISH = { perFull: 1000, leanX: 2, min: 260, max: 1500, total: 900 }

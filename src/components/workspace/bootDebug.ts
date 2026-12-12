@@ -13,7 +13,9 @@ export function installBootDebug(): (() => void) | null {
   try {
     lo = new PerformanceObserver((l) => l.getEntries().forEach((e) => long.push([Math.round(e.startTime), Math.round(e.duration)])))
     lo.observe({ type: 'longtask', buffered: true })
-  } catch {}
+  } catch {
+    // longtask 를 모르는 브라우저(사파리 · 파이어폭스) — 긴 작업 없이 적는다
+  }
 
   // GPU — 따로 작은 문맥을 하나 열어 읽고 바로 버린다
   const gpu: Record<string, unknown> = {}
@@ -47,11 +49,13 @@ export function installBootDebug(): (() => void) | null {
   // 김 영상 — 화면에 올라간 프레임의 시각(합성 쪽). 메인 스레드가 막혀도 시각은 실제 표시 때를 적는다
   type RVFC = HTMLVideoElement & { requestVideoFrameCallback?: (cb: (now: number, m: { presentationTime: number; presentedFrames: number }) => void) => number }
   const vid = { frames: 0, first: 0, lastP: 0, maxGap: 0, gaps: [] as [number, number][], hooked: false, el: null as HTMLVideoElement | null }
+  let hookTimer = 0
   const hookVideo = () => {
     // 칸마다 <video> 가 있다 — 소스가 걸린(지금 보이는 칸) 것만
     const v = document.querySelector<RVFC>('main video[data-src]')
     if (!v || vid.hooked) return
     vid.hooked = true
+    window.clearInterval(hookTimer)
     vid.el = v
     if (!v.requestVideoFrameCallback) return
     const on = (_n: number, m: { presentationTime: number; presentedFrames: number }) => {
@@ -66,7 +70,7 @@ export function installBootDebug(): (() => void) | null {
     v.requestVideoFrameCallback(on)
   }
   hookVideo()
-  const hookTimer = window.setInterval(hookVideo, 100)
+  if (!vid.hooked) hookTimer = window.setInterval(hookVideo, 100)
 
   let box: HTMLPreElement | null = null
   const report = () => {
@@ -97,17 +101,20 @@ export function installBootDebug(): (() => void) | null {
     box.textContent = JSON.stringify(data, null, 1)
   }
   // 가득 찬 뒤 몇 초(비행까지 보고) — 못 오면 45초에
+  let reportTimer = 0
   const wait = window.setInterval(() => {
     const full = performance.getEntriesByName('desk:full').length > 0
     if (full || t() > 45_000) {
       window.clearInterval(wait)
-      window.setTimeout(report, full ? 4000 : 0)
+      reportTimer = window.setTimeout(report, full ? 4000 : 0)
     }
   }, 250)
   return () => {
     window.clearInterval(wait)
     window.clearInterval(hookTimer)
+    window.clearTimeout(reportTimer)
     cancelAnimationFrame(rafId)
     lo?.disconnect()
+    box?.remove()
   }
 }

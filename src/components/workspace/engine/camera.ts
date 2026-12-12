@@ -331,7 +331,6 @@ export function createCamera(ctx: Ctx, frames: Frames, hasDrag: () => boolean) {
     resize,
     resizeDeck,
     start,
-    openingPose,
     /** 첫 비행을 시작한다(받는 쪽이 첫 화면을 걷었다) — 방이 서기 전이면 선 뒤에 */
     play: () => play(),
     /** 첫 화면의 클로즈업에 서 있다(아직 물러나기 전) */
@@ -382,7 +381,7 @@ export function createCamera(ctx: Ctx, frames: Frames, hasDrag: () => boolean) {
           // 끊긴 첫 비행의 남은 확대 · 흐림 — 초점은 머그에 둔 채 흐림이 앞쪽에서 빨리 닫힌다
           zoom = THREE.MathUtils.lerp(fly.intro.zoom, 1, smoothstep(0, 0.45, k))
           const open = 1 - smoothstep(0, 0.35, k)
-          dof.radius = open > 0 ? fly.intro.radius * open : 0
+          dof.radius = fly.intro.radius * open
           dof.focus = depthOf(room.mug.rim, cur.pos, cur.quat)
         } else if (fly.intro) {
           // 물러나기 시작하며 확대(cover)가 풀리고, 초점이 머그에서 방 가운데로 옮겨 가며 흐림이 닫힌다(rack focus)
@@ -392,7 +391,6 @@ export function createCamera(ctx: Ctx, frames: Frames, hasDrag: () => boolean) {
           const mugD = depthOf(room.mug.rim, cur.pos, cur.quat)
           const roomD = depthOf(orbitPivot, cur.pos, cur.quat)
           dof.focus = THREE.MathUtils.lerp(mugD, roomD, smoothstep(0.04, 0.42, k))
-          if (open <= 0) dof.radius = 0
         }
         moving = true
         if (k >= 1) {

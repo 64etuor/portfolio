@@ -1,0 +1,23 @@
+src/components/workspace/engine/input.ts
+  s_1d006e4bf3ef1d::t_e51d1ee48d1a5f 74-75,103
+src/components/workspace/engine/camera.ts
+  s_1d006e4bf3ef1d::t_e51d1ee48d1a5f 197-198,227-228,337-344,381-387,410-413
+src/components/workspace/engine/index.ts
+  s_1d006e4bf3ef1d::t_e51d1ee48d1a5f 567-569,720-721
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.6.19",
+  "base_commit_sha": "dade9932a25015d8ea1bbea10aa050d2e85e3e57",
+  "prompts": {},
+  "sessions": {
+    "s_1d006e4bf3ef1d": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "0a89b9f3-839d-4443-a700-aa2363d0a428",
+        "model": "unknown"
+      },
+      "human_author": "64etuor <64etuor@gmail.com>"
+    }
+  }
+}

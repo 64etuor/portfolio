@@ -105,8 +105,8 @@ export function createDof(renderer: THREE.WebGLRenderer, scene: THREE.Scene, cam
       minFilter: THREE.LinearMipmapLinearFilter,
       magFilter: THREE.LinearFilter,
     })
-    // 화면과 같은 출력(톤 매핑 · sRGB 값 그대로 담는 8비트)으로 친다 — 방의 재질이 화면용 셰이더를 그대로 쓴다
-    // 값은 sRGB 로 이미 바뀐 그대로 8비트에 담고(RGBA8 — sRGB 텍스처로 두면 다중 샘플 풀기의 형식이 어긋난다) 옮길 때도 그대로 읽는다
+    // 화면과 같은 출력(톤 매핑 · sRGB)으로 쳐 방의 재질이 화면용 셰이더를 그대로 쓰고, 그 값을 그대로 RGBA8 에 담아 옮길 때도 그대로 읽는다
+    // (sRGB 텍스처로 두면 다중 샘플 풀기의 형식이 어긋난다)
     ;(rt as THREE.WebGLRenderTarget & { isXRRenderTarget: boolean }).isXRRenderTarget = true
     rt.texture.colorSpace = THREE.SRGBColorSpace
     rt.texture.internalFormat = 'RGBA8'

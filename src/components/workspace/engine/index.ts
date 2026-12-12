@@ -240,12 +240,9 @@ export async function createWorkspace(canvas: HTMLCanvasElement, cssHost: HTMLEl
     }
     renderer.render(scene, camera)
   }
-  // 실사 재질이 들어온 뒤 첫 그림은 무겁다(텍스처 올리기 · 셰이더 다시 짓기 · 그림자) — 그 일을 미리 다 해 둔 뒤를 「섰다」로 친다.
-  // 페이지에서 돌아올 때는 얹어 둔 화면 아래에서 이 일을 끝내고, 그다음에 화면을 걷고 물러난다(끊김 없이)
-  // 방이 다 서기 전(캔버스는 아직 보이지 않거나 덮개 · 떠 둔 화면 아래)엔 프레임을 그리지 않는다 — 그리면 데우는 도중에
-  // 셰이더를 한 프레임 안에서 엮고 텍스처를 한꺼번에 올려, 나눠 올리기 · compileAsync 가 소용없어진다.
-  // warm 이 끝나거나(그 마지막에 모든 그림자 지도를 한 번 굽는다) 받는 쪽이 reveal() 로 먼저 열면 그리기 시작한다.
-  // 일단 열면 데우는 중이어도 그린다(못 다 지은 셰이더는 그 프레임이 엮는다) — 연 캔버스가 비어 있는 일이 없게
+  // 실사 재질이 들어온 뒤 첫 그림은 무겁다(텍스처 올리기 · 셰이더 다시 짓기 · 그림자) — 그 일을 미리 다 해 둔 뒤(warm)를 「섰다」로 친다.
+  // 그 전엔 프레임을 그리지 않는다 — 데우는 도중에 그리면 한 프레임이 셰이더를 엮고 텍스처를 한꺼번에 올려 나눠 올리기 · compileAsync 가 소용없다.
+  // warm 이 끝나거나 받는 쪽이 reveal() 로 먼저 열면 그리기 시작하고, 일단 열면 데우는 중이어도 그린다(연 캔버스가 비지 않게)
   let live = false
   const startLive = () => {
     if (live) return
@@ -389,7 +386,7 @@ export async function createWorkspace(canvas: HTMLCanvasElement, cssHost: HTMLEl
     await new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r)))
     opts.onStage?.('ready')
   }).catch((err: unknown) => {
-    // 데우다 실패해도(컨텍스트 잃음 등) 방은 그대로 그린다 — 받는 쪽이 포스터에 갇히지 않게
+    // 데우다 실패해도(컨텍스트 잃음 등) 방은 그대로 그린다 — 받는 쪽이 첫 화면에 갇히지 않게
     console.warn('[workspace] warm-up failed:', err)
     if (!disposed) startLive()
   })

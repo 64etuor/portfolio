@@ -76,7 +76,7 @@ for (const f of readdirSync(PREVIEWS_DIR)) if (!f.startsWith(".") && !expected.h
 if (existsSync(PREVIEW_TEXT_DIR)) for (const f of readdirSync(PREVIEW_TEXT_DIR)) if (!expected.has(f)) errors.push(`주인 없는 지문: tests/fixtures/previews/${f}`)
 
 // 4. 첫 화면
-const OPENING_DIR = join(process.cwd(), 'public')
+const PUBLIC_DIR = join(process.cwd(), 'public')
 const openingWant = new Set<string>()
 for (const b of Object.keys(OPENING_BUCKETS) as OpeningBucket[]) {
   if (!(b in OPENING_GEOMETRY)) errors.push(`첫 화면 자리 없음: ${b} → npm run gen:coffee-opening`)
@@ -84,10 +84,10 @@ for (const b of Object.keys(OPENING_BUCKETS) as OpeningBucket[]) {
     for (const layer of ['plate', 'liquid', 'lip', 'steam.webm', 'steam.mov'] as const) {
       const f = openingFile(theme, b, layer)
       openingWant.add(f.split('/').pop()!)
-      if (!existsSync(join(OPENING_DIR, f))) errors.push(`첫 화면 파일 없음: public${f} → npm run gen:coffee-opening`)
+      if (!existsSync(join(PUBLIC_DIR, f))) errors.push(`첫 화면 파일 없음: public${f} → npm run gen:coffee-opening`)
     }
 }
-const openingDir = join(OPENING_DIR, 'room', 'opening')
+const openingDir = join(PUBLIC_DIR, 'room', 'opening')
 if (existsSync(openingDir)) for (const f of readdirSync(openingDir)) if (!openingWant.has(f)) errors.push(`주인 없는 첫 화면 파일: public/room/opening/${f}`)
 
 if (errors.length) {

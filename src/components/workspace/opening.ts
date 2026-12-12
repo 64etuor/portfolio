@@ -266,8 +266,8 @@ export function createPour(root: HTMLElement, reduced: boolean, hard: boolean) {
   }
 
   return {
-    /** 로딩의 단계가 넘어갔다 — 순서가 뒤바뀌어 와도 앞선 단계만 받는다 */
-    /** now = 바로 받는다(부르는 쪽이 한 프레임 넘긴 뒤 긴 작업을 시작할 때 — 새 구간이 먼저 합성기에 넘어가게) */
+    /** 로딩의 단계가 넘어갔다 — 순서가 뒤바뀌어 와도 앞선 단계만 받는다.
+     *  now = 바로 받는다(부르는 쪽이 한 프레임 넘긴 뒤 긴 작업을 시작할 때 — 새 구간이 먼저 합성기에 넘어가게) */
     stage(s: PourStage, now = false) {
       if (finished) return
       const i = ORDER.indexOf(s)

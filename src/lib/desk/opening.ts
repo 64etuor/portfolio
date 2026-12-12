@@ -116,4 +116,5 @@ function openingBoot(bucketOf: typeof openingBucket, steam: typeof attachOpening
   document.addEventListener('DOMContentLoaded', () => mo.disconnect())
 }
 
+// 부트 스크립트가 실패해도 페이지는 선다(그림은 평소대로 받고, 김은 Workspace 가 건다)
 export const OPENING_BOOT_SCRIPT = `try{(${openingBoot.toString()})(${openingBucket.toString()},${attachOpeningSteam.toString()})}catch(e){}`

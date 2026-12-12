@@ -147,6 +147,7 @@ export function createKit(root: THREE.Group) {
       if (!b) {
         b = loader.loadAsync(url) as Promise<ImageBitmap>
         bitmaps.set(url, b)
+        // 실패는 아래 p 쪽이 받는다 — 이 갈래는 처리 안 된 거절 경고만 막는다
         b.then(
           (bitmap) => keep({ dispose: () => bitmap.close() }),
           () => {},

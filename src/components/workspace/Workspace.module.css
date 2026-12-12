@@ -139,6 +139,12 @@
 .openHaze[data-state='deck'] {
   opacity: 0;
 }
+@media (prefers-reduced-motion: reduce) {
+  .openHaze:is([data-state='out'], [data-state='deck']) {
+    opacity: 0;
+    transition: opacity 0.45s ease;
+  }
+}
 /* 첫 페인트부터 JS 가 받을 때까지 홀로 붓는다(--pour) */
 .openLiquid {
   animation: openPour var(--pour) both;
@@ -182,7 +188,7 @@
   opacity: 0;
   transition: opacity 0.9s ease;
 }
-/* lean(소프트웨어 렌더러)엔 멈춘 한 장으로 둔다 — 사라지면 잔이 식어 보인다. 멈춘 영상은 합성할 것이 없다 */
+/* 재생되면 드러난다. lean(소프트웨어 렌더러)은 멈춘 첫 장으로 — 사라지면 잔이 식어 보이고, 멈춘 영상은 합성할 것이 없다 */
 .openVideo[data-on] {
   opacity: 1;
 }
@@ -827,10 +833,4 @@
   overflow: hidden;
   clip-path: inset(50%);
   white-space: nowrap;
-}
-@media (prefers-reduced-motion: reduce) {
-  .openHaze:is([data-state='out'], [data-state='deck']) {
-    opacity: 0;
-    transition: opacity 0.45s ease;
-  }
 }

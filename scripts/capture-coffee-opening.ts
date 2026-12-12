@@ -65,13 +65,13 @@ function alphaBox(r: Raw, th = 2) {
 }
 const pct = (v: number, of: number) => +((v / of) * 100).toFixed(4)
 
-/** sharp = 심도 없이 — 커피 수면은 초점 띠 안이라 심도를 걸어도 같고, 걸면 빈 둘레에 흐림의 알파가 번져 무거워진다 */
-async function render(page: Page, what: string, t?: number, sharp = false) {
+/** crisp = 심도 없이 — 커피 수면은 초점 띠 안이라 심도를 걸어도 같고, 걸면 빈 둘레에 흐림의 알파가 번져 무거워진다 */
+async function render(page: Page, what: string, t?: number, crisp = false) {
   return png(
     await page.evaluate(
       ([w, t, s]) =>
         (window as unknown as { __deskOpening: { render(w: string, t?: number, s?: boolean): string } }).__deskOpening.render(w as string, t as number | undefined, s as boolean),
-      [what, t, sharp] as const,
+      [what, t, crisp] as const,
     ),
   )
 }

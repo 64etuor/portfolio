@@ -60,7 +60,7 @@ function deckRects() {
  * 페이지가 된다. 3D 는 그 메뉴를 공간으로 보여 주는 무대다.
  */
 
-/** 방이 다 서기를 기다리는 최대 시간(ms, 이 화면을 연 때부터) — 그 전엔 방 사진(포스터)을 그대로 둔다.
+/** 방이 다 서기를 기다리는 최대 시간(ms, 이 화면을 연 때부터) — 그 전엔 첫 화면(커피 오프닝)을 그대로 둔다.
  *  넘기면 다 데우지 못했어도 3D 를 연다 — 단 방(실사 재질 또는 그 대신의 캔버스 결)은 다 지어진 뒤에. 사진마다 받는 시한이 따로 있어
  *  걸린 요청 하나가 방을 붙잡지 않는다(room/kit PHOTO_TIMEOUT_MS) */
 const READY_MAX_MS = 25000
@@ -71,6 +71,12 @@ const wait = (ms: number) => new Promise((r) => window.setTimeout(r, ms))
 const DECK_MS = 1300
 /** 가득 차기 이만큼(ms) 전에 김이 피어오르기 시작한다 */
 const BLOOM_LEAD_MS = 140
+/** 첫 화면이 캔버스로 스미기 시작해 카메라가 물러나기까지(ms) — 스미는 중(.opening opacity 0.55s)에 물러나기 시작한다 */
+const OUT_MS = 470
+/** 첫 화면이 다 걷히기까지(ms, .opening opacity 0.55s 뒤) — 움직임 줄이기 · HTML 로 떨어질 때 */
+const OUT_DONE_MS = 650
+/** 링크로 왔을 때 첫 화면 그림이 풀리길 기다리는 최대 시간(ms) — 넘기면 바탕 색 위에 잔이 늦게라도 뜬다 */
+const FADE_MAX_MS = 1500
 /** 첫 화면의 김 영상이 보여 주던 순간 → 엔진 김의 시각. 영상의 처음 이음 섞기 구간 앞 절반은 한 바퀴 뒤의 장면이 더 짙다 */
 function steamTimeAt(videoT: number) {
   const { t0, loop, blend } = OPENING_STEAM
@@ -214,8 +220,7 @@ export function Workspace() {
           return img.decode().catch(() => undefined)
         }),
       ).then(show)
-      // 그림이 오래 걸리면 기다리지 않는다(바탕 색 위에 잔이 늦게라도 뜬다)
-      fadeTimer = window.setTimeout(show, 1500)
+      fadeTimer = window.setTimeout(show, FADE_MAX_MS)
     }
     // 보이는 칸의 김 — 화면을 돌리거나 창 크기가 바뀌어 다른 칸이 보이게 되면 그 칸에도 건다
     const steam = () => {
@@ -366,7 +371,6 @@ export function Workspace() {
           start: returnRef.current,
           tag: tagRef.current,
           onHover: (z) => setHover(z),
-          // 방의 물건 · 키는 방이 손에 들어온 뒤에만(엔진도 클로즈업에 서 있는 동안엔 고르지 않는다)
           onSelect: (z) => select(z),
           onDayNight: toggleTheme,
           onShelf: () => openBlog(),
@@ -447,7 +451,7 @@ export function Workspace() {
         const held = document.documentElement.dataset.deskHandoff === 'shot'
         if (held) canvas.style.transition = 'none'
         // 방이 다 선 뒤(실사 재질 · 셰이더 · 그림자까지)를 「섰다」로 친다 — 그 전엔 벽 · 책상이 빠진 덜 지은 방이 비친다.
-        // 첫 방 사진 · 필름 끝의 검은 덮개는 그때까지 덮고 있다. 떠 둔 페이지 화면을 얹고 돌아온 길은 캔버스가 그 밑에서 바로 선다
+        // 첫 화면 · 필름 끝의 검은 덮개는 그때까지 덮고 있다. 떠 둔 페이지 화면을 얹고 돌아온 길은 캔버스가 그 밑에서 바로 선다
         const eng = engine
         // 시한이 먼저 오면 엔진이 그리기 시작하고(방이 다 지어진 뒤에) 그때 연다 — 덜 지은 방을 비추지 않는다
         const settled = Promise.race([eng.ready, cap.then(() => (disposed ? undefined : eng.reveal()))])
@@ -489,7 +493,7 @@ export function Workspace() {
             }
             performance.mark('desk:full')
             setOpening('out')
-            await wait(reduced ? 650 : 470)
+            await wait(reduced ? OUT_DONE_MS : OUT_MS)
             if (disposed) return
             goLive(eng)
             setOpening('deck')
@@ -502,7 +506,7 @@ export function Workspace() {
         if (!disposed) {
           setMode('html')
           setOpening((o) => (o === 'off' ? o : 'out'))
-          window.setTimeout(() => !disposed && setOpening('off'), 650)
+          window.setTimeout(() => !disposed && setOpening('off'), OUT_DONE_MS)
         }
         releaseHandoff()
       }
@@ -537,10 +541,9 @@ export function Workspace() {
     engineRef.current?.setLabels(cur.labels)
     engineRef.current?.setDeck(cur.deckNav, cur.deckUtil, cur.deckCopy)
   }, [locale, theme])
-  // 창 밖 날씨(서울) — 방이 다 선 뒤에 받아 몇 초에 걸쳐 스민다(첫 화면은 맑은 방 사진과 같은 하늘), 15분마다 새로.
-  // ?weather=rain 처럼 못 박으면 그 날씨로만
+  // 창 밖 날씨(서울) — 15분마다 새로 받아 몇 초에 걸쳐 스민다. ?weather=rain 처럼 못 박으면 그 날씨로만.
+  // 방이 다 서고 첫 화면이 걷히는 동안엔 하늘을 그대로 둔다(캔버스가 맑은 날 찍은 첫 화면 그림과 맞물려 있다)
   useEffect(() => {
-    // 첫 화면이 걷히는 동안엔 하늘을 그대로 둔다(캔버스가 맑은 날 찍은 첫 화면 그림과 맞물려 있다)
     if (mode !== '3d' || !live) return
     const fixed = weatherOverride(window.location.search)
     if (fixed) {

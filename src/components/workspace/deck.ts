@@ -129,8 +129,9 @@ export interface Deck {
 /** 키에 드는 빛 — 키마다 다른 색 대신 진짜 전구 같은 주황빛 하나: 호버 · 누름 · 지금 자리 모두 이 빛으로 켜진다 */
 const KEY_LIGHT = new THREE.Color('#ff9a3d')
 
-export function createDeck(renderer: THREE.WebGLRenderer, camera: THREE.PerspectiveCamera, reduced: boolean): Deck {
-  const env = createStudioEnvironment(renderer)
+/** pmrem — 방 환경을 구운 생성기를 함께 쓴다(흐림 셰이더를 다시 엮지 않게). 없으면 따로 만들어 쓰고 버린다 */
+export function createDeck(renderer: THREE.WebGLRenderer, camera: THREE.PerspectiveCamera, reduced: boolean, pmrem?: THREE.PMREMGenerator): Deck {
+  const env = createStudioEnvironment(renderer, pmrem)
   const maxAniso = renderer.capabilities.getMaxAnisotropy()
   const keyMeshes: THREE.Mesh[] = []
   let dark = 0

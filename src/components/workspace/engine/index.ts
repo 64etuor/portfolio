@@ -136,15 +136,16 @@ export async function createWorkspace(canvas: HTMLCanvasElement, cssHost: HTMLEl
   renderer.shadowMap.autoUpdate = false
 
   const scene = new THREE.Scene()
+  // 방 환경과 유리 키 판의 스튜디오 환경을 한 생성기로 굽는다 — 흐림 셰이더 · 중간 타깃을 한 번만 짓는다(구운 결과는 따로라 같다)
   const pmrem = new THREE.PMREMGenerator(renderer)
   const envTex = pmrem.fromScene(new RoomEnvironment(), 0.04).texture
-  pmrem.dispose()
   scene.environment = envTex
 
   const camera = new THREE.PerspectiveCamera(FOV, 1, 5, 3000)
   scene.add(camera)
   // 유리 키 판(카메라에 붙은 조작판)
-  const deck = createDeck(renderer, camera, opts.reducedMotion)
+  const deck = createDeck(renderer, camera, opts.reducedMotion, pmrem)
+  pmrem.dispose()
   deck.setContent(opts.deck.nav, opts.deck.util, opts.deck.copy)
 
   const room = buildRoom()

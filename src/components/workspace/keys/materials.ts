@@ -23,8 +23,9 @@ export function roundedShape(w: number, h: number, r: number): THREE.Shape {
   return s
 }
 
-/** 강판 · 유리가 비출 스튜디오(PMREM) — 어두운 방에 창 · 소프트박스 · 바닥 반사광만 밝다. */
-export function createStudioEnvironment(renderer: THREE.WebGLRenderer): THREE.Texture {
+/** 강판 · 유리가 비출 스튜디오(PMREM) — 어두운 방에 창 · 소프트박스 · 바닥 반사광만 밝다.
+ *  shared — 받은 생성기는 쓰기만 하고 버리지 않는다(버리기는 넘겨준 쪽이) */
+export function createStudioEnvironment(renderer: THREE.WebGLRenderer, shared?: THREE.PMREMGenerator): THREE.Texture {
   const scene = new THREE.Scene()
   scene.add(
     new THREE.Mesh(
@@ -58,9 +59,9 @@ export function createStudioEnvironment(renderer: THREE.WebGLRenderer): THREE.Te
   emit(8, 50, 0xfff6ea, 0.9, [-46, 4, 18]) // 왼쪽 약한 스트립
   emit(60, 30, 0xf2ece4, 0.35, [0, -48, 10]) // 바닥 반사광
   emit(26, 30, 0xfff8ee, 2.2, [30, 10, -45]) // 뒤 벽의 해 조각
-  const pmrem = new THREE.PMREMGenerator(renderer)
+  const pmrem = shared ?? new THREE.PMREMGenerator(renderer)
   const tex = pmrem.fromScene(scene, 0.035).texture
-  pmrem.dispose()
+  if (!shared) pmrem.dispose()
   scene.traverse((o) => {
     const mesh = o as THREE.Mesh
     mesh.geometry?.dispose()

@@ -1,0 +1,38 @@
+src/components/workspace/engine/dof.ts
+  s_1d006e4bf3ef1d::t_4dfb725ec08b89 108-109
+src/components/workspace/Workspace.tsx
+  s_1d006e4bf3ef1d::t_b758fe33a7e41b 545
+  s_1d006e4bf3ef1d::t_4dfb725ec08b89 63,74-79,223,454,496,509,544
+src/components/workspace/deck.ts
+  s_1d006e4bf3ef1d::t_4dfb725ec08b89 556
+src/components/workspace/engine/index.ts
+  s_1d006e4bf3ef1d::t_4dfb725ec08b89 243-245,389
+src/components/workspace/room/kit.ts
+  s_1d006e4bf3ef1d::t_4dfb725ec08b89 150
+src/lib/desk/opening.ts
+  s_1d006e4bf3ef1d::t_4dfb725ec08b89 119
+src/components/workspace/opening.ts
+  s_1d006e4bf3ef1d::t_4dfb725ec08b89 269-270
+scripts/capture-coffee-opening.ts
+  s_1d006e4bf3ef1d::t_4dfb725ec08b89 68-69,74
+scripts/check-assets.ts
+  s_1d006e4bf3ef1d::t_4dfb725ec08b89 79,87,90
+src/components/workspace/Workspace.module.css
+  s_1d006e4bf3ef1d::t_4dfb725ec08b89 142-147,191
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.6.19",
+  "base_commit_sha": "55cdcc5e9aaf66dd8c266c4c736271d5a6e386b7",
+  "prompts": {},
+  "sessions": {
+    "s_1d006e4bf3ef1d": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "0a89b9f3-839d-4443-a700-aa2363d0a428",
+        "model": "claude-opus-5-5"
+      },
+      "human_author": "64etuor <64etuor@gmail.com>"
+    }
+  }
+}

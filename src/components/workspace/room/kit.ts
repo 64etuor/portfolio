@@ -114,28 +114,56 @@ export function createKit(root: THREE.Group) {
   // ImageBitmap 은 올릴 때 뒤집기 · 색 변환을 못 하니 디코드할 때 뒤집고(flipY) 변환은 끈다(img 로 올릴 때와 같은 값)
   const loader = new THREE.ImageBitmapLoader().setOptions({ imageOrientation: 'flipY', premultiplyAlpha: 'none', colorSpaceConversion: 'none' })
   const pending: Promise<void>[] = []
-  const photo = (url: string, srgb: boolean, set: (t: THREE.Texture) => void, opts: { repeat?: [number, number]; rotation?: number } = {}) => {
-    pending.push(
-      loader
-        .loadAsync(url)
-        .then((bitmap: ImageBitmap) => {
-          const t = new THREE.Texture(bitmap)
-          t.flipY = false
-          t.needsUpdate = true
-          keep(t)
-          keep({ dispose: () => bitmap.close() })
-          t.colorSpace = srgb ? THREE.SRGBColorSpace : THREE.NoColorSpace
-          t.anisotropy = 16
-          if (opts.repeat || opts.rotation) {
-            t.wrapS = t.wrapT = THREE.RepeatWrapping
-            if (opts.repeat) t.repeat.set(...opts.repeat)
-            if (opts.rotation) {
-              t.center.set(0.5, 0.5)
-              t.rotation = opts.rotation
-            }
+  // 같은 사진(oak_diff 는 책상 · 코르크 보드 틀이 함께 쓴다)은 한 번만 받고 한 번만 푼다. 반복 · 돌림만 다르면 텍스처를 복제해
+  // 같은 원본(source)을 함께 쥔다 — GPU 에도 한 장만 올라간다(올리기 전에 복제하므로 다시 올리지 않는다)
+  const bitmaps = new Map<string, Promise<ImageBitmap>>()
+  const owners = new Map<string, THREE.Texture>()
+  const textures = new Map<string, Promise<THREE.Texture>>()
+  type PhotoOpts = { repeat?: [number, number]; rotation?: number }
+  const loadPhoto = (url: string, srgb: boolean, opts: PhotoOpts) => {
+    const key = JSON.stringify([url, srgb, opts.repeat ?? null, opts.rotation ?? 0])
+    let p = textures.get(key)
+    if (!p) {
+      let b = bitmaps.get(url)
+      if (!b) {
+        b = loader.loadAsync(url) as Promise<ImageBitmap>
+        bitmaps.set(url, b)
+        b.then(
+          (bitmap) => keep({ dispose: () => bitmap.close() }),
+          () => {},
+        )
+      }
+      p = b.then((bitmap) => {
+        const owner = owners.get(url)
+        const t = owner ? owner.clone() : new THREE.Texture(bitmap)
+        if (!owner) owners.set(url, t)
+        t.flipY = false
+        t.needsUpdate = true
+        keep(t)
+        t.colorSpace = srgb ? THREE.SRGBColorSpace : THREE.NoColorSpace
+        t.anisotropy = 16
+        t.wrapS = t.wrapT = THREE.ClampToEdgeWrapping
+        t.repeat.set(1, 1)
+        t.center.set(0, 0)
+        t.rotation = 0
+        if (opts.repeat || opts.rotation) {
+          t.wrapS = t.wrapT = THREE.RepeatWrapping
+          if (opts.repeat) t.repeat.set(...opts.repeat)
+          if (opts.rotation) {
+            t.center.set(0.5, 0.5)
+            t.rotation = opts.rotation
           }
-          set(t)
-        })
+        }
+        return t
+      })
+      textures.set(key, p)
+    }
+    return p
+  }
+  const photo = (url: string, srgb: boolean, set: (t: THREE.Texture) => void, opts: PhotoOpts = {}) => {
+    pending.push(
+      loadPhoto(url, srgb, opts)
+        .then(set)
         .catch(() => {
           /* 사진을 못 받으면 캔버스 결 그대로 */
         }),

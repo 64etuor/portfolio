@@ -160,15 +160,24 @@ export function createKit(root: THREE.Group) {
     }
     return p
   }
-  const photo = (url: string, srgb: boolean, set: (t: THREE.Texture) => void, opts: PhotoOpts = {}) => {
+  /** fallback — 사진을 못 받았을 때 그 자리에 깔 캔버스 결(그때에만 그린다 — 크고 느린 그리기라 미리 해 두지 않는다) */
+  const photo = (url: string, srgb: boolean, set: (t: THREE.Texture) => void, opts: PhotoOpts = {}, fallback?: () => void) => {
     pending.push(
       loadPhoto(url, srgb, opts)
         .then(set)
         .catch(() => {
-          /* 사진을 못 받으면 캔버스 결 그대로 */
+          /* 사진을 못 받으면 캔버스 결 */
+          fallback?.()
         }),
     )
   }
+  // 사진이 오기 전의 자리 — 1×1 중립 텍스처(흰 색 · 평평한 노멀). 사진이 들어와도 맵의 조합(셰이더 정의)이 그대로라 셰이더를 다시 짓지 않는다
+  const pixel = (r: number, g: number, b: number) => {
+    const t = new THREE.DataTexture(new Uint8Array([r, g, b, 255]), 1, 1)
+    t.needsUpdate = true
+    return keep(t)
+  }
+  const blank = { white: pixel(255, 255, 255), normal: pixel(128, 128, 255) }
 
   const onDesk = (o: THREE.Object3D, x: number, z: number, rotY = 0) => {
     o.position.set(x, DESK_Y, z)
@@ -177,5 +186,5 @@ export function createKit(root: THREE.Group) {
     return o
   }
 
-  return { root, disposables, keep, blobTex, pending, photo, onDesk }
+  return { root, disposables, keep, blobTex, pending, photo, blank, onDesk }
 }

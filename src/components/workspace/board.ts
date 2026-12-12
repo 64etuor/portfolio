@@ -18,7 +18,7 @@ const FRAME_W = 3.4
 const BEVEL = 0.35
 
 type Keep = <T extends { dispose(): void }>(x: T) => T
-type Photo = (url: string, srgb: boolean, set: (t: THREE.Texture) => void, opts?: { repeat?: [number, number]; rotation?: number }) => void
+type Photo = (url: string, srgb: boolean, set: (t: THREE.Texture) => void, opts?: { repeat?: [number, number]; rotation?: number }, fallback?: () => void) => void
 
 export interface CorkBoard {
   group: THREE.Group
@@ -178,19 +178,17 @@ function tack(k: PinKit, parent: THREE.Object3D, out: THREE.Object3D[], x: numbe
   out.push(t, dot)
 }
 
-export function buildCorkBoard(KW: number, KH: number, kit: { keep: Keep; photo: Photo }): CorkBoard {
-  const { keep, photo } = kit
+export function buildCorkBoard(KW: number, KH: number, kit: { keep: Keep; photo: Photo; blank: { white: THREE.Texture } }): CorkBoard {
+  const { keep, photo, blank } = kit
   const group = new THREE.Group()
   const pick: THREE.Object3D[] = []
   const extras: THREE.Object3D[] = []
 
   // ── 틀: 네 쪽 각재를 45° 로 맞춘다(결이 각재를 따라 돈다) ─────
-  const woodTex = canvasTex(drawWood(1024, 256, '#c29a6c', '#6b4a2a', 29), keep)
-  woodTex.wrapS = woodTex.wrapT = THREE.RepeatWrapping
-  woodTex.repeat.set(1 / 60, 1 / 14)
+  // 사진이 올 자리는 1×1 흰 텍스처로(맵 조합이 그대로라 사진이 들어와도 셰이더를 다시 짓지 않는다)
   const woodMat = new THREE.MeshPhysicalMaterial({
     color: '#ffffff',
-    map: woodTex,
+    map: blank.white,
     roughness: 0.5,
     clearcoat: 0.3,
     clearcoatRoughness: 0.45,
@@ -204,6 +202,14 @@ export function buildCorkBoard(KW: number, KH: number, kit: { keep: Keep; photo:
       woodMat.needsUpdate = true
     },
     { repeat: [1 / 40, 1 / 40], rotation: Math.PI / 2 },
+    () => {
+      // 사진이 없으면 캔버스 결(그때에만 그린다)
+      const woodTex = canvasTex(drawWood(1024, 256, '#c29a6c', '#6b4a2a', 29), keep)
+      woodTex.wrapS = woodTex.wrapT = THREE.RepeatWrapping
+      woodTex.repeat.set(1 / 60, 1 / 14)
+      woodMat.map = woodTex
+      woodMat.needsUpdate = true
+    },
   )
   const depth = ANCHOR_Z - BEVEL
   for (const [len, rot, px, py, seed] of [
@@ -274,10 +280,13 @@ export function buildCorkBoard(KW: number, KH: number, kit: { keep: Keep; photo:
   group.add(wallShadow)
 
   // ── 코르크 ──────────────────────────────────────────────
+  // 캔버스 코르크는 늘 그린다 — 보드 미리보기 평면의 바탕 결로도 쓴다(wall.ts). 사진의 요철(bump)이 올 자리는 평평한 1×1 로 먼저 채운다
   const corkMat = new THREE.MeshStandardMaterial({
     color: '#ffffff',
     roughness: 0.95,
     map: canvasTex(drawCork(1024, 736), keep),
+    bumpMap: blank.white,
+    bumpScale: 1.2,
   })
   photo(
     '/textures/cork.webp',
@@ -285,10 +294,13 @@ export function buildCorkBoard(KW: number, KH: number, kit: { keep: Keep; photo:
     (t) => {
       corkMat.map = t
       corkMat.bumpMap = t
-      corkMat.bumpScale = 1.2
       corkMat.needsUpdate = true
     },
     { repeat: [1.6, 1.15] },
+    () => {
+      corkMat.bumpMap = null
+      corkMat.needsUpdate = true
+    },
   )
   const cork = new THREE.Mesh(new THREE.PlaneGeometry(KW + 0.4, KH + 0.4), corkMat)
   cork.receiveShadow = true

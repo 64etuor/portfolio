@@ -27,8 +27,15 @@ export function buildProps(kit: Kit) {
   const ceramic = std('#f1ece2', 0.28, 0, { clearcoat: 0.6, clearcoatRoughness: 0.15 })
   // 첫 화면이 이 머그를 가까이 찍는다 — 입구 · 커피 수면의 둘레가 각져 보이지 않게 잘게 나눈다(수면과 안쪽 벽의 각 수가 같아야 경계가 톱니처럼 엇갈리지 않는다)
   mug.add(mesh(new THREE.LatheGeometry(mugPts, 96), ceramic))
-  // 환경 반사는 줄인다 — 방 환경이 고르게 밝아 비스듬히 보면(물러나는 첫 비행) 수면이 우유처럼 하얗게 뜬다. 맑은 윤기는 코트층이 맡는다
-  const coffee = mesh(new THREE.CircleGeometry(3.5, 96), std('#2b1a10', 0.15, 0, { clearcoat: 0.55, clearcoatRoughness: 0.08, envMapIntensity: 0.35 }), false, false)
+  // 반사는 옅게 — 실제 잔 속 수면은 머그 벽이 방을 가려 어둡다. 방 환경(고르게 밝다)을 그대로 비추면 비스듬히 볼 때(물러나는 첫 비행)
+  // 프레넬로 반사가 커져 수면 전체가 우유처럼 희게 뜬다. 반사 세기(specularIntensity — 스치는 각의 반사 F90 도 함께 줄인다)와
+  // 코트층을 낮춘다. 방 환경 반사는 따로 줄인다(engine/lighting.ts COFFEE_ENV) — 램프의 윤기만 작게 남는다
+  const coffee = mesh(
+    new THREE.CircleGeometry(3.5, 96),
+    std('#2e1c10', 0.14, 0, { clearcoat: 0.3, clearcoatRoughness: 0.06, specularIntensity: 0.5 }),
+    false,
+    false,
+  )
   coffee.rotation.x = -Math.PI / 2
   coffee.position.y = 7.6
   mug.add(coffee)

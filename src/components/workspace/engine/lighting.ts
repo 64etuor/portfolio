@@ -15,8 +15,15 @@ const smooth = (a: number, b: number, x: number) => {
 
 export type Lights = ReturnType<typeof createLighting>
 
+/** 커피 수면이 받는 방 환경 반사(방 전체 세기에 대한 비) — 잔 속은 머그 벽이 방을 가려 어둡다. 다 받으면 비스듬히 볼 때(첫 화면에서 물러나는 비행)
+ *  프레넬로 커진 반사가 수면 전체를 우유처럼 희게 띄운다 */
+const COFFEE_ENV = 0.22
+
 export function createLighting(ctx: Ctx, narrowDevice: boolean) {
   const { opts, scene, room, deck, renderer } = ctx
+  // 재질에 환경을 직접 건다 — scene.environment 만 쓰면 재질의 envMapIntensity 는 무시되고 scene.environmentIntensity 가 쓰인다(같은 텍스처라 셰이더는 같다)
+  const coffeeMat = room.mug.coffee.material as THREE.MeshStandardMaterial
+  coffeeMat.envMap = scene.environment
 
   // ── 빛 ────────────────────────────────────────────────────
   const hemi = new THREE.HemisphereLight('#ffffff', '#000000', 1)
@@ -100,6 +107,7 @@ export function createLighting(ctx: Ctx, narrowDevice: boolean) {
     hemi.intensity = mixN(a.hemiK, b.hemiK, e)
     fill.intensity = mixN(a.hemiK, b.hemiK, e) * 0.25
     scene.environmentIntensity = mixN(a.envK, b.envK, e)
+    coffeeMat.envMapIntensity = scene.environmentIntensity * COFFEE_ENV
     lampBase = mixN(a.lampK, b.lampK, e) * 3
     nightE = e
     bulbBase = mixN(a.bulbK, b.bulbK, e)

@@ -88,6 +88,8 @@ export interface WorkspaceOptions {
 export interface WorkspaceEngine {
   /** 실사 재질까지 다 섰다 — 페이지에서 돌아올 때 얹어 둔 화면을 이때 걷는다 */
   ready: Promise<void>
+  /** 다 서기를 더 기다리지 않고 지금 그리기 시작한다(받는 쪽의 안전 시한) — 보통은 ready 가 오며 저절로 시작한다 */
+  reveal(): void
   setTheme(theme: ThemeId): void
   /** 창 밖 날씨 · 시계의 기온(서울) — 몇 초에 걸쳐 스민다 */
   setWeather(w: Weather): void
@@ -189,7 +191,82 @@ export async function createWorkspace(canvas: HTMLCanvasElement, cssHost: HTMLEl
   // 실사 재질이 들어온 뒤 첫 그림은 무겁다(텍스처 올리기 · 셰이더 다시 짓기 · 그림자) — 그 일을 미리 다 해 둔 뒤를 「섰다」로 친다.
   // 페이지에서 돌아올 때는 얹어 둔 화면 아래에서 이 일을 끝내고, 그다음에 화면을 걷고 물러난다(끊김 없이)
   let compiling = false
+  // 방이 다 서기 전(캔버스는 아직 보이지 않거나 덮개 · 떠 둔 화면 아래)엔 프레임을 그리지 않는다 — 그리면 데우는 도중에
+  // 셰이더를 한 프레임 안에서 엮고 텍스처를 한꺼번에 올려, 나눠 올리기 · compileAsync 가 소용없어진다.
+  // warm 이 끝나거나(그 마지막에 모든 그림자 지도를 한 번 굽는다) 받는 쪽이 reveal() 로 먼저 열면 그리기 시작한다
+  let live = false
+  /** baked = 데우는 마지막 그림에서 그림자 지도를 이미 바르게 구웠다 — 첫 프레임에 다시 굽지 않는다 */
+  const startLive = (baked = false) => {
+    if (live) return
+    live = true
+    ctx.dirty = true
+    if (!baked) ctx.shadowsDirty = true
+  }
+  /** GPU 가 앞서 받은 일(셰이더 엮기 · 처음 그리는 상태 조합의 파이프라인 · 그리기)을 다 마칠 때까지 — 메인 스레드를 막지 않고 기다린다.
+   *  안 기다리면 그 밀린 일이 다음 동기 호출(사진 올리기 등)에 몰려 화면이 보인 뒤에 수 초씩 멈춘다 */
+  async function gpuIdle(limitMs = 20000) {
+    const gl = renderer.getContext()
+    if (typeof WebGL2RenderingContext === 'undefined' || !(gl instanceof WebGL2RenderingContext)) return
+    const sync = gl.fenceSync(gl.SYNC_GPU_COMMANDS_COMPLETE, 0)
+    if (!sync) return
+    gl.flush()
+    const t0 = performance.now()
+    try {
+      while (!gl.isContextLost() && gl.getSyncParameter(sync, gl.SYNC_STATUS) !== gl.SIGNALED && performance.now() - t0 < limitMs) {
+        await new Promise((r) => setTimeout(r, 20))
+      }
+    } finally {
+      gl.deleteSync(sync)
+    }
+  }
+  /** 투과(유리) 패스가 불투명한 것을 다시 그리는 셰이더 변형 — 렌더 타깃에 그리므로 톤 매핑 없음 · 선형 출력으로 열쇠가 다르다.
+   *  같은 열쇠로 미리 지으려고 아무 렌더 타깃이나 걸고 짓는다(크기 · 형식은 열쇠에 들지 않는다) */
+  function compileTransmission() {
+    const rt = new THREE.WebGLRenderTarget(1, 1, { type: THREE.HalfFloatType })
+    // compile 은 재질만 본다 — 불투명한 것만 골라 짓는다(투명 · 투과 재질은 그 패스에 그려지지 않는다).
+    // 원본을 옮기지 않으려고 원본을 원형으로 삼은 가벼운 대리 물체를 쓴다(재질 · 꼴 · 종류 판별 값은 원본 그대로 읽힌다)
+    const probe = new THREE.Group()
+    const proxies: THREE.Object3D[] = []
+    // 양면 투과 재질은 그 패스에서 뒷면만 한 번 더 그린다(다중 샘플 렌더 투 텍스처가 없을 때) — 그 변형도
+    const backSided = new Set<THREE.Material>()
+    const msrtt = renderer.extensions.has('WEBGL_multisampled_render_to_texture')
+    scene.traverse((o) => {
+      const m = (o as THREE.Mesh).material
+      if (!m) return
+      const mats = Array.isArray(m) ? m : [m]
+      let use = false
+      for (const mat of mats) {
+        const transmissive = ((mat as THREE.MeshPhysicalMaterial).transmission ?? 0) > 0
+        if (!transmissive && !mat.transparent) use = true
+        else if (transmissive && mat.side === THREE.DoubleSide && !msrtt) {
+          backSided.add(mat)
+          use = true
+        }
+      }
+      if (!use) return
+      const p = Object.create(o) as THREE.Object3D
+      p.children = []
+      proxies.push(p)
+    })
+    probe.children = proxies
+    for (const mat of backSided) {
+      mat.side = THREE.BackSide
+      mat.needsUpdate = true
+    }
+    const prev = renderer.getRenderTarget()
+    renderer.setRenderTarget(rt)
+    // compileAsync 는 짓기(compile)를 곧바로 하고 기다리기만 비동기다 — 타깃 · 면은 바로 되돌려도 된다
+    const p = renderer.compileAsync(probe, camera, scene)
+    renderer.setRenderTarget(prev)
+    for (const mat of backSided) {
+      mat.side = THREE.DoubleSide
+      mat.needsUpdate = true
+    }
+    return p.finally(() => rt.dispose())
+  }
   const warm = room.ready.then(async () => {
+    // 앞서 지은 셰이더(실사 재질 전의 compileAsync)를 GPU 가 다 소화한 뒤에 올린다 — 안 그러면 첫 사진 올리기가 그 밀린 일을 통째로 기다린다
+    await gpuIdle()
     // 텍스처를 GPU 로 미리 올린다 — 한 번에 다 올리면 수백 ms 한 덩어리로 화면이 멈추니, 한 장면에 ~6ms 씩 나눠 올린다
     const texs = new Set<THREE.Texture>()
     scene.traverse((o) => {
@@ -204,25 +281,48 @@ export async function createWorkspace(canvas: HTMLCanvasElement, cssHost: HTMLEl
         t0 = performance.now()
       }
     }
-    // 셰이더도 미리 — compile 은 보이는 것만 짓는다. 아직 숨은 것(유리 키 판 · 키 · 사진 잔상 등)도 잠깐 켜서 함께 지어 두면
-    // 처음 나타나는 프레임에 셰이더를 엮느라 멈추지 않는다(그리지는 않으니 화면엔 아무것도 비치지 않는다)
+    // 셰이더도 미리 — 숨은 것(유리 키 판 · 키 · 사진 잔상 등)까지. 짓고 그리는 동안은 프레임을 그리지 않는다
     const hidden: THREE.Object3D[] = []
     scene.traverse((o) => {
-      if (!o.visible) {
-        hidden.push(o)
-        o.visible = true
-      }
+      if (!o.visible) hidden.push(o)
     })
-    // 짓는 동안은 그리지 않는다(잠깐 켠 것이 화면에 비치지 않게)
+    const showHidden = (v: boolean) => {
+      for (const o of hidden) o.visible = v
+    }
     compiling = true
+    let baked = false
     try {
-      await renderer.compileAsync(scene, camera)
+      showHidden(true)
+      await Promise.all([renderer.compileAsync(scene, camera), compileTransmission()])
+      showHidden(false)
+      if (!live) {
+        // 아직 보이지 않는 캔버스(또는 덮개 · 떠 둔 화면 아래)에 미리 그려 둔다. 시야 밖도 거르지 않고 그려
+        // compile 이 못 짓는 변형(그림자 깊이 재질 · 자르는 면 수 · 투과 패스)과 처음 그리는 상태 조합까지 이때 엮는다.
+        // ① 보이는 그대로 — 모든 그림자 지도를 이때 한 번 굽는다(지도가 없으면 그림자를 받는 재질이 통째로 그려지지 않는다)
+        cam.step(0)
+        const culled: THREE.Object3D[] = []
+        scene.traverse((o) => {
+          if (o.frustumCulled) {
+            culled.push(o)
+            o.frustumCulled = false
+          }
+        })
+        renderer.shadowMap.needsUpdate = true
+        renderer.render(scene, camera)
+        baked = true
+        // ② 숨은 것까지 켜고 한 번 더(그림자는 굽지 않는다 — 숨은 것이 그림자 지도에 남지 않게). 다음 프레임이 제대로 다시 그린다
+        showHidden(true)
+        renderer.render(scene, camera)
+        showHidden(false)
+        for (const o of culled) o.frustumCulled = true
+      }
     } finally {
-      for (const o of hidden) o.visible = false
+      showHidden(false)
       compiling = false
     }
-    ctx.dirty = true
-    ctx.shadowsDirty = true
+    // GPU 가 이 모든 것을 다 마친 뒤에 연다 — 보이는 첫 프레임들이 밀린 일을 기다리느라 멈추지 않게
+    await gpuIdle()
+    startLive(baked)
     await new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r)))
   })
   const book = createBook(ctx)
@@ -307,7 +407,7 @@ export async function createWorkspace(canvas: HTMLCanvasElement, cssHost: HTMLEl
   let fallAcc = 0
   function frame(now: number) {
     raf = requestAnimationFrame(frame)
-    if (compiling) return
+    if (compiling || !live) return
     const dt = Math.min(MAX_DT, (now - last) / 1000)
     last = now
     let moving = false
@@ -380,6 +480,7 @@ export async function createWorkspace(canvas: HTMLCanvasElement, cssHost: HTMLEl
 
   return {
     ready: warm,
+    reveal: () => startLive(),
     setWeather(w) {
       lights.setWeather(w)
       room.clock.setTemp(w.temp)

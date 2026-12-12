@@ -325,7 +325,10 @@ export function Workspace() {
         if (held) canvas.style.transition = 'none'
         // 방이 다 선 뒤(실사 재질 · 셰이더 · 그림자까지)를 「섰다」로 친다 — 그 전엔 벽 · 책상이 빠진 덜 지은 방이 비친다.
         // 첫 방 사진 · 필름 끝의 검은 덮개는 그때까지 덮고 있다. 떠 둔 페이지 화면을 얹고 돌아온 길은 캔버스가 그 밑에서 바로 선다
-        const settled = Promise.race([engine.ready, new Promise((r) => window.setTimeout(r, READY_MAX_MS))])
+        const settled = Promise.race([engine.ready, new Promise((r) => window.setTimeout(r, READY_MAX_MS))]).then(() => {
+          // 시한이 먼저 왔으면 다 서지 않았어도 엔진이 그리기 시작한다(다 서기 전엔 그리지 않는다)
+          if (!disposed) engine?.reveal()
+        })
         if (held) {
           requestAnimationFrame(() => setMode('3d'))
           void settled.then(() => !disposed && releaseHandoff())

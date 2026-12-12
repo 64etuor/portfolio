@@ -20,6 +20,7 @@ import { usePresence, useSwap } from '@/lib/motion'
 import { OPENING_BUCKETS, attachOpeningSteam, openingBucket, openingFile, type OpeningBucket } from '@/lib/desk/opening'
 import { OPENING_GEOMETRY, OPENING_STEAM } from '@/lib/desk/opening-geometry'
 import { createPour, prepourVars, type Pour } from './opening'
+import { installBootDebug } from './bootDebug'
 import styles from './Workspace.module.css'
 
 const DIVE_MS = 600
@@ -324,6 +325,9 @@ export function Workspace() {
   function turnPage(step: 1 | -1) {
     engineRef.current?.frameWindow('paper')?.postMessage({ type: TV_CMD, cmd: 'page', step } satisfies TvCommand, window.location.origin)
   }
+
+  // 실기 진단(?boot-debug) — 엔진보다 먼저 기록을 시작한다
+  useEffect(() => installBootDebug() ?? undefined, [])
 
   // 엔진 — three.js 는 이 라우트에서만, 첫 페인트 뒤에 싣는다
   useEffect(() => {

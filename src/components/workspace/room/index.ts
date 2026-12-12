@@ -108,6 +108,8 @@ export interface Room {
   overview: THREE.Box3
   /** 실사 재질이 다 들어왔다(실패한 것은 캔버스 결로 남는다) */
   ready: Promise<void>
+  /** ready 뒤에 늦게 들어온 사진 · 글꼴이 바꿔 끼워졌다 — 한 번 다시 그린다 */
+  onLate(f: () => void): void
   dispose(): void
 }
 
@@ -165,7 +167,9 @@ export function buildRoom(): Room {
     surfaces,
     lampHead,
     lampRig,
-    ready: Promise.all(kit.pending).then(() => undefined),
+    // 사진 · 글꼴은 저마다 시한이 있어 늘 끝난다. 하나가 실패해도(그리기 오류 등) 방은 선다
+    ready: Promise.allSettled(kit.pending).then(() => undefined),
+    onLate: kit.onLate,
     lampTarget,
     bulb: bulbMat,
     screenGlowAt,
@@ -193,7 +197,7 @@ export function buildRoom(): Room {
         const mat = m.material as THREE.Material | THREE.Material[] | undefined
         ;(Array.isArray(mat) ? mat : mat ? [mat] : []).forEach((x) => x.dispose())
       })
-      kit.disposables.forEach((d) => d.dispose())
+      kit.dispose()
       flag.dispose()
     },
   }

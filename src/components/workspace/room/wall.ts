@@ -53,7 +53,7 @@ export function buildWall(kit: Kit) {
   const KW = 64
   const KH = 46
   // 틀 · 코르크 · 꽂힌 것들은 board.ts — 여기선 실제 페이지 자리(미리보기 사진 · 구멍)만 얹는다
-  const corkBoard = buildCorkBoard(KW, KH, { keep, photo, blank: kit.blank })
+  const corkBoard = buildCorkBoard(KW, KH, { keep, photo, blank: kit.blank, late: kit.late })
   pending.push(corkBoard.ready)
   const cork = corkBoard.group
   const boardAnchor = corkBoard.anchor

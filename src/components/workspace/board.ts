@@ -179,8 +179,8 @@ function tack(k: PinKit, parent: THREE.Object3D, out: THREE.Object3D[], x: numbe
   out.push(t, dot)
 }
 
-export function buildCorkBoard(KW: number, KH: number, kit: { keep: Keep; photo: Photo; blank: { white: THREE.Texture } }): CorkBoard {
-  const { keep, photo, blank } = kit
+export function buildCorkBoard(KW: number, KH: number, kit: { keep: Keep; photo: Photo; blank: { white: THREE.Texture }; late: () => void }): CorkBoard {
+  const { keep, photo, blank, late } = kit
   const group = new THREE.Group()
   const pick: THREE.Object3D[] = []
   const extras: THREE.Object3D[] = []
@@ -391,6 +391,8 @@ export function buildCorkBoard(KW: number, KH: number, kit: { keep: Keep; photo:
   const shadowGeo = new THREE.PlaneGeometry(1, 1)
   const redraws: (() => void)[] = []
   let fontsOk = false
+  /** 처음 다 그렸다(ready) — 그 뒤에 온 사진 · 글꼴은 그 자리에서 다시 그린다 */
+  let built = false
   let layer = 0
   /** 종이 한 장을 꽂는다 — 그림 · 크기(cm) · 자리 · 기울기 · 들림. 돌아온 값: 그 종이 위 z */
   const place = (
@@ -445,6 +447,7 @@ export function buildCorkBoard(KW: number, KH: number, kit: { keep: Keep; photo:
     const c = canvas(Math.round(it.w * PX), Math.round(it.h * PX))
     let img: HTMLImageElement | null = null
     const z = place(c, () => drawItem(c, it, fontsOk, img), it.w, it.h, it.x, it.y, it.rz, it.curl, it.seed, it.kind === 'polaroid' ? 0.6 : it.kind === 'ticket' ? 0.75 : 0.82)
+    const redraw = redraws[redraws.length - 1]
     if (it.kind === 'polaroid') {
       const im = new Image()
       im.decoding = 'async'
@@ -452,10 +455,15 @@ export function buildCorkBoard(KW: number, KH: number, kit: { keep: Keep; photo:
         new Promise<void>((done) => {
           im.onload = () => {
             img = im
+            // 시한을 넘겨 방이 이미 섰으면 이 한 장만 다시 그린다
+            if (built) {
+              redraw()
+              late()
+            }
             done()
           }
           im.onerror = () => done()
-          // 걸린 요청이 방이 서는 것을 붙잡지 않게 — 시한이 지나면 사진 없이 그린다(늦게 온 사진은 다시 그리지 않는다)
+          // 걸린 요청이 방이 서는 것을 붙잡지 않게 — 시한이 지나면 사진 없이 먼저 그리고, 늦게 오면 그때 다시 그린다
           window.setTimeout(done, PHOTO_TIMEOUT_MS)
           im.src = `/stills/${it.file}.ko.webp`
         }),
@@ -507,10 +515,18 @@ export function buildCorkBoard(KW: number, KH: number, kit: { keep: Keep; photo:
   group.add(anchor)
 
   // 손글씨 글꼴 · 장면 사진이 오면 한 번 다시 그린다
-  const fonts = document.fonts?.load(`400 32px ${HAND}`, 'SCENES').catch(() => []) ?? Promise.resolve([])
+  // 글꼴도 사진과 같은 시한 — 걸린 요청이 방이 서는 것을 붙잡지 않게. 늦게 오면 그때 모두 다시 그린다
+  const fontLoad = document.fonts?.load(`400 32px ${HAND}`, 'SCENES').catch(() => []) ?? Promise.resolve([])
+  const fonts = Promise.race([fontLoad, new Promise((r) => window.setTimeout(r, PHOTO_TIMEOUT_MS))])
   const ready = Promise.all([fonts, ...loads]).then(() => {
     fontsOk = true
+    built = true
     for (const f of redraws) f()
+  })
+  void fontLoad.then(() => {
+    if (!built) return
+    for (const f of redraws) f()
+    late()
   })
 
   return { group, anchor, corkMat, pick, extras, ready }

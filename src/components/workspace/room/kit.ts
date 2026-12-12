@@ -100,15 +100,31 @@ export function blob(blobTex: THREE.Texture, w: number, d: number, opacity = 0.5
 
 export type Kit = ReturnType<typeof createKit>
 
-/** 실사 사진 하나를 기다리는 최대 시간(ms) — 느린 망에서도 대개 몇 초. 넘기면 캔버스 결로 선다 */
+/** 실사 사진 하나 · 글꼴을 기다리는 최대 시간(ms) — 느린 망에서도 대개 몇 초. 넘기면 캔버스 결로 먼저 서고, 늦게 오면 그때 바꿔 끼운다 */
 export const PHOTO_TIMEOUT_MS = 15000
 
 /** 방 하나의 짓기 상태 — 물건마다의 빌더가 같은 root 에 얹고, 같은 목록에 정리할 것을 맡긴다. */
 export function createKit(root: THREE.Group) {
   const disposables: { dispose(): void }[] = []
+  /** 방을 치운 뒤(늦게 온 사진 등)에 맡겨지는 것은 곧바로 치운다 */
+  let dead = false
   const keep = <T extends { dispose(): void }>(x: T) => {
-    disposables.push(x)
+    if (dead) x.dispose()
+    else disposables.push(x)
     return x
+  }
+  const dispose = () => {
+    dead = true
+    for (const d of disposables) d.dispose()
+    disposables.length = 0
+  }
+  // 시한을 넘겨 늦게 들어온 것(사진 · 글꼴) — 방이 이미 선 뒤라 엔진이 한 번 다시 그리게 알린다
+  const lateFns: (() => void)[] = []
+  const late = () => {
+    if (!dead) for (const f of lateFns) f()
+  }
+  const onLate = (f: () => void) => {
+    lateFns.push(f)
   }
   const blobTex = keep(tex(drawBlob(), false))
   // 실사 재질(Poly Haven, CC0 — public/textures). 그리는 동안은 캔버스로 만든 결이 먼저 깔리고,
@@ -116,29 +132,8 @@ export function createKit(root: THREE.Group) {
   // 사진은 ImageBitmap 으로 받는다 — 디코드가 메인 스레드 밖에서 끝나, GPU 로 올릴 때(엔진의 warm) 수백 ms 씩 멈추지 않는다.
   // ImageBitmap 은 올릴 때 뒤집기 · 색 변환을 못 하니 디코드할 때 뒤집고(flipY) 변환은 끈다(img 로 올릴 때와 같은 값)
   const BITMAP = { imageOrientation: 'flipY', premultiplyAlpha: 'none', colorSpaceConversion: 'none' } as const
-  /** 사진 하나를 받는 시한 — 넘기면 받기를 끊고 캔버스 결(fallback)로 선다. 걸린 요청 하나 때문에 방이 영영 서지 않는 일이 없게 */
-  const fetchBitmap = (url: string) =>
-    new Promise<ImageBitmap>((resolve, reject) => {
-      // 끊기(abort)가 로더 단위라 사진마다 로더를 따로 둔다
-      const loader = new THREE.ImageBitmapLoader().setOptions(BITMAP)
-      let late = false
-      const timer = window.setTimeout(() => {
-        late = true
-        loader.abort()
-        reject(new Error(`photo timeout: ${url}`))
-      }, PHOTO_TIMEOUT_MS)
-      loader.loadAsync(url).then(
-        (bitmap) => {
-          window.clearTimeout(timer)
-          if (late) (bitmap as ImageBitmap).close()
-          else resolve(bitmap as ImageBitmap)
-        },
-        (err) => {
-          window.clearTimeout(timer)
-          reject(err)
-        },
-      )
-    })
+  const loader = new THREE.ImageBitmapLoader().setOptions(BITMAP)
+  const fetchBitmap = (url: string) => loader.loadAsync(url) as Promise<ImageBitmap>
   const pending: Promise<void>[] = []
   // 같은 사진(oak_diff 는 책상 · 코르크 보드 틀이 함께 쓴다)은 한 번만 받고 한 번만 푼다. 반복 · 돌림만 다르면 텍스처를 복제해
   // 같은 원본(source)을 함께 쥔다 — GPU 에도 한 장만 올라간다(올리기 전에 복제하므로 다시 올리지 않는다)
@@ -186,15 +181,39 @@ export function createKit(root: THREE.Group) {
     }
     return p
   }
-  /** fallback — 사진을 못 받았을 때 그 자리에 깔 캔버스 결(그때에만 그린다 — 크고 느린 그리기라 미리 해 두지 않는다) */
+  /** fallback — 사진을 못 받았을 때 그 자리에 깔 캔버스 결(그때에만 그린다 — 크고 느린 그리기라 미리 해 두지 않는다).
+   *  시한(PHOTO_TIMEOUT_MS)을 넘기면 fallback 으로 방을 세우되 받기는 끊지 않는다 — 늦게라도 오면 그때 사진으로 바꿔 끼운다(느린 망에서도 결국 같은 방) */
   const photo = (url: string, srgb: boolean, set: (t: THREE.Texture) => void, opts: PhotoOpts = {}, fallback?: () => void) => {
     pending.push(
-      loadPhoto(url, srgb, opts)
-        .then(set)
-        .catch(() => {
-          /* 사진을 못 받으면 캔버스 결 */
+      new Promise<void>((done) => {
+        let settled = false
+        const timer = window.setTimeout(() => {
+          if (settled) return
+          settled = true
           fallback?.()
-        }),
+          done()
+        }, PHOTO_TIMEOUT_MS)
+        loadPhoto(url, srgb, opts).then(
+          (t) => {
+            window.clearTimeout(timer)
+            if (dead) return done()
+            const wasLate = settled
+            settled = true
+            set(t)
+            if (wasLate) late()
+            done()
+          },
+          () => {
+            /* 사진을 못 받으면 캔버스 결 */
+            window.clearTimeout(timer)
+            if (!settled) {
+              settled = true
+              fallback?.()
+            }
+            done()
+          },
+        )
+      }),
     )
   }
   // 사진이 오기 전의 자리 — 1×1 중립 텍스처(흰 색 · 평평한 노멀). 사진이 들어와도 맵의 조합(셰이더 정의)이 그대로라 셰이더를 다시 짓지 않는다
@@ -212,5 +231,5 @@ export function createKit(root: THREE.Group) {
     return o
   }
 
-  return { root, disposables, keep, blobTex, pending, photo, blank, onDesk }
+  return { root, keep, dispose, late, onLate, blobTex, pending, photo, blank, onDesk }
 }

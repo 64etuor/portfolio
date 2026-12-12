@@ -87,13 +87,14 @@ export function attachOpeningSteam(v: HTMLVideoElement, base: string) {
 
 /**
  * 홈의 첫 페인트 전(본문 맨 앞) — 이 화면에 맞는 칸 · 낮밤의 첫 화면 그림을 먼저 받게 하고(preload, 높은 우선순위),
- * 김 영상은 그 <video> 가 파싱되는 즉시 건다(JS 번들을 기다리지 않는다). 페이지에서 돌아오는 길(클라이언트 이동)엔 이 스크립트가 돌지 않는다
+ * 김 영상은 그 <video> 가 파싱되는 즉시 건다(JS 번들을 기다리지 않는다). 페이지에서 돌아오는 길(클라이언트 이동)엔 이 스크립트가 돌지 않는다.
+ * 함수 본문이 글(toString)로 실려 가 모듈을 못 부르므로 경로는 openingBase 를 손으로 따라 쓴다
  */
 function openingBoot(bucketOf: typeof openingBucket, steam: typeof attachOpeningSteam) {
   const d = document.documentElement
   // 하드 로드 표시 — 잔 채우기(opening.ts)가 전체 로딩 시간을 문서를 연 때부터 잰다
   ;(window as unknown as { __deskBoot?: number }).__deskBoot = 1
-  // 칸은 첫 화면 층(.root — 고정, 화면 가득)의 크기로 — 스크롤바를 뺀 크기(CSS 컨테이너 질의와 같은 값)
+  // 칸은 첫 화면 층(.opening — 고정, 화면 가득)의 크기로 — 스크롤바를 뺀 크기(CSS 컨테이너 질의와 같은 값)
   const b = bucketOf(d.clientWidth || window.innerWidth, d.clientHeight || window.innerHeight)
   const base = '/room/opening/' + (d.dataset.theme === 'dark' ? 'dark' : 'light') + '.' + b + '.'
   for (const k of ['plate', 'lip', 'liquid']) {

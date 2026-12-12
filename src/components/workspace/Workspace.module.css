@@ -76,7 +76,7 @@
   width: max(100cqw, 100cqh * var(--a));
   height: max(100cqh, 100cqw / var(--a));
   transform: translate(-50%, -50%);
-  transition: opacity 0.35s ease;
+  transition: opacity 0.35s ease; /* 링크로 왔을 때 스미기(data-fade='wait' 아래) */
 }
 .openStage[data-b='wide'] {
   display: block;

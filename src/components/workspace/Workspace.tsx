@@ -57,8 +57,10 @@ function deckRects() {
  * 페이지가 된다. 3D 는 그 메뉴를 공간으로 보여 주는 무대다.
  */
 
-/** 방이 다 서기를 기다리는 최대 시간(ms) — 느린 기기 · 텍스처가 늦어도 이때는 3D 를 연다 */
-const READY_MAX_MS = 8000
+/** 방이 다 서기를 기다리는 최대 시간(ms, 이 화면을 연 때부터) — 그 전엔 방 사진(포스터)을 그대로 둔다.
+ *  넘기면 다 데우지 못했어도 3D 를 연다 — 단 방(실사 재질 또는 그 대신의 캔버스 결)은 다 지어진 뒤에. 사진마다 받는 시한이 따로 있어
+ *  걸린 요청 하나가 방을 붙잡지 않는다(room/kit PHOTO_TIMEOUT_MS) */
+const READY_MAX_MS = 25000
 
 /** 필름 끝에서 넘어오는 중인가(html[data-from-film] — takeReturn 이 읽고 지운다) */
 const fromFilmNow = () => typeof document !== 'undefined' && document.documentElement.dataset.fromFilm === '1'
@@ -247,6 +249,9 @@ export function Workspace() {
     const canvas = canvasRef.current
     const stage = stageRef.current
     if (!canvas || !stage) return
+    // 시한은 지금부터 — 엔진을 싣고 만드는 시간도 기다린 시간이다
+    let capTimer = 0
+    const cap = new Promise<void>((r) => (capTimer = window.setTimeout(r, READY_MAX_MS)))
     ;(async () => {
       try {
         const { createWorkspace } = await import('./engine')
@@ -325,10 +330,9 @@ export function Workspace() {
         if (held) canvas.style.transition = 'none'
         // 방이 다 선 뒤(실사 재질 · 셰이더 · 그림자까지)를 「섰다」로 친다 — 그 전엔 벽 · 책상이 빠진 덜 지은 방이 비친다.
         // 첫 방 사진 · 필름 끝의 검은 덮개는 그때까지 덮고 있다. 떠 둔 페이지 화면을 얹고 돌아온 길은 캔버스가 그 밑에서 바로 선다
-        const settled = Promise.race([engine.ready, new Promise((r) => window.setTimeout(r, READY_MAX_MS))]).then(() => {
-          // 시한이 먼저 왔으면 다 서지 않았어도 엔진이 그리기 시작한다(다 서기 전엔 그리지 않는다)
-          if (!disposed) engine?.reveal()
-        })
+        const eng = engine
+        // 시한이 먼저 오면 엔진이 그리기 시작하고(방이 다 지어진 뒤에) 그때 연다 — 덜 지은 방을 비추지 않는다
+        const settled = Promise.race([eng.ready, cap.then(() => (disposed ? undefined : eng.reveal()))])
         if (held) {
           requestAnimationFrame(() => setMode('3d'))
           void settled.then(() => !disposed && releaseHandoff())
@@ -342,6 +346,7 @@ export function Workspace() {
     })()
     return () => {
       disposed = true
+      window.clearTimeout(capTimer)
       engine?.dispose()
       engineRef.current = null
     }

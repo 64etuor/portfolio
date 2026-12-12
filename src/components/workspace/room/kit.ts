@@ -100,6 +100,9 @@ export function blob(blobTex: THREE.Texture, w: number, d: number, opacity = 0.5
 
 export type Kit = ReturnType<typeof createKit>
 
+/** 실사 사진 하나를 기다리는 최대 시간(ms) — 느린 망에서도 대개 몇 초. 넘기면 캔버스 결로 선다 */
+export const PHOTO_TIMEOUT_MS = 15000
+
 /** 방 하나의 짓기 상태 — 물건마다의 빌더가 같은 root 에 얹고, 같은 목록에 정리할 것을 맡긴다. */
 export function createKit(root: THREE.Group) {
   const disposables: { dispose(): void }[] = []
@@ -112,7 +115,30 @@ export function createKit(root: THREE.Group) {
   // 사진이 오면 그 자리에 바꿔 끼운다(room.ready 가 끝나면 엔진이 한 번 다시 그린다).
   // 사진은 ImageBitmap 으로 받는다 — 디코드가 메인 스레드 밖에서 끝나, GPU 로 올릴 때(엔진의 warm) 수백 ms 씩 멈추지 않는다.
   // ImageBitmap 은 올릴 때 뒤집기 · 색 변환을 못 하니 디코드할 때 뒤집고(flipY) 변환은 끈다(img 로 올릴 때와 같은 값)
-  const loader = new THREE.ImageBitmapLoader().setOptions({ imageOrientation: 'flipY', premultiplyAlpha: 'none', colorSpaceConversion: 'none' })
+  const BITMAP = { imageOrientation: 'flipY', premultiplyAlpha: 'none', colorSpaceConversion: 'none' } as const
+  /** 사진 하나를 받는 시한 — 넘기면 받기를 끊고 캔버스 결(fallback)로 선다. 걸린 요청 하나 때문에 방이 영영 서지 않는 일이 없게 */
+  const fetchBitmap = (url: string) =>
+    new Promise<ImageBitmap>((resolve, reject) => {
+      // 끊기(abort)가 로더 단위라 사진마다 로더를 따로 둔다
+      const loader = new THREE.ImageBitmapLoader().setOptions(BITMAP)
+      let late = false
+      const timer = window.setTimeout(() => {
+        late = true
+        loader.abort()
+        reject(new Error(`photo timeout: ${url}`))
+      }, PHOTO_TIMEOUT_MS)
+      loader.loadAsync(url).then(
+        (bitmap) => {
+          window.clearTimeout(timer)
+          if (late) (bitmap as ImageBitmap).close()
+          else resolve(bitmap as ImageBitmap)
+        },
+        (err) => {
+          window.clearTimeout(timer)
+          reject(err)
+        },
+      )
+    })
   const pending: Promise<void>[] = []
   // 같은 사진(oak_diff 는 책상 · 코르크 보드 틀이 함께 쓴다)은 한 번만 받고 한 번만 푼다. 반복 · 돌림만 다르면 텍스처를 복제해
   // 같은 원본(source)을 함께 쥔다 — GPU 에도 한 장만 올라간다(올리기 전에 복제하므로 다시 올리지 않는다)
@@ -126,7 +152,7 @@ export function createKit(root: THREE.Group) {
     if (!p) {
       let b = bitmaps.get(url)
       if (!b) {
-        b = loader.loadAsync(url) as Promise<ImageBitmap>
+        b = fetchBitmap(url)
         bitmaps.set(url, b)
         b.then(
           (bitmap) => keep({ dispose: () => bitmap.close() }),

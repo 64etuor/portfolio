@@ -9,6 +9,7 @@ import '@fontsource/reenie-beanie/latin-400.css'
 import { drawCork, drawWood, tex } from './textures'
 import { canvas, HAND, rng } from '@/lib/desk/canvas'
 import { BOARD_ITEMS, BOARD_STRING, drawItem, onItem, pinOf, PX, tacksOf } from '@/lib/desk/boardArt'
+import { PHOTO_TIMEOUT_MS } from './room/kit'
 
 /** 깊이(벽 = 0, 앞 = +z) — 코르크 면 · 종이 · 내용 평면(핀 머리보다 앞) · 틀 두께 */
 const CORK_Z = 0.9
@@ -454,6 +455,8 @@ export function buildCorkBoard(KW: number, KH: number, kit: { keep: Keep; photo:
             done()
           }
           im.onerror = () => done()
+          // 걸린 요청이 방이 서는 것을 붙잡지 않게 — 시한이 지나면 사진 없이 그린다(늦게 온 사진은 다시 그리지 않는다)
+          window.setTimeout(done, PHOTO_TIMEOUT_MS)
           im.src = `/stills/${it.file}.ko.webp`
         }),
       )

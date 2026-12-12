@@ -219,7 +219,8 @@ export function createCamera(ctx: Ctx, frames: Frames, hasDrag: () => boolean) {
   }
 
   // ── 시작 자세 ──────────────────────────────────────────────
-  /** `powerOn` = 화면을 바로 켠다(움직임 줄이기면 물러나는 비행이 없다). `ready` = 방이 다 섰다 — 돌아온 길의 비행은 그 뒤에 */
+  /** `powerOn` = 화면을 바로 켠다(움직임 줄이기면 물러나는 비행이 없다). `ready` = 방이 보이기 시작한다(다 섰다 · 받는 쪽의 안전 시한) —
+   *  첫 비행 · 돌아온 길의 비행은 그 뒤에. 따로 시한을 두지 않는다(보이지 않는 캔버스에서 먼저 날아가 버리지 않게) */
   function start(powerOn: () => void, ready: Promise<unknown>) {
     const end = overviewPose()
     if (opts.reducedMotion) {
@@ -249,7 +250,7 @@ export function createCamera(ctx: Ctx, frames: Frames, hasDrag: () => boolean) {
         deck.setShown(true)
       }
       // 방이 다 선 뒤에 물러난다(필름 끝은 그때까지 검은 덮개가 덮고 있다)
-      void Promise.race([ready, new Promise((r) => window.setTimeout(r, 6000))]).then(() => window.setTimeout(back, film ? BACK_DELAY_MS.film : BACK_DELAY_MS.page))
+      void ready.then(() => window.setTimeout(back, film ? BACK_DELAY_MS.film : BACK_DELAY_MS.page))
     } else {
       const start = { pos: end.pos.clone(), quat: end.quat.clone() }
       start.pos.addScaledVector(new THREE.Vector3(0, 0, -1).applyQuaternion(end.quat), -70).add(new THREE.Vector3(0, 14, 0))
@@ -261,7 +262,7 @@ export function createCamera(ctx: Ctx, frames: Frames, hasDrag: () => boolean) {
       // 판은 그때 들어와 히어로를 새기고 키가 솟는다
       hold = () => start
       deck.setShown(false, true)
-      void Promise.race([ready, new Promise((r) => window.setTimeout(r, 8000))]).then(() => {
+      void ready.then(() => {
         hold = null
         flyTo(overviewPose, FLY_S.intro)
         deck.setShown(true)

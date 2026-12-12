@@ -88,8 +88,9 @@ export interface WorkspaceOptions {
 export interface WorkspaceEngine {
   /** 실사 재질까지 다 섰다 — 페이지에서 돌아올 때 얹어 둔 화면을 이때 걷는다 */
   ready: Promise<void>
-  /** 다 서기를 더 기다리지 않고 지금 그리기 시작한다(받는 쪽의 안전 시한) — 보통은 ready 가 오며 저절로 시작한다 */
-  reveal(): void
+  /** 다 데우기를 더 기다리지 않고 그리기 시작한다(받는 쪽의 안전 시한) — 방(실사 재질 또는 그 대신의 캔버스 결)이 다 지어진 뒤에
+   *  그리기 시작하면 풀린다. 덜 지은 방은 그리지 않는다. 보통은 ready 가 오며 저절로 시작한다 */
+  reveal(): Promise<void>
   setTheme(theme: ThemeId): void
   /** 창 밖 날씨 · 시계의 기온(서울) — 몇 초에 걸쳐 스민다 */
   setWeather(w: Weather): void
@@ -332,7 +333,17 @@ export async function createWorkspace(canvas: HTMLCanvasElement, cssHost: HTMLEl
   const ro = new ResizeObserver(() => cam.resize())
   ro.observe(cssHost)
   cam.resize()
-  cam.start(lights.powerOn, warm)
+  // 첫 비행은 방이 보이기 시작할 때 — 다 데웠거나(ready) 받는 쪽이 안전 시한으로 연 때(reveal). 보이지 않는 캔버스에서 먼저 날지 않는다
+  let revealed!: () => void
+  const revealedP = new Promise<void>((r) => (revealed = r))
+  const reveal = () => {
+    void room.ready.then(() => {
+      startLive()
+      revealed()
+    })
+    return revealedP
+  }
+  cam.start(lights.powerOn, Promise.race([warm, revealedP]))
 
   const lamp = createLamp(ctx, lights)
   /** 종이는 서는 자리가 곧 전체 화면 — 화면을 꽉 덮도록 다가가 서면 페이지로 넘어간다 */
@@ -481,7 +492,7 @@ export async function createWorkspace(canvas: HTMLCanvasElement, cssHost: HTMLEl
 
   return {
     ready: warm,
-    reveal: () => startLive(),
+    reveal,
     setWeather(w) {
       lights.setWeather(w)
       room.clock.setTemp(w.temp)

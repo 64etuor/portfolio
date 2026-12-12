@@ -17,6 +17,7 @@ import { createDeck, type DeckKeySpec, type DeckRect } from '../deck'
 import type { PrintCopy } from '../keys/draw'
 import type { Lighting, ThemeId } from '../theme'
 import type { Weather } from '../weather'
+import { createBgm } from '../bgm'
 import { FLY_S, FOV, MAX_DT, STEAM_DT } from './constants'
 import type { Ctx } from './ctx'
 import { createLighting } from './lighting'
@@ -37,7 +38,7 @@ export type { DeckKeySpec, DeckRect } from '../deck'
  *  photos = 실사 재질이 다 들어옴 · compiled = 데우기의 셰이더 짓기 끝 · ready = 다 데워 그리기 시작 */
 export type EngineStage = 'built' | 'photos' | 'compiled' | 'ready'
 /** 포인터가 올라간 것 — 물건(영역) · 창 · 유리 키 */
-export type HoverTarget = ZoneId | 'window' | 'shelf' | 'flag' | 'stack'
+export type HoverTarget = ZoneId | 'window' | 'shelf' | 'flag' | 'stack' | 'music'
 
 export interface PreviewLabels {
   filmTitle: string
@@ -70,6 +71,8 @@ export interface WorkspaceOptions {
   onShelf?: () => void
   /** 프린터 옆 전체 이력서 더미를 눌렀다 */
   onStack?: () => void
+  /** 책장 위 턴테이블을 켰다 · 껐다(음악은 엔진이 낸다) */
+  onMusic?: (on: boolean) => void
   /** 지금 언어 — 게양대에 걸린 기 */
   locale: FlagId
   /** 게양대를 눌렀다 — 언어를 바꾼다(기는 setLocale 로 따라 바뀐다) */
@@ -389,7 +392,17 @@ export async function createWorkspace(canvas: HTMLCanvasElement, cssHost: HTMLEl
     if (!disposed) startLive()
   })
   const book = createBook(ctx)
-  const input = createInput(ctx, cam, book.pull)
+  // 책장 위 턴테이블 — 누르면 판이 돌고 팔이 건너가 바늘이 내려앉는 순간 음악이 차오른다(들면 바로 사그라든다)
+  const bgm = createBgm()
+  const toggleMusic = () => {
+    const on = !room.turntable.on
+    // 오디오는 누른 이 순간(사용자 동작 안)에 깨워야 한다 — 파일도 지금 받기 시작해 팔이 건너가는 동안 다 받는다
+    if (on) bgm.prime()
+    room.turntable.set(on)
+    opts.onMusic?.(on)
+    ctx.dirty = true
+  }
+  const input = createInput(ctx, cam, book.pull, toggleMusic)
 
   const ro = new ResizeObserver(() => cam.resize())
   ro.observe(cssHost)
@@ -486,6 +499,8 @@ export async function createWorkspace(canvas: HTMLCanvasElement, cssHost: HTMLEl
   const parts: THREE.Box3[] = []
   const clockBox = new THREE.Box3()
   const glassBox = new THREE.Box3()
+  const ttBox = new THREE.Box3()
+  let needleWas = false
   let fallAcc = 0
   /** 찍는 스크립트가 프레임을 멈췄다(?opening-capture) */
   let frozen = false
@@ -529,6 +544,19 @@ export async function createWorkspace(canvas: HTMLCanvasElement, cssHost: HTMLEl
     }
     // 탁상시계 — 초가 바뀌면 화면 둘레만(멈춰 있어도 시각은 맞아야 하니 늘 돈다)
     if (room.clock.step()) parts.push(clockBox.setFromObject(room.clock.face))
+    // 턴테이블 — 팔이 움직이는 동안은 그림자까지 전체를, 판만 돌 땐 턴테이블 둘레만 다시 그린다
+    const tt = room.turntable.step(dt, opts.reducedMotion)
+    if (tt.arm) {
+      moving = true
+      ctx.shadowsDirty = true
+    } else if (tt.spin && !cam.flying) parts.push(ttBox.isEmpty() ? ttBox.setFromObject(room.turntable.root) : ttBox)
+    if (room.turntable.needleDown !== needleWas) {
+      needleWas = room.turntable.needleDown
+      if (needleWas) bgm.drop()
+      else bgm.lift()
+    }
+    // 컴퓨터(필름 — 제 음악이 있다) 앞에 서면 잠시 줄인다
+    bgm.setLevel(ctx.zone === 'computer' ? 0 : 1)
     if (room.flag.step(dt, !ctx.zone && ctx.hover === 'flag', opts.reducedMotion)) {
       moving = true
       ctx.shadowsDirty = true
@@ -796,6 +824,7 @@ export async function createWorkspace(canvas: HTMLCanvasElement, cssHost: HTMLEl
       disposed = true
       cancelAnimationFrame(raf)
       ro.disconnect()
+      bgm.dispose()
       input.dispose()
       frames.dispose()
       deck.dispose()

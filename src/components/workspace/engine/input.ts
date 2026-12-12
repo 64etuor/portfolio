@@ -7,7 +7,7 @@ import type { Cam } from './camera'
 import type { Ctx } from './ctx'
 import type { HoverTarget } from '.'
 
-export function createInput(ctx: Ctx, cam: Cam, pullBook: () => void) {
+export function createInput(ctx: Ctx, cam: Cam, pullBook: () => void, toggleMusic: () => void) {
   const { opts, room, deck, camera, canvas } = ctx
   const { parallaxGoal, orbitGoal } = cam
 
@@ -22,7 +22,8 @@ export function createInput(ctx: Ctx, cam: Cam, pullBook: () => void) {
   room.root.traverse((o) => {
     if ((o as THREE.Mesh).isMesh && o.userData.zone) pickables.push(o)
   })
-  for (const o of [...room.windowPick, ...room.shelf.pick, ...room.flag.pick, ...room.stack.pick]) o.traverse((x) => (x as THREE.Mesh).isMesh && pickables.push(x))
+  for (const o of [...room.windowPick, ...room.shelf.pick, ...room.flag.pick, ...room.stack.pick, ...room.turntable.pick])
+    o.traverse((x) => (x as THREE.Mesh).isMesh && pickables.push(x))
   /** 포인터 아래 유리 키(판 위, 따로) */
   let deckHover: string | null = null
   let downAt: { x: number; y: number; hit: string | null } | null = null
@@ -40,6 +41,7 @@ export function createInput(ctx: Ctx, cam: Cam, pullBook: () => void) {
     if (hit.object.userData.action === 'shelf') return 'shelf'
     if (hit.object.userData.action === 'flag') return 'flag'
     if (hit.object.userData.action === 'stack') return 'stack'
+    if (hit.object.userData.action === 'music') return 'music'
     return (hit.object.userData.zone as ZoneId | undefined) ?? null
   }
   function setNdc(e: PointerEvent) {
@@ -130,6 +132,7 @@ export function createInput(ctx: Ctx, cam: Cam, pullBook: () => void) {
       pullBook()
     } else if (d.hit === 'flag') opts.onFlag?.()
     else if (d.hit === 'stack') opts.onStack?.()
+    else if (d.hit === 'music') toggleMusic()
     else if (d.hit.startsWith('deck:')) {
       const id = d.hit.slice(5)
       if (isZoneId(id)) opts.onSelect?.(id)

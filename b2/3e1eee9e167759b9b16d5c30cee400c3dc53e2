@@ -1,0 +1,29 @@
+src/components/workspace/room/kit.ts
+  s_1d006e4bf3ef1d::t_10088e4e1fde5d 134,148
+src/components/workspace/engine/dof.ts
+  s_1d006e4bf3ef1d::t_1d2b1df0322ede 116-120,158,160
+src/components/workspace/Workspace.tsx
+  s_1d006e4bf3ef1d::t_af1344273cd7a3 649
+src/components/workspace/bootDebug.ts
+  s_1d006e4bf3ef1d::t_be3668d313df62 16-18,52,58,73,104,109,115,118
+src/components/workspace/opening.ts
+  s_1d006e4bf3ef1d::t_af1344273cd7a3 31
+src/components/workspace/engine/camera.ts
+  s_1d006e4bf3ef1d::t_af1344273cd7a3 384
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.6.19",
+  "base_commit_sha": "b23e1eee9e167759b9b16d5c30cee400c3dc53e2",
+  "prompts": {},
+  "sessions": {
+    "s_1d006e4bf3ef1d": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "0a89b9f3-839d-4443-a700-aa2363d0a428",
+        "model": "claude-opus-5-5"
+      },
+      "human_author": "64etuor <64etuor@gmail.com>"
+    }
+  }
+}

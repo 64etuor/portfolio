@@ -15,7 +15,7 @@ import { DESK_ZONES, isZoneId } from '@/lib/desk/zones'
 import { DESK_COPY } from '@/lib/desk/copy'
 import { setTheme, useDeskTheme } from '@/lib/desk/theme'
 import { takeReturn, type Return } from '@/lib/desk/handoff'
-import { holdBackdrop, holdHandoff, releaseHandoff } from '@/lib/desk/page-handoff'
+import { holdBackdrop, holdHandoff, keepHandoff, releaseHandoff } from '@/lib/desk/page-handoff'
 import { useFrameBridge, usePaperBox } from './hooks'
 import { usePresence, useSwap } from '@/lib/motion'
 import styles from './Workspace.module.css'
@@ -252,6 +252,10 @@ export function Workspace() {
     // 시한은 지금부터 — 엔진을 싣고 만드는 시간도 기다린 시간이다
     let capTimer = 0
     const cap = new Promise<void>((r) => (capTimer = window.setTimeout(r, READY_MAX_MS)))
+    // 페이지에서 돌아오며 얹어 둔 화면은 이 작업실이 맡는다 — 방이 그려진 뒤(또는 시한 · 실패 · 떠날 때) 걷는다.
+    // 얹은 쪽의 안전 시한이 먼저 와 아직 비어 있는 캔버스가 드러나지 않게
+    const keeping = document.documentElement.dataset.deskHandoff === 'shot'
+    if (keeping) keepHandoff()
     ;(async () => {
       try {
         const { createWorkspace } = await import('./engine')
@@ -347,6 +351,7 @@ export function Workspace() {
     return () => {
       disposed = true
       window.clearTimeout(capTimer)
+      if (keeping) releaseHandoff()
       engine?.dispose()
       engineRef.current = null
     }

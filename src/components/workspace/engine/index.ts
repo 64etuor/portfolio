@@ -189,21 +189,28 @@ export async function createWorkspace(canvas: HTMLCanvasElement, cssHost: HTMLEl
     ctx.dirty = true
     ctx.shadowsDirty = true
   })
+  // 시한을 넘겨 늦게 온 사진 · 글꼴이 바꿔 끼워졌다 — 한 번 다시 그린다
+  room.onLate(() => {
+    ctx.dirty = true
+  })
+  /** 엔진을 치웠다 — 데우기가 치운 렌더러에 다시 올리고 짓지 않게 await 마다 본다 */
+  let disposed = false
   const cam = createCamera(ctx, frames, () => input.hasDrag())
   // 실사 재질이 들어온 뒤 첫 그림은 무겁다(텍스처 올리기 · 셰이더 다시 짓기 · 그림자) — 그 일을 미리 다 해 둔 뒤를 「섰다」로 친다.
   // 페이지에서 돌아올 때는 얹어 둔 화면 아래에서 이 일을 끝내고, 그다음에 화면을 걷고 물러난다(끊김 없이)
-  let compiling = false
   // 방이 다 서기 전(캔버스는 아직 보이지 않거나 덮개 · 떠 둔 화면 아래)엔 프레임을 그리지 않는다 — 그리면 데우는 도중에
   // 셰이더를 한 프레임 안에서 엮고 텍스처를 한꺼번에 올려, 나눠 올리기 · compileAsync 가 소용없어진다.
-  // warm 이 끝나거나(그 마지막에 모든 그림자 지도를 한 번 굽는다) 받는 쪽이 reveal() 로 먼저 열면 그리기 시작한다
+  // warm 이 끝나거나(그 마지막에 모든 그림자 지도를 한 번 굽는다) 받는 쪽이 reveal() 로 먼저 열면 그리기 시작한다.
+  // 일단 열면 데우는 중이어도 그린다(못 다 지은 셰이더는 그 프레임이 엮는다) — 연 캔버스가 비어 있는 일이 없게
   let live = false
-  /** baked = 데우는 마지막 그림에서 그림자 지도를 이미 바르게 구웠다 — 첫 프레임에 다시 굽지 않는다 */
-  const startLive = (baked = false) => {
+  const startLive = () => {
     if (live) return
     live = true
     ctx.dirty = true
-    if (!baked) ctx.shadowsDirty = true
   }
+  /** 연 뒤 처음으로 방 전체를 그렸다 — reveal() 은 이때 끝난다(빈 캔버스를 보이지 않게) */
+  let drewFirst!: () => void
+  const firstFrame = new Promise<void>((r) => (drewFirst = r))
   /** GPU 가 앞서 받은 일(셰이더 엮기 · 처음 그리는 상태 조합의 파이프라인 · 그리기)을 다 마칠 때까지 — 메인 스레드를 막지 않고 기다린다.
    *  안 기다리면 그 밀린 일이 다음 동기 호출(사진 올리기 등)에 몰려 화면이 보인 뒤에 수 초씩 멈춘다 */
   async function gpuIdle(limitMs = 20000) {
@@ -267,8 +274,10 @@ export async function createWorkspace(canvas: HTMLCanvasElement, cssHost: HTMLEl
     return p.finally(() => rt.dispose())
   }
   const warm = room.ready.then(async () => {
+    if (disposed) return
     // 앞서 지은 셰이더(실사 재질 전의 compileAsync)를 GPU 가 다 소화한 뒤에 올린다 — 안 그러면 첫 사진 올리기가 그 밀린 일을 통째로 기다린다
     await gpuIdle()
+    if (disposed) return
     // 텍스처를 GPU 로 미리 올린다 — 한 번에 다 올리면 수백 ms 한 덩어리로 화면이 멈추니, 한 장면에 ~6ms 씩 나눠 올린다
     const texs = new Set<THREE.Texture>()
     scene.traverse((o) => {
@@ -280,10 +289,11 @@ export async function createWorkspace(canvas: HTMLCanvasElement, cssHost: HTMLEl
       renderer.initTexture(t)
       if (performance.now() - t0 > 6) {
         await new Promise((r) => setTimeout(r, 0))
+        if (disposed) return
         t0 = performance.now()
       }
     }
-    // 셰이더도 미리 — 숨은 것(유리 키 판 · 키 · 사진 잔상 등)까지. 짓고 그리는 동안은 프레임을 그리지 않는다
+    // 셰이더도 미리 — 숨은 것(유리 키 판 · 키 · 사진 잔상 등)까지. 열기(live) 전엔 프레임을 그리지 않는다
     const hidden: THREE.Object3D[] = []
     scene.traverse((o) => {
       if (!o.visible) hidden.push(o)
@@ -291,18 +301,24 @@ export async function createWorkspace(canvas: HTMLCanvasElement, cssHost: HTMLEl
     const showHidden = (v: boolean) => {
       for (const o of hidden) o.visible = v
     }
-    compiling = true
-    let baked = false
+    // compile 은 곧바로 짓고 기다리기만 비동기다 — 숨은 것은 짓는 그 순간에만 켠다(기다리는 사이 프레임이 그려져도 비치지 않게)
+    let compiled: Promise<unknown>
+    showHidden(true)
     try {
-      showHidden(true)
-      await Promise.all([renderer.compileAsync(scene, camera), compileTransmission()])
+      compiled = Promise.all([renderer.compileAsync(scene, camera), compileTransmission()])
+    } finally {
       showHidden(false)
-      if (!live) {
-        // 아직 보이지 않는 캔버스(또는 덮개 · 떠 둔 화면 아래)에 미리 그려 둔다. 시야 밖도 거르지 않고 그려
-        // compile 이 못 짓는 변형(그림자 깊이 재질 · 자르는 면 수 · 투과 패스)과 처음 그리는 상태 조합까지 이때 엮는다.
-        // ① 보이는 그대로 — 모든 그림자 지도를 이때 한 번 굽는다(지도가 없으면 그림자를 받는 재질이 통째로 그려지지 않는다)
+    }
+    await compiled
+    if (disposed) return
+    if (!live) {
+      // 아직 보이지 않는 캔버스(또는 덮개 · 떠 둔 화면 아래)에 미리 그려 둔다. 시야 밖도 거르지 않고 그려
+      // compile 이 못 짓는 변형(그림자 깊이 재질 · 자르는 면 수 · 투과 패스)과 처음 그리는 상태 조합까지 이때 엮는다.
+      const culled: THREE.Object3D[] = []
+      try {
+        // ① 보이는 그대로 — 모든 그림자 지도를 이때 한 번 굽는다(지도가 없으면 그림자를 받는 재질이 통째로 그려지지 않는다).
+        // 바르게 구웠으니 첫 프레임에 다시 굽지 않는다(이 뒤에 빛 · 물건이 움직이면 그쪽이 다시 표시한다)
         cam.step(0)
-        const culled: THREE.Object3D[] = []
         scene.traverse((o) => {
           if (o.frustumCulled) {
             culled.push(o)
@@ -311,21 +327,24 @@ export async function createWorkspace(canvas: HTMLCanvasElement, cssHost: HTMLEl
         })
         renderer.shadowMap.needsUpdate = true
         renderer.render(scene, camera)
-        baked = true
+        ctx.shadowsDirty = false
         // ② 숨은 것까지 켜고 한 번 더(그림자는 굽지 않는다 — 숨은 것이 그림자 지도에 남지 않게). 다음 프레임이 제대로 다시 그린다
         showHidden(true)
         renderer.render(scene, camera)
+      } finally {
         showHidden(false)
         for (const o of culled) o.frustumCulled = true
       }
-    } finally {
-      showHidden(false)
-      compiling = false
     }
     // GPU 가 이 모든 것을 다 마친 뒤에 연다 — 보이는 첫 프레임들이 밀린 일을 기다리느라 멈추지 않게
     await gpuIdle()
-    startLive(baked)
+    if (disposed) return
+    startLive()
     await new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r)))
+  }).catch((err: unknown) => {
+    // 데우다 실패해도(컨텍스트 잃음 등) 방은 그대로 그린다 — 받는 쪽이 포스터에 갇히지 않게
+    console.warn('[workspace] warm-up failed:', err)
+    if (!disposed) startLive()
   })
   const book = createBook(ctx)
   const input = createInput(ctx, cam, book.pull)
@@ -337,10 +356,13 @@ export async function createWorkspace(canvas: HTMLCanvasElement, cssHost: HTMLEl
   let revealed!: () => void
   const revealedP = new Promise<void>((r) => (revealed = r))
   const reveal = () => {
-    void room.ready.then(() => {
-      startLive()
-      revealed()
-    })
+    void room.ready
+      .then(() => {
+        if (disposed) return
+        startLive()
+        return firstFrame
+      })
+      .then(revealed)
     return revealedP
   }
   cam.start(lights.powerOn, Promise.race([warm, revealedP]))
@@ -419,7 +441,7 @@ export async function createWorkspace(canvas: HTMLCanvasElement, cssHost: HTMLEl
   let fallAcc = 0
   function frame(now: number) {
     raf = requestAnimationFrame(frame)
-    if (compiling || !live) return
+    if (!live) return
     const dt = Math.min(MAX_DT, (now - last) / 1000)
     last = now
     let moving = false
@@ -477,6 +499,7 @@ export async function createWorkspace(canvas: HTMLCanvasElement, cssHost: HTMLEl
       renderer.render(scene, camera)
       frames.render(cam.flying)
       ctx.dirty = false
+      drewFirst()
       if (holoBox.isEmpty()) holoBox.setFromObject(room.holo.group)
     } else if (parts.length) {
       // 방은 그대로 — 김 · 홀로그램 둘레만. 홀로그램의 재생 화면(CSS3D 층)이 켜지고 꺼지는 것도 따라 그린다
@@ -599,6 +622,7 @@ export async function createWorkspace(canvas: HTMLCanvasElement, cssHost: HTMLEl
       return out
     },
     dispose() {
+      disposed = true
       cancelAnimationFrame(raf)
       ro.disconnect()
       input.dispose()

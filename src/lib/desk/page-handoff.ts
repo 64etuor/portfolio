@@ -4,6 +4,8 @@
 import { DUR, EASE } from '@/lib/motion'
 
 const ID = 'desk-handoff'
+/** 얹은 것을 끝내 걷는 안전 시한 — 받는 쪽이 맡으면(keepHandoff) 끈다 */
+let safety = 0
 /** 'shot' = 작업실 화면 그대로(물건이 같은 자리에 있다) · 'veil' = 덮개 색 */
 type HandoffKind = 'shot' | 'veil'
 
@@ -23,7 +25,16 @@ export function holdHandoff(node: HTMLElement, kind: HandoffKind, background: st
   document.body.appendChild(node)
   document.documentElement.dataset.deskHandoff = kind
   // 길이 끝내 안 바뀌어도(막힘 · 실패) 화면을 가린 채 두지 않는다
-  window.setTimeout(() => releaseHandoff(), timeout)
+  window.clearTimeout(safety)
+  safety = window.setTimeout(() => releaseHandoff(), timeout)
+}
+
+/**
+ * 받는 쪽이 얹은 것을 맡는다 — 안전 시한을 끄고, 제가 다 서면(또는 제 시한 · 실패 · 떠날 때) 반드시 releaseHandoff 를 부른다.
+ * 느린 기기에서 받는 쪽이 아직 덜 그렸는데 시한이 먼저 와 빈 화면이 드러나지 않게
+ */
+export function keepHandoff() {
+  window.clearTimeout(safety)
 }
 
 /**

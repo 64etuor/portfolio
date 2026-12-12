@@ -33,8 +33,9 @@ for (const route of routes) {
     // Asserted on the page root, not <body>: the landing is `position: fixed` so nothing
     // contributes to body's layout box, body measures 1280x0, and Playwright reports it
     // hidden — the route was failing this check while rendering perfectly. #main is the
-    // layout's content wrapper, so its first child is the page's own root element.
-    await expect(page.locator('#main > *').first()).toBeVisible();
+    // layout's content wrapper, so its first non-script child is the page's own root element
+    // (the home page puts its first-paint boot <script> ahead of it).
+    await expect(page.locator('#main > :not(script, link)').first()).toBeVisible();
     await expect(page).toHaveTitle(/.+/);
 
     // No uncaught runtime errors fired while loading.

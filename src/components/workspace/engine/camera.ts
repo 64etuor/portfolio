@@ -169,7 +169,8 @@ export function createCamera(ctx: Ctx, frames: Frames, hasDrag: () => boolean) {
     return lookPose(look.clone().addScaledVector(dir, s.dist), look, new THREE.Vector3(0, 1, 0))
   }
   /** 카메라에서 본 깊이(시선 방향 거리, cm) */
-  const depthOf = (p: THREE.Vector3, pos: THREE.Vector3, quat: THREE.Quaternion) => tmpV.copy(p).sub(pos).dot(new THREE.Vector3(0, 0, -1).applyQuaternion(quat))
+  const fwd = new THREE.Vector3()
+  const depthOf = (p: THREE.Vector3, pos: THREE.Vector3, quat: THREE.Quaternion) => tmpV.copy(p).sub(pos).dot(fwd.set(0, 0, -1).applyQuaternion(quat))
   /** 심도 — radius 0 이면 끔(평소대로 그린다). 엔진의 프레임이 읽는다 */
   const dof = { radius: 0, focus: 100 }
   /** 클로즈업에 서 있는 동안의 확대(cover) · 물러나는 동안 1 로 */
@@ -377,15 +378,15 @@ export function createCamera(ctx: Ctx, frames: Frames, hasDrag: () => boolean) {
           aimQ.setFromRotationMatrix(tmpM)
           cur.quat.slerpQuaternions(fly.from.quat, aimQ, smoothstep(0, 0.15, k)).slerp(to.quat, smoothstep(0.85, 1, k))
         } else cur.quat.slerpQuaternions(fly.from.quat, to.quat, e)
+        // 첫 비행(끊겼다 이어진 것도)은 물러나기 시작하며 확대(cover)가 풀린다
+        if (fly.intro) zoom = THREE.MathUtils.lerp(fly.intro.zoom, 1, smoothstep(0, 0.45, k))
         if (fly.intro?.carried) {
-          // 끊긴 첫 비행의 남은 확대 · 흐림 — 초점은 머그에 둔 채 흐림이 앞쪽에서 빨리 닫힌다
-          zoom = THREE.MathUtils.lerp(fly.intro.zoom, 1, smoothstep(0, 0.45, k))
+          // 끊긴 첫 비행의 남은 흐림 — 초점은 머그에 둔 채 흐림이 앞쪽에서 빨리 닫힌다
           const open = 1 - smoothstep(0, 0.35, k)
           dof.radius = fly.intro.radius * open
           dof.focus = depthOf(room.mug.rim, cur.pos, cur.quat)
         } else if (fly.intro) {
-          // 물러나기 시작하며 확대(cover)가 풀리고, 초점이 머그에서 방 가운데로 옮겨 가며 흐림이 닫힌다(rack focus)
-          zoom = THREE.MathUtils.lerp(fly.intro.zoom, 1, smoothstep(0, 0.45, k))
+          // 초점이 머그에서 방 가운데로 옮겨 가며 흐림이 닫힌다(rack focus)
           const open = 1 - smoothstep(0.02, 0.5, k)
           dof.radius = fly.intro.radius * open
           const mugD = depthOf(room.mug.rim, cur.pos, cur.quat)

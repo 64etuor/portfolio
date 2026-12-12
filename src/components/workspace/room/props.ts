@@ -3,6 +3,7 @@ import * as THREE from 'three'
 import { buildSteam } from '../steam'
 import { DESK_Y, MUG } from './constants'
 import { blob, mesh, std, type Kit } from './kit'
+import { COFFEE_LEVEL } from '@/lib/desk/opening'
 
 export function buildProps(kit: Kit) {
   const { root, blobTex, onDesk } = kit
@@ -37,7 +38,7 @@ export function buildProps(kit: Kit) {
     false,
   )
   coffee.rotation.x = -Math.PI / 2
-  coffee.position.y = 7.6
+  coffee.position.y = COFFEE_LEVEL.full
   mug.add(coffee)
   const handleM = mesh(new THREE.TorusGeometry(2.3, 0.55, 16, 40, Math.PI), ceramic)
   handleM.rotation.z = -Math.PI / 2

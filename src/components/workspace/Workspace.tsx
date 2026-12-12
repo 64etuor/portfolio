@@ -17,9 +17,9 @@ import { takeReturn, type Return } from '@/lib/desk/handoff'
 import { holdBackdrop, holdHandoff, keepHandoff, releaseHandoff } from '@/lib/desk/page-handoff'
 import { useFrameBridge, usePaperBox } from './hooks'
 import { usePresence, useSwap } from '@/lib/motion'
-import { OPENING_BUCKETS, attachOpeningSteam, openingBucket, openingFile, type OpeningBucket } from '@/lib/desk/opening'
+import { OPENING_BUCKETS, attachOpeningSteam, isOpeningCapture, openingBase, openingBucket, openingFile, type OpeningBucket } from '@/lib/desk/opening'
 import { OPENING_GEOMETRY, OPENING_STEAM } from '@/lib/desk/opening-geometry'
-import { createPour, prepourVars, type Pour } from './opening'
+import { createPour, prepourVars, takeBootMark, type Pour } from './opening'
 import { installBootDebug } from './bootDebug'
 import styles from './Workspace.module.css'
 
@@ -71,8 +71,6 @@ const wait = (ms: number) => new Promise((r) => window.setTimeout(r, ms))
 const DECK_MS = 1300
 /** 가득 차기 이만큼(ms) 전에 김이 피어오르기 시작한다 */
 const BLOOM_LEAD_MS = 140
-/** 첫 화면 층을 찍는 스크립트의 손잡이(?opening-capture) — 이 기기(로컬)에서만. 방문자 주소에 붙어 와도 첫 화면이 멈추지 않게 */
-const captureMode = () => /^(localhost|127\.0\.0\.1|\[::1\])$/.test(window.location.hostname) && new URLSearchParams(window.location.search).has('opening-capture')
 /** 첫 화면의 김 영상이 보여 주던 순간 → 엔진 김의 시각. 영상의 처음 이음 섞기 구간 앞 절반은 한 바퀴 뒤의 장면이 더 짙다 */
 function steamTimeAt(videoT: number) {
   const { t0, loop, blend } = OPENING_STEAM
@@ -86,6 +84,9 @@ const themed = (b: OpeningBucket, layer: 'plate' | 'liquid' | 'lip') => ({
 
 /** 필름 끝에서 넘어오는 중인가(html[data-from-film] — takeReturn 이 읽고 지운다) */
 const fromFilmNow = () => typeof document !== 'undefined' && document.documentElement.dataset.fromFilm === '1'
+/** 필름 끝이나 페이지(떠 둔 화면)에서 넘어오는 중인가 — 그 길엔 첫 화면(커피 오프닝)을 쓰지 않는다 */
+const arrivingNow = () => fromFilmNow() || (typeof document !== 'undefined' && !!document.documentElement.dataset.deskHandoff)
+const reducedNow = () => window.matchMedia('(prefers-reduced-motion: reduce)').matches
 export function Workspace() {
   const router = useRouter()
   const { locale, setLocale, t } = useLocale()
@@ -163,10 +164,10 @@ export function Workspace() {
   // 어디서 돌아왔나(필름이 끝남 · 페이지의 「작업실」) — 하이드레이션 뒤에만 읽을 수 있는 외부 값
   const returnRef = useRef<Return | null>(null)
   // 돌아온 길이면 첫 화면(커피 오프닝)을 쓰지 않는다 — 카메라는 그 물건 앞에서 출발하고, 그 사이는 덮개 · 떠 둔 페이지 화면이 덮는다
-  const [returning, setReturning] = useState(() => fromFilmNow() || (typeof document !== 'undefined' && !!document.documentElement.dataset.deskHandoff))
+  const [returning, setReturning] = useState(arrivingNow)
   /** 첫 화면 — on: 잔이 차오름 · bloom: 가득 차 김이 한 번 피어오름 · out: 같은 구도의 3D 캔버스로 스미며 걷힘 ·
    *  deck: 카메라가 물러나며 HTML 이름 · 메뉴가 스러지고 유리 키 판이 넘겨받음 · off: 없음 */
-  const [opening, setOpening] = useState<'on' | 'bloom' | 'out' | 'deck' | 'off'>(() => (fromFilmNow() || (typeof document !== 'undefined' && !!document.documentElement.dataset.deskHandoff) ? 'off' : 'on'))
+  const [opening, setOpening] = useState<'on' | 'bloom' | 'out' | 'deck' | 'off'>(() => (arrivingNow() ? 'off' : 'on'))
   const openingRef = useRef<HTMLDivElement>(null)
   const pourRef = useRef<Pour | null>(null)
   /** 방이 손에 들어왔다 — 첫 화면이 있으면 카메라가 물러나기 시작한 뒤(play), 없으면 3D 가 선 뒤. 그 전엔 메뉴는 보통 링크,
@@ -190,9 +191,9 @@ export function Workspace() {
     if (!el) return
     // 잔 채우기를 넘겨받는다(첫 페인트부터 CSS 가 붓고 있었다). 하드 로드가 아니면(다른 페이지에서 링크로) 부트 스크립트가 그림을 미리 받지도,
     // 김 영상을 걸지도 않았다 — 그림은 풀릴 때까지 바탕 색으로 두었다가 스미게 하고(덜 받은 판이 툭 뜨지 않게), 김은 여기서 건다
-    const hard = typeof (window as unknown as { __deskBoot?: number }).__deskBoot === 'number'
-    const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches
-    pourRef.current = createPour(el, reduced)
+    const hard = takeBootMark()
+    const reduced = reducedNow()
+    pourRef.current = createPour(el, reduced, hard)
     const theme = () => (document.documentElement.dataset.theme === 'dark' ? 'dark' : 'light')
     const bucket = () => {
       const r = el.getBoundingClientRect()
@@ -221,7 +222,7 @@ export function Workspace() {
       if (reduced) return
       const b = bucket()
       const v = el.querySelector<HTMLVideoElement>(`video[data-steam="${b}"]`)
-      if (v) attachOpeningSteam(v, `/room/opening/${theme()}.${b}.`)
+      if (v) attachOpeningSteam(v, openingBase(theme(), b))
     }
     steam()
     window.addEventListener('resize', steam)
@@ -359,7 +360,7 @@ export function Workspace() {
         const src = Object.fromEntries(cur.nav.map((n) => [n.zone, n.href])) as Record<ZoneId, string>
         engine = await createWorkspace(canvas, stage, {
           theme: cur.theme,
-          reducedMotion: window.matchMedia('(prefers-reduced-motion: reduce)').matches,
+          reducedMotion: reducedNow(),
           labels: cur.labels,
           src,
           start: returnRef.current,
@@ -465,11 +466,11 @@ export function Workspace() {
             requestAnimationFrame(() => setMode('3d'))
             goLive(eng)
           })
-        else if (!captureMode())
+        else if (!isOpeningCapture())
           void settled.then(async () => {
             // 첫 화면 → 3D: 남은 만큼 잔을 채우고(가득 = 3D 의 커피 높이), 김이 한 번 피어오르는 사이 같은 구도의 캔버스로 스민 뒤 물러난다
             const pour = pourRef.current
-            const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches
+            const reduced = reducedNow()
             for (const v of openingRef.current?.querySelectorAll<HTMLVideoElement>('video[data-lean]') ?? []) {
               delete v.dataset.lean
               if (v.dataset.src) v.play().catch(() => {})

@@ -30,7 +30,7 @@ import { createLamp } from './lamp'
 import { createPrint } from './print'
 import { createTag } from './tag'
 import { createDof } from './dof'
-import { COFFEE_LEVEL, OPENING_DOF, type OpeningShot } from '@/lib/desk/opening'
+import { COFFEE_LEVEL, OPENING_DOF, isOpeningCapture, type OpeningShot } from '@/lib/desk/opening'
 
 export type { ZoneId } from '../room'
 export type { DeckKeySpec, DeckRect } from '../deck'
@@ -223,11 +223,13 @@ export async function createWorkspace(canvas: HTMLCanvasElement, cssHost: HTMLEl
   let disposed = false
   const cam = createCamera(ctx, frames, () => input.hasDrag())
   const dof = createDof(renderer, scene, camera, room.steam.mesh)
+  /** 심도가 열려 있나(클로즈업 · 물러나는 동안) */
+  const dofOn = () => cam.dof.radius > 1e-4
   /** 심도를 걸고 있나 — 클로즈업(첫 화면)에서 물러나는 동안만. 다 닫히면 타깃을 놓는다 */
   let dofLive = false
   /** 방 전체를 한 장 그린다 — 심도가 열려 있으면 심도를 걸어서 */
   const renderFull = () => {
-    if (cam.dof.radius > 1e-4) {
+    if (dofOn()) {
       dofLive = true
       dof.render(cam.dof.radius, cam.dof.focus, OPENING_DOF.band)
       return
@@ -348,7 +350,7 @@ export async function createWorkspace(canvas: HTMLCanvasElement, cssHost: HTMLEl
     showHidden(true)
     try {
       // 첫 화면이 클로즈업이면 심도 길의 셰이더(옮기기 · 김의 빛 없는 변형)도 — 열자마자 엮지 않게
-      compiled = Promise.all([renderer.compileAsync(scene, camera), compileTransmission(), cam.dof.radius > 1e-4 ? dof.compile() : null])
+      compiled = Promise.all([renderer.compileAsync(scene, camera), compileTransmission(), dofOn() ? dof.compile() : null])
     } finally {
       showHidden(false)
     }
@@ -423,7 +425,7 @@ export async function createWorkspace(canvas: HTMLCanvasElement, cssHost: HTMLEl
   cam.start(lights.powerOn, Promise.race([warm, revealedP]))
   // 첫 방문의 클로즈업에 서 있는 동안(캔버스는 첫 화면 층 아래)엔 김 · 홀로그램을 멈춰 둔다 — 심도를 건 방 전체를 매 프레임 다시 그리지 않게.
   // 받는 쪽이 김 영상의 시각을 넘겨줄 때(첫 화면이 걷히기 시작) 또는 물러나기 시작할 때 다시 움직인다
-  let ambientHeld = cam.dof.radius > 1e-4
+  let ambientHeld = dofOn()
   // 소프트웨어 렌더러는 심도를 걸지 않는다 — 방 전체를 두 번(다중 표본 타깃 + 흐림 32 표본) 그리는 한 장이 몇 초씩 걸린다.
   // 첫 화면(심도가 구워진 사진)에서 선명한 캔버스로 스미는 차이는 그 기기에서만 감수한다
   if (software) cam.dof.radius = 0
@@ -582,7 +584,7 @@ export async function createWorkspace(canvas: HTMLCanvasElement, cssHost: HTMLEl
       if (holoBox.isEmpty()) holoBox.setFromObject(room.holo.group)
     } else if (parts.length) {
       // 방은 그대로 — 김 · 홀로그램 둘레만. 홀로그램의 재생 화면(CSS3D 층)이 켜지고 꺼지는 것도 따라 그린다
-      if (cam.dof.radius > 1e-4 || !renderPart(parts)) renderFull()
+      if (dofOn() || !renderPart(parts)) renderFull()
       if (parts.includes(holoBox)) frames.render(cam.flying)
     }
   }
@@ -592,9 +594,7 @@ export async function createWorkspace(canvas: HTMLCanvasElement, cssHost: HTMLEl
   opts.onStage?.('built')
   await renderer.compileAsync(scene, camera)
   raf = requestAnimationFrame(frame)
-  // 이 기기(로컬)에서만 — 방문자 주소에 붙어 와도 프레임을 멈추지 않는다
-  if (/^(localhost|127\.0\.0\.1|\[::1\])$/.test(window.location.hostname) && new URLSearchParams(window.location.search).has('opening-capture'))
-    void warm.then(() => !disposed && exposeCapture())
+  if (isOpeningCapture()) void warm.then(() => !disposed && exposeCapture())
 
   /**
    * 찍는 스크립트(scripts/capture-coffee-opening.ts)의 손잡이 — ?opening-capture 일 때만 window.__deskOpening 에 단다.

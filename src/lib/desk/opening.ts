@@ -60,8 +60,13 @@ export const OPENING_DOF = {
 }
 
 /** 첫 화면 층의 파일 — public/room/opening/<theme>.<bucket>.<layer> */
+export const openingBase = (theme: 'light' | 'dark', bucket: OpeningBucket) => `/room/opening/${theme}.${bucket}.`
 export const openingFile = (theme: 'light' | 'dark', bucket: OpeningBucket, layer: 'plate' | 'liquid' | 'lip' | 'steam.webm' | 'steam.mov') =>
-  `/room/opening/${theme}.${bucket}.${layer}${layer.startsWith('steam') ? '' : '.webp'}`
+  `${openingBase(theme, bucket)}${layer}${layer.startsWith('steam') ? '' : '.webp'}`
+
+/** 첫 화면 층을 찍는 스크립트의 손잡이(?opening-capture) — 이 기기(로컬)에서만. 방문자 주소에 붙어 와도 첫 화면 · 프레임이 멈추지 않게 */
+export const isOpeningCapture = () =>
+  /^(localhost|127\.0\.0\.1|\[::1\])$/.test(window.location.hostname) && new URLSearchParams(window.location.search).has('opening-capture')
 
 /**
  * 김 영상을 그 칸의 <video> 에 건다 — 사파리는 HEVC 알파(.mov), 나머지는 VP9 알파(.webm). 못 트는 곳이면 건너뛴다(김 없이 잔만).

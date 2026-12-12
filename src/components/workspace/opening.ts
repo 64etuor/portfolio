@@ -17,16 +17,17 @@
 // 단계는 그 단계를 알린 작업(셰이더 엮기 등 긴 작업)이 끝난 뒤에 받는다 — 그동안 합성기가 앞 구간을 계속 돌리고, 끝난 자리에서 이어 받는다.
 import { OPENING_GEOMETRY } from '@/lib/desk/opening-geometry'
 import type { OpeningBucket } from '@/lib/desk/opening'
+import type { EngineStage } from './engine'
 
-/** 로딩의 단계 — chunk: 엔진 코드를 받음 · built ~ ready: 엔진이 알린다(EngineStage) */
-export type PourStage = 'chunk' | 'built' | 'photos' | 'compiled' | 'ready'
+/** 로딩의 단계 — chunk: 엔진 코드를 받음 · built ~ ready: 엔진이 알린다 */
+export type PourStage = 'chunk' | EngineStage
 
 /** 단계가 오는 때 — 전체 로딩 시간에 대한 몫(폰 · 데스크톱에서 잰 값의 가운데) */
 const STAGE_AT: Record<Exclude<PourStage, 'ready'>, number> = { chunk: 0.1, built: 0.3, photos: 0.5, compiled: 0.62 }
 const ORDER: PourStage[] = ['chunk', 'built', 'photos', 'compiled', 'ready']
 /** 다 서기 전의 최고 높이(0..1) — 마지막 한 모금은 방이 다 섰을 때 */
 const STAGE_CEIL = 0.93
-/** 첫 페인트에서 JS 가 받기 전까지 CSS 가 홀로 붓는 몫 · 시간(Workspace.module.css openPour 와 같은 값) —
+/** 첫 페인트에서 JS 가 받기 전까지 CSS 가 홀로 붓는 몫 · 시간(Workspace.module.css --pour 와 같은 값) —
  *  엔진 코드를 받고 첫 긴 작업(방 짓기)이 끝날 때까지 멎지 않게 길게, 끝이 느려지는 곡선으로 */
 const PREPOUR = { to: 0.14, ms: 7000, ease: [0.25, 0.55, 0.35, 1] as const }
 /** 끝으로 채우기 — 남은 높이 1 을 채우는 데 걸리는 시간(ms, lean 은 그 배 — 오래 서 있던 잔이 한 번에 차 보이지 않게) ·
@@ -73,6 +74,8 @@ function liquidAt(b: OpeningBucket, p: number) {
   const q = 1 - p
   return `translate(${(e.tx * q).toFixed(3)}%, ${(e.ty * q).toFixed(3)}%) scale(${(1 + (e.sx - 1) * q).toFixed(5)}, ${(1 + (e.sy - 1) * q).toFixed(5)})`
 }
+/** 층이 든 칸(.openStage[data-b]) */
+const bucketOf = (el: HTMLElement) => (el.closest<HTMLElement>('[data-b]')?.dataset.b ?? 'wide') as OpeningBucket
 /** 김 — 잔이 찰수록 짙고 조금 크게 */
 const steamOpacity = (p: number) => 0.16 + 0.84 * p
 const steamAt = (p: number) => `scale(${(0.9 + 0.1 * p).toFixed(4)})`
@@ -99,7 +102,7 @@ interface Segment {
 }
 
 /** 이 화면이 하드 로드로 열렸나(부트 스크립트가 표시를 남긴다) — 한 번만 읽는다(그 뒤 클라이언트 이동으로 다시 오면 그때부터 잰다) */
-function takeBootMark() {
+export function takeBootMark() {
   const w = window as unknown as { __deskBoot?: number }
   const hard = typeof w.__deskBoot === 'number'
   delete w.__deskBoot
@@ -110,11 +113,11 @@ export type Pour = ReturnType<typeof createPour>
 
 /**
  * root = 첫 화면 층(.opening). 보이는 칸(data-b)의 수면 · 김에 애니메이션을 건다. reduced = 움직임 줄이기(처음부터 가득, 붓지 않는다).
- * 시각은 문서 타임라인(ms) — 전체 로딩 시간의 어림은 하드 로드면 문서를 연 때(0)부터, 클라이언트 이동이면 이 층이 선 때부터 잰다
+ * 시각은 문서 타임라인(ms) — 전체 로딩 시간의 어림은 하드 로드(hard = takeBootMark())면 문서를 연 때(0)부터, 클라이언트 이동이면 이 층이 선 때부터 잰다
  */
-export function createPour(root: HTMLElement, reduced: boolean) {
+export function createPour(root: HTMLElement, reduced: boolean, hard: boolean) {
   const created = performance.now()
-  const origin = takeBootMark() ? 0 : created
+  const origin = hard ? 0 : created
   // 첫 페인트의 CSS 붓기가 어디까지 왔나 — 그 애니메이션의 시작 시각에서 읽는다(아직 시작 전이면 지금부터)
   let seg: Segment = { t0: created, dur: PREPOUR.ms, from: 0, to: PREPOUR.to, curve: PREPOUR.ease }
   for (const a of root.getAnimations({ subtree: true })) {
@@ -134,15 +137,18 @@ export function createPour(root: HTMLElement, reduced: boolean) {
   let anims: Animation[] = []
   let lean = false
 
+  /** 지금 구간의 곡선 — 구간이 바뀔 때만 새로 짓는다(pAt · vAt 은 자주 부른다) */
+  let eased = { curve: seg.curve, fn: bezier(seg.curve) }
+  const ease = () => (eased.curve === seg.curve ? eased : (eased = { curve: seg.curve, fn: bezier(seg.curve) })).fn
   const pAt = (t: number) => {
     const k = (t - seg.t0) / seg.dur
-    return seg.from + (seg.to - seg.from) * bezier(seg.curve).at(k)
+    return seg.from + (seg.to - seg.from) * ease().at(k)
   }
   /** 지금 속도(높이/ms) */
   const vAt = (t: number) => {
     const k = (t - seg.t0) / seg.dur
     if (k >= 1 || k < 0) return 0
-    return ((seg.to - seg.from) / seg.dur) * bezier(seg.curve).slope(k)
+    return ((seg.to - seg.from) / seg.dur) * ease().slope(k)
   }
 
   /** 지금 높이 · 속도에서 to 까지 dur(ms) 동안 — 첫 기울기를 지금 속도에 맞추고 끝은 멎는다(넘치지 않는다) */
@@ -168,7 +174,7 @@ export function createPour(root: HTMLElement, reduced: boolean) {
     cancelCss()
     seg = { t0: now - 1, dur: 1, from: p, to: p, curve: [0, 0, 1, 1] }
     for (const el of root.querySelectorAll<HTMLElement>('[data-pour="liquid"]'))
-      el.style.transform = liquidAt((el.closest<HTMLElement>('[data-b]')?.dataset.b ?? 'wide') as OpeningBucket, p)
+      el.style.transform = liquidAt(bucketOf(el), p)
     for (const el of root.querySelectorAll<HTMLElement>('[data-pour="steam"]')) {
       el.style.opacity = String(steamOpacity(p))
       el.style.transform = steamAt(p)
@@ -187,7 +193,7 @@ export function createPour(root: HTMLElement, reduced: boolean) {
     const easing = `cubic-bezier(${seg.curve.join(',')})`
     const timing: KeyframeAnimationOptions = { duration: seg.dur, easing, fill: 'both' }
     for (const el of root.querySelectorAll<HTMLElement>('[data-pour="liquid"]')) {
-      const eb = (el.closest<HTMLElement>('[data-b]')?.dataset.b ?? 'wide') as OpeningBucket
+      const eb = bucketOf(el)
       anims.push(el.animate([{ transform: liquidAt(eb, seg.from) }, { transform: liquidAt(eb, seg.to) }], timing))
     }
     for (const el of root.querySelectorAll<HTMLElement>('[data-pour="steam"]'))

@@ -61,6 +61,8 @@
   pointer-events: none;
   background: var(--ws-veil);
   transition: opacity 0.55s cubic-bezier(0.45, 0, 0.25, 1);
+  /* 첫 페인트부터 JS 가 받을 때까지 홀로 붓는 시간 · 곡선 — opening.ts PREPOUR 와 같은 값 */
+  --pour: 7s cubic-bezier(0.25, 0.55, 0.35, 1);
 }
 .opening:is([data-state='out'], [data-state='deck']) {
   opacity: 0;
@@ -74,6 +76,7 @@
   width: max(100cqw, 100cqh * var(--a));
   height: max(100cqh, 100cqw / var(--a));
   transform: translate(-50%, -50%);
+  transition: opacity 0.35s ease;
 }
 .openStage[data-b='wide'] {
   display: block;
@@ -112,9 +115,6 @@
   inset: 0;
 }
 /* 다른 페이지에서 링크로 왔다(부트 스크립트가 그림을 미리 받지 않았다) — 그림이 풀릴 때까지 바탕 색으로 두었다가 스민다 */
-.openStage {
-  transition: opacity 0.35s ease;
-}
 .opening[data-fade='wait'] .openStage {
   opacity: 0;
   transition: none;
@@ -139,9 +139,9 @@
 .openHaze[data-state='deck'] {
   opacity: 0;
 }
-/* 첫 페인트부터 JS 가 받을 때까지 홀로 붓는 몫 — opening.ts PREPOUR 와 같은 값 */
+/* 첫 페인트부터 JS 가 받을 때까지 홀로 붓는다(--pour) */
 .openLiquid {
-  animation: openPour 7s cubic-bezier(0.25, 0.55, 0.35, 1) both;
+  animation: openPour var(--pour) both;
   will-change: transform;
 }
 @keyframes openPour {
@@ -155,7 +155,7 @@
 .openSteam {
   position: absolute;
   transform-origin: 50% 100%;
-  animation: openSteamPour 7s cubic-bezier(0.25, 0.55, 0.35, 1) both;
+  animation: openSteamPour var(--pour) both;
   will-change: transform, opacity;
 }
 @keyframes openSteamPour {

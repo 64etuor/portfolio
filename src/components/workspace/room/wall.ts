@@ -7,7 +7,7 @@ import { holeMesh, mesh, previewPlane, rounded, std, type Kit } from './kit'
 import type { Surface } from '.'
 
 export function buildWall(kit: Kit) {
-  const { root, keep, photo, pending } = kit
+  const { root, keep, pending } = kit
   // ── 벽: 간트 포스터(프로젝트) ───────────────────────────────
   // 매트(여백 판) 없이 틀이 바로 페이지를 두른다 — 매트는 조명을 받는 고정색이라 페이지(낮 #fbf8f1 · 밤 #201d19)와
   // 늘 색이 어긋났다(밤엔 정반대). 페이지가 틀 안을 꽉 채우면 다가가도 · 낮밤이 바뀌어도 이어 보인다. 16:9 그대로.
@@ -53,7 +53,7 @@ export function buildWall(kit: Kit) {
   const KW = 64
   const KH = 46
   // 틀 · 코르크 · 꽂힌 것들은 board.ts — 여기선 실제 페이지 자리(미리보기 사진 · 구멍)만 얹는다
-  const corkBoard = buildCorkBoard(KW, KH, { keep, photo, blank: kit.blank, late: kit.late })
+  const corkBoard = buildCorkBoard(KW, KH, kit)
   pending.push(corkBoard.ready)
   const cork = corkBoard.group
   const boardAnchor = corkBoard.anchor

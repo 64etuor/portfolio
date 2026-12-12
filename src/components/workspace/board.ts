@@ -9,7 +9,7 @@ import '@fontsource/reenie-beanie/latin-400.css'
 import { drawCork, drawWood, tex } from './textures'
 import { canvas, HAND, rng } from '@/lib/desk/canvas'
 import { BOARD_ITEMS, BOARD_STRING, drawItem, onItem, pinOf, PX, tacksOf } from '@/lib/desk/boardArt'
-import { PHOTO_TIMEOUT_MS } from './room/kit'
+import { PHOTO_TIMEOUT_MS, type Kit } from './room/kit'
 
 /** 깊이(벽 = 0, 앞 = +z) — 코르크 면 · 종이 · 내용 평면(핀 머리보다 앞) · 틀 두께 */
 const CORK_Z = 0.9
@@ -17,9 +17,6 @@ const ITEM_Z = CORK_Z + 0.08
 const ANCHOR_Z = 3.2
 const FRAME_W = 3.4
 const BEVEL = 0.35
-
-type Keep = <T extends { dispose(): void }>(x: T) => T
-type Photo = (url: string, srgb: boolean, set: (t: THREE.Texture) => void, opts?: { repeat?: [number, number]; rotation?: number }, fallback?: () => void) => void
 
 export interface CorkBoard {
   group: THREE.Group
@@ -35,7 +32,7 @@ export interface CorkBoard {
   ready: Promise<void>
 }
 
-function canvasTex(c: HTMLCanvasElement, keep: Keep) {
+function canvasTex(c: HTMLCanvasElement, keep: Kit['keep']) {
   return keep(tex(c, true, undefined, 8))
 }
 
@@ -179,7 +176,7 @@ function tack(k: PinKit, parent: THREE.Object3D, out: THREE.Object3D[], x: numbe
   out.push(t, dot)
 }
 
-export function buildCorkBoard(KW: number, KH: number, kit: { keep: Keep; photo: Photo; blank: { white: THREE.Texture }; late: () => void }): CorkBoard {
+export function buildCorkBoard(KW: number, KH: number, kit: Pick<Kit, 'keep' | 'photo' | 'blank' | 'late'>): CorkBoard {
   const { keep, photo, blank, late } = kit
   const group = new THREE.Group()
   const pick: THREE.Object3D[] = []

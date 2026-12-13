@@ -145,6 +145,59 @@
     transition: opacity 0.45s ease;
   }
 }
+/* 잔 아래 「커피 내리는 중…」 — 점 셋이 차례로 떠올랐다 가라앉는다(opacity · transform 만 — 합성기가 돌린다).
+   김이 피어오르면(bloom) 먼저 걷힌다 */
+.openBrew {
+  position: absolute;
+  margin: 0;
+  transform: translateX(-50%);
+  white-space: nowrap;
+  font: 500 clamp(12px, 0.95vw, 14px) / 1 var(--font-mono);
+  letter-spacing: 0.04em;
+  color: var(--ws-ink);
+  opacity: 0.72;
+  text-shadow: 0 0 12px var(--ws-veil), 0 0 3px var(--ws-veil);
+  transition: opacity 0.45s ease;
+}
+.opening:is([data-state='bloom'], [data-state='out'], [data-state='deck']) .openBrew {
+  opacity: 0;
+}
+.openDots {
+  display: inline-flex;
+  margin-left: 0.15em;
+}
+.openDots > span {
+  display: inline-block;
+  animation: openDot 1.4s ease-in-out infinite both;
+}
+.openDots > span:nth-child(2) {
+  animation-delay: 0.18s;
+}
+.openDots > span:nth-child(3) {
+  animation-delay: 0.36s;
+}
+@keyframes openDot {
+  0%,
+  60%,
+  100% {
+    opacity: 0.3;
+    transform: translateY(0);
+  }
+  30% {
+    opacity: 1;
+    transform: translateY(-0.18em);
+  }
+}
+.opening[data-lean] .openDots > span {
+  animation: none;
+  opacity: 0.7;
+}
+@media (prefers-reduced-motion: reduce) {
+  .openDots > span {
+    animation: none;
+    opacity: 0.7;
+  }
+}
 /* 첫 페인트부터 JS 가 받을 때까지 홀로 붓는다(--pour) */
 .openLiquid {
   animation: openPour var(--pour) both;

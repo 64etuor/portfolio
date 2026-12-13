@@ -98,6 +98,47 @@ export function buildPrinter3d(kit: Kit) {
     spool.position.set(x as number, 16.5 + 10, 1 - i * 1.5)
     table.add(spool)
   })
+  // 스풀 오른쪽 — 두꺼운 도면 카탈로그(A4 링 바인더, 책등이 앞). 책등엔 꽂아 둔 이름표
+  {
+    const BT = 8.5
+    const BH = 31.5
+    const BD = 28.5
+    const c = canvas(96, 352)
+    const g = c.getContext('2d')!
+    g.fillStyle = '#23364a'
+    g.fillRect(0, 0, 96, 352)
+    g.fillStyle = 'rgba(255,255,255,0.08)'
+    g.fillRect(0, 0, 96, 6)
+    g.fillRect(0, 346, 96, 6)
+    // 이름표 꽂이
+    g.fillStyle = '#efeae0'
+    g.fillRect(14, 40, 68, 150)
+    g.strokeStyle = 'rgba(0,0,0,0.25)'
+    g.lineWidth = 2
+    g.strokeRect(14, 40, 68, 150)
+    g.save()
+    g.translate(48, 115)
+    g.rotate(-Math.PI / 2)
+    g.textAlign = 'center'
+    g.textBaseline = 'middle'
+    g.fillStyle = '#1d2a38'
+    g.font = `700 22px ${FONT_MONO}`
+    g.fillText('DRAWINGS', 0, -10)
+    g.font = `500 13px ${FONT_MONO}`
+    g.fillText('도면 카탈로그 · VOL.1', 0, 14)
+    g.restore()
+    // 손가락 구멍
+    g.fillStyle = '#121b25'
+    g.beginPath()
+    g.ellipse(48, 290, 12, 22, 0, 0, Math.PI * 2)
+    g.fill()
+    const cover = std('#23364a', 0.55)
+    const spine = std('#ffffff', 0.5, 0, { map: keep(tex(c)) })
+    const binder = mesh(new THREE.BoxGeometry(BT, BH, BD), [cover, cover, std('#e9e4d8', 0.8), cover, spine, cover])
+    binder.position.set(12, 16.5 + BH / 2, 0.5)
+    binder.rotation.y = -0.04
+    table.add(binder)
+  }
   table.add(at(blob(blobTex, TW + 14, TD + 14, 0.5), 0, 0.06, 1))
 
   // ── 프린터 ───────────────────────────────────────────────────────

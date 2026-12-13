@@ -145,26 +145,26 @@
     transition: opacity 0.45s ease;
   }
 }
-/* 잔 아래 「커피 내리는 중…」 — 점 셋이 차례로 떠올랐다 가라앉는다(opacity · transform 만 — 합성기가 돌린다).
-   김이 피어오르면(bloom) 먼저 걷힌다 */
+/* 화면 가운데 회색 칩 「커피 내리는 중…」 — 점 셋이 차례로 떠올랐다 가라앉는다(opacity · transform 만 — 합성기가 돌린다).
+   김이 피어오르면(bloom) 먼저 걷힌다. 흐림(backdrop-filter)은 쓰지 않는다 — 약한 GPU 에서 김 영상 위 합성이 비싸다 */
 .openBrew {
   position: absolute;
+  left: 50%;
+  top: 50%;
   margin: 0;
-  /* 머그 바닥 아래(--y) — 화면이 잔 아래를 잘라내면 화면 아래 가장자리 위(--brew-gap)로 올라온다.
-     % 는 판(stage) 높이, 판은 화면(cqh) 가운데에 걸리므로 화면 아래 끝 = 50% + 50cqh */
-  --brew-gap: 2.6em;
-  top: min(var(--y), calc(50% + 50cqh - var(--brew-gap)));
-  transform: translateX(-50%);
+  padding: 0.72em 1.15em 0.72em 1.25em;
+  border-radius: 999px;
+  transform: translate(-50%, -50%);
   white-space: nowrap;
-  font: 500 clamp(13px, 1.05vw, 16px) / 1 var(--font-mono);
+  font: 500 clamp(13px, 1.05vw, 15px) / 1 var(--font-mono);
   letter-spacing: 0.04em;
-  color: var(--ws-ink);
-  opacity: 0.85;
-  text-shadow: 0 0 12px var(--ws-veil), 0 0 3px var(--ws-veil);
+  color: #f3f1ed;
+  background: rgb(58 58 58 / 0.78);
+  box-shadow: 0 0 0 1px rgb(255 255 255 / 0.06), 0 8px 24px -10px rgb(0 0 0 / 0.45);
   transition: opacity 0.45s ease;
 }
-.openStage[data-b='tall'] .openBrew {
-  --brew-gap: 136px; /* 폰 — 아래 메뉴 알약 위 */
+:global(html[data-theme='dark']) .openBrew {
+  background: rgb(74 74 74 / 0.82);
 }
 .opening:is([data-state='bloom'], [data-state='out'], [data-state='deck']) .openBrew {
   opacity: 0;

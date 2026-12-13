@@ -1,6 +1,6 @@
 'use client'
 
-import { useEffect, useLayoutEffect, useRef, useState, type CSSProperties } from 'react'
+import { useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { useRouter } from 'next/navigation'
 import { SITE } from '@content/site'
 import { PROFILE } from '@content/index'
@@ -93,9 +93,6 @@ const fromFilmNow = () => typeof document !== 'undefined' && document.documentEl
 /** 필름 끝이나 페이지(떠 둔 화면)에서 넘어오는 중인가 — 그 길엔 첫 화면(커피 오프닝)을 쓰지 않는다 */
 const arrivingNow = () => fromFilmNow() || (typeof document !== 'undefined' && !!document.documentElement.dataset.deskHandoff)
 const reducedNow = () => window.matchMedia('(prefers-reduced-motion: reduce)').matches
-/** 머그 바닥 — 테두리 층(lip) 높이의 몇 배 아래인가(찍은 잔의 비율: 세 칸 모두 ≈1.52). 「커피 내리는 중…」을 그 아래에 둔다 */
-const MUG_FOOT = 1.52
-
 export function Workspace() {
   const router = useRouter()
   const { locale, setLocale, t } = useLocale()
@@ -656,15 +653,6 @@ export function Workspace() {
                   style={{ ...pctRect(g.liquid), transformOrigin: `${g.liquid.ox}% ${g.liquid.oy}%`, ...themed(b, 'liquid'), ...pv.liquid }}
                 />
                 <div className={styles.openLayer} style={{ ...pctRect(g.lip), ...themed(b, 'lip') }} />
-                {/* 잔 아래 — 김 · 잔처럼 합성기만 쓰는 점 셋이 돌아 메인 스레드가 막혀도 멈추지 않는다 */}
-                <p className={styles.openBrew} style={{ left: `${g.lip.x + g.lip.w / 2}%`, '--y': `${g.lip.y + g.lip.h * MUG_FOOT + 2.5}%` } as CSSProperties}>
-                  {t(DESK_COPY.brewing)}
-                  <span className={styles.openDots}>
-                    <span>.</span>
-                    <span>.</span>
-                    <span>.</span>
-                  </span>
-                </p>
                 <div className={styles.openSteam} data-pour="steam" style={{ ...pctRect(g.steam), ...pv.steam }}>
                   <div className={styles.openSteamIn}>
                     <video className={styles.openVideo} data-steam={b} muted loop playsInline autoPlay preload="auto" suppressHydrationWarning />
@@ -674,6 +662,15 @@ export function Workspace() {
               </div>
             )
           })}
+          {/* 화면 가운데 회색 칩 — 점 셋은 김 · 잔처럼 합성기만 써서 메인 스레드가 막혀도 멈추지 않는다 */}
+          <p className={styles.openBrew}>
+            {t(DESK_COPY.brewing)}
+            <span className={styles.openDots}>
+              <span>.</span>
+              <span>.</span>
+              <span>.</span>
+            </span>
+          </p>
         </div>
       )}
 

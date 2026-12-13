@@ -1,0 +1,23 @@
+src/components/workspace/Workspace.tsx
+  s_1d006e4bf3ef1d::t_9e3cab0e5a6307 96-97,729
+src/components/workspace/engine/notes.ts
+  s_1d006e4bf3ef1d::t_05c386e8d9e85a 7
+src/components/workspace/Workspace.module.css
+  s_1d006e4bf3ef1d::t_9e3cab0e5a6307 590,657,660-661,664-666,670-671,673,677,679-680,682-683,687,705,708-709,712-713,717
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.6.19",
+  "base_commit_sha": "44c0c875bb968c318b644bded3065ad1aca43413",
+  "prompts": {},
+  "sessions": {
+    "s_1d006e4bf3ef1d": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "0a89b9f3-839d-4443-a700-aa2363d0a428",
+        "model": "claude-opus-5-5"
+      },
+      "human_author": "64etuor <64etuor@gmail.com>"
+    }
+  }
+}

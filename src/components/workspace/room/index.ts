@@ -24,6 +24,7 @@ import { buildWindow } from './window'
 import { batchStatic } from './batch'
 import { buildClock, type DeskClock } from './clock'
 import { buildTurntable, type Turntable } from './turntable'
+import { buildPrinter3d } from './printer3d'
 
 export type { ZoneId }
 export { SCREEN_R_FRAC } from './constants'
@@ -137,6 +138,8 @@ export function buildRoom(): Room {
   turntable.root.position.set(SHELF_AT.x - 9, SHELF_TOP, SHELF_AT.z + 0.1)
   root.add(turntable.root)
   turntable.tagAt.set(SHELF_AT.x - 9, SHELF_TOP + 24, SHELF_AT.z)
+  // 책장 오른쪽 — 보조 테이블 위 3D 프린터(맨 끝에 짓는다: 앞의 물건들 번호 · 그리는 차례가 그대로)
+  buildPrinter3d(kit)
 
   const surfaces: Record<ZoneId, Surface> = {
     computer: computer.surface,

@@ -15,7 +15,7 @@
 - 스킬: `public/resume.json`(skills), `…/600_Tech Stack/**`
 - 철학: `…/400_Areas/PORTFOLIO/Portfolio_Korean_v2.md`(서문), 이력서 커버레터(위 HTML p.2), `…/500_Resources/문제분석/**`
 - 지식관리: `…/000_System/AGENTS.md`, `…/600_Tech Stack/AI Agent/{LLM Wiki,GraphRAG,Decision OS}.md`, `…/600_Tech Stack/Data/ssot-data-architecture.md`
-- 설계 스펙: `docs/superpowers/specs/2026-06-15-portfolio-4-perspective-restructure-design.md`
+- 설계 스펙: `docs/specs/2026-06-15-portfolio-4-perspective-restructure-design.md`
 
 **불변 규칙:** 지표 owner 1:1(중복 금지, 전부 프로젝트+경력 관점) · 브랜드/실명 비표기(뷰티 매장 SW 제품명·이전 직장명·DB 실프로젝트명 금지) · 글/시/에세이 제외 · push 금지(로컬 전용) · 각 시안의 `anim`(릴 durationMs 기준) 동작 보존.
 

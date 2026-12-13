@@ -1,0 +1,21 @@
+src/scenes/_host/three/rendererPool.ts
+  s_1d006e4bf3ef1d::t_21f0216e38b360 49-53,80-82
+src/scenes/_host/three/useThreeScene.ts
+  s_1d006e4bf3ef1d::t_21f0216e38b360 366-367,369,396
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.6.19",
+  "base_commit_sha": "d640bdbda07300be49a205578d093a27ee594ada",
+  "prompts": {},
+  "sessions": {
+    "s_1d006e4bf3ef1d": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "0a89b9f3-839d-4443-a700-aa2363d0a428",
+        "model": "unknown"
+      },
+      "human_author": "64etuor <64etuor@gmail.com>"
+    }
+  }
+}

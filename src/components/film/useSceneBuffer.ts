@@ -11,8 +11,8 @@ import { loaderFor } from '@/scenes/loaders'
  * hadn't reached a slot yet, which is exactly the condition heavy contention causes. */
 const SAFETY_MS = 2500
 
-/** Film.tsx 의 슬롯 opacity transition 과 같은 값 — 나가는 장면이 다 걷히기 전에는 그 슬롯을 비우지 않는다. */
-const DISSOLVE_MS = 380
+/** 슬롯 opacity transition 길이 — Film.tsx 가 이 값으로 디졸브하고, 나가는 장면이 다 걷히기 전에는 그 슬롯을 비우지 않는다. */
+export const DISSOLVE_MS = 380
 
 interface SceneBufferArgs {
   currentFile: string

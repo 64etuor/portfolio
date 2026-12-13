@@ -10,7 +10,7 @@ import { SceneSlot } from './SceneSlot'
 import { FilmControls, type FilmBeat } from './FilmControls'
 import { FilmTransition, txVariantFor } from './FilmTransition'
 import { useFilmClock } from './useFilmClock'
-import { useSceneBuffer } from './useSceneBuffer'
+import { DISSOLVE_MS, useSceneBuffer } from './useSceneBuffer'
 import { useIrisOutro } from './useIrisOutro'
 import { useFilmSoundCues } from './useFilmSoundCues'
 import type { SceneClock } from '@/scenes/_host/sceneClock'
@@ -224,7 +224,7 @@ export function Film() {
                 // 나가는 슬롯의 transition 을 시작하지 않아 0 으로 뚝 떨어지고, 들어오는 장면이 검정에서 떠오른다.
                 opacity: isVisible ? 1 : 0,
                 animation: isVisible ? 'film-materialize 720ms var(--ease-out) backwards' : 'none',
-                transition: 'opacity 380ms ease',
+                transition: `opacity ${DISSOLVE_MS}ms ease`,
                 zIndex: isVisible ? 2 : 1,
               }}
             >

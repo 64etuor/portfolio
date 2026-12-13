@@ -1,7 +1,7 @@
 // SSOT for the /projects doc pages. Each project is a typed content object
 // (reconstruction, not markdown) rendered by block components in
 // src/components/projects/. First-pass drafts come from scripts/ingest-projects.ts,
-// then get hand-curated here. See docs/superpowers/specs/2026-07-01-portfolio-project-docs-design.md
+// then get hand-curated here. See docs/specs/2026-07-01-portfolio-project-docs-design.md
 
 export type CompanyKey = 'eun' | 'elen' | 'sol' | 'startup'
 

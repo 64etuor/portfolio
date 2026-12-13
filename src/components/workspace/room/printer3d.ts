@@ -1,4 +1,4 @@
-// 책장 오른쪽 — 단단한 보조 테이블 위의 3D 프린터(밤부랩 P1S, 실물 치수 38.9 × 38.9 × 45.8cm).
+// 책장 오른쪽 — 단단한 보조 테이블 위의 3D 프린터(밤부랩 P1S, 실물 치수 38.9 × 38.9 × 45.8cm) · 그 위의 AMS(스풀 넷).
 // 어두운 몸통 · 앞 유리문 · 윗 유리 뚜껑 너머로 코어XY 갠트리와 출력 중인 주황 꽃병이 보인다. 테이블 아래 칸엔 필라멘트 스풀.
 // 움직이지 않는다 — 방 짓기의 batchStatic 이 재질별로 합친다.
 import * as THREE from 'three'
@@ -68,7 +68,7 @@ export function buildPrinter3d(kit: Kit) {
   shelfBoard.position.y = 15.5
   table.add(shelfBoard)
 
-  // 아래 칸 — 필라멘트 스풀 셋(옆으로 세워 둔다)
+  // 필라멘트 스풀(지름 20cm · 폭 6.6cm) — 축은 x(옆으로 세운다). 아래 칸 셋 · 프린터 위 AMS 안 넷이 같은 꼴을 쓴다
   const flange = std('#2a2c30', 0.35, 0, { transparent: true, opacity: 0.92 })
   const hubMat = std('#111214', 0.6)
   const spoolGeo = {
@@ -76,14 +76,9 @@ export function buildPrinter3d(kit: Kit) {
     fil: new THREE.CylinderGeometry(8.7, 8.7, 5.4, 48),
     hub: new THREE.CircleGeometry(2.8, 24),
   }
-  ;[
-    ['#e2622b', -15],
-    ['#e9e7e1', -6.4],
-    ['#2f6f73', 2.2],
-  ].forEach(([color, x], i) => {
+  const makeSpool = (color: string) => {
     const spool = new THREE.Group()
-    const fil = std(color as string, 0.32, 0, { clearcoat: 0.4, clearcoatRoughness: 0.3 })
-    spool.add(mesh(spoolGeo.fil, fil))
+    spool.add(mesh(spoolGeo.fil, std(color, 0.32, 0, { clearcoat: 0.4, clearcoatRoughness: 0.3 })))
     for (const s of [-1, 1]) {
       const f = mesh(spoolGeo.flange, flange)
       f.position.y = s * 3
@@ -94,8 +89,19 @@ export function buildPrinter3d(kit: Kit) {
       spool.add(hub)
     }
     spool.rotation.z = Math.PI / 2
+    return spool
+  }
+  // 아래 칸 — 여분 스풀 셋
+  ;(
+    [
+      ['#e2622b', -15],
+      ['#e9e7e1', -6.4],
+      ['#2f6f73', 2.2],
+    ] as const
+  ).forEach(([color, x], i) => {
+    const spool = makeSpool(color)
     spool.rotation.x = (i - 1) * 0.12
-    spool.position.set(x as number, 16.5 + 10, 1 - i * 1.5)
+    spool.position.set(x, 16.5 + 10, 1 - i * 1.5)
     table.add(spool)
   })
   // 스풀 오른쪽 — 두꺼운 도면 카탈로그(A4 링 바인더, 책등이 앞). 책등엔 꽂아 둔 이름표
@@ -328,14 +334,65 @@ export function buildPrinter3d(kit: Kit) {
   const led = mesh(new THREE.BoxGeometry(IW - 6, 0.3, 0.5), std('#fff4e0', 0.5, 0, { emissive: '#fff1d6', emissiveIntensity: 1.4 }), false, false)
   led.position.set(0, H - CAP - 0.6, D / 2 - 3.2)
   printer.add(led)
-  // PTFE 튜브 — 뒤에서 올라와 뚜껑 뒤로 들어간다
-  const tube = new THREE.CatmullRomCurve3([
-    new THREE.Vector3(9, H - 8, -D / 2 - 0.8),
-    new THREE.Vector3(10, H + 3, -D / 2 - 1.2),
-    new THREE.Vector3(8, H + 6.5, -D / 2 + 3),
-    new THREE.Vector3(5, H + 1.5, -D / 2 + 6),
-  ])
-  printer.add(mesh(new THREE.TubeGeometry(tube, 40, 0.32, 8), std('#eeece6', 0.35)))
+  // ── AMS — 프린터 위에 얹은 자동 필라멘트 장치(약 36.5 × 28 × 23cm) ─────────────────
+  // 어두운 아래 몸통(앞에 공급구 넷 · 불빛) 위로 연기 빛 투명 뚜껑, 그 안에 스풀 넷이 반쯤 잠겨 나란히 선다
+  {
+    const AW = 36.5
+    const AD = 28
+    const AB = 8.5 // 아래 몸통
+    const AL = 14.5 // 뚜껑
+    const ams = new THREE.Group()
+    const base = mesh(new RoundedBoxGeometry(AW, AB, AD, 3, 0.8), body)
+    base.position.y = AB / 2
+    ams.add(base)
+    // 몸통 위 테 — 뚜껑이 앉는 자리
+    const rim = mesh(new RoundedBoxGeometry(AW, 0.9, AD, 2, 0.4), trim)
+    rim.position.y = AB + 0.1
+    ams.add(rim)
+    const slotLed = std('#f4f1ea', 0.5, 0, { emissive: '#f4f1ea', emissiveIntensity: 0.8 })
+    const GAP = 8.4
+    const colors = ['#2c2d30', '#f0eee8', '#e2622b', '#3d7fb3']
+    colors.forEach((c, i) => {
+      const x = (i - 1.5) * GAP
+      // 공급구 — 앞판의 어두운 홈 · 그 위 작은 불빛
+      const slot = mesh(new RoundedBoxGeometry(5, 1.6, 0.4, 2, 0.3), std('#121315', 0.6), false, false)
+      slot.position.set(x, AB * 0.42, AD / 2 + 0.05)
+      ams.add(slot)
+      const dot = mesh(new THREE.CircleGeometry(0.28, 12), slotLed, false, false)
+      dot.position.set(x, AB * 0.42 + 1.7, AD / 2 + 0.03)
+      ams.add(dot)
+      // 스풀 — 아랫부분은 몸통 안 롤러에 잠긴다
+      const spool = makeSpool(c)
+      spool.scale.setScalar(0.96)
+      spool.position.set(x, AB + 4.2, -0.6)
+      ams.add(spool)
+    })
+    // 연기 빛 투명 뚜껑(앞 · 위가 다 비친다) · 앞 위 손잡이
+    const lid = mesh(new RoundedBoxGeometry(AW - 0.6, AL, AD - 0.6, 3, 1.4), glass, false, false)
+    lid.position.y = AB + 0.5 + AL / 2
+    lid.renderOrder = 3
+    ams.add(lid)
+    const grip = mesh(new RoundedBoxGeometry(9, 0.8, 1.2, 2, 0.35), trim)
+    grip.position.set(0, AB + 0.5 + AL - 1.2, AD / 2 - 0.4)
+    ams.add(grip)
+    // 발 — 프린터 유리 뚜껑 위에 앉는다
+    for (const sx of [-1, 1])
+      for (const sz of [-1, 1]) {
+        const foot = mesh(new THREE.CylinderGeometry(1.2, 1.3, 0.5, 12), trim)
+        foot.position.set(sx * (AW / 2 - 3.5), -0.25, sz * (AD / 2 - 3.5))
+        ams.add(foot)
+      }
+    ams.position.set(0, H + 0.5, -2)
+    printer.add(ams)
+    // PTFE 튜브 — AMS 뒤에서 나와 프린터 뒤 위로 들어간다
+    const tube = new THREE.CatmullRomCurve3([
+      new THREE.Vector3(10, H + 0.5 + AB * 0.5, -2 - AD / 2 + 0.2),
+      new THREE.Vector3(12, H + 0.5 + AB * 0.4, -D / 2 - 2.2),
+      new THREE.Vector3(12.5, H - 4, -D / 2 - 2),
+      new THREE.Vector3(11, H - 8, -D / 2 - 0.6),
+    ])
+    printer.add(mesh(new THREE.TubeGeometry(tube, 32, 0.32, 8), std('#eeece6', 0.35)))
+  }
   printer.add(at(blob(blobTex, W + 6, D + 6, 0.55), 0, -0.74, 0))
 
   printer.position.set(0, TH + 0.8, TD / 2 - D / 2 - 3.5)

@@ -12,9 +12,11 @@ export const DESK_COPY = {
   /** 다른 페이지 위 막대 — 작업실 턴테이블에서 튼 음악이 흐르는 동안 */
   musicStop: { ko: '음악 끄기', en: 'Stop music' },
   /** 다른 물건으로 바로 가기 */
-  /** 테마 단추 — 누르면 갈 쪽을 보인다(지금이 Light 면 「Dark」). 표기는 두 언어 모두 Light / Dark 로 같다 */
-  toDark: { ko: 'Dark', en: 'Dark' },
-  toLight: { ko: 'Light', en: 'Light' },
+  /** 테마 단추 — 누르면 갈 쪽을 보인다(지금이 라이트면 「다크 모드」). 한국어 화면엔 한국어로만, 영어 화면엔 영어로만 */
+  toDark: { ko: '다크 모드', en: 'Dark mode' },
+  toLight: { ko: '라이트 모드', en: 'Light mode' },
+  /** 게양대 이름표 — 누르면 바뀔 언어를 지금 화면의 말로 */
+  flagTo: { ko: '영어로 보기', en: 'View in Korean' },
   /** 스크린 리더 · 툴팁 — 풀어서 */
   toDarkLabel: { ko: '다크 모드로 전환', en: 'Switch to dark mode' },
   toLightLabel: { ko: '라이트 모드로 전환', en: 'Switch to light mode' },

@@ -616,7 +616,7 @@ export function Workspace() {
   }
   const tagZone = lit ?? hover
   const tagItem = isZoneId(tagZone) ? nav.find((n) => n.zone === tagZone) : null
-  // 테마 — 누르면 갈 쪽(Light / Dark, 두 언어 같은 표기). 창의 이름표도 같은 말
+  // 테마 — 누르면 갈 쪽(지금 언어로만). 창의 이름표도 같은 말
   const toDark = theme === 'light'
   const themeLabel = t(toDark ? DESK_COPY.toDark : DESK_COPY.toLight)
   const themeAria = t(toDark ? DESK_COPY.toDarkLabel : DESK_COPY.toLightLabel)
@@ -627,7 +627,7 @@ export function Workspace() {
     window: windowLabel,
     shelf: ko ? '블로그 ↗' : 'Blog ↗',
     stack: ko ? '전체 이력서 ↗' : 'Full résumé ↗',
-    flag: ko ? 'English' : '한국어',
+    flag: t(DESK_COPY.flagTo),
     music: musicOn ? stopMusic : ko ? '음악 틀기' : 'Play music',
   }
   const tagLabel = tagItem?.label ?? (tagZone ? (tagExtra[tagZone] ?? null) : null)

@@ -1,0 +1,23 @@
+src/components/film/SceneSlot.tsx
+  s_1d006e4bf3ef1d::t_7c15d8c1051bed 1,36-37,41,43,45
+src/components/workspace/engine/frameLoop.ts
+  s_1d006e4bf3ef1d::t_7c15d8c1051bed 12-13,36-40
+src/scenes/_host/three/rendererPool.ts
+  s_1d006e4bf3ef1d::t_7c15d8c1051bed 89-92
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.6.19",
+  "base_commit_sha": "7e478634f6277b9013830ac11d8ee6f12df24e51",
+  "prompts": {},
+  "sessions": {
+    "s_1d006e4bf3ef1d": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "0a89b9f3-839d-4443-a700-aa2363d0a428",
+        "model": "unknown"
+      },
+      "human_author": "64etuor <64etuor@gmail.com>"
+    }
+  }
+}

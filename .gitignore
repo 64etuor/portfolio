@@ -50,3 +50,6 @@ _vite_archive/
 
 # project-doc ingestion drafts (curated into <slug>.ts)
 content/projects/*.draft.ts
+
+# Bench harness output (scripts/bench)
+/bench-out/

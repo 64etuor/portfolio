@@ -1,6 +1,6 @@
 'use client'
 
-import { useEffect, useLayoutEffect, useRef, useState } from 'react'
+import { useEffect, useLayoutEffect, useRef, useState, type CSSProperties } from 'react'
 import { useRouter } from 'next/navigation'
 import { SITE } from '@content/site'
 import { PROFILE } from '@content/index'
@@ -657,7 +657,7 @@ export function Workspace() {
                 />
                 <div className={styles.openLayer} style={{ ...pctRect(g.lip), ...themed(b, 'lip') }} />
                 {/* 잔 아래 — 김 · 잔처럼 합성기만 쓰는 점 셋이 돌아 메인 스레드가 막혀도 멈추지 않는다 */}
-                <p className={styles.openBrew} style={{ left: `${g.lip.x + g.lip.w / 2}%`, top: `${g.lip.y + g.lip.h * MUG_FOOT + 2.5}%` }}>
+                <p className={styles.openBrew} style={{ left: `${g.lip.x + g.lip.w / 2}%`, '--y': `${g.lip.y + g.lip.h * MUG_FOOT + 2.5}%` } as CSSProperties}>
                   {t(DESK_COPY.brewing)}
                   <span className={styles.openDots}>
                     <span>.</span>

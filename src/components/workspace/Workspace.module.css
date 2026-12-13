@@ -150,14 +150,21 @@
 .openBrew {
   position: absolute;
   margin: 0;
+  /* 머그 바닥 아래(--y) — 화면이 잔 아래를 잘라내면 화면 아래 가장자리 위(--brew-gap)로 올라온다.
+     % 는 판(stage) 높이, 판은 화면(cqh) 가운데에 걸리므로 화면 아래 끝 = 50% + 50cqh */
+  --brew-gap: 2.6em;
+  top: min(var(--y), calc(50% + 50cqh - var(--brew-gap)));
   transform: translateX(-50%);
   white-space: nowrap;
-  font: 500 clamp(12px, 0.95vw, 14px) / 1 var(--font-mono);
+  font: 500 clamp(13px, 1.05vw, 16px) / 1 var(--font-mono);
   letter-spacing: 0.04em;
   color: var(--ws-ink);
-  opacity: 0.72;
+  opacity: 0.85;
   text-shadow: 0 0 12px var(--ws-veil), 0 0 3px var(--ws-veil);
   transition: opacity 0.45s ease;
+}
+.openStage[data-b='tall'] .openBrew {
+  --brew-gap: 136px; /* 폰 — 아래 메뉴 알약 위 */
 }
 .opening:is([data-state='bloom'], [data-state='out'], [data-state='deck']) .openBrew {
   opacity: 0;

@@ -86,25 +86,25 @@ function vinylMaps(keep: Kit['keep']) {
     g.arc(c, c, k * c, 0, Math.PI * 2)
     g.stroke()
   }
-  // 라벨 — 크림 바탕에 주황 띠, 곡 · 지은이(CC0) 표기
+  // 라벨 — 위 절반은 주황, 아래 절반은 크림(곡 · 지은이(CC0) 표기). 홈 · 결은 둥글어 돌아도 그대로 보인다 —
+  // 방 전체를 볼 때 판이 도는 것은 두 빛깔로 갈린 라벨이 돌아가는 것으로 읽힌다(글자는 거기선 몇 화소뿐이다)
   g.fillStyle = '#efe5d0'
   g.beginPath()
   g.arc(c, c, rL, 0, Math.PI * 2)
   g.fill()
-  g.strokeStyle = '#d0623a'
-  g.lineWidth = rL * 0.1
-  g.beginPath()
-  g.arc(c, c, rL * 0.9, 0, Math.PI * 2)
-  g.stroke()
   g.fillStyle = '#d0623a'
-  g.fillRect(c - rL * 0.8, c - rL * 0.06, rL * 1.6, rL * 0.012)
+  g.beginPath()
+  g.arc(c, c, rL, Math.PI, Math.PI * 2)
+  g.closePath()
+  g.fill()
   g.textAlign = 'center'
   g.textBaseline = 'middle'
-  g.fillStyle = '#1f1b17'
+  g.fillStyle = '#fbf3e6'
   g.font = `600 ${Math.round(rL * 0.2)}px ${FONT_SERIF}`
-  g.fillText('Chill Lofi', c, c - rL * 0.36)
+  g.fillText('Chill Lofi', c, c - rL * 0.42)
   g.font = `500 ${Math.round(rL * 0.085)}px ${FONT_MONO}`
-  g.fillText('OMFGDUDE · CC0', c, c - rL * 0.16)
+  g.fillText('OMFGDUDE · CC0', c, c - rL * 0.2)
+  g.fillStyle = '#1f1b17'
   g.font = `600 ${Math.round(rL * 0.095)}px ${FONT_MONO}`
   g.fillText('SIDE A', c, c + rL * 0.26)
   g.font = `500 ${Math.round(rL * 0.08)}px ${FONT_MONO}`

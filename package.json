@@ -19,6 +19,7 @@
     "gen:previews": "tsx scripts/capture-previews.ts",
     "gen:stills": "tsx scripts/capture-stills.ts",
     "gen:coffee-opening": "tsx scripts/capture-coffee-opening.ts",
+    "gen:flag-drape": "tsx scripts/gen-flag-drape.ts",
     "check:copy": "tsx scripts/check-scene-copy.ts",
     "check:assets": "tsx scripts/check-assets.ts",
     "check:sync": "tsx scripts/check-sync.ts",

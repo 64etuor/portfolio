@@ -1,15 +1,17 @@
 // 벽걸이 국기 꽂이 — 방의 언어 스위치. 한국어면 태극기, English 면 성조기가 걸려 있다.
-// 창 오른쪽 벽의 놋쇠 꽂이에서 나무 깃대가 방 쪽으로 비스듬히 뻗어 나오고, 기는 깃대에 매달려 무게대로 늘어진다
-// (실제 벽걸이 국기꽂이처럼 — 깃대가 벽에서 앞 · 오른쪽 위로 나오니 천이 정면을 비스듬히 본다).
+// 창 오른쪽 위 벽의 놋쇠 꽂이(45° 남짓)에서 나무 깃대가 방 쪽 오른쪽 위로 뻗고, 기는 깃대에 꿰인 채 무게대로 늘어진다.
 // 천: 바탕 그림에 올 · 시접 박음질 · 깃대 쪽 흰 띠와 놋쇠 고리를 얹고, 평직 결의 노멀 · 거칠기 지도를 입힌다.
-// 누르면 기가 끝에서부터 깃대 쪽으로 말려 감기고, 다른 기로 바뀌어 펄럭이며 풀린다(약 1.3초).
-// 천은 CPU 로 정점을 옮겨 그림자 · 음영이 함께 굽이친다 — 가만히 있을 땐 멈춘 주름, 포인터가 오면 일렁인다.
+// 천의 모양은 정해 둔 물결이 아니라 동역학으로 구한다 — 실 · 대각 · 굽힘을 거리 조건으로 묶고 무게 · 바람을 준다.
+// 가만히 있을 땐 늘어진 주름 그대로 멈추고, 포인터가 오면 바람이 불어 펴지며 펄럭인다.
+// 누르면 깃대를 돌려 감듯 깃대 쪽부터 나선으로 감기고, 다른 기로 바뀌어 바람에 풀린다(약 1.8초).
 
 import * as THREE from 'three'
 import { canvas } from '@/lib/desk/canvas'
 import { dampK } from './anim'
+import { createCloth, FLY, H_STEP, POLE_BASE, POLE_DIR, POLE_L, POLE_R, RATIO, SEG_X, SEG_Y, SETTLE, type FlagId } from './flagCloth'
+import { bakedDrape } from './flagDrape'
 
-export type FlagId = 'ko' | 'en'
+export type { FlagId }
 
 export interface Flagpole {
   /** 원점 = 벽의 꽂이(벽면 위). 방이 벽에 붙여 놓는다 */
@@ -21,24 +23,21 @@ export interface Flagpole {
   aimAt(out: THREE.Vector3): THREE.Vector3
   /** 걸 기 — animate 면 말아 감았다 바꿔 푼다(도중에 또 바뀌면 마지막 것으로) */
   set(id: FlagId, animate: boolean): void
+  /** 처음 늘어뜨리기를 budget(ms) 만큼 — 다 됐으면 true(그 뒤엔 곧바로 true). 미리 데우는 동안 나눠 부른다 */
+  warm(budget: number): boolean
   /** 움직였으면 true */
   step(dt: number, hovered: boolean, reduced: boolean): boolean
   dispose(): void
 }
 
-/** 기의 세로(cm) — 깃대를 따라 붙는 쪽 */
-const FLAG_H = 20
-/** 깃대: 길이 · 수평에서 든 각 · 벽의 법선에서 오른쪽으로 돈 각 */
-const POLE_L = 62
-const POLE_ELEV = 1.01
-const POLE_YAW = 1.05
-/** 가로세로비 — 성조기 1.9 : 1(규정), 태극기 3 : 2 */
-const RATIO: Record<FlagId, number> = { en: 1.9, ko: 1.5 }
-const SEG_X = 40
-const SEG_Y = 18
-/** 말기 · 풀기(초) */
-const FURL_S = 0.48
-const UNFURL_S = 0.8
+/** 감기 · 풀기(초) */
+const FURL_S = 0.75
+const UNFURL_S = 1.05
+/** 바람(cm/s) — 포인터가 오면 · 풀리는 동안 */
+const WIND_HOVER = 260
+const WIND_UNFURL = 330
+/** 바람이 잦아든 뒤 흐르게 둘 시간(초) */
+const SETTLE_S = 2.6
 
 function star(g: CanvasRenderingContext2D, cx: number, cy: number, r: number) {
   g.beginPath()
@@ -219,16 +218,13 @@ function drawWeave(n = 64, threads = 8) {
   return { normal, rough }
 }
 
-// ── 꽂이 · 깃대 · 천 ─────────────────────────────────────────
-
-const easeIn = (t: number) => t * t * t
-const easeOut = (t: number) => 1 - Math.pow(1 - t, 3)
+const easeInOut = (t: number) => (t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2)
 
 export function buildFlagpole(initial: FlagId, anisotropy: number): Flagpole {
   const root = new THREE.Group()
   const pick: THREE.Object3D[] = []
-  const brass = new THREE.MeshPhysicalMaterial({ color: '#c39a4a', roughness: 0.28, metalness: 1, clearcoat: 0.3 })
-  const wood = new THREE.MeshPhysicalMaterial({ color: '#5a3a22', roughness: 0.42, metalness: 0, clearcoat: 0.6, clearcoatRoughness: 0.3 })
+  const brass = new THREE.MeshPhysicalMaterial({ color: '#b8924a', roughness: 0.32, metalness: 1, clearcoat: 0.25 })
+  const wood = new THREE.MeshPhysicalMaterial({ color: '#4e3320', roughness: 0.45, metalness: 0, clearcoat: 0.5, clearcoatRoughness: 0.35 })
   const put = (m: THREE.Mesh, cast = true) => {
     m.castShadow = cast
     m.receiveShadow = true
@@ -236,63 +232,75 @@ export function buildFlagpole(initial: FlagId, anisotropy: number): Flagpole {
     return m
   }
 
-  // 깃대 방향(벽에서 앞 · 오른쪽 위로) · 천이 늘어지는 방향(깃대에 수직이면서 가장 아래) · 천의 앞면
-  const dir = new THREE.Vector3(Math.cos(POLE_ELEV) * Math.sin(POLE_YAW), Math.sin(POLE_ELEV), Math.cos(POLE_ELEV) * Math.cos(POLE_YAW))
-  const down = new THREE.Vector3(0, -1, 0)
-  const fly = down.clone().addScaledVector(dir, -down.dot(dir)).normalize()
-  const face = new THREE.Vector3().crossVectors(fly, dir).normalize()
+  const dir = POLE_DIR
+  const fly = FLY
 
-  // 벽판 · 나사 두 개
-  const plate = put(new THREE.Mesh(new THREE.CylinderGeometry(3.2, 3.5, 0.6, 32), brass))
+  // 꽂이 — 벽에 나사 둘로 박은 주물 판, 그 위에 깃대 각도로 기운 꽂이 통 · 깃대를 죄는 나비 나사
+  const plate = put(new THREE.Mesh(new THREE.CylinderGeometry(1, 1, 0.7, 28), brass))
+  plate.scale.set(2.6, 1, 4.4)
   plate.rotation.x = Math.PI / 2
-  plate.position.z = 0.3
+  plate.position.set(0, -1.2, 0.35)
   root.add(plate)
-  for (const sy of [-1.9, 1.9]) {
-    const screw = put(new THREE.Mesh(new THREE.SphereGeometry(0.4, 12, 8), brass), false)
-    screw.scale.z = 0.5
-    screw.position.set(0, sy, 0.62)
+  for (const sy of [-4.6, 2.2]) {
+    const screw = put(new THREE.Mesh(new THREE.SphereGeometry(0.45, 12, 8), brass), false)
+    screw.scale.z = 0.45
+    screw.position.set(0, sy, 0.72)
     root.add(screw)
   }
-
-  // 깃대 — 벽판의 꽂이 통에서 나온다. pole 의 +y 가 깃대 방향
   const pole = new THREE.Group()
-  pole.position.z = 0.5
+  pole.position.copy(POLE_BASE)
   pole.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), dir)
   root.add(pole)
-  // 꽂이 통이 벽판에 붙는 목(짧은 구)
-  const knuckle = put(new THREE.Mesh(new THREE.SphereGeometry(1.7, 20, 14), brass))
-  knuckle.position.z = 0.9
-  root.add(knuckle)
-  const socket = put(new THREE.Mesh(new THREE.CylinderGeometry(1.35, 1.2, 7, 20), brass))
-  socket.position.y = 3.5
+  // 판에서 꽂이 통으로 이어지는 목
+  const neck = put(new THREE.Mesh(new THREE.CylinderGeometry(1.25, 1.6, 2.6, 20), brass))
+  neck.position.set(0, 0, 0.9)
+  neck.rotation.x = Math.PI / 2
+  root.add(neck)
+  const socket = put(new THREE.Mesh(new THREE.CylinderGeometry(1.55, 1.45, 8, 24), brass))
+  socket.position.y = 3.2
   pole.add(socket)
-  const shaft = put(new THREE.Mesh(new THREE.CylinderGeometry(0.75, 0.85, POLE_L, 16), wood))
+  const lip = put(new THREE.Mesh(new THREE.TorusGeometry(1.55, 0.22, 8, 24), brass), false)
+  lip.rotation.x = Math.PI / 2
+  lip.position.y = 7.2
+  pole.add(lip)
+  // 나비 나사 — 천의 반대쪽에서 깃대를 죈다
+  const away = fly.clone().applyQuaternion(pole.quaternion.clone().invert()).negate().normalize()
+  const thumb = put(new THREE.Mesh(new THREE.CylinderGeometry(0.3, 0.3, 1.8, 10), brass), false)
+  thumb.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), away)
+  thumb.position.set(0, 4.6, 0).addScaledVector(away, 2.2)
+  pole.add(thumb)
+  const wing = put(new THREE.Mesh(new THREE.BoxGeometry(2, 0.3, 0.8), brass), false)
+  wing.quaternion.copy(thumb.quaternion)
+  wing.position.copy(thumb.position).addScaledVector(away, 1)
+  pole.add(wing)
+  const shaft = put(new THREE.Mesh(new THREE.CylinderGeometry(POLE_R, POLE_R * 1.08, POLE_L, 20), wood))
   shaft.position.y = POLE_L / 2
   pole.add(shaft)
-  const ferrule = put(new THREE.Mesh(new THREE.CylinderGeometry(0.95, 0.95, 1.6, 16), brass))
+  const ferrule = put(new THREE.Mesh(new THREE.CylinderGeometry(POLE_R + 0.18, POLE_R + 0.18, 1.8, 20), brass))
   ferrule.position.y = POLE_L
   pole.add(ferrule)
-  // 꼭지 — 창끝 모양
+  // 꼭지 — 놋쇠 창끝
   const spear = put(
     new THREE.Mesh(
       new THREE.LatheGeometry(
         [
           [0, 0],
-          [0.9, 0],
-          [0.6, 0.8],
-          [1.5, 2.6],
-          [0.4, 5.6],
-          [0, 6.2],
+          [1.15, 0],
+          [0.75, 0.9],
+          [1.8, 3],
+          [0.45, 6.6],
+          [0, 7.4],
         ].map(([x, y]) => new THREE.Vector2(x, y)),
-        24,
+        28,
       ),
       brass,
     ),
   )
-  spear.position.y = POLE_L + 0.8
+  spear.position.y = POLE_L + 0.9
   pole.add(spear)
+  pole.updateMatrix()
 
-  // 천 — 깃대 쪽 변(u = 0)이 깃대에 붙고, 위 모서리는 꼭지 아래에 묶인다
+  // 천 — 그림 · 결
   const tex: Record<FlagId, THREE.CanvasTexture> = {
     en: new THREE.CanvasTexture(clothify(drawUS(1024))),
     ko: new THREE.CanvasTexture(clothify(drawKR(1024))),
@@ -306,109 +314,109 @@ export function buildFlagpole(initial: FlagId, anisotropy: number): Flagpole {
   const weaveR = new THREE.CanvasTexture(weave.rough)
   for (const t of [weaveN, weaveR]) {
     t.wrapS = t.wrapT = THREE.RepeatWrapping
-    t.repeat.set(30, 16)
+    t.repeat.set(36, 22)
     t.anisotropy = anisotropy
   }
   const cloth = new THREE.MeshPhysicalMaterial({
     map: tex[initial],
     normalMap: weaveN,
-    normalScale: new THREE.Vector2(0.55, 0.55),
+    normalScale: new THREE.Vector2(0.5, 0.5),
     roughnessMap: weaveR,
     roughness: 0.95,
-    sheen: 0.45,
+    sheen: 0.5,
     sheenRoughness: 0.55,
     sheenColor: new THREE.Color('#b9b2a6'),
     side: THREE.DoubleSide,
   })
   const geo = new THREE.PlaneGeometry(1, 1, SEG_X, SEG_Y)
-  geo.translate(0.5, -0.5, 0)
-  const uv0 = Float32Array.from(geo.attributes.position.array)
   const flag = new THREE.Mesh(geo, cloth)
   flag.castShadow = true
   flag.receiveShadow = true
-  // 천의 자리: 깃대 꼭대기 조금 아래, 깃대 둘레 바깥. 축 = (늘어지는 쪽, 깃대 쪽, 앞면)
-  const flagFrame = new THREE.Group()
-  flagFrame.matrixAutoUpdate = false
-  flagFrame.matrix.makeBasis(fly, dir, face).setPosition(
-    pole.position
-      .clone()
-      .addScaledVector(dir, POLE_L - 1.4)
-      .addScaledVector(fly, 0.8),
-  )
-  flagFrame.add(flag)
-  root.add(flagFrame)
+  flag.frustumCulled = false
+  root.add(flag)
   pick.push(flag)
   for (const m of pick) m.userData.action = 'flag'
 
-  let shown: FlagId = initial
-  let want: FlagId = initial
-  /** 0 걸림 · 1 말아 감음 · 2 풀림 */
-  let stage = 0
-  let t = 0
-  /** 말린 정도(0 펼침 · 1 다 감김) */
-  let roll = 0
-  let phase = 0
-  let amp = 0.8
-  /** 풀릴 때의 펄럭임(서서히 잦아든다) */
-  let flutter = 0
-  let dirty = true
-
-  // 천의 끝은 무게로 깃대 아래쪽으로 조금 처진다 — 천 좌표에서 중력의 깃대 방향 성분
-  const sag = new THREE.Vector2(0, down.dot(dir))
-
-  function shape() {
-    const p = geo.attributes.position
-    const a = p.array as Float32Array
-    const W = FLAG_H * RATIO[shown]
-    const H = FLAG_H
-    const s = (1 - roll) * W
-    const r0 = 0.9
-    const k = amp + flutter
-    for (let i = 0; i < p.count; i++) {
-      const u = uv0[i * 3]
-      const v = -uv0[i * 3 + 1]
-      const x = u * W
-      // 펼친 천: 끝으로 갈수록 크게 일렁이고 아래로 처진다(위 모서리는 묶여 덜 처진다)
-      const free = Math.pow(u, 1.1)
-      const wave = (Math.sin(u * 7 - phase + v * 1.1) * 0.75 + Math.sin(u * 12.5 - phase * 1.6 + 1.3) * 0.25) * k * free
-      const droop = Math.pow(u, 2) * (0.35 + 0.65 * v) * 5.5 * (1 - roll)
-      let px = x + sag.x * droop
-      let py = -v * H + sag.y * droop
-      let pz = wave * (1 - roll * 0.8)
-      if (x > s) {
-        // 말린 부분 — 깃대 쪽으로 감기는 나선(겹이 겹치지 않게 반지름이 조금씩 커진다)
-        const d = x - s
-        const r = r0 + d * 0.045
-        const th = d / r
-        px = s + r * Math.sin(th)
-        py = -v * H
-        pz = r * (1 - Math.cos(th))
-      }
-      a[i * 3] = px
-      a[i * 3 + 1] = py
-      a[i * 3 + 2] = pz
+  // ── 천 ─────────────────────────────────────────────
+  const sim = createCloth()
+  const { p, q } = sim
+  /** 가만히 늘어진 모양 — 미리 구해 실은 것(flagDrape.ts)을 쓰고, 치수가 바뀌어 맞지 않으면 걸음을 나눠(warm · step) 구한다 */
+  const rest: Partial<Record<FlagId, Float32Array>> = {}
+  /** 가라앉히는 중인 기 · 남은 걸음 */
+  let settling: FlagId | null = null
+  let settleLeft = 0
+  function settle(id: FlagId) {
+    sim.resize(id)
+    sim.release()
+    const hit = (rest[id] ??= bakedDrape(id) ?? undefined)
+    if (hit) {
+      p.set(hit)
+      q.set(hit)
+      settling = null
+      settleLeft = 0
+      return
     }
-    p.needsUpdate = true
+    sim.layFlat()
+    settling = id
+    settleLeft = SETTLE.steps
+  }
+  /** 남은 걸음을 budget(ms) 안에서 — 다 가라앉았으면 true */
+  function settleSome(budget: number) {
+    if (!settling) return true
+    const t0 = performance.now()
+    while (settleLeft > 0) {
+      const n = Math.min(8, settleLeft)
+      sim.settleSteps(n)
+      settleLeft -= n
+      if (performance.now() - t0 > budget) break
+    }
+    if (settleLeft > 0) return false
+    q.set(p)
+    rest[settling] = Float32Array.from(p)
+    settling = null
+    return true
+  }
+
+  function upload() {
+    const a = geo.attributes.position.array as Float32Array
+    a.set(p)
+    geo.attributes.position.needsUpdate = true
     geo.computeVertexNormals()
     geo.computeBoundingSphere()
   }
-  shape()
+
+  let shown: FlagId = initial
+  let want: FlagId = initial
+  /** 0 걸림 · 1 감음 · 2 풀림 */
+  let stage = 0
+  let t = 0
+  let acc = 0
+  /** 바람이 잦아든 뒤 천이 멎을 때까지 흐르게 둔다(초) */
+  let calm = SETTLE_S
+  let dirty = true
+  settle(initial)
 
   const tagLocal = new THREE.Vector3()
-  root.updateMatrix()
-  pole.updateMatrix()
-  tagLocal
     .copy(pole.position)
-    .addScaledVector(dir, POLE_L + 4)
-    .add(new THREE.Vector3(0, 10, 0))
+    .addScaledVector(dir, POLE_L + 6)
+    .add(new THREE.Vector3(0, 7, 0))
 
   return {
     root,
     pick,
     tagAt: tagLocal,
     aimAt(out) {
+      // 늘어진 모양의 천 가운데쯤(가운데 줄 · 가운데 칸) — 펄럭이는 지금 자리를 따라가면 스탠드가 쉬지 않고 고개를 돌리며
+      // 그림자 지도를 매 프레임 다시 굽는다. 기마다 고정된 한 점을 비춘다
+      const k = (((SEG_Y / 2) | 0) * (SEG_X + 1) + ((SEG_X / 2) | 0)) * 3
+      const r = rest[shown] ?? p
       flag.updateWorldMatrix(true, false)
-      return out.set((FLAG_H * RATIO[shown]) / 2, -FLAG_H / 2, 0).applyMatrix4(flag.matrixWorld)
+      return out.set(r[k], r[k + 1], r[k + 2]).applyMatrix4(flag.matrixWorld)
+    },
+    warm(budget) {
+      const done = settleSome(budget)
+      if (done) upload()
+      return done
     },
     set(id, animate) {
       want = id
@@ -417,8 +425,7 @@ export function buildFlagpole(initial: FlagId, anisotropy: number): Flagpole {
         shown = id
         cloth.map = tex[id]
         cloth.needsUpdate = true
-        roll = 0
-        flutter = 0
+        settle(id)
         dirty = true
         return
       }
@@ -428,50 +435,96 @@ export function buildFlagpole(initial: FlagId, anisotropy: number): Flagpole {
       }
     },
     step(dt, hovered, reduced) {
-      let moved = dirty
+      if (reduced) {
+        // 움직임 줄이기 — 바로 바꿔 건다
+        if (stage || want !== shown) {
+          stage = 0
+          shown = want
+          cloth.map = tex[shown]
+          cloth.needsUpdate = true
+          settle(shown)
+          dirty = true
+        }
+        sim.wind = 0
+        if (settling) settleSome(Infinity)
+        if (dirty) {
+          dirty = false
+          upload()
+          return true
+        }
+        return false
+      }
+      dt = Math.min(dt, 1 / 20)
+      // 아직 다 늘어뜨리지 못했으면(미리 데우기 전에 그리게 됐으면) 이 자리에서 마저
+      if (settling) {
+        settleSome(Infinity)
+        upload()
+        dirty = false
+        return true
+      }
+      // 늘어진 채 바뀌기만 했으면(처음 · 바로 바꿔 걸기) 올리기만
+      if (dirty && !stage && !hovered && sim.wind === 0 && calm >= SETTLE_S) {
+        dirty = false
+        upload()
+        return true
+      }
+      let active = dirty
       dirty = false
       if (stage) {
-        moved = true
-        t += reduced ? 1e3 : dt
+        active = true
+        t += dt
         if (stage === 1) {
           const k = Math.min(1, t / FURL_S)
-          roll = easeIn(k) * 0.97 + 0.03 * k
+          sim.wrapped = easeInOut(k) * sim.W
           if (k >= 1) {
             shown = want
             cloth.map = tex[shown]
             cloth.needsUpdate = true
+            // 새 기의 길이로 — 다 감긴 채 바꿔 단다
+            sim.resize(shown)
+            sim.wrapped = sim.W
             stage = 2
             t = 0
-            flutter = reduced ? 0 : 2.6
           }
         } else {
           const k = Math.min(1, t / UNFURL_S)
-          roll = 1 - easeOut(k)
+          sim.wrapped = (1 - easeInOut(k)) * sim.W
           if (k >= 1) {
-            roll = 0
-            // 푸는 사이 또 바뀌었으면 한 번 더
+            sim.wrapped = 0
             stage = want !== shown ? 1 : 0
             t = 0
+            calm = 0
           }
         }
       }
-      // 일렁임 — 포인터가 오거나 감고 푸는 동안 · 펄럭임이 남은 동안만 흐른다(멈추면 그 자리 주름으로 굳는다)
-      const goal = hovered ? 1.8 : 0.8
-      const before = amp + flutter
-      amp += (goal - amp) * (reduced ? 1 : dampK(4, dt))
-      if (Math.abs(goal - amp) < 0.002) amp = goal
-      flutter = reduced ? 0 : flutter * Math.exp(-2.6 * dt)
-      if (flutter < 0.01) flutter = 0
-      const flowing = !reduced && (hovered || stage !== 0 || flutter > 0)
-      if (flowing) phase += dt * (3 + flutter * 2.2)
-      if (flowing || amp + flutter !== before || moved) {
-        shape()
-        return true
+      // 바람 — 포인터가 오면 불고, 풀리는 동안 한 번 세게 분다. 떠나면 잦아든다
+      const goal = hovered ? WIND_HOVER : stage === 2 ? WIND_UNFURL : 0
+      let wind = sim.wind
+      wind += (goal - wind) * dampK(goal > wind ? 2.2 : 1.4, dt)
+      if (wind < 1 && goal === 0) wind = 0
+      sim.wind = wind
+      if (wind > 0 || stage) calm = 0
+      else calm += dt
+      const flowing = active || wind > 0 || calm < SETTLE_S
+      if (!flowing) return false
+      sim.time += dt
+      acc += dt
+      let n = 0
+      while (acc >= H_STEP && n < 2) {
+        acc -= H_STEP
+        n++
+        if (stage || sim.wrapped > 0) sim.wrapTargets()
+        // 바람이 잦아든 뒤엔 조금 더 감쇠시켜 스르르 멎게 한다
+        sim.step(H_STEP, wind > 0 ? 0.992 : 0.97)
       }
-      return false
+      // 프레임이 느리면 천이 조금 느리게 흐른다(밀린 걸음을 몰아 하면 더 느려진다)
+      if (n === 2) acc = Math.min(acc, H_STEP)
+      if (n) upload()
+      return true
     },
     dispose() {
       for (const x of [...Object.values(tex), weaveN, weaveR]) x.dispose()
+      geo.dispose()
     },
   }
 }

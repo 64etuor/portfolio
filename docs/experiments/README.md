@@ -80,6 +80,7 @@
 
 | 날짜 | 제목 | 영역 | 판정 | 한 줄 결과 |
 |---|---|---|---|---|
+| 2026-12-13 | [국기 천을 동역학(PBD)으로](2026-12-13-flag-cloth-pbd.md) | desk | partial | 부팅 중 늘어뜨리기는 폰 4x full 2894→3126 ms 라 구워 실음(차이 사라짐), 프레임 걸음은 1/60 s × 반복 6 · 최대 2 로 줄여 기준과 p50 0.2 ms 차 |
 | 2026-12-13 | [렌더 파이프라인 재구성](2026-12-13-render-pipeline-restructure.md) | desk · scenes · film | rejected | +2137/−1195 줄인데 데스크톱 ready 1207→1225 ms 등 전 지표가 범위 겹침이거나 나빠짐(필름 HTML 최악 프레임 57→74 ms) |
 | 2026-12-12 | [부팅 셰이더 링크 줄이기](2026-12-12-boot-shader-links.md) | desk | partial | SwiftShader에서 링크 91→62, long task 합 ~28→~5 s 였지만 data-ready 는 ~25.8→~26.3 s 로 그대로 |
 | 2026-12-12 | [커피 오프닝의 소프트웨어 GPU 지연 추적](2026-12-12-coffee-opening-software-gpu.md) | desk | partial | 단일 원인 없음 — 합성기 애니메이션 전체가 원인. lean 모드로 ~30→~29.4 s(기준 26.3), LCP 31→1.5 s |

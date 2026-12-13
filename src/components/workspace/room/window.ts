@@ -10,7 +10,7 @@ export function buildWindow(kit: Kit, wallMap: THREE.Texture) {
   const { root, keep } = kit
   // ── 벽걸이 국기 꽂이(언어) — 창 오른쪽 벽, 깃대가 방 쪽 오른쪽 위로 뻗는다 ─────────────
   const flag = buildFlagpole('ko', 16)
-  flag.root.position.set(190, 138, 0)
+  flag.root.position.set(186, 179, 0)
   root.add(flag.root)
   flag.tagAt.add(flag.root.position)
 

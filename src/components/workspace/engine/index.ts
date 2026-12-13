@@ -337,6 +337,11 @@ export async function createWorkspace(canvas: HTMLCanvasElement, cssHost: HTMLEl
         t0 = performance.now()
       }
     }
+    // 국기의 천을 무게대로 늘어뜨린다(동역학 걸음) — 한 장면에 ~6ms 씩
+    while (!room.flag.warm(6)) {
+      await new Promise((r) => setTimeout(r, 0))
+      if (disposed) return
+    }
     // 셰이더도 미리 — 숨은 것(유리 키 판 · 키 · 사진 잔상 등)까지. 열기(live) 전엔 프레임을 그리지 않는다
     const hidden: THREE.Object3D[] = []
     scene.traverse((o) => {

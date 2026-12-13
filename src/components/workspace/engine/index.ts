@@ -29,6 +29,7 @@ import { createInput } from './input'
 import { createLamp } from './lamp'
 import { createPrint } from './print'
 import { createTag } from './tag'
+import { createNotes } from './notes'
 import { createDof } from './dof'
 import { COFFEE_LEVEL, OPENING_DOF, isOpeningCapture, type OpeningShot } from '@/lib/desk/opening'
 
@@ -63,6 +64,8 @@ export interface WorkspaceOptions {
   start: { zone: ZoneId; film: boolean } | null
   /** 물건 위 이름표(엔진이 자리를 옮긴다) */
   tag?: HTMLElement | null
+  /** 턴테이블 위 음표 층(엔진이 자리를 옮기고 울리는지 알린다) */
+  notes?: HTMLElement | null
   onHover?: (target: HoverTarget | null) => void
   onSelect?: (zone: ZoneId) => void
   /** 창을 눌렀다 — 낮 ⇄ 밤 */
@@ -437,6 +440,7 @@ export async function createWorkspace(canvas: HTMLCanvasElement, cssHost: HTMLEl
   }
   const print = createPrint(ctx, cam, arriveFull)
   const tag = createTag(ctx)
+  const notes = createNotes(ctx)
 
   // ── 프레임 ─────────────────────────────────────────────────
   let raf = 0
@@ -568,6 +572,7 @@ export async function createWorkspace(canvas: HTMLCanvasElement, cssHost: HTMLEl
     if (shots.stepBoard(dt)) moving = true
 
     tag.step(now)
+    notes.step()
 
     if (moving || ctx.dirty || ctx.shadowsDirty) {
       if (ctx.shadowsDirty) {

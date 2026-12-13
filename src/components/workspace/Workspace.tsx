@@ -93,6 +93,36 @@ const fromFilmNow = () => typeof document !== 'undefined' && document.documentEl
 /** 필름 끝이나 페이지(떠 둔 화면)에서 넘어오는 중인가 — 그 길엔 첫 화면(커피 오프닝)을 쓰지 않는다 */
 const arrivingNow = () => fromFilmNow() || (typeof document !== 'undefined' && !!document.documentElement.dataset.deskHandoff)
 const reducedNow = () => window.matchMedia('(prefers-reduced-motion: reduce)').matches
+/** 울리는 동안 판에서 차례로 피어오르는 음표 다섯 — 홑음표 · 잇단음표를 섞는다 */
+const NOTE_KINDS = ['one', 'two', 'one', 'two', 'one'] as const
+
+function Note({ kind }: { kind: 'one' | 'two' }) {
+  return (
+    <svg className={styles.note} viewBox="0 0 24 24">
+      {kind === 'one' ? (
+        <path d="M12 3v10.55A4 4 0 1 0 14 17V7h4V3h-6Z" />
+      ) : (
+        <>
+          <path d="M9 18V5.5l11-2V16" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinejoin="round" />
+          <circle cx="6.2" cy="18" r="3" />
+          <circle cx="17.2" cy="16" r="3" />
+        </>
+      )}
+    </svg>
+  )
+}
+
+/** 음악이 흐르는 동안 이름표 글자 옆에서 출렁이는 막대 셋 */
+function Eq() {
+  return (
+    <span className={styles.eq}>
+      <i />
+      <i />
+      <i />
+    </span>
+  )
+}
+
 export function Workspace() {
   const router = useRouter()
   const { locale, setLocale, t } = useLocale()
@@ -100,6 +130,7 @@ export function Workspace() {
   const canvasRef = useRef<HTMLCanvasElement>(null)
   const stageRef = useRef<HTMLDivElement>(null)
   const tagRef = useRef<HTMLDivElement>(null)
+  const notesRef = useRef<HTMLDivElement>(null)
   const engineRef = useRef<WorkspaceEngine | null>(null)
   const leavingRef = useRef(false)
   const theme = useDeskTheme()
@@ -370,6 +401,7 @@ export function Workspace() {
           src,
           start: returnRef.current,
           tag: tagRef.current,
+          notes: notesRef.current,
           onHover: (z) => setHover(z),
           onSelect: (z) => select(z),
           onDayNight: toggleTheme,
@@ -581,13 +613,14 @@ export function Workspace() {
   const themeLabel = t(toDark ? DESK_COPY.toDark : DESK_COPY.toLight)
   const themeAria = t(toDark ? DESK_COPY.toDarkLabel : DESK_COPY.toLightLabel)
   const windowLabel = themeLabel
-  // 메뉴 밖 물건(창 · 책장 · 이력서 더미 · 게양대)의 이름
+  // 메뉴 밖 물건(창 · 책장 · 이력서 더미 · 게양대)의 이름. 음악이 흐르는 동안의 이름엔 막대 셋이 함께 출렁인다(아래 tagWord)
+  const stopMusic = ko ? '음악 끄기' : 'Stop music'
   const tagExtra: Partial<Record<string, string>> = {
     window: windowLabel,
     shelf: ko ? '블로그 ↗' : 'Blog ↗',
     stack: ko ? '전체 이력서 ↗' : 'Full résumé ↗',
     flag: ko ? 'English' : '한국어',
-    music: musicOn ? (ko ? '음악 끄기' : 'Stop music') : ko ? '음악 틀기 ♪' : 'Play music ♪',
+    music: musicOn ? stopMusic : ko ? '음악 틀기' : 'Play music',
   }
   const tagLabel = tagItem?.label ?? (tagZone ? (tagExtra[tagZone] ?? null) : null)
   // 이름표 — 포인터가 떠나도 알약이 사라지는 동안(.tag opacity 0.2s, 엔진이 다음 프레임에 끈다 — 여유를 둔다)은 마지막 이름을 든다.
@@ -683,11 +716,26 @@ export function Workspace() {
           {tagSwap.prev != null && (
             <span key={tagSwap.n - 1} className={styles.tagWord} data-swap="out">
               {tagSwap.prev}
+              {tagSwap.prev === stopMusic && <Eq />}
             </span>
           )}
           <span key={tagSwap.n} ref={tagWord} className={styles.tagWord} data-swap={tagSwap.swapped ? 'in' : undefined}>
             {tagSwap.cur}
+            {tagSwap.cur === stopMusic && <Eq />}
           </span>
+        </span>
+      </div>
+
+      {/* 턴테이블 위 음표 — 쉴 땐 둘이 가만히 떠 있고, 바늘이 내려앉으면 판에서 차례로 피어올라 흩어진다(엔진이 자리 · data-play 를 맞춘다) */}
+      <div ref={notesRef} className={styles.notes} aria-hidden>
+        <span className={styles.notesIdle}>
+          <Note kind="one" />
+          <Note kind="two" />
+        </span>
+        <span className={styles.notesPlay}>
+          {NOTE_KINDS.map((k, i) => (
+            <Note key={i} kind={k} />
+          ))}
         </span>
       </div>
 

@@ -160,7 +160,9 @@
   letter-spacing: 0.04em;
   color: #f3f1ed;
   background: rgb(58 58 58 / 0.78);
-  box-shadow: 0 0 0 1px rgb(255 255 255 / 0.06), 0 8px 24px -10px rgb(0 0 0 / 0.45);
+  box-shadow:
+    0 0 0 1px rgb(255 255 255 / 0.06),
+    0 8px 24px -10px rgb(0 0 0 / 0.45);
   transition: opacity 0.45s ease;
 }
 :global(html[data-theme='dark']) .openBrew {
@@ -584,6 +586,175 @@
   margin-right: 4px;
 }
 
+/* 턴테이블 위 음표 — 엔진이 판 위 자리로 옮긴다(transform). 쉴 땐 둘이 가만히 떠 숨 쉬고(idle),
+   바늘이 내려앉으면(data-play) 다섯이 판에서 차례로 피어올라 흔들리며 흩어진다(play). 두 무리는 서로 스며 바뀐다 —
+   움직임을 갈아 끼우지 않으니 켜고 끌 때 튀지 않는다. opacity · transform 만 — 합성기가 돌리고 3D 는 다시 그리지 않는다 */
+.notes {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 0;
+  height: 0;
+  pointer-events: none;
+  color: var(--ws-ink);
+  opacity: 0;
+  transition: opacity 0.4s ease;
+}
+.notes[data-on='1'] {
+  opacity: 1;
+}
+.notes:not([data-on='1']) .note {
+  animation-play-state: paused;
+}
+.notesIdle,
+.notesPlay {
+  position: absolute;
+  left: 0;
+  top: 0;
+  transition: opacity 0.7s ease;
+}
+.notesPlay {
+  opacity: 0;
+}
+.notes[data-play='1'] .notesIdle {
+  opacity: 0;
+}
+.notes[data-play='1'] .notesPlay {
+  opacity: 1;
+}
+.note {
+  position: absolute;
+  left: -7px;
+  top: -7px;
+  width: 14px;
+  height: 14px;
+  fill: currentColor;
+  overflow: visible;
+}
+.notesIdle .note {
+  opacity: 0.5;
+  animation: noteBob 3.4s ease-in-out infinite;
+}
+.notesIdle .note:nth-child(1) {
+  translate: -2px -14px;
+}
+.notesIdle .note:nth-child(2) {
+  translate: 11px -27px;
+  scale: 0.85;
+  animation-delay: -1.7s;
+}
+@keyframes noteBob {
+  0%,
+  100% {
+    transform: translateY(0) rotate(-6deg);
+  }
+  50% {
+    transform: translateY(-4px) rotate(5deg);
+  }
+}
+.notesPlay .note {
+  opacity: 0;
+  animation: noteRise 3s cubic-bezier(0.25, 0.6, 0.4, 1) infinite;
+}
+.notesPlay .note:nth-child(1) {
+  --dx: 16px;
+  --sw: -5px;
+  --rot: 14deg;
+}
+.notesPlay .note:nth-child(2) {
+  --dx: 34px;
+  --sw: 6px;
+  --rot: -10deg;
+  animation-delay: -0.6s;
+}
+.notesPlay .note:nth-child(3) {
+  --dx: 8px;
+  --sw: 7px;
+  --rot: 10deg;
+  animation-delay: -1.2s;
+}
+.notesPlay .note:nth-child(4) {
+  --dx: 26px;
+  --sw: -6px;
+  --rot: -14deg;
+  animation-delay: -1.8s;
+}
+.notesPlay .note:nth-child(5) {
+  --dx: 44px;
+  --sw: 4px;
+  --rot: 8deg;
+  animation-delay: -2.4s;
+}
+@keyframes noteRise {
+  0% {
+    opacity: 0;
+    transform: translate(0, 0) scale(0.55) rotate(0deg);
+  }
+  14% {
+    opacity: 0.85;
+  }
+  45% {
+    transform: translate(calc(var(--dx) * 0.4 + var(--sw)), -25px) scale(0.92) rotate(calc(var(--rot) * -0.4));
+  }
+  72% {
+    opacity: 0.6;
+  }
+  100% {
+    opacity: 0;
+    transform: translate(var(--dx), -54px) scale(1.06) rotate(var(--rot));
+  }
+}
+/* 이름표 「음악 끄기」 옆 막대 셋 — 소리에 맞춰 출렁이는 듯 */
+.eq {
+  display: inline-flex;
+  align-items: flex-end;
+  gap: 2px;
+  height: 0.75em;
+  margin-left: 7px;
+  vertical-align: -0.05em;
+}
+.eq > i {
+  width: 2px;
+  height: 100%;
+  border-radius: 1px;
+  background: currentColor;
+  transform-origin: 50% 100%;
+  animation: eqBar 0.9s ease-in-out infinite alternate;
+}
+.eq > i:nth-child(2) {
+  animation-duration: 0.7s;
+  animation-delay: -0.35s;
+}
+.eq > i:nth-child(3) {
+  animation-duration: 1.05s;
+  animation-delay: -0.6s;
+}
+@keyframes eqBar {
+  from {
+    transform: scaleY(0.3);
+  }
+  to {
+    transform: scaleY(1);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .note,
+  .eq > i {
+    animation: none;
+  }
+  .notesPlay .note:nth-child(1) {
+    opacity: 0.8;
+    transform: translate(6px, -22px);
+  }
+  .notesPlay .note:nth-child(2) {
+    opacity: 0.65;
+    transform: translate(20px, -40px) scale(0.9);
+  }
+  .eq > i:nth-child(2) {
+    transform: scaleY(0.55);
+  }
+}
+
 /* 다가가 있는 동안: 이름 · 메뉴는 물러난다 */
 /* 넓은 화면에서 3D 가 서면 이름은 조작판 위쪽에 새겨진다 — HTML 글자는 읽는 이(스크린 리더 · 검색)에게만 남긴다 */
 @media (min-width: 760px) {
@@ -611,6 +782,8 @@
 }
 
 /* 3D 가 없을 때(아직 · 실패): 이름과 메뉴만 있는 차분한 한 장 */
+.root:not([data-ready='1']) .notes,
+.root[data-opening] .notes,
 .root:not([data-ready='1']) .tag {
   display: none;
 }

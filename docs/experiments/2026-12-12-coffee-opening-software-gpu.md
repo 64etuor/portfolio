@@ -7,7 +7,7 @@
 커피 오프닝(머그 클로즈업 → 잔이 차오름 → 3D 로 스밈)을 넣자 SwiftShader 에서 data-ready 가 ~26.2→~30 s 로 늘었다. 오프닝의 어느 층(CSS 애니메이션 · backdrop-filter · 김 영상 · DOF 흐림 · 전체 화면 덮개 · 브랜드/메뉴 층)이 원인인지 찾고 그것만 빼면 된다고 봤다.
 
 ## 변경
-- 브랜치 · 커밋: `feat/coffee-opening` `48dd332..3ccb396` → PR #17
+- 브랜치 · 커밋: `feat/coffee-opening` `48dd332^..3ccb396`(`--first-parent` — 중간에 main 을 한 번 merge 했다) → PR #17
 - 채택한 것: 소프트웨어 렌더러 감지(`src/components/workspace/engine/index.ts` 의 `software` · `onSoftware`, `39c8db9`) 시 lean 모드 — 김 영상 정지, 붓기를 단계식으로, DOF 끔
 
 ## 측정 방법

@@ -7,8 +7,9 @@
 저사양 폰에서 홈이 15초 넘게 정지 포스터로 보였다. 첫 렌더의 동기 셰이더 링크(91개)가 메인 스레드를 막는 것이 주원인이라 보고, 프로그램 수를 줄이고 준비 전에 미리 지어 두면 준비가 빨라질 것이라 가정했다.
 
 ## 변경
-- 브랜치 · 커밋: `perf/home-boot` `273a83c..ce081eb`(9커밋) → PR #17(`feat/coffee-opening` 과 함께 머지, `e1244bd`)
-- 주요 조각: 그림자 방식을 처음부터 PCF 로(`273a83c` — r184 가 첫 그림자 굽기 때 PCFSoft→PCF 로 바꾸며 셰이더를 통째로 다시 짓던 것 제거), 물리 재질 전용 값을 안 쓰는 재질은 MeshStandardMaterial 로(`ffab3ee`), 데우기 중에도 연 캔버스는 그려 두기(`ce081eb`)
+- 브랜치 · 커밋: `perf/home-boot` `273a83c^..ce081eb`(9커밋) → PR #17(`feat/coffee-opening` 과 함께 머지, `e1244bd`)
+- 주요 조각: 그림자 방식을 처음부터 PCF 로(`273a83c` — r184 가 첫 그림자 굽기 때 PCFSoft→PCF 로 바꾸며 셰이더를 통째로 다시 짓던 것 제거), 그리기 전 셰이더 · 파이프라인 데우기(`3b0c834`), 데우기 중에도 연 캔버스는 그려 두기(`ce081eb`)
+- 이미 main 에 있던 것(이 브랜치 밖): 물리 재질 전용 값을 안 쓰는 재질은 MeshStandardMaterial 로(`ffab3ee`, 2026-12-11 — PR #17 이전에 들어감). 기준 91 은 이 커밋이 들어간 main 에서 잰 값이다
 
 ## 측정 방법
 - 환경: Playwright Chromium, SwiftShader(`--use-angle=swiftshader`), prod 빌드
@@ -44,5 +45,5 @@ partial — 메인 스레드는 크게 비었고(준비 뒤 입력 응답 · 멈
 머지됨. 프로그램 수 · 준비 뒤 링크 0 은 회귀 감시 지표로 쓴다(`s8-profile.mjs` 의 `linkProgram`, `linksAfterReady`).
 
 ## 관련
-- PR #17, 커밋 `273a83c`, `ffab3ee`, `ce081eb`
+- PR #17, 커밋 `273a83c`, `3b0c834`, `ce081eb` · 배경 `ffab3ee`(이미 main)
 - [커피 오프닝의 소프트웨어 GPU 지연 추적](2026-12-12-coffee-opening-software-gpu.md)

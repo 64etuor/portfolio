@@ -4,7 +4,7 @@
 
 ## 하네스 — `scripts/bench/`
 
-모두 Playwright(레포의 `@playwright/test`)로 Chromium 을 띄운다. 주소는 인자 또는 `BENCH_URL`(기본 `http://localhost:3491`). 출력은 stdout 마지막 줄의 JSON 한 줄이라 `ab.mjs` 로 감쌀 수 있다. 각 파일 머리에 사용법이 있다.
+모두 Playwright(레포의 `@playwright/test`)로 Chromium 을 띄운다. 주소는 인자 또는 `BENCH_URL`(기본 `http://localhost:3491`). 측정 스크립트(`home-boot` · `frame-pacing` · `route-metrics` · `frames` · `s8-profile`)는 stdout 마지막 줄에 JSON 한 줄을 내서 `ab.mjs` 로 감쌀 수 있다. `s8-analyze` 는 텍스트, `stills` 는 조합마다 JSON 한 줄을 내므로 감싸지 않는다. 각 파일 머리에 사용법이 있다.
 
 | 스크립트 | 무엇을 | GPU |
 |---|---|---|
@@ -53,18 +53,18 @@ node scripts/bench/ab.mjs --base http://localhost:3491 --head http://localhost:3
 
 ## 현재 기준값
 
-main `e1244bd`, Apple M4 Pro, 실제 GPU(Metal), 2026-12-13 번갈아 측정 — 중앙값 [범위]. 출처: [렌더 파이프라인 재구성](../experiments/2026-12-13-render-pipeline-restructure.md).
+main `e1244bd`, Apple M4 Pro, 실제 GPU(Metal), 2026-12-13 번갈아 측정. 홈 ready 두 줄만 규칙(≥3회, 중앙값 [범위])을 채운 값이고, 나머지는 2–3회에서 읽은 참고값이다(n 은 각 줄). 출처: [렌더 파이프라인 재구성](../experiments/2026-12-13-render-pipeline-restructure.md).
 
-| 지표 | 값 |
-|---|---|
-| 홈 데스크톱 1440x900 ready | 1207 ms [1194–1233] |
-| 홈 폰 360x740 dpr3 CPU 4x ready | 2614 ms [2500–2623] |
-| 홈 폰 settled | ~5679 ms |
-| 홈 첫 10 s, 34 ms 넘는 프레임 | 2 |
-| 필름 3D CPU 4x, 34 ms 넘는 프레임 | 10–11 |
-| 필름 HTML 최악 프레임 | 57 ms |
-| 장면 전환 → 첫 프레임 | ~459 ms |
-| WebGL 컨텍스트(측정 경로) | 2 |
+| 지표 | 값 | n |
+|---|---|---|
+| 홈 데스크톱 1440x900 ready | 1207 ms [1194–1233] | 4 |
+| 홈 폰 360x740 dpr3 CPU 4x ready | 2614 ms [2500–2623] | 4 |
+| 홈 폰 settled | ~5679 ms(중앙값만) | 4 · 참고값 |
+| 홈 첫 10 s, 34 ms 넘는 프레임(`route-metrics.mjs home` 의 10 s 창, `gt34`) | 2 | 4 · 참고값(범위 미기록) |
+| 필름 3D CPU 4x, 34 ms 넘는 프레임 | 10–11(회차별 값) | 2–3 · 참고값 |
+| 필름 HTML 최악 프레임 | 57 ms | 2–3 · 참고값 |
+| 장면 전환 → 첫 프레임 | ~459 ms | 2–3 · 참고값 |
+| WebGL 컨텍스트(측정 경로) | 2 | 2–3 |
 
 저사양 최악 경로(SwiftShader, 360x740 dpr4, CPU 6x, Fast 4G), 2026-12-12 — 출처: [부팅 셰이더 링크](../experiments/2026-12-12-boot-shader-links.md) · [커피 오프닝](../experiments/2026-12-12-coffee-opening-software-gpu.md).
 
@@ -77,6 +77,6 @@ main `e1244bd`, Apple M4 Pro, 실제 GPU(Metal), 2026-12-13 번갈아 측정 —
 
 실기(태블릿급 Adreno 730, `?boot-debug`): ready 2.6 s, 잔 가득 참 3.1 s, 방 짓기 long task ~1 s.
 
-운영 Lighthouse(데스크톱 프리셋, `next start`, 2026-07 측정): 홈 95 · /film 99(성능). dev 서버 Lighthouse 는 의미 없다.
+Lighthouse 성능(데스크톱 프리셋): 로컬 prod 빌드(`next build` + `next start`) 홈 95 · /film 99, 운영 사이트 홈 92(Spline 지연 로드 뒤 — [기록](../experiments/2026-06-21-lazy-spline-hero.md)). 두 값은 환경이 달라 서로 비교하지 않는다. dev 서버 Lighthouse 는 의미 없다.
 
 기준값을 바꾸는 변경을 머지하면 이 표를 같은 PR 에서 고친다.

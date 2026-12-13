@@ -3,7 +3,8 @@
 //   인자 속 {url} 은 그 차례의 주소로, {label} 은 base | head 로 바뀐다.
 //   node scripts/bench/ab.mjs --base http://localhost:3491 --head http://localhost:3492 --runs 4 -- home-boot.mjs {url} {label} 360 740 3 4
 //   node scripts/bench/ab.mjs --base http://localhost:3491 --head http://localhost:3492 -- route-metrics.mjs scenes {url} {label}
-// 하위 스크립트는 stdout 마지막 JSON 한 줄을 낸다(이 폴더의 스크립트는 모두 그렇다). 회차별 원자료도 함께 찍는다.
+// 하위 스크립트의 stdout 에서 마지막 JSON 줄만 쓴다 — 측정 스크립트(home-boot · frame-pacing · route-metrics · frames · s8-profile)는 그 한 줄을 낸다.
+//   s8-analyze(텍스트) · stills(조합마다 한 줄)는 감쌀 수 없다. 회차별 원자료도 함께 찍는다.
 // 규칙(docs/experiments/README.md): 성능 주장은 같은 세션 번갈아 ≥3회, 중앙값과 범위로 적는다.
 import { execFileSync } from 'node:child_process'
 import path from 'node:path'

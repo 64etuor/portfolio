@@ -4,7 +4,7 @@ import * as THREE from 'three'
 import type { Ctx } from './ctx'
 
 /** 판 가운데에서 음표가 피어나는 자리(cm) — 판 오른쪽(톤암 위)으로 비켜 — 이름표의 줄 · 알약(판 가운데 위)과 겹치지 않게 */
-const FROM = new THREE.Vector3(11, 4, 0)
+const FROM = new THREE.Vector3(11, 9, 0)
 
 export function createNotes(ctx: Ctx) {
   const { opts, room, camera } = ctx

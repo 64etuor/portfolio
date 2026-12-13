@@ -93,8 +93,8 @@ const fromFilmNow = () => typeof document !== 'undefined' && document.documentEl
 /** 필름 끝이나 페이지(떠 둔 화면)에서 넘어오는 중인가 — 그 길엔 첫 화면(커피 오프닝)을 쓰지 않는다 */
 const arrivingNow = () => fromFilmNow() || (typeof document !== 'undefined' && !!document.documentElement.dataset.deskHandoff)
 const reducedNow = () => window.matchMedia('(prefers-reduced-motion: reduce)').matches
-/** 울리는 동안 판에서 차례로 피어오르는 음표 다섯 — 홑음표 · 잇단음표를 섞는다 */
-const NOTE_KINDS = ['one', 'two', 'one', 'two', 'one'] as const
+/** 울리는 동안 판에서 차례로 살짝 떠오르는 음표 셋 — 홑음표 · 잇단음표를 섞는다 */
+const NOTE_KINDS = ['one', 'two', 'one'] as const
 
 function Note({ kind }: { kind: 'one' | 'two' }) {
   return (
@@ -726,7 +726,7 @@ export function Workspace() {
         </span>
       </div>
 
-      {/* 턴테이블 위 음표 — 쉴 땐 둘이 가만히 떠 있고, 바늘이 내려앉으면 판에서 차례로 피어올라 흩어진다(엔진이 자리 · data-play 를 맞춘다) */}
+      {/* 턴테이블 위 음표 — 쉴 땐 둘이 가만히 떠 있고, 바늘이 내려앉으면 셋이 차례로 살짝 떠올랐다 스러진다(엔진이 자리 · data-play 를 맞춘다) */}
       <div ref={notesRef} className={styles.notes} aria-hidden>
         <span className={styles.notesIdle}>
           <Note kind="one" />

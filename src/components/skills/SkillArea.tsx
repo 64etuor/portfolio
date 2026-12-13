@@ -1,13 +1,14 @@
 'use client'
 
 import Link from 'next/link'
-import { useLayoutEffect, useRef, useState } from 'react'
+import { useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { SKILLS_FORM, SKILLS_HUB, SKILL_AREAS, type SkillAreaKey } from '@/components/gallery/data'
 import { useLocale } from '@/components/LocaleProvider'
 import { CheckMark, Field, settleOnHandoff } from './marks'
 import { SkillHolo } from './SkillHolo'
 import { holoSlots } from './holoItems'
 import { useDustLinks } from './dustLinks'
+import { isInTv, TV_BACK, TV_CMD, type TvBack, type TvCommand } from '@/lib/tv-embed'
 import { EASE, reducedMotion } from '@/lib/motion'
 import '@fontsource/noto-serif-kr/600.css'
 import '@fontsource/reenie-beanie/latin-400.css'
@@ -74,6 +75,23 @@ export function SkillArea({ areaKey }: { areaKey: SkillAreaKey }) {
   const [picked, setPicked] = useState<number | null>(null)
   const dustTo = useDustLinks(at)
   const { navRef, markRef } = useTabMark(areaKey)
+  const backRef = useRef<HTMLAnchorElement>(null)
+  // 작업실(클립보드) 안 — 종이 속 「← 점검표」는 작게 비스듬히 보인다. 홈이 집게 왼쪽에 큰 단추를 달고, 누르면 이 링크를 대신 누른다(가루 전환 그대로)
+  useEffect(() => {
+    if (!isInTv()) return
+    const post = (on: boolean) => window.parent.postMessage({ type: TV_BACK, on } satisfies TvBack, window.location.origin)
+    const onMessage = (e: MessageEvent) => {
+      if (e.origin !== window.location.origin) return
+      const cmd = e.data as TvCommand | null
+      if (cmd?.type === TV_CMD && cmd.cmd === 'back') backRef.current?.click()
+    }
+    post(true)
+    window.addEventListener('message', onMessage)
+    return () => {
+      window.removeEventListener('message', onMessage)
+      post(false)
+    }
+  }, [])
   if (!area) return null
   const holo = holoSlots(at, t)
 
@@ -82,7 +100,7 @@ export function SkillArea({ areaKey }: { areaKey: SkillAreaKey }) {
       <div className={styles.sheet} ref={settleOnHandoff} data-dust>
         <nav ref={navRef} className={styles.tabs} aria-label={t(SKILLS_HUB.areas)}>
           <span ref={markRef} className={styles.tabMark} aria-hidden />
-          <Link href="/skills" className={styles.back} onClick={dustTo(-1)}>
+          <Link ref={backRef} href="/skills" className={styles.back} onClick={dustTo(-1)} data-tv-hide>
             <span aria-hidden>←</span> {t(SKILLS_HUB.allAreas)}
           </Link>
           <ul className={styles.tabList}>

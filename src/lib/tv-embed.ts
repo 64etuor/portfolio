@@ -16,7 +16,7 @@ export const TV_BOOTED = 'pf:tv-booted'
 /** 크게 보기로 넘어갈 때 필름이 이어 틀 장면(부팅 다음) */
 export const FILM_AFTER_BOOT = 1
 
-export type TvCommand = { type: typeof TV_CMD; cmd: 'toggle-pause' | 'rewind' } | { type: typeof TV_CMD; cmd: 'page'; step: 1 | -1 }
+export type TvCommand = { type: typeof TV_CMD; cmd: 'toggle-pause' | 'rewind' | 'back' } | { type: typeof TV_CMD; cmd: 'page'; step: 1 | -1 }
 
 /** 페이지 → 홈. 여러 장으로 나뉜 종이(이력서)의 지금 장 — 홈이 종이 옆에 넘김 화살표를 단다 */
 export const TV_PAGES = 'pf:tv-pages'
@@ -24,6 +24,13 @@ export interface TvPages {
   type: typeof TV_PAGES
   at: number
   total: number
+}
+
+/** 페이지 → 홈. 이 장에 「목록으로」 돌아가는 길이 있는가(스킬 영역 장 → 점검표) — 홈이 클립보드 집게 왼쪽에 단추를 달고, 누르면 'back' 을 내려보낸다 */
+export const TV_BACK = 'pf:tv-back'
+export interface TvBack {
+  type: typeof TV_BACK
+  on: boolean
 }
 
 /** 페이지 → 홈. 스킬 클립보드에서 고른 장면들 — 작업실의 클립보드 앞 홀로그램이 같은 장면을 띄운다(빈 목록 = 꺼짐) */

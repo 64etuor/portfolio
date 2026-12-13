@@ -15,7 +15,7 @@ import { DESK_COPY } from '@/lib/desk/copy'
 import { setTheme, useDeskTheme } from '@/lib/desk/theme'
 import { takeReturn, type Return } from '@/lib/desk/handoff'
 import { holdBackdrop, holdHandoff, keepHandoff, releaseHandoff } from '@/lib/desk/page-handoff'
-import { useFrameBridge, usePaperBox } from './hooks'
+import { useFrameBox, useFrameBridge } from './hooks'
 import { usePresence, useSwap } from '@/lib/motion'
 import { OPENING_BUCKETS, attachOpeningSteam, isOpeningCapture, openingBase, openingBucket, openingFile, type OpeningBucket } from '@/lib/desk/opening'
 import { OPENING_GEOMETRY, OPENING_STEAM } from '@/lib/desk/opening-geometry'
@@ -146,6 +146,8 @@ export function Workspace() {
   const [lit, setLit] = useState<ZoneId | null>(null)
   // 이력서 종이의 장 — 종이(iframe)가 알려 준다. 다가가 섰을 때 종이 옆 화살표로 넘긴다
   const [pages, setPages] = useState<{ at: number; total: number } | null>(null)
+  /** 클립보드의 장(스킬 영역)에 점검표로 돌아갈 길이 있다 — 집게 왼쪽에 단추 */
+  const [canBack, setCanBack] = useState<Window | null>(null)
 
   const [heroPortfolio, heroItsMe, heroName, heroTagline] = SITE.landing.hero.map((value) => t(value))
   const nav = DESK_ZONES.map((z) => ({
@@ -361,6 +363,9 @@ export function Workspace() {
       openPage,
     }
   })
+  function clipBack() {
+    engineRef.current?.frameWindow('clipboard')?.postMessage({ type: TV_CMD, cmd: 'back' } satisfies TvCommand, window.location.origin)
+  }
   function turnPage(step: 1 | -1) {
     engineRef.current?.frameWindow('paper')?.postMessage({ type: TV_CMD, cmd: 'page', step } satisfies TvCommand, window.location.origin)
   }
@@ -554,10 +559,13 @@ export function Workspace() {
     }
   }, [])
 
-  useFrameBridge({ engineRef, latest, setPages, turnPage })
+  useFrameBridge({ engineRef, latest, setPages, setCanBack, turnPage })
 
   const atPaper = zone === 'paper' && arrived
-  const paperBox = usePaperBox(atPaper, engineRef)
+  const paperFrame = useFrameBox(atPaper ? 'paper' : null, engineRef)
+  const paperBox = paperFrame && { left: paperFrame.left, right: paperFrame.right, mid: (paperFrame.top + paperFrame.bottom) / 2 }
+  const atClip = zone === 'clipboard' && arrived
+  const clipBox = useFrameBox(atClip ? 'clipboard' : null, engineRef)
 
   useEffect(() => {
     nav.forEach((item) => router.prefetch(item.href))
@@ -649,6 +657,7 @@ export function Workspace() {
   // 막대의 제목 · 종이 옆 화살표 — 막대가 사라지는 동안(.bar opacity 0.35s)은 마지막 제목을, 화살표는 물러나는 동안(200ms) 남긴다
   const barTitle = usePresence(active?.label ?? null, 400).shown
   const pager = usePresence(atPaper && paperBox && pages && pages.total > 1 ? 'on' : null, 200)
+  const clipBackBtn = usePresence(atClip && clipBox && canBack && canBack === clipBox.win ? 'on' : null, 200)
 
   return (
     <main
@@ -828,6 +837,34 @@ export function Workspace() {
             </button>
           </div>
         </div>
+
+        {/* 클립보드 집게 왼쪽 — 스킬 영역 장에서 점검표(목록)로. 집게(폭 = 종이의 0.476배)는 종이 윗변 위 1.6cm(종이 높이의 0.045배)에 걸려 있다.
+            왼쪽에 단추 하나 들어갈 틈(150px)이 없으면(좁은 화면) 집게 오른쪽에 선다 */}
+        {clipBackBtn.shown &&
+          clipBox &&
+          (() => {
+            const cx = (clipBox.left + clipBox.right) / 2
+            const half = (clipBox.right - clipBox.left) * 0.238
+            const side = cx - half > 150 ? 'left' : 'right'
+            return (
+              <button
+                type="button"
+                className={styles.clipBack}
+                data-state={clipBackBtn.state}
+                data-side={side}
+                style={{
+                  ['--cb-x' as string]: `${side === 'left' ? cx - half - 10 : cx + half + 10}px`,
+                  ['--cb-y' as string]: `${clipBox.top - (clipBox.bottom - clipBox.top) * 0.045}px`,
+                }}
+                onClick={clipBack}
+              >
+                <svg viewBox="0 0 24 24" aria-hidden>
+                  <path d="M19 12H5M11 6l-6 6 6 6" />
+                </svg>
+                {t(DESK_COPY.toChecklist)}
+              </button>
+            )
+          })()}
 
         {pager.shown && paperBox && pages && (
           <div

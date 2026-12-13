@@ -1,11 +1,13 @@
 'use client'
 
 import Link from 'next/link'
+import { useEffect } from 'react'
 import { AREA_META, SKILLS_FORM, SKILLS_HUB, SKILL_AREAS } from '@/components/gallery/data'
 import { useLocale } from '@/components/LocaleProvider'
 import { CheckMark, Field, Tally, settleOnHandoff } from './marks'
 import { SkillHolo } from './SkillHolo'
 import { useDustLinks } from './dustLinks'
+import { isInTv, TV_BACK, type TvBack } from '@/lib/tv-embed'
 // 제목용 한글 세리프 — /projects 제목과 같은 서체. unicode-range 서브셋이라 쓰인 글자 조각만 받는다.
 import '@fontsource/noto-serif-kr/600.css'
 // 펜 글씨(양식 칸에 써 넣은 값) — 씬 보드 손글씨와 같은 서체
@@ -20,6 +22,10 @@ const pad = (n: number) => String(n).padStart(2, '0')
  * 옆 홀로그램은 비어 있다 — 영역을 눌러 그 장으로 가면 그 영역의 장면들이 떠오른다.
  */
 export function SkillsIndex() {
+  // 목록 장엔 돌아갈 곳이 없다 — 작업실 클립보드의 「← 점검표」 단추를 걷게 알린다(iframe 이 새로 열려 이 장에서 시작해도 맞도록)
+  useEffect(() => {
+    if (isInTv()) window.parent.postMessage({ type: TV_BACK, on: false } satisfies TvBack, window.location.origin)
+  }, [])
   const { locale, t } = useLocale()
   const total = SKILL_AREAS.reduce((sum, area) => sum + area.cards.length, 0)
   const dustTo = useDustLinks(-1)

@@ -1,7 +1,7 @@
 'use client'
 
 import { useRouter } from 'next/navigation'
-import { useEffect, useState } from 'react'
+import { useEffect, useState, useSyncExternalStore } from 'react'
 import { SITE } from '@content/site'
 import { useLocale } from '@/components/LocaleProvider'
 import { LocaleSwitcher } from '@/components/LocaleSwitcher'
@@ -12,6 +12,7 @@ import { reducedMotion } from '@/lib/motion'
 import type { DeskZone } from '@/lib/desk/zones'
 import { BackGlyph } from './icons'
 import { ThemeToggle } from './ThemeToggle'
+import { getBgm } from '@/components/workspace/bgm'
 
 /**
  * 페이지 위 막대 — 작업실에서 물건을 들고 왔을 때 화면 맨 위의 한 줄.
@@ -56,10 +57,31 @@ export function DeskBar({ zone, pathname }: { zone: DeskZone; pathname: string }
             {t(SITE.chrome.print)}
           </button>
         )}
+        <MusicPill />
         <ThemeToggle className="desk-pill desk-bar__theme" />
         <LocaleSwitcher className="desk-bar__locale" />
       </div>
     </header>
+  )
+}
+
+const subscribeBgm = (f: () => void) => getBgm().subscribe(f)
+const bgmPlaying = () => getBgm().playing
+
+/** 작업실 턴테이블에서 튼 음악이 흐르는 동안 — 출렁이는 막대 셋 · 「음악 끄기」. 누르면 바늘을 든 것처럼 사그라든다 */
+function MusicPill() {
+  const { t } = useLocale()
+  const playing = useSyncExternalStore(subscribeBgm, bgmPlaying, () => false)
+  if (!playing) return null
+  return (
+    <button type="button" className="desk-pill desk-bar__music" onClick={() => getBgm().lift()} aria-label={t(DESK_COPY.musicStop)}>
+      <span className="desk-eq" aria-hidden>
+        <i />
+        <i />
+        <i />
+      </span>
+      <span className="desk-pill__text">{t(DESK_COPY.musicStop)}</span>
+    </button>
   )
 }
 

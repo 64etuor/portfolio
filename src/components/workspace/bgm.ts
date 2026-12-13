@@ -7,6 +7,9 @@
 //   바늘 잡음(지글거림, loop) ──────┴→ 바늘 이득(올리고 내리기) → 자리 이득(필름 앞에선 0) → 출력
 //
 // AudioContext 는 처음 누를 때(사용자 동작 안에서) 만든다. 파일도 그때 받는다(1.5MB — 첫 화면엔 싣지 않는다).
+//
+// 창 하나에 하나(getBgm) — 작업실(엔진)이 사라져도 남아 다른 페이지에서도 계속 흐른다. 필름(/film — 제 음악이 있다)에선
+// 소리만 내린다(route). 작업실의 컴퓨터 앞에서도 내린다(zone). 두 몫을 곱한 값이 자리 이득이다.
 
 const SRC = '/audio/bgm-chill-lofi.mp3'
 /** 원곡 루프 길이(표본 수, 44.1kHz) — MP3 앞뒤에 붙는 인코더 여백을 빼고 정확히 이만큼을 되풀이한다 */
@@ -29,12 +32,21 @@ export interface Bgm {
   drop(): void
   /** 바늘을 들었다 — 바로 사그라든다 */
   lift(): void
-  /** 0 = 안 들림(필름 앞) · 1 = 그대로 */
-  setLevel(k: number): void
-  dispose(): void
+  /** 0 = 안 들림 · 1 = 그대로 — zone(작업실의 컴퓨터 앞) · route(필름 페이지) 두 몫을 곱한다 */
+  setLevel(by: 'zone' | 'route', k: number): void
+  /** 바늘이 판 위에 있다(소리를 내는 중) — 작업실이 다시 서면 턴테이블을 그 상태로 세운다 */
+  readonly playing: boolean
+  /** playing 이 바뀌면 */
+  subscribe(f: () => void): () => void
 }
 
-export function createBgm(): Bgm {
+let shared: Bgm | null = null
+/** 창 하나의 음악 — 처음 부를 때 만든다(오디오는 누를 때 깨운다) */
+export function getBgm(): Bgm {
+  return (shared ??= createBgm())
+}
+
+function createBgm(): Bgm {
   let ac: AudioContext | null = null
   let buf: AudioBuffer | null = null
   let loading: Promise<void> | null = null
@@ -44,11 +56,17 @@ export function createBgm(): Bgm {
   let noise: AudioBufferSourceNode | null = null
   /** 바늘이 판 위에 있는가(소리를 내야 하는가) */
   let down = false
+  const levels = { zone: 1, route: 1 }
   let levelK = 1
-  let disposed = false
+  const listeners = new Set<() => void>()
+  const setDown = (v: boolean) => {
+    if (v === down) return
+    down = v
+    for (const f of listeners) f()
+  }
 
   function ensure() {
-    if (ac || disposed) return ac
+    if (ac) return ac
     const Ctor = window.AudioContext ?? (window as unknown as { webkitAudioContext?: typeof AudioContext }).webkitAudioContext
     if (!Ctor) return null
     ac = new Ctor()
@@ -160,12 +178,11 @@ export function createBgm(): Bgm {
     }
   }
 
-  const onVis = () => {
+  document.addEventListener('visibilitychange', () => {
     if (!ac) return
     if (document.hidden) void ac.suspend()
     else if (down) void ac.resume()
-  }
-  document.addEventListener('visibilitychange', onVis)
+  })
 
   return {
     prime() {
@@ -175,16 +192,18 @@ export function createBgm(): Bgm {
       load()
     },
     drop() {
-      down = true
+      setDown(true)
       if (ac?.state === 'suspended' && !document.hidden) void ac.resume()
       load()
       start()
     },
     lift() {
-      down = false
+      setDown(false)
       stop()
     },
-    setLevel(k) {
+    setLevel(by, v) {
+      levels[by] = v
+      const k = levels.zone * levels.route
       if (k === levelK) return
       levelK = k
       if (!ac || !level) return
@@ -193,17 +212,12 @@ export function createBgm(): Bgm {
       level.gain.setValueAtTime(level.gain.value, t)
       level.gain.setTargetAtTime(k, t, DUCK_TAU)
     },
-    dispose() {
-      disposed = true
-      document.removeEventListener('visibilitychange', onVis)
-      try {
-        src?.stop()
-        noise?.stop()
-      } catch {
-        /* 이미 멈춤 */
-      }
-      void ac?.close()
-      ac = null
+    get playing() {
+      return down
+    },
+    subscribe(f) {
+      listeners.add(f)
+      return () => void listeners.delete(f)
     },
   }
 }

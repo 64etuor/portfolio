@@ -1,12 +1,13 @@
 'use client'
 
 import { usePathname } from 'next/navigation'
-import { useLayoutEffect, useRef, type ReactNode } from 'react'
+import { useEffect, useLayoutEffect, useRef, type ReactNode } from 'react'
 import { zoneForPath } from '@/lib/desk/zones'
 import { DeskBar } from './DeskBar'
 import { PaperPages } from './PaperPages'
 import { releaseHandoff, syncBackdrop } from '@/lib/desk/page-handoff'
 import { EASE, useSwap } from '@/lib/motion'
+import { getBgm } from '@/components/workspace/bgm'
 import './desk.css'
 
 /** 바탕이 바뀔 때 앞 바탕 위로 새 바탕이 스미는 시간(desk.css .desk-backdrop[data-fade]) */
@@ -43,6 +44,11 @@ export function DeskShell({ children }: { children: ReactNode }) {
   // 바탕 — 다른 재질로 가면 앞 바탕을 깔아 둔 채 새 바탕이 그 위로 스민다
   const surface = zone ? (immersive ? 'room' : zone.surface) : null
   const backdrop = useSwap(surface, surface, BACKDROP_FADE_MS)
+
+  // 턴테이블 음악은 사이트 어디서나 흐른다 — 필름(제 음악이 있다)에서만 소리를 내린다(돌아오면 다시 차오른다)
+  useEffect(() => {
+    getBgm().setLevel('route', pathname.startsWith('/film') ? 0 : 1)
+  }, [pathname])
 
   // 들어올 때 물건이 손에 들려 올라온다. 첫 문서 로드에는 하지 않는다(첫 페인트를 늦출 이유가 없다).
   useLayoutEffect(() => {

@@ -9,6 +9,8 @@ export const DESK_COPY = {
   brewing: { ko: '커피 내리는 중', en: 'Brewing coffee' },
   /** 클립보드 집게 왼쪽 단추 — 스킬 영역 장에서 점검표(목록)로 */
   toChecklist: { ko: '점검표', en: 'Checklist' },
+  /** 다른 페이지 위 막대 — 작업실 턴테이블에서 튼 음악이 흐르는 동안 */
+  musicStop: { ko: '음악 끄기', en: 'Stop music' },
   /** 다른 물건으로 바로 가기 */
   /** 테마 단추 — 누르면 갈 쪽을 보인다(지금이 Light 면 「Dark」). 표기는 두 언어 모두 Light / Dark 로 같다 */
   toDark: { ko: 'Dark', en: 'Dark' },

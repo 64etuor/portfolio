@@ -57,6 +57,8 @@ export interface Turntable {
   tagAt: THREE.Vector3
   /** 켜기 · 끄기 */
   set(on: boolean): void
+  /** 움직임 없이 바로 그 상태로 — 다른 페이지에서 음악이 흐르던 채로 작업실로 돌아오면 판이 이미 돌고 바늘이 앉아 있다 */
+  snap(on: boolean): void
   readonly on: boolean
   /** 바늘이 판 위에 내려앉아 있다(소리를 낼 때) */
   readonly needleDown: boolean
@@ -322,6 +324,17 @@ export function buildTurntable(kit: Kit): Turntable {
       p = 0
       ledMat.emissiveIntensity = v ? 2.4 : 0
       ledMat.color.set(v ? '#ff9a52' : '#3a2a22')
+    },
+    snap(v) {
+      on = v
+      from = to = k = v ? 1 : 0
+      p = 1
+      h = 0
+      omega = v ? OMEGA : 0
+      ledMat.emissiveIntensity = v ? 2.4 : 0
+      ledMat.color.set(v ? '#ff9a52' : '#3a2a22')
+      yaw.rotation.y = PLAY * k
+      pitch.rotation.x = 0
     },
     step(dt, reduced) {
       let arm = false

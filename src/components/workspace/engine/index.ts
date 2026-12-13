@@ -17,7 +17,7 @@ import { createDeck, type DeckKeySpec, type DeckRect } from '../deck'
 import type { PrintCopy } from '../keys/draw'
 import type { Lighting, ThemeId } from '../theme'
 import type { Weather } from '../weather'
-import { createBgm } from '../bgm'
+import { getBgm } from '../bgm'
 import { FLY_S, FOV, MAX_DT, STEAM_DT } from './constants'
 import type { Ctx } from './ctx'
 import { createLighting } from './lighting'
@@ -395,7 +395,13 @@ export async function createWorkspace(canvas: HTMLCanvasElement, cssHost: HTMLEl
   })
   const book = createBook(ctx)
   // 책장 위 턴테이블 — 누르면 판이 돌고 팔이 건너가 바늘이 내려앉는 순간 음악이 차오른다(들면 바로 사그라든다)
-  const bgm = createBgm()
+  // 음악은 창 하나에 하나(bgm.ts) — 작업실을 떠나도 흐른다. 흐르던 채로 돌아오면 판은 이미 돌고 바늘은 앉아 있다
+  const bgm = getBgm()
+  if (bgm.playing) {
+    room.turntable.snap(true)
+    opts.onMusic?.(true)
+    ctx.shadowsDirty = true
+  }
   const toggleMusic = () => {
     const on = !room.turntable.on
     // 오디오는 누른 이 순간(사용자 동작 안)에 깨워야 한다 — 파일도 지금 받기 시작해 팔이 건너가는 동안 다 받는다
@@ -503,7 +509,7 @@ export async function createWorkspace(canvas: HTMLCanvasElement, cssHost: HTMLEl
   const clockBox = new THREE.Box3()
   const glassBox = new THREE.Box3()
   const ttBox = new THREE.Box3()
-  let needleWas = false
+  let needleWas = room.turntable.needleDown
   let fallAcc = 0
   /** 찍는 스크립트가 프레임을 멈췄다(?opening-capture) */
   let frozen = false
@@ -559,7 +565,7 @@ export async function createWorkspace(canvas: HTMLCanvasElement, cssHost: HTMLEl
       else bgm.lift()
     }
     // 컴퓨터(필름 — 제 음악이 있다) 앞에 서면 잠시 줄인다
-    bgm.setLevel(ctx.zone === 'computer' ? 0 : 1)
+    bgm.setLevel('zone', ctx.zone === 'computer' ? 0 : 1)
     if (room.flag.step(dt, !ctx.zone && ctx.hover === 'flag', opts.reducedMotion)) {
       moving = true
       ctx.shadowsDirty = true
@@ -826,7 +832,9 @@ export async function createWorkspace(canvas: HTMLCanvasElement, cssHost: HTMLEl
       disposed = true
       cancelAnimationFrame(raf)
       ro.disconnect()
-      bgm.dispose()
+      // 음악은 남긴다 — 켜 놓고 바늘이 앉기 전에 떠나면 바로 틀고, 컴퓨터 앞에서 내렸던 소리는 되돌린다
+      if (room.turntable.on && !bgm.playing) bgm.drop()
+      bgm.setLevel('zone', 1)
       input.dispose()
       frames.dispose()
       deck.dispose()

@@ -22,7 +22,11 @@ export function SceneSlot({
   onReady: () => void
   clock?: SceneClock
 }) {
-  const scene = <LazyScene file={file} running={running} onReady={onReady} />
-  if (!clock) return scene
-  return <SceneClockContext.Provider value={clock}>{scene}</SceneClockContext.Provider>
+  // Provider 는 시계가 없어도 늘 둔다 — 컷 직후 나가는 슬롯은 현재·다음 장면 어느 쪽도 아니라 clock 이 빠지는데,
+  // 그때 트리 모양이 바뀌면 React 가 LazyScene 을 새로 마운트해 디졸브 중인 장면이 사라진다(컷마다 검은 프레임).
+  return (
+    <SceneClockContext.Provider value={clock ?? null}>
+      <LazyScene file={file} running={running} onReady={onReady} />
+    </SceneClockContext.Provider>
+  )
 }

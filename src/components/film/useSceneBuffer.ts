@@ -11,6 +11,9 @@ import { loaderFor } from '@/scenes/loaders'
  * hadn't reached a slot yet, which is exactly the condition heavy contention causes. */
 const SAFETY_MS = 2500
 
+/** 슬롯 opacity transition 길이 — Film.tsx 가 이 값으로 디졸브하고, 나가는 장면이 다 걷히기 전에는 그 슬롯을 비우지 않는다. */
+export const DISSOLVE_MS = 380
+
 interface SceneBufferArgs {
   currentFile: string
   /** the scene after this one — staged into the hidden slot. null on the last beat. */
@@ -169,8 +172,9 @@ export function useSceneBuffer(args: SceneBufferArgs): SceneBuffer {
     const hidden = visibleSlot ^ 1
     if (slotFiles[hidden] === nextFile) return
     if (slotFiles[hidden] === currentFile) return
-    // Deferred to a 0ms timeout (not called synchronously in the effect body) so
-    // this commit finishes first — staging still lands in the very next tick.
+    // 컷 직후의 숨은 슬롯은 아직 디졸브 중인 나가는 장면이다 — 바로 갈아 끼우면 그 장면이 사라지고
+    // 들어오는 장면은 아직 opacity 0 이라 한 프레임이 검게 비고, 다음 장면 마운트가 컷과 겹쳐 멈춘다.
+    // 그래서 디졸브가 끝난 뒤에 스테이징한다. 첫 장면(컷 전)은 기다릴 것이 없으니 바로.
     const id = setTimeout(() => {
       setSlotFiles((prev) => {
         const h = visibleSlot ^ 1
@@ -189,9 +193,9 @@ export function useSceneBuffer(args: SceneBufferArgs): SceneBuffer {
         n[h] = null
         return n
       })
-    }, 0)
+    }, cutId === 0 ? 0 : DISSOLVE_MS)
     return () => clearTimeout(id)
-  }, [visibleSlot, currentFile, nextFile, reduced, ready, slotFiles])
+  }, [visibleSlot, currentFile, nextFile, reduced, ready, slotFiles, cutId])
 
   const revealOnLoad = (i: number) => {
     const f = slotFiles[i]

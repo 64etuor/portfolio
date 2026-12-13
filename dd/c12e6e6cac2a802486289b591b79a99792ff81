@@ -1,0 +1,34 @@
+src/components/workspace/engine/index.ts
+  s_1d006e4bf3ef1d::t_90d8878dd8d2e1 20,398-404,512,568,835-837
+src/components/desk/DeskBar.tsx
+  s_1d006e4bf3ef1d::t_05bd782ebd68d8 4,15,60,68-84
+  s_1d006e4bf3ef1d::t_7ab14bcc17a776 85-87
+src/components/workspace/bgm.ts
+  s_1d006e4bf3ef1d::t_fb6e388918608b 10-12,35-46,49,59,61-66,69,181,185,195,201,204-206,215-220
+src/components/desk/desk.css
+  s_1d006e4bf3ef1d::t_05bd782ebd68d8 190-235,282
+src/components/desk/DeskShell.tsx
+  s_1d006e4bf3ef1d::t_05bd782ebd68d8 4,10,48-51
+  s_1d006e4bf3ef1d::t_ba84058f7f0c5b 52
+src/components/workspace/room/turntable.ts
+  s_1d006e4bf3ef1d::t_90d8878dd8d2e1 60-61,328-337
+  s_1d006e4bf3ef1d::t_2dbe19ca089aa5 338
+src/lib/desk/copy.ts
+  s_1d006e4bf3ef1d::t_05bd782ebd68d8 12-13
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.6.19",
+  "base_commit_sha": "ddc12e6e6cac2a802486289b591b79a99792ff81",
+  "prompts": {},
+  "sessions": {
+    "s_1d006e4bf3ef1d": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "0a89b9f3-839d-4443-a700-aa2363d0a428",
+        "model": "claude-opus-5-5"
+      },
+      "human_author": "64etuor <64etuor@gmail.com>"
+    }
+  }
+}

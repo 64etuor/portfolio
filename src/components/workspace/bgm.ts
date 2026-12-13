@@ -4,7 +4,11 @@
 // 출처 · 라이선스는 public/audio/LICENSES.md.
 //
 //   음악(AudioBufferSource, loop) ─┐
-//   바늘 잡음(지글거림, loop) ──────┴→ 바늘 이득(올리고 내리기) → 자리 이득(필름 앞에선 0) → 출력
+//   바늘 잡음(지글거림, loop) ──────┴→ 바늘 이득 → 디머 이득 → 자리 이득(필름 앞에선 0) → 출력
+//
+// 켜고 끌 때는 조명 디머처럼 서서히 — 바늘 · 디머 두 이득이 같은 시간 상수로 함께 움직여, 곱이 (1 − e^(−t/τ))² 로
+// 오른다(처음이 부드럽게 열리고 3초 남짓에 다 찬다). 끌 때는 곱이 e^(−2t/τ) 로 잦아들고, 다 잦아든 뒤에 멈춘다.
+// 잦아드는 사이 다시 바늘을 올리면 멈추지 않고 그 자리에서 다시 차오른다(처음부터 다시 틀지 않는다).
 //
 // AudioContext 는 처음 누를 때(사용자 동작 안에서) 만든다. 파일도 그때 받는다(1.5MB — 첫 화면엔 싣지 않는다).
 //
@@ -19,9 +23,11 @@ const LOOP_RATE = 44100
 const VOLUME = 0.32
 /** 바늘 잡음 — 음악 아래로 아주 옅게 */
 const CRACKLE = 0.055
-/** 바늘이 닿을 때 차오르는 시간 · 들어 올릴 때 사그라드는 시간(초, 시간 상수) */
-const FADE_IN = 0.22
-const FADE_OUT = 0.06
+/** 켤 때 차오르는 · 끌 때 잦아드는 시간 상수(초, 두 이득 각각) */
+const FADE_IN = 0.8
+const FADE_OUT = 0.9
+/** 끈 뒤 멈추기까지(ms) — 곱이 e^(−2t/τ) 라 이때 −60dB 아래 */
+const STOP_AFTER = FADE_OUT * 3.8 * 1000
 /** 다른 자리(필름 앞)로 가며 줄이는 · 돌아오며 다시 올리는 시간 상수 */
 const DUCK_TAU = 0.35
 
@@ -51,7 +57,10 @@ function createBgm(): Bgm {
   let buf: AudioBuffer | null = null
   let loading: Promise<void> | null = null
   let needle: GainNode | null = null
+  let dim: GainNode | null = null
   let level: GainNode | null = null
+  /** 잦아든 뒤 멈추기 — 그 사이 다시 켜면 거둔다 */
+  let stopTimer = 0
   let src: AudioBufferSourceNode | null = null
   let noise: AudioBufferSourceNode | null = null
   /** 바늘이 판 위에 있는가(소리를 내야 하는가) */
@@ -73,9 +82,12 @@ function createBgm(): Bgm {
     level = ac.createGain()
     level.gain.value = levelK
     level.connect(ac.destination)
+    dim = ac.createGain()
+    dim.gain.value = 0
+    dim.connect(level)
     needle = ac.createGain()
     needle.gain.value = 0
-    needle.connect(level)
+    needle.connect(dim)
     return ac
   }
 
@@ -137,45 +149,56 @@ function createBgm(): Bgm {
     return i / b.sampleRate
   }
 
+  /** 바늘 · 디머 두 이득을 함께 — 지금 값에서 목표로 */
+  function fade(to: number, tau: number) {
+    if (!ac || !needle || !dim) return
+    const t = ac.currentTime
+    for (const [g, v] of [
+      [needle.gain, to * VOLUME],
+      [dim.gain, to],
+    ] as const) {
+      g.cancelScheduledValues(t)
+      g.setValueAtTime(g.value, t)
+      g.setTargetAtTime(v, t, tau)
+    }
+  }
+
   function start() {
-    if (!ac || !buf || !needle || src) return
-    const s = ac.createBufferSource()
-    s.buffer = buf
-    s.loop = true
-    const from = leadIn(buf)
-    s.loopStart = from
-    s.loopEnd = from + LOOP_SAMPLES / LOOP_RATE
-    s.connect(needle)
-    s.start(ac.currentTime + 0.01, from)
-    src = s
+    if (!ac || !buf || !needle) return
+    window.clearTimeout(stopTimer)
+    if (!src) {
+      const s = ac.createBufferSource()
+      s.buffer = buf
+      s.loop = true
+      const from = leadIn(buf)
+      s.loopStart = from
+      s.loopEnd = from + LOOP_SAMPLES / LOOP_RATE
+      s.connect(needle)
+      s.start(ac.currentTime + 0.01, from)
+      src = s
+    }
     if (!noise) {
       noise = crackle(ac)
       noise.start()
     }
-    const t = ac.currentTime
-    needle.gain.cancelScheduledValues(t)
-    needle.gain.setValueAtTime(needle.gain.value, t)
-    needle.gain.setTargetAtTime(VOLUME, t, FADE_IN)
+    fade(1, FADE_IN)
   }
 
   function stop() {
     if (!ac || !needle) return
-    const t = ac.currentTime
-    needle.gain.cancelScheduledValues(t)
-    needle.gain.setValueAtTime(needle.gain.value, t)
-    needle.gain.setTargetAtTime(0, t, FADE_OUT)
-    const s = src
-    const nz = noise
-    src = null
-    noise = null
-    // 다 사그라든 뒤에 멈춘다(바로 끊으면 딸깍 소리가 난다)
-    const end = t + FADE_OUT * 8
-    try {
-      s?.stop(end)
-      nz?.stop(end)
-    } catch {
-      /* 이미 멈춤 */
-    }
+    fade(0, FADE_OUT)
+    window.clearTimeout(stopTimer)
+    // 다 잦아든 뒤에 멈춘다 — 그 전에 다시 켜면(start) 이 멈춤을 거두고 그 자리에서 다시 차오른다
+    stopTimer = window.setTimeout(() => {
+      try {
+        src?.stop()
+        noise?.stop()
+      } catch {
+        /* 이미 멈춤 */
+      }
+      src = null
+      noise = null
+    }, STOP_AFTER)
   }
 
   document.addEventListener('visibilitychange', () => {

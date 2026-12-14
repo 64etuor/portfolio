@@ -1,12 +1,19 @@
 // src/lib/design/tokens.ts → src/app/tokens.css
 //   npm run gen:tokens     — 만든다
-//   npm run check:tokens   — 만든 것과 파일이 같은지만 본다(CI 차단 게이트). 다르면 gen:tokens 를 돌리라고 알린다
-import { readFileSync, writeFileSync } from 'node:fs'
+//   npm run check:tokens   — 만든 것과 파일이 같은지, 그리고 셸 CSS 가 토큰을 다시 정의하지 않는지 본다(CI 차단 게이트)
+import { readdirSync, readFileSync, writeFileSync } from 'node:fs'
+import { join, relative } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { format, resolveConfig } from 'prettier'
 import { DESK, INK, INK_ROOT, MOTION, RADIUS, SHELL, SHELL_BUTTON, TYPE, WORKSPACE, type ThemeId } from '../src/lib/design/tokens'
 
 const OUT = fileURLToPath(new URL('../src/app/tokens.css', import.meta.url))
+const ROOT = fileURLToPath(new URL('..', import.meta.url))
+
+/** 토큰을 그 자리에서 다시 정의해도 되는 곳 — `파일:이름` 과 까닭 */
+const OVERRIDES: Record<string, string> = {
+  'src/components/resume/OnePager.module.css:--ink': '원페이저 안에서만 --ink 를 작업실 잉크(--desk-ink)로 묶는 지역 별칭',
+}
 
 type Vars = Readonly<Record<string, string | number>>
 const vars = (prefix: string, o: Vars) =>
@@ -41,6 +48,26 @@ const css = [
   rule('[data-screen]', ['  color-scheme: dark;', ...vars('', INK)]),
 ].join('\n\n')
 
+/** 셸 CSS(장면 · tokens.css 밖)에서 tokens.css 의 이름을 다시 정의한 곳 — 값이 두 군데로 갈라지는 길이라 막는다 */
+function redefinitions(generated: string): string[] {
+  const names = new Set([...generated.matchAll(/^\s+(--[a-z0-9-]+):/gm)].map((m) => m[1]))
+  const files = (readdirSync(join(ROOT, 'src'), { recursive: true }) as string[])
+    .filter((f) => f.endsWith('.css') && !f.startsWith('scenes/'))
+    .map((f) => join(ROOT, 'src', f))
+    .filter((f) => f !== OUT)
+  const hits: string[] = []
+  for (const f of files) {
+    const rel = relative(ROOT, f)
+    readFileSync(f, 'utf8')
+      .split('\n')
+      .forEach((line, i) => {
+        const m = line.match(/^\s*(--[a-z0-9-]+)\s*:/)
+        if (m && names.has(m[1]) && !OVERRIDES[`${rel}:${m[1]}`]) hits.push(`${rel}:${i + 1}  ${line.trim()}`)
+      })
+  }
+  return hits
+}
+
 async function main() {
   const out = await format(css + '\n', { ...(await resolveConfig(OUT)), filepath: OUT })
 
@@ -55,7 +82,14 @@ async function main() {
       console.error('✗ src/app/tokens.css 가 src/lib/design/tokens.ts 와 다르다 — npm run gen:tokens 를 돌리고 함께 커밋한다')
       process.exit(1)
     }
-    console.log('✓ tokens.css 가 tokens.ts 와 같다')
+    const hits = redefinitions(out)
+    if (hits.length) {
+      console.error(
+        `✗ 토큰을 tokens.css 밖에서 다시 정의했다 — 값은 src/lib/design/tokens.ts 에서 바꾼다(꼭 필요하면 gen-tokens.ts 의 OVERRIDES 에 까닭과 함께):\n  ${hits.join('\n  ')}`,
+      )
+      process.exit(1)
+    }
+    console.log('✓ tokens.css 가 tokens.ts 와 같다 · 셸 CSS 에 토큰 재정의 없음')
   } else {
     writeFileSync(OUT, out)
     console.log('tokens.css 를 만들었다')

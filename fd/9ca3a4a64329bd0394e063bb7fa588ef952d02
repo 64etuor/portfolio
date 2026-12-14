@@ -1,0 +1,40 @@
+src/scenes/gantt-cpm/view.tsx
+  s_1d006e4bf3ef1d::t_5f7125dc33ca1a 125
+  s_1d006e4bf3ef1d::t_541936c9e34bc5 119,126,148
+src/scenes/_host/ScenePageContent.tsx
+  s_1d006e4bf3ef1d::t_5f7125dc33ca1a 18,36
+src/scenes/_host/SceneHost.tsx
+  s_1d006e4bf3ef1d::t_0c08afdc7d3aea 129-130,139
+src/scenes/x-robot-teach/scene.module.css
+  s_1d006e4bf3ef1d::t_aef674fd14fe2b 70-72
+tests/a11y.spec.ts
+  s_1d006e4bf3ef1d::t_aef674fd14fe2b 26,28,31
+  s_1d006e4bf3ef1d::t_fd631cfd5fd7ab 1-19,23-25,27,29-30,32-49
+  s_1d006e4bf3ef1d::t_18657dc7914a0d 20-22
+src/lib/desk/copy.ts
+  s_1d006e4bf3ef1d::t_5f7125dc33ca1a 7
+src/components/desk/desk.css
+  s_1d006e4bf3ef1d::t_18657dc7914a0d 572-573
+src/components/resume/OnePager.tsx
+  s_1d006e4bf3ef1d::t_93f7801d3718e0 25,37
+  s_1d006e4bf3ef1d::t_0c08afdc7d3aea 51,53,72
+src/lib/desk/assets.json
+  s_1d006e4bf3ef1d::t_7276a6bbb3f680 125-126
+  s_1d006e4bf3ef1d::t_7cda4748cfd9b0 124
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.6.19",
+  "base_commit_sha": "fd9ca3a4a64329bd0394e063bb7fa588ef952d02",
+  "prompts": {},
+  "sessions": {
+    "s_1d006e4bf3ef1d": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "0a89b9f3-839d-4443-a700-aa2363d0a428",
+        "model": "claude-opus-5-5"
+      },
+      "human_author": "64etuor <64etuor@gmail.com>"
+    }
+  }
+}

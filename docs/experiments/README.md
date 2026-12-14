@@ -80,7 +80,7 @@
 
 | 날짜 | 제목 | 영역 | 판정 | 한 줄 결과 |
 |---|---|---|---|---|
-| 2026-12-14 | [실제 LP 녹음과 피아노](2026-12-14-vinyl-recordings.md) | desk · audio | partial | 합성 잡음을 실제 바늘 · 홈 녹음으로 교체. 비 · 흐림은 새 곡으로, 6곡 모두 다시 마스터링 |
+| 2026-12-14 | [실제 LP 녹음과 피아노](2026-12-14-vinyl-recordings.md) | desk · audio | partial | 실제 LP 녹음으로 교체하고 바늘 착지음을 두 반음 낮춤. 비 · 흐림은 새 곡으로, 6곡 모두 다시 마스터링 |
 | 2026-12-14 | [날씨별 턴테이블과 바늘 도입음](2026-12-14-weather-turntable.md) | desk · audio | adopted | 서울 날씨 6종을 연속 전환해도 바늘 도입음은 처음 한 번만 재생 |
 | 2026-12-14 | [부팅 중 언어 전환과 3D 키 판](2026-12-14-desk-content.md) | desk | adopted | 모바일 크기에서 영어 전환 후 EN으로 남던 3D 키가 HTML과 함께 KO로 바뀐다 |
 | 2026-12-14 | [Workspace 분리와 첫 화면 확인](2026-12-14-workspace-split.md) | desk · test | adopted | 서버 HTML 7곳 일치(빌드 ID · 해시 제외), three.js 캔버스 대기 후 E2E 75개 통과 |

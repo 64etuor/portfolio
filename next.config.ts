@@ -1,3 +1,4 @@
+import { resolve } from 'node:path'
 import type { NextConfig } from 'next'
 
 const nextConfig: NextConfig = {
@@ -33,6 +34,15 @@ const nextConfig: NextConfig = {
   // invocation spins up a second loop and races the scene timeline (prod, which
   // never double-invokes, is unaffected). Disable so dev matches prod timing.
   reactStrictMode: false,
+
+  // webpack 빌드 캐시(.next/cache — Vercel 은 배포 사이에 되살린다)는 postcss.config.mjs 를 보지 않는다.
+  // 그대로면 PostCSS 설정을 바꿔도 손대지 않은 CSS 는 옛 처리 결과로 나간다 — 의존 파일로 걸어 둔다.
+  webpack(config) {
+    if (config.cache && typeof config.cache === 'object') {
+      config.cache.buildDependencies = { ...config.cache.buildDependencies, postcss: [resolve('postcss.config.mjs')] }
+    }
+    return config
+  },
 
   // 은퇴한 레거시 씬 / three.js 후보(x-*) 슬러그 → 승격된 씬 슬러그. 구 링크·북마크 보존.
   // /lab/<key>.html 은 x-* 씬과 은퇴 씬 모두 정적 HTML 이 없으므로 단독 라우트로 보낸다.

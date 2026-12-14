@@ -1,6 +1,7 @@
 import type { Metadata } from 'next'
 // Self-hosted web fonts — single source of truth in ./fonts (must load before globals).
 import './fonts'
+import './reset.css' // 기본값 고르기(옛 Tailwind preflight) · 층 순서 — 다른 CSS 보다 먼저
 import './globals.css'
 import './tokens.css' // 만들어진 파일 — src/lib/design/tokens.ts
 import './cinematic.css' // 랜딩/필름/전환 (globals 에서 분리)

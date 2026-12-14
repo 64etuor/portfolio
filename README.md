@@ -11,7 +11,7 @@
 | 영역 | 사용 |
 |------|------|
 | 프레임워크 | Next.js 15 (App Router) · React 19 (React Compiler) |
-| 스타일 | Tailwind CSS v4 (`@tailwindcss/postcss`) |
+| 스타일 | 손으로 쓴 CSS — CSS Modules · `globals.css` · 생성된 토큰(`tokens.css`) · 리셋(`reset.css`, 옛 Tailwind preflight). PostCSS 플러그인 없음 |
 | 씬 | HTML5 Canvas 2D · three.js(`x-*` 씬) · 공유 rAF 스케줄러 |
 | 사운드 | Web Audio 효과음 엔진(`src/lib/sfx`) + 필름 큐 시트(`soundCues.ts`) |
 | 3D 히어로 | Spline (`@splinetool/react-spline`, 랜딩에서 지연 로드) |

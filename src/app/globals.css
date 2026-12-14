@@ -2,8 +2,6 @@
    렌더 차단 CDN @import 제거. 씬들은 LITERAL family name('JetBrains Mono',
    'Pretendard Variable' 등)을 참조하며, 각 패키지가 동일한 family name 으로
    @font-face 를 제공하므로 씬 CSS 는 변경 없이 동작한다. */
-@import 'tailwindcss';
-
 /* 셸 토큰(색 · 글 · 모서리 · 움직임)은 tokens.css 에 — src/lib/design/tokens.ts 가 정본이다(npm run gen:tokens) */
 
 @layer utilities {
@@ -13,6 +11,7 @@
   }
   /* 화면에서는 숨기고 보조기술·크롤러에는 남기는 텍스트 (랜딩 h1, 갤러리 제목 구분점) */
   .sr-only {
+    clip-path: inset(50%);
     position: absolute;
     width: 1px;
     height: 1px;

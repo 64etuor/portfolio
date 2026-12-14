@@ -190,7 +190,7 @@ export function createCloth() {
         const ix = i % NX
         const iy = (i / NX) | 0
         // 돌풍 — 끝 쪽으로 흐르는 물결 · 느린 숨
-        const g = wind * (1 + 0.32 * Math.sin(time * 1.7 - ix * 0.33 + iy * 0.12) + 0.18 * Math.sin(time * 4.3 - ix * 0.71) + 0.12 * Math.sin(time * 0.6 + 1.1))
+        const g = wind * (1 + 0.32 * Math.sin(time * 1.7 - ix * 0.33 + iy * 0.12) + 0.08 * Math.sin(time * 3.1 - ix * 0.6) + 0.12 * Math.sin(time * 0.6 + 1.1))
         const wx = windDir.x * g - vx / h
         const wy = windDir.y * g - vy / h
         const wz = windDir.z * g - vz / h

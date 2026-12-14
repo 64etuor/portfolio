@@ -60,7 +60,8 @@ export function createInput(ctx: Ctx, cam: Cam, pullBook: () => void, toggleMusi
   }
   function setHoverHit(h: string | null) {
     const key = h?.startsWith('deck:') ? h.slice(5) : null
-    const target: HoverTarget | null = key ? (isZoneId(key) ? key : null) : (h as HoverTarget | null)
+    // 메뉴의 블로그 키 — 방의 블로그 책장을 밝힌다(영역 키가 그 물건을 밝히듯)
+    const target: HoverTarget | null = key ? (isZoneId(key) ? key : key === 'blog' ? 'shelf' : null) : (h as HoverTarget | null)
     if (key !== deckHover) {
       deckHover = key
       deck.setHover(key)

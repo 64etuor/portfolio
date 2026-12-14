@@ -267,14 +267,18 @@ export function Workspace() {
     tone: z.tone,
   }))
   const navLabel = t(SITE.landing.navigation)
-  const deckNav: DeckKeySpec[] = nav.map((item) => ({
-    id: item.zone,
-    icon: item.icon,
-    label: item.label,
-    tone: item.tone,
-  }))
+  // 메뉴 키 — 다섯 영역 + 블로그(새 탭, HTML 메뉴의 마지막 줄과 같다)
+  const deckNav: DeckKeySpec[] = [
+    ...nav.map((item) => ({
+      id: item.zone,
+      icon: item.icon,
+      label: item.label,
+      tone: item.tone,
+    })),
+    ...(BLOG ? [{ id: 'blog', icon: 'open' as const, label: 'Blog', tone: KEY_TONE.film }] : []),
+  ]
   // 낮 · 밤은 방의 창, 언어는 창 옆 국기 게양대가 맡는다 — 넓은 화면엔 작은 판이 없다.
-  // 폰은 창 · 게양대가 화면 밖이라 그 셋을 작은 판 키로 둔다
+  // 폰은 창 · 게양대가 화면 밖이라 그 둘을 작은 판 키로 둔다(블로그는 메뉴 키에 있다)
   const deckUtil: DeckKeySpec[] = [
     {
       id: 'theme',
@@ -282,7 +286,6 @@ export function Workspace() {
       tone: theme === 'light' ? KEY_TONE.moon : KEY_TONE.sun,
       narrowOnly: true,
     },
-    { id: 'blog', icon: 'open', tone: KEY_TONE.film, narrowOnly: true },
     {
       id: 'locale',
       icon: 'text',

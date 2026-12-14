@@ -181,21 +181,50 @@ function CardIcon({ id }: { id: keyof typeof CARD_ICON }) {
 
 /** 아이콘을 띄울 물건 — 창(낮 ⇄ 밤) · 게양대(언어) · 전화기(메일) · 명함 꽂이(블로그는 메뉴 키가 있다) */
 const MARK_IDS = ['window', 'flag', 'phone', 'card'] as const
+/**
+ * 떠 있는 아이콘 — 딱딱한 선 대신 둥글고 따뜻한 두 톤(옅은 채움 + 같은 계열의 진한 둥근 선). 색은 CSS 변수(낮 · 밤에 맞춤).
+ * 창: 누르면 갈 쪽(낮이면 반짝이는 초승달, 밤이면 둥근 해) · 게양대: 말풍선 속 「가A」 · 전화기: 하트 봉인 편지 · 명함 꽂이: 얼굴이 든 명함
+ */
 function MarkIcon({ id, dark }: { id: (typeof MARK_IDS)[number]; dark: boolean }) {
-  const d =
-    id === 'window'
-      ? // 누르면 갈 쪽 — 낮이면 달, 밤이면 해(작은 판 키와 같다)
-        !dark
-        ? 'M12 3.2a5 5 0 1 0 4.8 6.6A4 4 0 0 1 12 3.2Z'
-        : 'M10 6.6a3.4 3.4 0 1 0 0 6.8 3.4 3.4 0 0 0 0-6.8ZM10 2v1.8M10 16.2V18M2 10h1.8M16.2 10H18M4.3 4.3l1.3 1.3M14.4 14.4l1.3 1.3M4.3 15.7l1.3-1.3M14.4 5.6l1.3-1.3'
-      : id === 'flag'
-        ? 'M10 2.5a7.5 7.5 0 1 0 0 15 7.5 7.5 0 0 0 0-15ZM2.5 10h15M10 2.5c2 2.1 3 4.6 3 7.5s-1 5.4-3 7.5c-2-2.1-3-4.6-3-7.5s1-5.4 3-7.5Z'
-        : id === 'phone'
-          ? 'M2.5 5h15v10h-15zM3 5.4l7 5.3 7-5.3'
-          : 'M2.5 5h15v10h-15zM5 8.2h5M5 11h3.5M12.5 8a1.6 1.6 0 1 0 0 3.2 1.6 1.6 0 0 0 0-3.2Z'
+  if (id === 'window' && !dark)
+    return (
+      <svg viewBox="0 0 24 24" data-tone="moon">
+        <path className={styles.mkFill} d="M14.6 3.6a8 8 0 1 0 5.8 11.6 6.4 6.4 0 0 1-5.8-11.6Z" />
+        <path className={styles.mkSpark} d="M19 3.2c.25 1.25.75 1.75 2 2-1.25.25-1.75.75-2 2-.25-1.25-.75-1.75-2-2 1.25-.25 1.75-.75 2-2Z" />
+      </svg>
+    )
+  if (id === 'window')
+    return (
+      <svg viewBox="0 0 24 24" data-tone="sun">
+        <circle className={styles.mkFill} cx="12" cy="12" r="4.6" />
+        <path className={styles.mkLine} d="M12 2.8v1.9M12 19.3v1.9M2.8 12h1.9M19.3 12h1.9M5.5 5.5l1.35 1.35M17.15 17.15l1.35 1.35M5.5 18.5l1.35-1.35M17.15 6.85l1.35-1.35" />
+      </svg>
+    )
+  if (id === 'flag')
+    return (
+      <svg viewBox="0 0 24 24" data-tone="lang">
+        <path
+          className={styles.mkFill}
+          d="M6.5 4h11a3.5 3.5 0 0 1 3.5 3.5v6a3.5 3.5 0 0 1-3.5 3.5h-6l-4 3.2c-.4.3-.9 0-.9-.4V17h-.1A3.5 3.5 0 0 1 3 13.5v-6A3.5 3.5 0 0 1 6.5 4Z"
+        />
+        <text className={styles.mkText} x="12" y="12.9" textAnchor="middle">
+          가A
+        </text>
+      </svg>
+    )
+  if (id === 'phone')
+    return (
+      <svg viewBox="0 0 24 24" data-tone="mail">
+        <rect className={styles.mkFill} x="3" y="5.5" width="18" height="13" rx="3.2" />
+        <path className={styles.mkLine} d="M4.2 7.4 12 12.6l7.8-5.2" />
+        <path className={styles.mkHeart} d="M12 17.4s-2.6-1.6-2.6-3.2c0-.9.7-1.5 1.4-1.5.5 0 .9.3 1.2.7.3-.4.7-.7 1.2-.7.7 0 1.4.6 1.4 1.5 0 1.6-2.6 3.2-2.6 3.2Z" />
+      </svg>
+    )
   return (
-    <svg viewBox="0 0 20 20">
-      <path d={d} />
+    <svg viewBox="0 0 24 24" data-tone="card">
+      <rect className={styles.mkFill} x="2.5" y="5.5" width="19" height="13" rx="2.6" />
+      <circle className={styles.mkDot} cx="8" cy="10" r="1.7" />
+      <path className={styles.mkLine} d="M5.2 15.8c.5-1.2 1.6-1.9 2.8-1.9s2.3.7 2.8 1.9M13.2 10h4.6M13.2 13.2h3.2" />
     </svg>
   )
 }

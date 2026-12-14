@@ -72,6 +72,9 @@ export function createShots(ctx: Ctx, frames: Frames) {
   const shotMesh = (z: ShotTarget) => (z === 'stack' ? (room.stack.top as THREE.Mesh) : room.surfaces[z].preview)
   function shotGhost(z: ShotTarget, dur: number) {
     if (dur <= 0 || opts.reducedMotion || (z === 'board' && ctx.boardShot < 0.999)) return
+    // 낮밤 · 언어로 넘어가는 긴 흐림이 아직 돌고 있으면 화질만 오르는 짧은 흐림은 얹지 않는다 — 긴 흐림을 걷어 내면
+    // 옛 사진이 한 프레임에 사라진다(고화질이 저화질 바로 뒤에 오면 낮 사진이 툭 꺼지던 까닭). 고화질은 그 흐림 밑에서 조용히 바뀐다
+    if (shotGhosts.some((g) => g.z === z && (1 - g.t) * g.dur > dur)) return
     for (let i = shotGhosts.length - 1; i >= 0; i--)
       if (shotGhosts[i].z === z) {
         dropShotGhost(shotGhosts[i])

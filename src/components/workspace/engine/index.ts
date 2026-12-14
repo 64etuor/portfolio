@@ -610,6 +610,7 @@ export async function createWorkspace(canvas: HTMLCanvasElement, cssHost: HTMLEl
     },
     setWeather(w) {
       lights.setWeather(w)
+      bgm.setWeather(w)
       room.clock.setTemp(w.temp)
     },
     setTheme(theme) {

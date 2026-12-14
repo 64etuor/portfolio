@@ -88,7 +88,7 @@ function vinylMaps(keep: Kit['keep']) {
     g.arc(c, c, k * c, 0, Math.PI * 2)
     g.stroke()
   }
-  // 라벨 — 위 절반은 주황, 아래 절반은 크림(곡 · 지은이(CC0) 표기). 홈 · 결은 둥글어 돌아도 그대로 보인다 —
+  // 라벨 — 위 절반은 주황, 아래 절반은 크림(날씨별 선곡). 홈 · 결은 둥글어 돌아도 그대로 보인다 —
   // 방 전체를 볼 때 판이 도는 것은 두 빛깔로 갈린 라벨이 돌아가는 것으로 읽힌다(글자는 거기선 몇 화소뿐이다)
   g.fillStyle = '#efe5d0'
   g.beginPath()
@@ -103,9 +103,9 @@ function vinylMaps(keep: Kit['keep']) {
   g.textBaseline = 'middle'
   g.fillStyle = '#fbf3e6'
   g.font = `600 ${Math.round(rL * 0.2)}px ${FONT_SERIF}`
-  g.fillText('Chill Lofi', c, c - rL * 0.42)
+  g.fillText('Seoul FM', c, c - rL * 0.42)
   g.font = `500 ${Math.round(rL * 0.085)}px ${FONT_MONO}`
-  g.fillText('OMFGDUDE · CC0', c, c - rL * 0.2)
+  g.fillText('WEATHER CUTS', c, c - rL * 0.2)
   g.fillStyle = '#1f1b17'
   g.font = `600 ${Math.round(rL * 0.095)}px ${FONT_MONO}`
   g.fillText('SIDE A', c, c + rL * 0.26)

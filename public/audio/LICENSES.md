@@ -56,4 +56,19 @@ and loops gaplessly with Web Audio. Downloaded 2026-12-12 from OpenGameArt and r
 | Chill lofi inspired | omfgdude | https://opengameart.org/content/chill-lofi-inspired | CC0 1.0 |
 | Chill lofi inspired (loop edit) | qubodup (seamless loop edit of the above) | https://opengameart.org/content/chill-lofi-inspired-loop-edit | CC0 1.0 |
 
-CC0 needs no attribution. The creator is still credited on the record label in the 3D desk (`room/turntable.ts`) and here.
+The overcast preset uses this recording. It also serves as the fallback if weather data or the selected recording is unavailable.
+
+## Seoul FM — weather loops
+
+Five original instrumentals synthesized for this project without third-party samples.
+The MP3s are stereo, 44.1 kHz, 128 kbps. Each arrangement spans 24 bars.
+
+| File | Weather | Instrumentation | BPM | Seconds |
+|---|---|---|---:|---:|
+| `bgm-clear.mp3` | Clear | Mondo lounge, vibraphone, electric piano, syncopated bass | 90 | 64 |
+| `bgm-rain.mp3` | Rain | Lo-fi electric piano, felt piano and swung brushes | 72 | 80 |
+| `bgm-storm.mp3` | Thunderstorm | Half-time drums, minor chords and low pads | 80 | 72 |
+| `bgm-fog.mp3` | Fog | New age pads and distant mallets | 60 | 96 |
+| `bgm-snow.mp3` | Snow | New age felt piano arpeggios and sustained pads | 64 | 90 |
+
+The needle drop, run-in groove and continuous record noise are synthesized separately in `src/components/workspace/vinyl.ts`.

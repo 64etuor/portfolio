@@ -1,18 +1,19 @@
 import type { ProjectContent } from './types'
 
 export const dv_data: ProjectContent = {
-  slug: "dv-data",
-  ganttId: "p-dv",
+  slug: 'dv-data',
+  ganttId: 'p-dv',
   order: 2,
   enabled: true,
   hero: {
-    title: "개발품 DV 데이터 전산 관리",
-    company: "솔라엣지",
-    companyKey: "sol",
-    period: "2024.08–10",
-    role: "기획, 앱 개발, 데이터 분석·시각화",
+    title: '개발품 DV 데이터 전산 관리',
+    company: '솔라엣지',
+    companyKey: 'sol',
+    period: '2024.08–10',
+    role: '기획, 앱 개발, 데이터 분석·시각화',
   },
-  summary: '여러 현장에서 동시에 진행되는 DV(설계 검증) 데이터를 짧은 기간 안에 빠짐없이 모아야 했다. AppSheet 입력 앱, Google Sheets 실시간 대시보드, QR 이력 조회 시제품을 직접 만들었다. 여러 현장의 DV 현황을 한 곳에서 실시간으로 확인할 수 있게 됐다.',
+  summary:
+    '여러 현장에서 동시에 진행되는 DV(설계 검증) 데이터를 짧은 기간 안에 빠짐없이 모아야 했다. AppSheet 입력 앱, Google Sheets 실시간 대시보드, QR 이력 조회 시제품을 직접 만들었다. 여러 현장의 DV 현황을 한 곳에서 실시간으로 확인할 수 있게 됐다.',
   metrics: [
     { label: '대시보드 갱신', value: '5분 주기', note: '여러 현장 현황 자동 집계' },
     { label: '공정 능력 분석', value: 'CPK 자동화', note: 'Python으로 계산·차트 생성' },

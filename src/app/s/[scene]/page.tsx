@@ -6,11 +6,7 @@ import { SCENE_CATALOG, catalogEntry, sceneForLocale } from '@/scenes/catalog'
 const SITE_OWNER = '박양하 포트폴리오'
 import { ScenePageContent } from '@/scenes/_host/ScenePageContent'
 
-export async function generateMetadata({
-  params,
-}: {
-  params: Promise<{ scene: string }>
-}): Promise<Metadata> {
+export async function generateMetadata({ params }: { params: Promise<{ scene: string }> }): Promise<Metadata> {
   const { scene } = await params
   const s = catalogEntry(scene)
   if (!s) return {}

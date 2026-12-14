@@ -174,9 +174,7 @@ function main() {
     const d = normalize(md, entry.slug, outDir)
     const draftPath = join(REPO, 'content/projects', `${entry.slug}.draft.ts`)
     writeFileSync(draftPath, draftTs(entry, d), 'utf8')
-    console.log(
-      `✓ ${entry.slug}: ${d.sections.length} sections, ${d.gallery.length} images, ${d.metrics.length} metric hints`,
-    )
+    console.log(`✓ ${entry.slug}: ${d.sections.length} sections, ${d.gallery.length} images, ${d.metrics.length} metric hints`)
   }
   console.log('\nDrafts written to content/projects/*.draft.ts — curate → <slug>.ts')
 }

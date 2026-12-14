@@ -175,25 +175,28 @@ export function useSceneBuffer(args: SceneBufferArgs): SceneBuffer {
     // 컷 직후의 숨은 슬롯은 아직 디졸브 중인 나가는 장면이다 — 바로 갈아 끼우면 그 장면이 사라지고
     // 들어오는 장면은 아직 opacity 0 이라 한 프레임이 검게 비고, 다음 장면 마운트가 컷과 겹쳐 멈춘다.
     // 그래서 디졸브가 끝난 뒤에 스테이징한다. 첫 장면(컷 전)은 기다릴 것이 없으니 바로.
-    const id = setTimeout(() => {
-      setSlotFiles((prev) => {
-        const h = visibleSlot ^ 1
-        if (prev[h] === nextFile || prev[h] === currentFile) return prev
-        const n: [string | null, string | null] = [prev[0], prev[1]]
-        n[h] = nextFile
-        return n
-      })
-      // The slot's previous occupant is gone — drop its paint mark so a later cut
-      // can't treat the unmounted scene as showable. The incoming staged scene
-      // re-marks itself when its own onReady fires.
-      setPaintedFiles((prev) => {
-        const h = visibleSlot ^ 1
-        if (prev[h] == null) return prev
-        const n: [string | null, string | null] = [prev[0], prev[1]]
-        n[h] = null
-        return n
-      })
-    }, cutId === 0 ? 0 : DISSOLVE_MS)
+    const id = setTimeout(
+      () => {
+        setSlotFiles((prev) => {
+          const h = visibleSlot ^ 1
+          if (prev[h] === nextFile || prev[h] === currentFile) return prev
+          const n: [string | null, string | null] = [prev[0], prev[1]]
+          n[h] = nextFile
+          return n
+        })
+        // The slot's previous occupant is gone — drop its paint mark so a later cut
+        // can't treat the unmounted scene as showable. The incoming staged scene
+        // re-marks itself when its own onReady fires.
+        setPaintedFiles((prev) => {
+          const h = visibleSlot ^ 1
+          if (prev[h] == null) return prev
+          const n: [string | null, string | null] = [prev[0], prev[1]]
+          n[h] = null
+          return n
+        })
+      },
+      cutId === 0 ? 0 : DISSOLVE_MS,
+    )
     return () => clearTimeout(id)
   }, [visibleSlot, currentFile, nextFile, reduced, ready, slotFiles, cutId])
 

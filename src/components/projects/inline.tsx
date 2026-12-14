@@ -31,18 +31,17 @@ function renderToken(part: string, key: string): ReactNode {
     return <em key={key}>{part.slice(1, -1)}</em>
   }
   if (part.startsWith('`') && part.endsWith('`')) {
-    return <code key={key} className="pj-code">{part.slice(1, -1)}</code>
+    return (
+      <code key={key} className="pj-code">
+        {part.slice(1, -1)}
+      </code>
+    )
   }
   const link = /^\[([^\]]+)\]\(([^)]+)\)$/.exec(part)
   if (link) {
     const external = /^https?:\/\//.test(link[2])
     return (
-      <a
-        key={key}
-        href={link[2]}
-        className="pj-link"
-        {...(external ? { target: '_blank', rel: 'noreferrer' } : {})}
-      >
+      <a key={key} href={link[2]} className="pj-link" {...(external ? { target: '_blank', rel: 'noreferrer' } : {})}>
         {link[1]}
       </a>
     )

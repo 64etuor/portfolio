@@ -45,7 +45,10 @@ export function pageFingerprint(frame: Frame): Promise<string> {
     const skipped = Array.from(document.querySelectorAll<HTMLElement>('[data-fp-skip]'))
     const prev = skipped.map((el) => el.style.display)
     skipped.forEach((el) => (el.style.display = 'none'))
-    const text = document.body.innerText.replace(/[ \t ]+/g, ' ').replace(/\s*\n\s*/g, '\n').trim()
+    const text = document.body.innerText
+      .replace(/[ \t ]+/g, ' ')
+      .replace(/\s*\n\s*/g, '\n')
+      .trim()
     skipped.forEach((el, i) => (el.style.display = prev[i]))
     const imgs = Array.from(document.images)
       .filter((im) => im.getBoundingClientRect().width > 0 && !im.closest('[data-fp-skip]'))

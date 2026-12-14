@@ -1,4 +1,4 @@
-import type { Profile } from './types';
+import type { Profile } from './types'
 
 /**
  * SSOT (Single Source of Truth) for 박양하's portfolio.
@@ -20,11 +20,7 @@ export const profile: Profile = {
     aboutEn:
       'Operations PM grounded in hands-on production and process engineering, turning shop-floor data into better operations and working systems. Currently leading product development and AI-driven (AX) operating systems at a startup.',
     photo: '/brand/portrait.webp',
-    beliefs: [
-      '관성에 따라 일하지 않는다',
-      '품질과 타협하지 않는다',
-      '불합리를 방치하지 않는다',
-    ],
+    beliefs: ['관성에 따라 일하지 않는다', '품질과 타협하지 않는다', '불합리를 방치하지 않는다'],
     quotes: [
       {
         text: '기존의 패러다임을 깨고 실체를 찾는 과정, 이런 활동들이 역사에 ‘혁신’으로 기록됩니다. 혁신의 실마리를 찾기 위해 항상 고민하고 생각합니다.',
@@ -65,16 +61,7 @@ export const profile: Profile = {
         { metric: '파싱 속도', value: 'PDF 파싱 19.2배, DB 동기화 3.23배 향상' },
         { metric: '검색 정확도', value: '속도 개선 후에도 Recall@10 1.0 · MRR 0.986 유지, 권한 밖 문서 노출 0건' },
       ],
-      tech: [
-        'Python 3.12',
-        'PostgreSQL 18',
-        'FastAPI',
-        'Typer',
-        'Pydantic v2',
-        'MCP',
-        'Docker',
-        'pgvector',
-      ],
+      tech: ['Python 3.12', 'PostgreSQL 18', 'FastAPI', 'Typer', 'Pydantic v2', 'MCP', 'Docker', 'pgvector'],
       domains: ['개발', 'AI', '데이터'],
       links: [{ label: 'GitHub', url: 'https://github.com/64etuor' }],
     },
@@ -113,9 +100,7 @@ export const profile: Profile = {
         'Hermes ACP',
       ],
       domains: ['개발', 'AI', 'PM'],
-      links: [
-        { label: 'GitHub', url: 'https://github.com/64etuor' },
-      ],
+      links: [{ label: 'GitHub', url: 'https://github.com/64etuor' }],
     },
     {
       id: 'startup-beauty-platform',
@@ -123,8 +108,7 @@ export const profile: Profile = {
       org: '스타트업',
       period: '2025.08 ~ 현재',
       role: '총괄본부장 · 제품 기획·일정 관리, 백엔드·인프라, 키오스크 HW',
-      background:
-        '뷰티 매장의 매출·고객 데이터를 전산화하고 CRM·키오스크·협업 SW·앱을 하나의 제품군으로 묶는 프로젝트. 제품 개발과 사내 AI 업무 자동화(AX)를 함께 담당.',
+      background: '뷰티 매장의 매출·고객 데이터를 전산화하고 CRM·키오스크·협업 SW·앱을 하나의 제품군으로 묶는 프로젝트. 제품 개발과 사내 AI 업무 자동화(AX)를 함께 담당.',
       work: [
         '제품 요구사항 정의, 기능 기획, 개발 일정 관리',
         'FastAPI 백엔드·MySQL(RDS) 데이터 모델 설계, AWS·GCP 인프라와 CI/CD 구축',
@@ -132,20 +116,7 @@ export const profile: Profile = {
         'RPA·MCP 기반 사내 업무 자동화 구축, 매출·고객 통계 대시보드 기획',
       ],
       impact: [],
-      tech: [
-        'FastAPI',
-        'Python',
-        'MySQL',
-        'RDS',
-        'AWS',
-        'GCP',
-        'CI/CD',
-        'RPA',
-        'MCP',
-        'Electron',
-        'React',
-        'TypeScript',
-      ],
+      tech: ['FastAPI', 'Python', 'MySQL', 'RDS', 'AWS', 'GCP', 'CI/CD', 'RPA', 'MCP', 'Electron', 'React', 'TypeScript'],
       domains: ['개발', 'AI', 'PM', '하드웨어'],
       links: [],
     },
@@ -166,19 +137,7 @@ export const profile: Profile = {
         { metric: 'MES 내재화', value: '외주 없이 3개월 만에 프로토타입 완성' },
         { metric: '응답 속도', value: 'Wi-Fi 환경에서 바코드 스캔 등록 150ms 이내' },
       ],
-      tech: [
-        'Python',
-        'Django',
-        'Django REST Framework',
-        'React',
-        'TypeScript',
-        'Electron',
-        'PostgreSQL',
-        'OPC UA',
-        'TCP/IP',
-        'Python Dash',
-        'MS Access',
-      ],
+      tech: ['Python', 'Django', 'Django REST Framework', 'React', 'TypeScript', 'Electron', 'PostgreSQL', 'OPC UA', 'TCP/IP', 'Python Dash', 'MS Access'],
       domains: ['제조', '개발', '데이터', '하드웨어'],
       links: [],
     },
@@ -188,25 +147,14 @@ export const profile: Profile = {
       org: '솔라엣지테크놀로지스 코리아',
       period: '2024.08 ~ 2024.10 (약 2개월)',
       role: '기획, 앱 개발, 데이터 분석·시각화',
-      background:
-        'DV(설계 검증) 기간은 짧은데 여러 현장에서 동시에 진행되어, 데이터를 빠짐없이 모으고 진행 상황을 실시간으로 보기 위해 기획.',
+      background: 'DV(설계 검증) 기간은 짧은데 여러 현장에서 동시에 진행되어, 데이터를 빠짐없이 모으고 진행 상황을 실시간으로 보기 위해 기획.',
       work: [
         'AppSheet로 생산실적·불량 등록 앱 제작',
         'Google Sheets 실시간 대시보드, Python으로 공정능력(CPK) 분석',
         'QR로 제품 S/N의 생산 이력을 조회하는 추적 시스템 시제품 — EU 배터리 패스포트 대응 검토',
       ],
-      impact: [
-        { metric: '현황 공유', value: '여러 현장의 DV 진행 상황을 실시간으로 확인' },
-      ],
-      tech: [
-        'Google AppSheet',
-        'Python',
-        'Matplotlib',
-        'Google Sheets',
-        'Apps Script',
-        'QR Code',
-        'CPK',
-      ],
+      impact: [{ metric: '현황 공유', value: '여러 현장의 DV 진행 상황을 실시간으로 확인' }],
+      tech: ['Google AppSheet', 'Python', 'Matplotlib', 'Google Sheets', 'Apps Script', 'QR Code', 'CPK'],
       domains: ['제조', '데이터', '품질', '개발'],
       links: [],
     },
@@ -216,24 +164,15 @@ export const profile: Profile = {
       org: '솔라엣지테크놀로지스 코리아',
       period: '2024.03 ~ 2024.06 (약 3개월)',
       role: '기획, 앱 개발, 데이터 분석·시각화, UI/UX',
-      background:
-        '현장에서 원자재 불량이 발견됐지만 S/N을 수기로 관리하고 있어 영향 범위를 파악할 수 없었음. 재발 방지를 위해 시작.',
+      background: '현장에서 원자재 불량이 발견됐지만 S/N을 수기로 관리하고 있어 영향 범위를 파악할 수 없었음. 재발 방지를 위해 시작.',
       work: [
         'Power Apps 모바일 앱으로 공정별 실적·체크리스트 등록',
         '이전 공정 기록이 없는 제품의 다음 공정 투입 차단, S/N 검증, 부품 혼입 방지',
         'Power BI로 생산 이력 추적, Power Automate로 검사성적서 자동 발행',
       ],
-      impact: [
-        { metric: '추적성', value: 'S/N 기준으로 불량 영향 범위를 바로 확인 가능' },
-      ],
+      impact: [{ metric: '추적성', value: 'S/N 기준으로 불량 영향 범위를 바로 확인 가능' }],
       awards: ['2024 Core Value Award'],
-      tech: [
-        'Power Apps',
-        'Power BI',
-        'Power Automate',
-        'S/N 추적',
-        'UI/UX',
-      ],
+      tech: ['Power Apps', 'Power BI', 'Power Automate', 'S/N 추적', 'UI/UX'],
       domains: ['제조', '품질', '데이터', '개발'],
       links: [],
     },
@@ -243,8 +182,7 @@ export const profile: Profile = {
       org: '솔라엣지테크놀로지스 코리아',
       period: '2023.10 ~ 2023.12 (약 3개월)',
       role: '기획, DB 설계, 솔루션 개발, 데이터 분석·시각화',
-      background:
-        '엑셀 파일로 따로 관리하던 생산 데이터를 DB로 옮겨, 입력 오류를 줄이고 보고·분석을 자동화하기 위해 기획.',
+      background: '엑셀 파일로 따로 관리하던 생산 데이터를 DB로 옮겨, 입력 오류를 줄이고 보고·분석을 자동화하기 위해 기획.',
       work: [
         'Excel VBA 입력 도구 개발 — 작업지시·생산계획·실적·불량을 DB에 저장하고 입력값 검증',
         'On-premises Gateway로 서버 데이터 자동 갱신, 기존 보고서를 스크립트로 자동 생성',
@@ -255,14 +193,7 @@ export const profile: Profile = {
         { metric: '제품 ST(표준시간)', value: '50% 감축' },
       ],
       awards: ['2023 MOC Best Employee'],
-      tech: [
-        'Excel VBA',
-        'Power BI',
-        'On-premises Gateway',
-        'Database',
-        'Script 자동화',
-        'UI/UX',
-      ],
+      tech: ['Excel VBA', 'Power BI', 'On-premises Gateway', 'Database', 'Script 자동화', 'UI/UX'],
       domains: ['제조', '데이터', '품질', '개발'],
       links: [],
     },
@@ -273,14 +204,8 @@ export const profile: Profile = {
       period: '2023.03 ~ 2023.05 (약 3개월)',
       role: '과제 설정, 개선안 도출, 프로젝트 관리',
       background: '제조 창고의 재고 비용을 줄이고 물류 흐름을 개선하기 위한 삼성전자 멘토링 과제.',
-      work: [
-        '구매·영업·제조·생산관리 인원으로 TF를 꾸려 3개월간 리딩',
-        '제조→영업 재고 이관 전산 프로세스 개선, 면책 구역 지정',
-        '제조·영업 창고 3정 5S',
-      ],
-      impact: [
-        { metric: '재고자산회전율', value: '17% 향상' },
-      ],
+      work: ['구매·영업·제조·생산관리 인원으로 TF를 꾸려 3개월간 리딩', '제조→영업 재고 이관 전산 프로세스 개선, 면책 구역 지정', '제조·영업 창고 3정 5S'],
+      impact: [{ metric: '재고자산회전율', value: '17% 향상' }],
       tech: ['SCM', '재고 관리', '3정 5S', '프로세스 개선', 'PM'],
       domains: ['제조', 'PM', '데이터'],
       links: [],
@@ -291,8 +216,7 @@ export const profile: Profile = {
       org: '다비치 비전, TOS / 이랜텍',
       period: '2022.12 ~ 2023.04 (약 5개월)',
       role: '기획, 설비 활용 방안 검토, 협력사 협의',
-      background:
-        '대당 약 4천만원에 구입한 유휴 비전 검사 장비 4대를 폐기하지 않고, 비전 검사가 없던 공정에 재배치.',
+      background: '대당 약 4천만원에 구입한 유휴 비전 검사 장비 4대를 폐기하지 않고, 비전 검사가 없던 공정에 재배치.',
       work: [
         '1대: 의료키트 반자동 조립 설비 제작 시 비전 검사 장비로 지급',
         '2대: 범용 비전 SW로 사출 인서트·너트 누락 검사, 배터리 모듈 역삽 방지 검사에 적용',
@@ -312,27 +236,15 @@ export const profile: Profile = {
       org: '이랜텍',
       period: '2022.11 ~ 2023.09 (약 10개월)',
       role: '과제 설정·실행, 업무 배분, 보고',
-      background:
-        '초음파 용착 불량으로 버려지던 사출 케이스와 재작업 낭비를 줄이려고 시작해, 라인 전반의 개선 과제로 확장.',
+      background: '초음파 용착 불량으로 버려지던 사출 케이스와 재작업 낭비를 줄이려고 시작해, 라인 전반의 개선 과제로 확장.',
       work: [
         '초음파 용착 조건 DOE로 불량률 15% → 0%대',
         '커팅 Jig 개발로 Neck 공정 C/T 24% 단축, 검사 Jig 개조로 Function Test C/T 49% 단축',
         '소형 배터리팩 라인 LOB 개선으로 생산성 24% 향상',
         'MES 기반 실시간 공정 분석, WBS·간트 차트 업무 관리, Python 라벨 S/N 검증 프로그램 도입',
       ],
-      impact: [
-        { metric: '연간 절감', value: '약 1억 1천만원 (재작업 3,200만 · 폐기 3,600만 · 생산성 4,437만)' },
-      ],
-      tech: [
-        'DOE',
-        '초음파 용착',
-        'Jig 개발',
-        'LOB 분석',
-        'MES',
-        'WBS/Gantt',
-        'Python',
-        '3정 5S',
-      ],
+      impact: [{ metric: '연간 절감', value: '약 1억 1천만원 (재작업 3,200만 · 폐기 3,600만 · 생산성 4,437만)' }],
+      tech: ['DOE', '초음파 용착', 'Jig 개발', 'LOB 분석', 'MES', 'WBS/Gantt', 'Python', '3정 5S'],
       domains: ['제조', '품질', 'PM', '하드웨어', '데이터'],
       links: [],
     },
@@ -342,13 +254,8 @@ export const profile: Profile = {
       org: '중소기업진흥청 / 은성',
       period: '2021.08 ~ 2022.01 (약 6개월)',
       role: '지원사업 신청, 프로젝트 관리, 개발 요구사항 정의',
-      background:
-        '수기 위주로 운영되던 회사의 데이터를 전산화하기 위해 중소기업진흥청 스마트 팩토리 지원사업을 신청·수행.',
-      work: [
-        'Ecount ERP 도입',
-        'ERP 연동 바코드로 입출고 실수 방지 및 재고 현황 파악',
-        '태블릿으로 수작업 라인 생산 현황 실시간 집계',
-      ],
+      background: '수기 위주로 운영되던 회사의 데이터를 전산화하기 위해 중소기업진흥청 스마트 팩토리 지원사업을 신청·수행.',
+      work: ['Ecount ERP 도입', 'ERP 연동 바코드로 입출고 실수 방지 및 재고 현황 파악', '태블릿으로 수작업 라인 생산 현황 실시간 집계'],
       impact: [],
       tech: ['Ecount ERP', '바코드 관리 시스템', '모바일 태블릿', 'MES'],
       domains: ['제조', 'PM', '데이터'],
@@ -361,8 +268,7 @@ export const profile: Profile = {
       company: '스타트업',
       title: '총괄본부장 / Director',
       period: '2025.08 ~ 현재',
-      summary:
-        '뷰티 매장 대상 제품군(CRM·키오스크·협업 SW·앱) 개발과 AX 기반 업무 시스템 구축 총괄.',
+      summary: '뷰티 매장 대상 제품군(CRM·키오스크·협업 SW·앱) 개발과 AX 기반 업무 시스템 구축 총괄.',
       highlights: [
         'CRM·키오스크·협업 SW·앱 제품 요구사항 정의, 기능 기획 및 개발 일정 관리',
         'FastAPI 백엔드, RDS MySQL 데이터 모델링, AWS·GCP 인프라 및 CI/CD 구축',
@@ -374,8 +280,7 @@ export const profile: Profile = {
       company: '솔라엣지테크놀로지스 코리아',
       title: '공정기술 엔지니어',
       period: '2023.09 ~ 2024.12',
-      summary:
-        '생산·불량·KPI·ST·OPEX 데이터 수집/정제와 DB·대시보드 운영, 신제품 라인 MES 생산운영 체계 구축.',
+      summary: '생산·불량·KPI·ST·OPEX 데이터 수집/정제와 DB·대시보드 운영, 신제품 라인 MES 생산운영 체계 구축.',
       highlights: [
         '생산현황·불량·KPI·BOM·ST·워크오더·OPEX 데이터 수집, 정제 및 DB/대시보드 운영',
         '공정 LOB 분석, Jig 개발, 작업 방식 개선을 통한 ST 관리 및 공정 개선 수행',
@@ -435,44 +340,15 @@ export const profile: Profile = {
     },
     {
       name: '제조 · 공정 · 품질',
-      keywords: [
-        '생산계획/실적',
-        '인원/공수',
-        '자재/재고/원가',
-        'MES',
-        'ERP',
-        'LOB 분석',
-        'C/T 분석',
-        'DOE',
-        'PFMEA/CP/PFD/SOP',
-        'SQ/ISO/IATF 16949',
-      ],
+      keywords: ['생산계획/실적', '인원/공수', '자재/재고/원가', 'MES', 'ERP', 'LOB 분석', 'C/T 분석', 'DOE', 'PFMEA/CP/PFD/SOP', 'SQ/ISO/IATF 16949'],
     },
     {
       name: 'AI · 자동화',
-      keywords: [
-        'MCP',
-        'RPA',
-        'AI Agent',
-        'LLM 워크플로우',
-        'Codex CLI',
-        'Hermes ACP',
-        'AX 업무 시스템',
-      ],
+      keywords: ['MCP', 'RPA', 'AI Agent', 'LLM 워크플로우', 'Codex CLI', 'Hermes ACP', 'AX 업무 시스템'],
     },
     {
       name: 'PM · 협업',
-      keywords: [
-        '프로젝트 매니지먼트',
-        'WBS/Gantt',
-        '요구사항 정의',
-        'Notion',
-        'GitHub',
-        'Jira',
-        'Google Workspace',
-        'SAP',
-        'Oracle Agile',
-      ],
+      keywords: ['프로젝트 매니지먼트', 'WBS/Gantt', '요구사항 정의', 'Notion', 'GitHub', 'Jira', 'Google Workspace', 'SAP', 'Oracle Agile'],
     },
   ],
 
@@ -572,22 +448,19 @@ export const profile: Profile = {
       title: '글 쓰는 이유',
       kind: 'essay',
       year: '2012',
-      quote:
-        '나는 그러므로 이제부터 쓰는 법을 알기 위하여 쓴다. 또 잿빛 바다에서 나오는 길을 찾기 위해서 쓴다. 관찰되기 위해 쓴다. 흉내내지 않기 위해 쓴다. 내가 되기 위해 쓴다.',
+      quote: '나는 그러므로 이제부터 쓰는 법을 알기 위하여 쓴다. 또 잿빛 바다에서 나오는 길을 찾기 위해서 쓴다. 관찰되기 위해 쓴다. 흉내내지 않기 위해 쓴다. 내가 되기 위해 쓴다.',
     },
     {
       title: '상냥함에 관한 이야기',
       kind: 'essay',
       year: '2026',
-      quote:
-        '상냥함은 남을 위해 자기를 조금 접는 일이다. 그것은 기질이라기보다 버릇에 가깝고, 버릇이라기보다 오래 지켜 온 마음의 자세에 가깝다.',
+      quote: '상냥함은 남을 위해 자기를 조금 접는 일이다. 그것은 기질이라기보다 버릇에 가깝고, 버릇이라기보다 오래 지켜 온 마음의 자세에 가깝다.',
     },
     {
       title: '내가 결혼하지 못하는 이유에 대한 변',
       kind: 'essay',
       year: '2021',
-      quote:
-        '행복한 가정은 대게 서로 비슷비슷하고, 불행한 가정은 제각기 다른 이유로 불행하다. 행복하게 사는 사람들을 흉내만 내도 되는 일이 아닌가.',
+      quote: '행복한 가정은 대게 서로 비슷비슷하고, 불행한 가정은 제각기 다른 이유로 불행하다. 행복하게 사는 사람들을 흉내만 내도 되는 일이 아닌가.',
     },
     {
       title: '점을 본 이야기 — 100억과 배우자',
@@ -606,8 +479,7 @@ export const profile: Profile = {
       title: '바벨의 거울',
       kind: 'poem',
       year: '2026',
-      quote:
-        '들을 심산이 없는 것들은 하나가 있든, 둘이 있든, 벌판에 서더라도 스스로 굴을 파고 갇히는 외로운 족속들이 되어… 대번 까놓고 보니 이건 영락 없는 거울이라!',
+      quote: '들을 심산이 없는 것들은 하나가 있든, 둘이 있든, 벌판에 서더라도 스스로 굴을 파고 갇히는 외로운 족속들이 되어… 대번 까놓고 보니 이건 영락 없는 거울이라!',
     },
   ],
 
@@ -621,4 +493,4 @@ export const profile: Profile = {
     { metric: '재고자산회전율', value: '+17%', note: '삼성 물류 개선 프로젝트 KPI', bar: { pct: 17, label: '재고자산회전율', labelEn: 'Inventory turnover' } },
     { metric: '필드 원자재 불량 추적', value: '리스크 범위 측정 가능화', note: 'S/N 추적성 도입' },
   ],
-};
+}

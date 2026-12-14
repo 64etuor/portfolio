@@ -3,19 +3,7 @@
 import { useEffect, useRef } from 'react'
 import { prepare, layoutLines, resetPretextCache } from '@/lib/pretext'
 import type { Block } from './dragonHeroTypes'
-import {
-  CFG,
-  DIM,
-  MAX_EMBERS,
-  MAX_PARTICLES,
-  PHOS,
-  PHOS_HI,
-  onThemeChange,
-  syncPalette,
-  RUNE_N,
-  sans,
-  sansMed,
-} from './dragonHeroPalette'
+import { CFG, DIM, MAX_EMBERS, MAX_PARTICLES, PHOS, PHOS_HI, onThemeChange, syncPalette, RUNE_N, sans, sansMed } from './dragonHeroPalette'
 import {
   type DragonHeroState,
   drawDragon,
@@ -335,8 +323,7 @@ export function ResumeDragonHero({ nameEn, nameKr, title }: { nameEn: string; na
     }
     // Click & hold anywhere (that isn't an interactive control) → breathe fire,
     // aimed wherever the pointer is. The dragon leads to the press point first.
-    const isInteractive = (t: EventTarget | null) =>
-      t instanceof Element && !!t.closest('a, button, input, textarea, select, label, [role="button"]')
+    const isInteractive = (t: EventTarget | null) => t instanceof Element && !!t.closest('a, button, input, textarea, select, label, [role="button"]')
     const onDown = (e: PointerEvent) => {
       if (isInteractive(e.target)) return
       state.pointer.x = e.clientX - rectLeft
@@ -403,12 +390,5 @@ export function ResumeDragonHero({ nameEn, nameKr, title }: { nameEn: string; na
     }
   }, [nameEn, nameKr, title])
 
-  return (
-    <canvas
-      ref={canvasRef}
-      className="rz-hero-canvas"
-      aria-hidden
-      title={DRAGON ? 'click & hold to breathe fire — move to lead the dragon' : undefined}
-    />
-  )
+  return <canvas ref={canvasRef} className="rz-hero-canvas" aria-hidden title={DRAGON ? 'click & hold to breathe fire — move to lead the dragon' : undefined} />
 }

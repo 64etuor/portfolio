@@ -203,7 +203,16 @@ export function useFilmSoundCues({ filmT, paused, ended, clock }: Args): void {
       h.opts.delay = delay
       sfx.play(h.sfx, h.opts)
       if (process.env.NODE_ENV === 'development') {
-        ;(window as DevWindow).__sfxLog?.push({ id: h.id, name: h.sfx, abs: h.abs, filmT: now, hit: now + (delay + ENGINE_HEADROOM_S + lag) * 1000, shot: h.file, at: h.at, wall: performance.now() })
+        ;(window as DevWindow).__sfxLog?.push({
+          id: h.id,
+          name: h.sfx,
+          abs: h.abs,
+          filmT: now,
+          hit: now + (delay + ENGINE_HEADROOM_S + lag) * 1000,
+          shot: h.file,
+          at: h.at,
+          wall: performance.now(),
+        })
       }
     }
     cursorRef.current = c

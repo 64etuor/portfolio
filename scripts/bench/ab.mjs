@@ -13,12 +13,18 @@ import { median } from './lib.mjs'
 
 const argv = process.argv.slice(2)
 const sep = argv.indexOf('--')
-if (sep < 0) { console.error('usage: ab.mjs --base <url> --head <url> [--runs N] -- <script.mjs> <args…>'); process.exit(2) }
+if (sep < 0) {
+  console.error('usage: ab.mjs --base <url> --head <url> [--runs N] -- <script.mjs> <args…>')
+  process.exit(2)
+}
 const opts = {}
 for (let i = 0; i < sep; i += 2) opts[argv[i].replace(/^--/, '')] = argv[i + 1]
 const [script, ...args] = argv.slice(sep + 1)
 const runs = +(opts.runs || 3)
-if (!opts.base || !opts.head || !script) { console.error('need --base, --head and a script'); process.exit(2) }
+if (!opts.base || !opts.head || !script) {
+  console.error('need --base, --head and a script')
+  process.exit(2)
+}
 const here = path.dirname(fileURLToPath(import.meta.url))
 const scriptPath = path.isAbsolute(script) || script.includes('/') ? script : path.join(here, script)
 
@@ -28,7 +34,11 @@ for (let i = 0; i < runs; i++) {
   for (const v of order) {
     const a = args.map((x) => x.replaceAll('{url}', opts[v]).replaceAll('{label}', v))
     const out = execFileSync(process.execPath, [scriptPath, ...a], { encoding: 'utf8', stdio: ['ignore', 'pipe', 'inherit'] })
-    const line = out.trim().split('\n').reverse().find((l) => l.startsWith('{'))
+    const line = out
+      .trim()
+      .split('\n')
+      .reverse()
+      .find((l) => l.startsWith('{'))
     const r = line ? JSON.parse(line) : {}
     results[v].push(r)
     console.log(`#${i + 1} ${v}`, JSON.stringify(r))

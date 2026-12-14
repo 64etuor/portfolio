@@ -7,16 +7,28 @@ import fs from 'node:fs'
 import { launch, pinTheme } from './lib.mjs'
 
 const [url, out, w = '1440', h = '900', dpr = '1', theme = 'light', dur = '8000', mode = 'home', thr = '1'] = process.argv.slice(2)
-if (!url || !out) { console.error('usage: frames.mjs <url> <outDir> [w h dpr theme durMs mode cpuRate]'); process.exit(2) }
+if (!url || !out) {
+  console.error('usage: frames.mjs <url> <outDir> [w h dpr theme durMs mode cpuRate]')
+  process.exit(2)
+}
 fs.rmSync(out, { recursive: true, force: true })
 fs.mkdirSync(out, { recursive: true })
 const b = await launch()
 const mobile = +w < 600
-const ctx = await b.newContext({ viewport: { width: +w, height: +h }, deviceScaleFactor: +dpr, colorScheme: theme, timezoneId: 'Asia/Seoul', locale: 'ko-KR', ...(mobile ? { isMobile: true, hasTouch: true } : {}) })
+const ctx = await b.newContext({
+  viewport: { width: +w, height: +h },
+  deviceScaleFactor: +dpr,
+  colorScheme: theme,
+  timezoneId: 'Asia/Seoul',
+  locale: 'ko-KR',
+  ...(mobile ? { isMobile: true, hasTouch: true } : {}),
+})
 await pinTheme(ctx, theme)
 const p = await ctx.newPage()
 const msgs = []
-p.on('console', (m) => { if (m.type() === 'warning' || m.type() === 'error') msgs.push(m.type() + ': ' + m.text().slice(0, 200)) })
+p.on('console', (m) => {
+  if (m.type() === 'warning' || m.type() === 'error') msgs.push(m.type() + ': ' + m.text().slice(0, 200))
+})
 p.on('pageerror', (e) => msgs.push('pageerror: ' + String(e).slice(0, 200)))
 const cdp = await ctx.newCDPSession(p)
 if (+thr > 1) await cdp.send('Emulation.setCPUThrottlingRate', { rate: +thr })
@@ -46,10 +58,15 @@ if (mode === 'resume') {
   await p.goto(url, { waitUntil: 'commit' })
 }
 const tr = Date.now()
-const readyAt = await p.waitForSelector('main[data-ready="1"], [data-film-slot-file]', { timeout: 60000, state: 'attached' }).then(() => Date.now() - tr).catch(() => -1)
+const readyAt = await p
+  .waitForSelector('main[data-ready="1"], [data-film-slot-file]', { timeout: 60000, state: 'attached' })
+  .then(() => Date.now() - tr)
+  .catch(() => -1)
 await p.waitForTimeout(+dur)
 await cdp.send('Page.stopScreencast')
-const info = await p.evaluate(() => ({ canvases: document.querySelectorAll('canvas').length, theme: document.documentElement.dataset.theme, path: location.pathname })).catch(() => ({}))
+const info = await p
+  .evaluate(() => ({ canvases: document.querySelectorAll('canvas').length, theme: document.documentElement.dataset.theme, path: location.pathname }))
+  .catch(() => ({}))
 fs.writeFileSync(`${out}/meta.json`, JSON.stringify({ url, mode, readyAt, info, frames, msgs }, null, 1))
 console.log(JSON.stringify({ out, frames: frames.length, readyAt, ...info, warn: msgs.length, gl: msgs.filter((m) => /GL_|WebGL|INVALID/.test(m)).length }))
 await b.close()

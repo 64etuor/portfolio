@@ -15,17 +15,7 @@ import { STILL_FREEZE_T, STILL_SETTLE_MS, stillFile } from '../src/lib/desk/stil
 import { previewFile } from '../src/lib/desk/previews'
 import { OPENING_BUCKETS, openingFile, type OpeningBucket } from '../src/lib/desk/opening'
 import { OPENING_GEOMETRY } from '../src/lib/desk/opening-geometry'
-import {
-  PREVIEWS_DIR,
-  PREVIEW_TARGETS,
-  PREVIEW_TEXT_DIR,
-  STILLS_DIR,
-  STILL_KEYS,
-  fileHash,
-  previewTextPath,
-  readManifest,
-  sceneSourceHash,
-} from './lib/assets'
+import { PREVIEWS_DIR, PREVIEW_TARGETS, PREVIEW_TEXT_DIR, STILLS_DIR, STILL_KEYS, fileHash, previewTextPath, readManifest, sceneSourceHash } from './lib/assets'
 
 const errors: string[] = []
 const m = readManifest()
@@ -72,7 +62,7 @@ for (const t of PREVIEW_TARGETS)
       if (existsSync(hi) && fileHash(hi) !== want) errors.push(`미리보기 파일이 장부와 다름: ${previewFile(t.id, theme, locale, 'hi')}`)
     }
   }
-for (const f of readdirSync(PREVIEWS_DIR)) if (!f.startsWith(".") && !expected.has(f)) errors.push(`주인 없는 미리보기 파일: public/previews/${f}`)
+for (const f of readdirSync(PREVIEWS_DIR)) if (!f.startsWith('.') && !expected.has(f)) errors.push(`주인 없는 미리보기 파일: public/previews/${f}`)
 if (existsSync(PREVIEW_TEXT_DIR)) for (const f of readdirSync(PREVIEW_TEXT_DIR)) if (!expected.has(f)) errors.push(`주인 없는 지문: tests/fixtures/previews/${f}`)
 
 // 4. 첫 화면

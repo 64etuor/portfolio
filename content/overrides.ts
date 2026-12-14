@@ -1,4 +1,4 @@
-import type { DeepPartial, Profile } from './types';
+import type { DeepPartial, Profile } from './types'
 
 /**
  * User-override layer — HIGHEST precedence.
@@ -10,4 +10,4 @@ import type { DeepPartial, Profile } from './types';
  * Leave it as `{}` to use the profile as-is. Only fill in the keys you want to
  * override; everything else falls through to `profile`.
  */
-export const overrides: DeepPartial<Profile> = {};
+export const overrides: DeepPartial<Profile> = {}

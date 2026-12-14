@@ -109,7 +109,9 @@ export function ProjectDrawer({ project, onClose }: { project: ProjectContent | 
             </button>
           </div>
         </div>
-        <div className="pjd-scroll" ref={scrollRef}>{shown ? <ProjectBody project={shown} /> : null}</div>
+        <div className="pjd-scroll" ref={scrollRef}>
+          {shown ? <ProjectBody project={shown} /> : null}
+        </div>
       </aside>
     </>,
     document.body,

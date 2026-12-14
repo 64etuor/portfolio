@@ -1,18 +1,19 @@
 import type { ProjectContent } from './types'
 
 export const mes_console: ProjectContent = {
-  slug: "mes-console",
-  ganttId: "p-mes",
+  slug: 'mes-console',
+  ganttId: 'p-mes',
   order: 1,
   enabled: true,
   hero: {
-    title: "신제품 자동화 라인 MES 자체 개발",
-    company: "솔라엣지",
-    companyKey: "sol",
-    period: "2024.10–12",
-    role: "기획·리딩, 백엔드·프론트엔드·DB 개발, 설비 연동",
+    title: '신제품 자동화 라인 MES 자체 개발',
+    company: '솔라엣지',
+    companyKey: 'sol',
+    period: '2024.10–12',
+    role: '기획·리딩, 백엔드·프론트엔드·DB 개발, 설비 연동',
   },
-  summary: '신제품 자동화 라인 셋업 중, 설비 예산(30만 달러)이 이미 초과된 상태에서 MES 외주비가 예산에서 빠진 것을 발견했다. 외주 대신 Django·React·PostgreSQL 기반 MES를 직접 기획·개발해 3개월 만에 프로토타입을 완성했다. 사업 종료로 양산 전 중단됐다.',
+  summary:
+    '신제품 자동화 라인 셋업 중, 설비 예산(30만 달러)이 이미 초과된 상태에서 MES 외주비가 예산에서 빠진 것을 발견했다. 외주 대신 Django·React·PostgreSQL 기반 MES를 직접 기획·개발해 3개월 만에 프로토타입을 완성했다. 사업 종료로 양산 전 중단됐다.',
   metrics: [
     { label: '개발 기간', value: '3개월', note: '외주 없이 프로토타입 완성' },
     { label: '스캔 응답', value: '≤150ms', note: 'Wi-Fi 환경 바코드 스캔 등록' },

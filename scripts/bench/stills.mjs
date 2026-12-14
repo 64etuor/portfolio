@@ -7,7 +7,10 @@ import fs from 'node:fs'
 import { baseUrl, DEVICES, launch, pinTheme } from './lib.mjs'
 
 const OUT = process.argv[2]
-if (!OUT) { console.error('usage: stills.mjs <outDir> [settleMs] [midMs]'); process.exit(2) }
+if (!OUT) {
+  console.error('usage: stills.mjs <outDir> [settleMs] [midMs]')
+  process.exit(2)
+}
 const SETTLE_ARG = process.argv[3] ? +process.argv[3] : null
 const SETTLE_DEF = { s8: 8000, desk: 22000 }
 const MID = +(process.argv[4] || 600)
@@ -17,31 +20,38 @@ fs.mkdirSync(OUT, { recursive: true })
 const browser = await launch(process.env.BENCH_GPU || 'swiftshader')
 const logPath = `${OUT}/still-log.json`
 const log = fs.existsSync(logPath) ? JSON.parse(fs.readFileSync(logPath)) : {}
-for (const theme of ['light', 'dark']) for (const vp of ['s8', 'desk']) {
-  if (ONLY && !ONLY.includes(`${theme}-${vp}`)) continue
-  const settle = SETTLE_ARG ?? SETTLE_DEF[vp]
-  const ctx = await browser.newContext({ ...DEVICES[vp], reducedMotion: 'no-preference', colorScheme: theme, timezoneId: 'Asia/Seoul', locale: 'ko-KR' })
-  await pinTheme(ctx, theme)
-  const page = await ctx.newPage()
-  const msgs = []
-  page.on('console', (m) => { if (m.type() === 'warning' || m.type() === 'error') msgs.push([m.type(), m.text().slice(0, 300)]) })
-  page.on('pageerror', (e) => msgs.push(['pageerror', String(e)]))
-  const t0 = Date.now()
-  await page.goto(URL, { waitUntil: 'commit' })
-  await page.waitForSelector('main[data-ready="1"]', { timeout: 180000, state: 'attached' })
-  const readyMs = Date.now() - t0
-  await page.waitForTimeout(MID)
-  await page.screenshot({ path: `${OUT}/${theme}-${vp}-mid.png` })
-  await page.waitForTimeout(Math.max(0, settle - MID))
-  await page.screenshot({ path: `${OUT}/${theme}-${vp}-settled.png` })
-  const htmlTheme = await page.evaluate(() => document.documentElement.dataset.theme)
-  log[`${theme}-${vp}`] = {
-    readyMs, settleMs: settle, htmlTheme, warnCount: msgs.length,
-    invalidOp: msgs.filter(([, t]) => /INVALID_OPERATION/.test(t)).length, webgl: msgs.filter(([, t]) => /WebGL|GL_/.test(t)).length,
-    samples: [...new Set(msgs.map((m) => m.join(': ')))].slice(0, 8),
+for (const theme of ['light', 'dark'])
+  for (const vp of ['s8', 'desk']) {
+    if (ONLY && !ONLY.includes(`${theme}-${vp}`)) continue
+    const settle = SETTLE_ARG ?? SETTLE_DEF[vp]
+    const ctx = await browser.newContext({ ...DEVICES[vp], reducedMotion: 'no-preference', colorScheme: theme, timezoneId: 'Asia/Seoul', locale: 'ko-KR' })
+    await pinTheme(ctx, theme)
+    const page = await ctx.newPage()
+    const msgs = []
+    page.on('console', (m) => {
+      if (m.type() === 'warning' || m.type() === 'error') msgs.push([m.type(), m.text().slice(0, 300)])
+    })
+    page.on('pageerror', (e) => msgs.push(['pageerror', String(e)]))
+    const t0 = Date.now()
+    await page.goto(URL, { waitUntil: 'commit' })
+    await page.waitForSelector('main[data-ready="1"]', { timeout: 180000, state: 'attached' })
+    const readyMs = Date.now() - t0
+    await page.waitForTimeout(MID)
+    await page.screenshot({ path: `${OUT}/${theme}-${vp}-mid.png` })
+    await page.waitForTimeout(Math.max(0, settle - MID))
+    await page.screenshot({ path: `${OUT}/${theme}-${vp}-settled.png` })
+    const htmlTheme = await page.evaluate(() => document.documentElement.dataset.theme)
+    log[`${theme}-${vp}`] = {
+      readyMs,
+      settleMs: settle,
+      htmlTheme,
+      warnCount: msgs.length,
+      invalidOp: msgs.filter(([, t]) => /INVALID_OPERATION/.test(t)).length,
+      webgl: msgs.filter(([, t]) => /WebGL|GL_/.test(t)).length,
+      samples: [...new Set(msgs.map((m) => m.join(': ')))].slice(0, 8),
+    }
+    console.log(JSON.stringify({ label: `${theme}-${vp}`, readyMs, htmlTheme, warn: msgs.length, themeApplied: htmlTheme === theme }))
+    await ctx.close()
   }
-  console.log(JSON.stringify({ label: `${theme}-${vp}`, readyMs, htmlTheme, warn: msgs.length, themeApplied: htmlTheme === theme }))
-  await ctx.close()
-}
 fs.writeFileSync(logPath, JSON.stringify(log, null, 1))
 await browser.close()

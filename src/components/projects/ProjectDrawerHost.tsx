@@ -21,5 +21,5 @@ export function ProjectDrawerHost() {
     return () => window.removeEventListener('project-drawer:open', onOpen)
   }, [])
 
-  return <ProjectDrawer project={slug ? projectBySlug(slug) ?? null : null} onClose={() => setSlug(null)} />
+  return <ProjectDrawer project={slug ? (projectBySlug(slug) ?? null) : null} onClose={() => setSlug(null)} />
 }

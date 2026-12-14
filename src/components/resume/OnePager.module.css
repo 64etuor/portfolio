@@ -203,7 +203,8 @@
 .track {
   position: relative;
   height: 1.9cqw;
-  background: linear-gradient(to right, transparent calc(50% - 0.08cqw), var(--ink) calc(50% - 0.08cqw), var(--ink) calc(50% + 0.08cqw), transparent calc(50% + 0.08cqw)),
+  background:
+    linear-gradient(to right, transparent calc(50% - 0.08cqw), var(--ink) calc(50% - 0.08cqw), var(--ink) calc(50% + 0.08cqw), transparent calc(50% + 0.08cqw)),
     repeating-linear-gradient(to right, var(--soft) 0 0.08cqw, transparent 0.08cqw 25%);
 }
 .bar {

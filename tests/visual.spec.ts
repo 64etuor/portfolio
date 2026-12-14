@@ -31,7 +31,7 @@
  * `fullPage: false` captures only the viewport to keep baselines stable.
  */
 
-import { test, expect, type Page } from '@playwright/test';
+import { test, expect, type Page } from '@playwright/test'
 
 // ---------------------------------------------------------------------------
 // Shared setup helpers
@@ -39,7 +39,7 @@ import { test, expect, type Page } from '@playwright/test';
 
 /** Freeze CSS animations and disable transitions in the page. */
 async function freezeAnimations(page: Page): Promise<void> {
-  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await page.emulateMedia({ reducedMotion: 'reduce' })
   await page.addStyleTag({
     content: `
       *, *::before, *::after {
@@ -51,7 +51,7 @@ async function freezeAnimations(page: Page): Promise<void> {
         transition: none !important;
       }
     `,
-  });
+  })
 }
 
 /**
@@ -59,10 +59,10 @@ async function freezeAnimations(page: Page): Promise<void> {
  * Uses 'networkidle' + an extra tick so rAF-driven initial renders land.
  */
 async function navigateAndFreeze(page: Page, route: string): Promise<void> {
-  await freezeAnimations(page);
-  await page.goto(route, { waitUntil: 'networkidle' });
+  await freezeAnimations(page)
+  await page.goto(route, { waitUntil: 'networkidle' })
   // One additional paint cycle so the first rAF frame resolves.
-  await page.waitForTimeout(300);
+  await page.waitForTimeout(300)
   // Re-inject the freeze style after navigation in case Next.js wiped the head.
   await page.addStyleTag({
     content: `
@@ -75,7 +75,7 @@ async function navigateAndFreeze(page: Page, route: string): Promise<void> {
         transition: none !important;
       }
     `,
-  });
+  })
 }
 
 /** Common snapshot options applied to every assertion. */
@@ -83,7 +83,7 @@ const SNAP_OPTS = {
   fullPage: false,
   maxDiffPixelRatio: 0.02,
   animations: 'disabled',
-} as const;
+} as const
 
 /**
  * Selectors for volatile regions that contain live clocks or counters.
@@ -103,18 +103,18 @@ const CLOCK_SELECTORS = [
   '[class*="Timer"]',
   '[class*="uptime"]',
   '[class*="Uptime"]',
-];
+]
 
 /** Locate any volatile elements present on the current page for masking. */
 async function getVolatileMasks(page: Page) {
-  const masks = [];
+  const masks = []
   for (const sel of CLOCK_SELECTORS) {
-    const locator = page.locator(sel);
+    const locator = page.locator(sel)
     if ((await locator.count()) > 0) {
-      masks.push(locator);
+      masks.push(locator)
     }
   }
-  return masks;
+  return masks
 }
 
 // ---------------------------------------------------------------------------
@@ -123,23 +123,23 @@ async function getVolatileMasks(page: Page) {
 
 test.describe('top-level routes', () => {
   test('/ — landing page', async ({ page }) => {
-    await navigateAndFreeze(page, '/');
-    const mask = await getVolatileMasks(page);
-    await expect(page).toHaveScreenshot('landing.png', { ...SNAP_OPTS, mask });
-  });
+    await navigateAndFreeze(page, '/')
+    const mask = await getVolatileMasks(page)
+    await expect(page).toHaveScreenshot('landing.png', { ...SNAP_OPTS, mask })
+  })
 
   test('/resume — résumé page', async ({ page }) => {
-    await navigateAndFreeze(page, '/resume');
-    const mask = await getVolatileMasks(page);
-    await expect(page).toHaveScreenshot('resume.png', { ...SNAP_OPTS, mask });
-  });
+    await navigateAndFreeze(page, '/resume')
+    const mask = await getVolatileMasks(page)
+    await expect(page).toHaveScreenshot('resume.png', { ...SNAP_OPTS, mask })
+  })
 
   test('/scenes — scene catalogue', async ({ page }) => {
-    await navigateAndFreeze(page, '/scenes');
-    const mask = await getVolatileMasks(page);
-    await expect(page).toHaveScreenshot('scenes.png', { ...SNAP_OPTS, mask });
-  });
-});
+    await navigateAndFreeze(page, '/scenes')
+    const mask = await getVolatileMasks(page)
+    await expect(page).toHaveScreenshot('scenes.png', { ...SNAP_OPTS, mask })
+  })
+})
 
 // ---------------------------------------------------------------------------
 // Instrument / scene routes — heavily refactored, highest regression risk
@@ -148,45 +148,45 @@ test.describe('top-level routes', () => {
 test.describe('instrument and scene routes', () => {
   /** Shared per-scene helper to keep each test body identical. */
   async function sceneSnapshot(page: Page, route: string, name: string) {
-    await navigateAndFreeze(page, route);
+    await navigateAndFreeze(page, route)
     // If the scene exposes a ready signal, wait for it.
-    const readyEl = page.locator('[data-scene-ready]');
+    const readyEl = page.locator('[data-scene-ready]')
     if ((await readyEl.count()) > 0) {
-      await readyEl.waitFor({ state: 'visible', timeout: 8_000 });
+      await readyEl.waitFor({ state: 'visible', timeout: 8_000 })
     }
-    const mask = await getVolatileMasks(page);
-    await expect(page).toHaveScreenshot(name, { ...SNAP_OPTS, mask });
+    const mask = await getVolatileMasks(page)
+    await expect(page).toHaveScreenshot(name, { ...SNAP_OPTS, mask })
   }
 
   test('/s/weld-doe', async ({ page }) => {
-    await sceneSnapshot(page, '/s/weld-doe', 'scene-weld-doe.png');
-  });
+    await sceneSnapshot(page, '/s/weld-doe', 'scene-weld-doe.png')
+  })
 
   test('/s/robot-teaching', async ({ page }) => {
-    await sceneSnapshot(page, '/s/robot-teaching', 'scene-robot-teaching.png');
-  });
+    await sceneSnapshot(page, '/s/robot-teaching', 'scene-robot-teaching.png')
+  })
 
   test('/s/db-model', async ({ page }) => {
-    await sceneSnapshot(page, '/s/db-model', 'scene-db-model.png');
-  });
+    await sceneSnapshot(page, '/s/db-model', 'scene-db-model.png')
+  })
 
   test('/s/boule', async ({ page }) => {
-    await sceneSnapshot(page, '/s/boule', 'scene-boule.png');
-  });
+    await sceneSnapshot(page, '/s/boule', 'scene-boule.png')
+  })
 
   test('/s/vision-inspection', async ({ page }) => {
-    await sceneSnapshot(page, '/s/vision-inspection', 'scene-vision-inspection.png');
-  });
+    await sceneSnapshot(page, '/s/vision-inspection', 'scene-vision-inspection.png')
+  })
 
   test('/s/decision-os', async ({ page }) => {
-    await sceneSnapshot(page, '/s/decision-os', 'scene-decision-os.png');
-  });
+    await sceneSnapshot(page, '/s/decision-os', 'scene-decision-os.png')
+  })
 
   test('/s/work-radar', async ({ page }) => {
-    await sceneSnapshot(page, '/s/work-radar', 'scene-work-radar.png');
-  });
+    await sceneSnapshot(page, '/s/work-radar', 'scene-work-radar.png')
+  })
 
   test('/s/gantt-cpm', async ({ page }) => {
-    await sceneSnapshot(page, '/s/gantt-cpm', 'scene-gantt-cpm.png');
-  });
-});
+    await sceneSnapshot(page, '/s/gantt-cpm', 'scene-gantt-cpm.png')
+  })
+})

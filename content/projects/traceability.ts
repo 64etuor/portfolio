@@ -1,18 +1,19 @@
 import type { ProjectContent } from './types'
 
 export const traceability: ProjectContent = {
-  slug: "traceability",
-  ganttId: "p-trace",
+  slug: 'traceability',
+  ganttId: 'p-trace',
   order: 3,
   enabled: true,
   hero: {
-    title: "공정 추적성 관리 프로그램 개발",
-    company: "솔라엣지",
-    companyKey: "sol",
-    period: "2024.03–06",
-    role: "기획, 앱 개발, 데이터 분석·시각화, UI/UX",
+    title: '공정 추적성 관리 프로그램 개발',
+    company: '솔라엣지',
+    companyKey: 'sol',
+    period: '2024.03–06',
+    role: '기획, 앱 개발, 데이터 분석·시각화, UI/UX',
   },
-  summary: '필드에서 원자재 불량이 발견됐지만 S/N을 수기로 관리해 영향 범위를 파악할 수 없었다. Power Apps 기반 공정 추적성 앱을 직접 기획·개발해 S/N 단위 추적과 공정 검증을 시스템에 넣었다. 이 성과로 2024 Core Value Award를 받았다.',
+  summary:
+    '필드에서 원자재 불량이 발견됐지만 S/N을 수기로 관리해 영향 범위를 파악할 수 없었다. Power Apps 기반 공정 추적성 앱을 직접 기획·개발해 S/N 단위 추적과 공정 검증을 시스템에 넣었다. 이 성과로 2024 Core Value Award를 받았다.',
   metrics: [
     { label: '2024 수상', value: 'Core Value Award', note: '필드 불량 재발 방지 체계 구축' },
     { label: '불량 영향 범위', value: '즉시 확인', note: 'S/N 기준 생산 이력 추적' },

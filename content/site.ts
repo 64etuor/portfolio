@@ -12,10 +12,7 @@ type LocalizedNavItem = {
 export const SITE = {
   metadata: {
     title: copy('박양하 · Portfolio', 'Yangha Park · Portfolio'),
-    description: copy(
-      '공정 엔지니어링, 데이터 시스템, 로컬-퍼스트 AI 워크플로우.',
-      'Process engineering, data systems, local-first AI workflows.',
-    ),
+    description: copy('공정 엔지니어링, 데이터 시스템, 로컬-퍼스트 AI 워크플로우.', 'Process engineering, data systems, local-first AI workflows.'),
   },
   pages: {
     scenes: copy('Scenes · 필름 서사 — Lab', 'Scenes · Film Narrative — Lab'),
@@ -44,21 +41,26 @@ export const SITE = {
       copy('Designing an awesome future', 'Designing an awesome future'),
     ] as const,
     /** 첫 화면(커피 오프닝) 동안만 이름 자리에 서는 인사 — 주소 · 인사 · 한 줄. 방이 서면 이름(hero)이 넘겨받는다 */
-    welcome: [
-      copy('YANGHAPARK.COM', 'YANGHAPARK.COM'),
-      copy('Welcome.', 'Welcome.'),
-      copy('Make yourself at home.', 'Make yourself at home.'),
-    ] as const,
+    welcome: [copy('YANGHAPARK.COM', 'YANGHAPARK.COM'), copy('Welcome.', 'Welcome.'), copy('Make yourself at home.', 'Make yourself at home.')] as const,
     ambientWords: [
-      { word: copy('Love', 'Love'), lum: 1 }, { word: copy('Hope', 'Hope'), lum: 1 },
-      { word: copy('Peace', 'Peace'), lum: 0.92 }, { word: copy('Service', 'Service'), lum: 0.7 },
-      { word: copy('Art', 'Art'), lum: 0.6 }, { word: copy('Music', 'Music'), lum: 0.6 },
-      { word: copy('Philosophy', 'Philosophy'), lum: 0.42 }, { word: copy('Literature', 'Literature'), lum: 0.42 },
-      { word: copy('Psychology', 'Psychology'), lum: 0.42 }, { word: copy('Knowledge', 'Knowledge'), lum: 0.4 },
-      { word: copy('Design', 'Design'), lum: 0.36 }, { word: copy('Technology', 'Technology'), lum: 0.22 },
-      { word: copy('Development', 'Development'), lum: 0.22 }, { word: copy('Management', 'Management'), lum: 0.22 },
-      { word: copy('Infrastructure', 'Infrastructure'), lum: 0.22 }, { word: copy('Data', 'Data'), lum: 0.22 },
-      { word: copy('Systems', 'Systems'), lum: 0.22 }, { word: copy('Manufacturing', 'Manufacturing'), lum: 0.22 },
+      { word: copy('Love', 'Love'), lum: 1 },
+      { word: copy('Hope', 'Hope'), lum: 1 },
+      { word: copy('Peace', 'Peace'), lum: 0.92 },
+      { word: copy('Service', 'Service'), lum: 0.7 },
+      { word: copy('Art', 'Art'), lum: 0.6 },
+      { word: copy('Music', 'Music'), lum: 0.6 },
+      { word: copy('Philosophy', 'Philosophy'), lum: 0.42 },
+      { word: copy('Literature', 'Literature'), lum: 0.42 },
+      { word: copy('Psychology', 'Psychology'), lum: 0.42 },
+      { word: copy('Knowledge', 'Knowledge'), lum: 0.4 },
+      { word: copy('Design', 'Design'), lum: 0.36 },
+      { word: copy('Technology', 'Technology'), lum: 0.22 },
+      { word: copy('Development', 'Development'), lum: 0.22 },
+      { word: copy('Management', 'Management'), lum: 0.22 },
+      { word: copy('Infrastructure', 'Infrastructure'), lum: 0.22 },
+      { word: copy('Data', 'Data'), lum: 0.22 },
+      { word: copy('Systems', 'Systems'), lum: 0.22 },
+      { word: copy('Manufacturing', 'Manufacturing'), lum: 0.22 },
     ] as const,
     nav: [
       { href: '/film', label: copy('Portfolio', 'Portfolio') },

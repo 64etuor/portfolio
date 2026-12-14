@@ -33,17 +33,14 @@ export function onThemeChange(cb: () => void): () => void {
 }
 
 // Original dragon scale glyphs — kept verbatim from the playground.
-export const DRAGON_CHARS =
-  '◆◆◇▼█▓▓▒╬╬╬╬╬╬╬╬╬╬╫╫╫╪╪╪╧╧╤╤╥╥║║││┃┃╎╎╏╏::····..'.split('')
+export const DRAGON_CHARS = '◆◆◇▼█▓▓▒╬╬╬╬╬╬╬╬╬╬╫╫╫╪╪╪╧╧╤╤╥╥║║││┃┃╎╎╏╏::····..'.split('')
 export const EMBER_CHARS = ['·', '•', '∘', '˚']
 export const FIRE_CHARS = '*✦✧⁕❋✺◌•∘˚⋆·'.split('')
 export const RUNE_CHARS = '龍火竜鱗焔ᚱᚦᛏ'.split('')
 
 // ── Fonts ──
-export const sans = (px: number) =>
-  `800 ${px}px 'Pretendard Variable', sans-serif`
-export const sansMed = (px: number) =>
-  `600 ${px}px 'Pretendard Variable', sans-serif`
+export const sans = (px: number) => `800 ${px}px 'Pretendard Variable', sans-serif`
+export const sansMed = (px: number) => `600 ${px}px 'Pretendard Variable', sans-serif`
 
 // ── Config (playground defaults, lightly tuned for a masthead) ──
 export const CFG: DragonConfig = {

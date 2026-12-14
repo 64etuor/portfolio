@@ -15,7 +15,7 @@
 /* 로봇이 도착하기 전(데스크톱 ~4s, 4G ~16s, saveData 는 끝까지)의 상단 절반은 빈 검정이었다.
    로봇 자리에 차가운 광원 하나를 먼저 켜 두고, 로봇이 들어오면 물러난다. 베일(z 2) 아래. */
 .lp-root::before {
-  content: "";
+  content: '';
   position: absolute;
   inset: 0;
   z-index: 1;
@@ -26,12 +26,25 @@
   animation: lp-glow 7s ease-in-out infinite alternate;
   transition: opacity 1400ms ease;
 }
-.lp-root--robot::before { opacity: 0; animation-play-state: paused; }
-@keyframes lp-glow {
-  from { opacity: 0.65; transform: scale(0.97); }
-  to { opacity: 1; transform: scale(1.03); }
+.lp-root--robot::before {
+  opacity: 0;
+  animation-play-state: paused;
 }
-@media (prefers-reduced-motion: reduce) { .lp-root::before { animation: none; } }
+@keyframes lp-glow {
+  from {
+    opacity: 0.65;
+    transform: scale(0.97);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1.03);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .lp-root::before {
+    animation: none;
+  }
+}
 .lp-spline {
   position: absolute;
   inset: 0;
@@ -114,10 +127,23 @@
   z-index: 8;
 }
 /* buttons: plain fade (opacity-only so it never fights the hover transform) */
-.lp-actions { opacity: 0; animation: lp-fade 0.6s ease 0.1s forwards; }
-@keyframes lp-fade { from { opacity: 0; } to { opacity: 1; } }
+.lp-actions {
+  opacity: 0;
+  animation: lp-fade 0.6s ease 0.1s forwards;
+}
+@keyframes lp-fade {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
 @media (prefers-reduced-motion: reduce) {
-  .lp-actions { animation: none !important; opacity: 1 !important; }
+  .lp-actions {
+    animation: none !important;
+    opacity: 1 !important;
+  }
 }
 .lp-actions {
   display: flex;
@@ -226,8 +252,12 @@ html[data-from-film='1'] .lp-enter {
   animation: lp-reveal 760ms ease forwards;
 }
 @keyframes lp-reveal {
-  from { opacity: 1; }
-  to { opacity: 0; }
+  from {
+    opacity: 1;
+  }
+  to {
+    opacity: 0;
+  }
 }
 @media (prefers-reduced-motion: reduce) {
   html[data-from-film='1'] .lp-enter {
@@ -388,8 +418,8 @@ html[data-from-film='1'] .lp-enter {
   opacity: 1;
   scale: 1;
 }
-.film-osd__sound[data-state="off"],
-.film-osd__sound[data-state="blocked"] {
+.film-osd__sound[data-state='off'],
+.film-osd__sound[data-state='blocked'] {
   color: rgba(255, 255, 255, 0.55);
 }
 .film-osd__sep {
@@ -405,30 +435,30 @@ html[data-from-film='1'] .lp-enter {
   }
 }
 /* TV 안 — 작은 iframe 이 3D 로 한 번 더 줄어든다: 단추를 조금 키우고 바닥에 붙인다 */
-html[data-embed="tv"] .film-osd {
+html[data-embed='tv'] .film-osd {
   bottom: 18px;
   gap: 6px;
   padding: 6px;
 }
-html[data-embed="tv"] .film-osd__btn {
+html[data-embed='tv'] .film-osd__btn {
   width: 44px;
   height: 44px;
 }
-html[data-embed="tv"] .film-osd__btn svg {
+html[data-embed='tv'] .film-osd__btn svg {
   width: 20px;
   height: 20px;
 }
-html[data-embed="tv"] .film-osd__btn--main {
+html[data-embed='tv'] .film-osd__btn--main {
   width: 50px;
   height: 50px;
 }
-html[data-embed="tv"] .film-osd__btn--main svg {
+html[data-embed='tv'] .film-osd__btn--main svg {
   width: 22px;
   height: 22px;
 }
 /* 조작판이 잠들면 화면 위 커서도 숨는다(단독 /film 만) */
-html[data-film-idle]:not([data-embed="tv"]),
-html[data-film-idle]:not([data-embed="tv"]) * {
+html[data-film-idle]:not([data-embed='tv']),
+html[data-film-idle]:not([data-embed='tv']) * {
   cursor: none !important;
 }
 @media (prefers-reduced-motion: reduce) {
@@ -448,59 +478,153 @@ html[data-film-idle]:not([data-embed="tv"]) * {
 }
 
 /* ===== Landing navigation transition — glitch slash + bloom on button press ===== */
-.lp-tx { position: fixed; inset: 0; z-index: 30; pointer-events: none; opacity: 0; }
-.lp-tx--on { opacity: 1; }
+.lp-tx {
+  position: fixed;
+  inset: 0;
+  z-index: 30;
+  pointer-events: none;
+  opacity: 0;
+}
+.lp-tx--on {
+  opacity: 1;
+}
 .lp-tx-bloom {
-  position: absolute; inset: 0; opacity: 0; mix-blend-mode: screen;
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  mix-blend-mode: screen;
   background: radial-gradient(60% 50% at 50% 46%, rgba(200, 238, 255, 0.55) 0%, rgba(120, 190, 255, 0.18) 38%, transparent 72%);
 }
-.lp-tx--on .lp-tx-bloom { animation: lptx-bloom 720ms ease forwards; }
-.lp-tx-slash {
-  position: absolute; left: 0; right: 0; top: 50%; height: 2px; opacity: 0;
-  transform: translateY(-50%) scaleX(0); transform-origin: center;
-  background: linear-gradient(90deg, transparent, rgba(176, 226, 255, 0.9) 22%, #fff 50%, rgba(176, 226, 255, 0.9) 78%, transparent);
-  box-shadow: 0 0 36px 6px rgba(150, 218, 255, 0.6), 0 0 120px 28px rgba(120, 200, 255, 0.3);
+.lp-tx--on .lp-tx-bloom {
+  animation: lptx-bloom 720ms ease forwards;
 }
-.lp-tx--on .lp-tx-slash { animation: lptx-slash 720ms var(--ease-standard) forwards; }
+.lp-tx-slash {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 50%;
+  height: 2px;
+  opacity: 0;
+  transform: translateY(-50%) scaleX(0);
+  transform-origin: center;
+  background: linear-gradient(90deg, transparent, rgba(176, 226, 255, 0.9) 22%, #fff 50%, rgba(176, 226, 255, 0.9) 78%, transparent);
+  box-shadow:
+    0 0 36px 6px rgba(150, 218, 255, 0.6),
+    0 0 120px 28px rgba(120, 200, 255, 0.3);
+}
+.lp-tx--on .lp-tx-slash {
+  animation: lptx-slash 720ms var(--ease-standard) forwards;
+}
 .lp-tx-noise {
-  position: absolute; inset: 0; opacity: 0; mix-blend-mode: overlay;
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  mix-blend-mode: overlay;
   background: repeating-linear-gradient(0deg, rgba(0, 0, 0, 0) 0 2px, rgba(255, 255, 255, 0.05) 3px);
 }
-.lp-tx--on .lp-tx-noise { animation: lptx-noise 720ms steps(3) forwards; }
+.lp-tx--on .lp-tx-noise {
+  animation: lptx-noise 720ms steps(3) forwards;
+}
 @keyframes lptx-bloom {
-  0% { opacity: 0; transform: scale(0.96); }
-  30% { opacity: 0.9; }
-  60% { opacity: 0.5; transform: scale(1.04); }
-  100% { opacity: 0; transform: scale(1.12); }
+  0% {
+    opacity: 0;
+    transform: scale(0.96);
+  }
+  30% {
+    opacity: 0.9;
+  }
+  60% {
+    opacity: 0.5;
+    transform: scale(1.04);
+  }
+  100% {
+    opacity: 0;
+    transform: scale(1.12);
+  }
 }
 @keyframes lptx-slash {
-  0% { transform: translateY(-50%) scaleX(0); opacity: 0; height: 2px; }
-  14% { opacity: 1; }
-  46% { transform: translateY(-50%) scaleX(1); height: 3px; }
-  100% { transform: translateY(-50%) scaleX(1); opacity: 0; height: 1px; }
+  0% {
+    transform: translateY(-50%) scaleX(0);
+    opacity: 0;
+    height: 2px;
+  }
+  14% {
+    opacity: 1;
+  }
+  46% {
+    transform: translateY(-50%) scaleX(1);
+    height: 3px;
+  }
+  100% {
+    transform: translateY(-50%) scaleX(1);
+    opacity: 0;
+    height: 1px;
+  }
 }
 @keyframes lptx-noise {
-  0%, 100% { opacity: 0; }
-  20% { opacity: 0.5; }
-  50% { opacity: 0.2; }
-  80% { opacity: 0.4; }
+  0%,
+  100% {
+    opacity: 0;
+  }
+  20% {
+    opacity: 0.5;
+  }
+  50% {
+    opacity: 0.2;
+  }
+  80% {
+    opacity: 0.4;
+  }
 }
 @media (prefers-reduced-motion: reduce) {
-  .lp-tx, .lp-tx * { animation: none !important; }
-  .lp-tx--on { opacity: 0; }
+  .lp-tx,
+  .lp-tx * {
+    animation: none !important;
+  }
+  .lp-tx--on {
+    opacity: 0;
+  }
 }
 /* dark cover rises over the last ~half of the transition → we navigate under
    black, and the destination page reveals from black (continuous, no pop). */
-.lp-tx-fade { position: absolute; inset: 0; background: #050505; opacity: 0; }
-.lp-tx--on .lp-tx-fade { animation: lptx-fade 720ms ease-in forwards; }
-@keyframes lptx-fade { 0%, 45% { opacity: 0; } 100% { opacity: 1; } }
+.lp-tx-fade {
+  position: absolute;
+  inset: 0;
+  background: #050505;
+  opacity: 0;
+}
+.lp-tx--on .lp-tx-fade {
+  animation: lptx-fade 720ms ease-in forwards;
+}
+@keyframes lptx-fade {
+  0%,
+  45% {
+    opacity: 0;
+  }
+  100% {
+    opacity: 1;
+  }
+}
 
 /* ===== Destination page entrance — reveal from black (no abrupt pop) ===== */
-@keyframes page-enter-fade { from { opacity: 0; } to { opacity: 1; } }
+@keyframes page-enter-fade {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
 /* opacity-only (no transform/filter) so it never creates a containing block for
    the résumé's fixed dragon canvas. */
-.rz-root { animation: page-enter-fade 760ms ease both; }
-@media (prefers-reduced-motion: reduce) { .rz-root { animation: none; } }
+.rz-root {
+  animation: page-enter-fade 760ms ease both;
+}
+@media (prefers-reduced-motion: reduce) {
+  .rz-root {
+    animation: none;
+  }
+}
 
 /* ===== Film: cinematic scene-cut transition (light-slash + bloom) ===== */
 .film-tx {
@@ -519,7 +643,9 @@ html[data-film-idle]:not([data-embed="tv"]) * {
   transform: translateY(-50%) scaleX(0);
   transform-origin: center;
   background: linear-gradient(90deg, transparent 0%, rgba(176, 226, 255, 0.85) 22%, #ffffff 50%, rgba(176, 226, 255, 0.85) 78%, transparent 100%);
-  box-shadow: 0 0 36px 6px rgba(150, 218, 255, 0.65), 0 0 120px 28px rgba(120, 200, 255, 0.3);
+  box-shadow:
+    0 0 36px 6px rgba(150, 218, 255, 0.65),
+    0 0 120px 28px rgba(120, 200, 255, 0.3);
   animation: ftx-slash 560ms var(--ease-standard) forwards;
 }
 .film-tx-bloom {
@@ -531,59 +657,357 @@ html[data-film-idle]:not([data-embed="tv"]) * {
   animation: ftx-bloom 560ms ease forwards;
 }
 @keyframes ftx-slash {
-  0% { transform: translateY(-50%) scaleX(0); opacity: 0; height: 2px; }
-  16% { opacity: 1; }
-  44% { transform: translateY(-50%) scaleX(1); height: 3px; }
-  64% { height: 2px; }
-  100% { transform: translateY(-50%) scaleX(1); opacity: 0; height: 1px; }
+  0% {
+    transform: translateY(-50%) scaleX(0);
+    opacity: 0;
+    height: 2px;
+  }
+  16% {
+    opacity: 1;
+  }
+  44% {
+    transform: translateY(-50%) scaleX(1);
+    height: 3px;
+  }
+  64% {
+    height: 2px;
+  }
+  100% {
+    transform: translateY(-50%) scaleX(1);
+    opacity: 0;
+    height: 1px;
+  }
 }
 @keyframes ftx-bloom {
-  0%, 12% { opacity: 0; }
-  40% { opacity: 0.7; }
-  100% { opacity: 0; }
+  0%,
+  12% {
+    opacity: 0;
+  }
+  40% {
+    opacity: 0.7;
+  }
+  100% {
+    opacity: 0;
+  }
 }
 @media (prefers-reduced-motion: reduce) {
-  .film-tx, .film-tx * { animation: none !important; opacity: 0 !important; }
+  .film-tx,
+  .film-tx * {
+    animation: none !important;
+    opacity: 0 !important;
+  }
 }
 
 /* --- per-beat cut variants --- */
 /* 충돌(s6): 디지털 글리치 — 화이트 플래시 + 색 분리 슬라이스(앰버/시안) + 스태틱 */
-.film-tx--glitch { background: #05060c; animation: ftxg-base 520ms steps(1, end) forwards; }
-@keyframes ftxg-base { 0% { opacity: 0; } 6% { opacity: 0.9; } 40% { opacity: 0.82; } 70% { opacity: 0.3; } 100% { opacity: 0; } }
-.film-tx--glitch .ftx-flash { position: absolute; inset: 0; background: #fff; mix-blend-mode: screen; opacity: 0; animation: ftxg-flash 520ms steps(2, end) forwards; }
-@keyframes ftxg-flash { 0%, 4% { opacity: 0; } 8% { opacity: 0.85; } 16% { opacity: 0; } 30% { opacity: 0.4; } 36% { opacity: 0; } 100% { opacity: 0; } }
-.film-tx--glitch .ftx-slice { position: absolute; left: -6%; right: -6%; height: 13%; mix-blend-mode: screen; opacity: 0; filter: blur(0.5px); }
-.film-tx--glitch .ftx-slice.a { top: 32%; background: linear-gradient(90deg, transparent, rgba(217, 138, 61, 0.7), transparent); animation: ftxg-a 520ms steps(3, end) forwards; }
-.film-tx--glitch .ftx-slice.b { top: 55%; background: linear-gradient(90deg, transparent, rgba(74, 179, 204, 0.7), transparent); animation: ftxg-b 520ms steps(3, end) forwards; }
-@keyframes ftxg-a { 0%, 6% { opacity: 0; transform: translateX(0); } 10% { opacity: 1; transform: translateX(-5%); } 24% { transform: translateX(4%); } 40% { opacity: 0.8; transform: translateX(-3%); } 60% { opacity: 0; transform: translateX(2%); } 100% { opacity: 0; } }
-@keyframes ftxg-b { 0%, 6% { opacity: 0; transform: translateX(0); } 12% { opacity: 1; transform: translateX(5%); } 26% { transform: translateX(-4%); } 42% { opacity: 0.8; transform: translateX(3%); } 62% { opacity: 0; transform: translateX(-2%); } 100% { opacity: 0; } }
-.film-tx--glitch .ftx-noise { position: absolute; inset: -20%; opacity: 0; mix-blend-mode: overlay; background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E"); background-size: 160px 160px; animation: ftxg-noise 520ms steps(3, end) forwards, ftx-jit2 70ms steps(2) infinite; }
-@keyframes ftxg-noise { 0%, 6% { opacity: 0; } 16% { opacity: 0.5; } 44% { opacity: 0.4; } 100% { opacity: 0; } }
-@keyframes ftx-jit2 { 0% { background-position: 0 0; } 50% { background-position: 40px -28px; } 100% { background-position: -30px 22px; } }
+.film-tx--glitch {
+  background: #05060c;
+  animation: ftxg-base 520ms steps(1, end) forwards;
+}
+@keyframes ftxg-base {
+  0% {
+    opacity: 0;
+  }
+  6% {
+    opacity: 0.9;
+  }
+  40% {
+    opacity: 0.82;
+  }
+  70% {
+    opacity: 0.3;
+  }
+  100% {
+    opacity: 0;
+  }
+}
+.film-tx--glitch .ftx-flash {
+  position: absolute;
+  inset: 0;
+  background: #fff;
+  mix-blend-mode: screen;
+  opacity: 0;
+  animation: ftxg-flash 520ms steps(2, end) forwards;
+}
+@keyframes ftxg-flash {
+  0%,
+  4% {
+    opacity: 0;
+  }
+  8% {
+    opacity: 0.85;
+  }
+  16% {
+    opacity: 0;
+  }
+  30% {
+    opacity: 0.4;
+  }
+  36% {
+    opacity: 0;
+  }
+  100% {
+    opacity: 0;
+  }
+}
+.film-tx--glitch .ftx-slice {
+  position: absolute;
+  left: -6%;
+  right: -6%;
+  height: 13%;
+  mix-blend-mode: screen;
+  opacity: 0;
+  filter: blur(0.5px);
+}
+.film-tx--glitch .ftx-slice.a {
+  top: 32%;
+  background: linear-gradient(90deg, transparent, rgba(217, 138, 61, 0.7), transparent);
+  animation: ftxg-a 520ms steps(3, end) forwards;
+}
+.film-tx--glitch .ftx-slice.b {
+  top: 55%;
+  background: linear-gradient(90deg, transparent, rgba(74, 179, 204, 0.7), transparent);
+  animation: ftxg-b 520ms steps(3, end) forwards;
+}
+@keyframes ftxg-a {
+  0%,
+  6% {
+    opacity: 0;
+    transform: translateX(0);
+  }
+  10% {
+    opacity: 1;
+    transform: translateX(-5%);
+  }
+  24% {
+    transform: translateX(4%);
+  }
+  40% {
+    opacity: 0.8;
+    transform: translateX(-3%);
+  }
+  60% {
+    opacity: 0;
+    transform: translateX(2%);
+  }
+  100% {
+    opacity: 0;
+  }
+}
+@keyframes ftxg-b {
+  0%,
+  6% {
+    opacity: 0;
+    transform: translateX(0);
+  }
+  12% {
+    opacity: 1;
+    transform: translateX(5%);
+  }
+  26% {
+    transform: translateX(-4%);
+  }
+  42% {
+    opacity: 0.8;
+    transform: translateX(3%);
+  }
+  62% {
+    opacity: 0;
+    transform: translateX(-2%);
+  }
+  100% {
+    opacity: 0;
+  }
+}
+.film-tx--glitch .ftx-noise {
+  position: absolute;
+  inset: -20%;
+  opacity: 0;
+  mix-blend-mode: overlay;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  background-size: 160px 160px;
+  animation:
+    ftxg-noise 520ms steps(3, end) forwards,
+    ftx-jit2 70ms steps(2) infinite;
+}
+@keyframes ftxg-noise {
+  0%,
+  6% {
+    opacity: 0;
+  }
+  16% {
+    opacity: 0.5;
+  }
+  44% {
+    opacity: 0.4;
+  }
+  100% {
+    opacity: 0;
+  }
+}
+@keyframes ftx-jit2 {
+  0% {
+    background-position: 0 0;
+  }
+  50% {
+    background-position: 40px -28px;
+  }
+  100% {
+    background-position: -30px 22px;
+  }
+}
 
 /* 연결/해결/크로스도메인(s8·s9·s10): 봉합 — 따뜻한 좌 + 차가운 우가 중앙에서 만나 빛 봉합선 */
-.film-tx--weave .ftx-wl, .film-tx--weave .ftx-wr { position: absolute; top: 0; bottom: 0; width: 56%; opacity: 0; }
-.film-tx--weave .ftx-wl { left: 0; transform: translateX(-100%); background: linear-gradient(90deg, transparent 0%, rgba(217, 138, 61, 0.12) 55%, rgba(255, 214, 150, 0.85) 100%); animation: ftxw-l 640ms var(--ease-standard) forwards; }
-.film-tx--weave .ftx-wr { right: 0; transform: translateX(100%); background: linear-gradient(270deg, transparent 0%, rgba(74, 179, 204, 0.12) 55%, rgba(160, 235, 255, 0.85) 100%); animation: ftxw-r 640ms var(--ease-standard) forwards; }
-@keyframes ftxw-l { 0% { transform: translateX(-100%); opacity: 0; } 14% { opacity: 1; } 50% { transform: translateX(0); opacity: 1; } 72% { opacity: 0.5; } 100% { transform: translateX(8%); opacity: 0; } }
-@keyframes ftxw-r { 0% { transform: translateX(100%); opacity: 0; } 14% { opacity: 1; } 50% { transform: translateX(0); opacity: 1; } 72% { opacity: 0.5; } 100% { transform: translateX(-8%); opacity: 0; } }
-.film-tx--weave .ftx-merge { position: absolute; left: 50%; top: 0; bottom: 0; width: 3px; transform: translateX(-50%) scaleY(0); background: #fff; box-shadow: 0 0 60px 16px rgba(190, 235, 255, 0.7), 0 0 18px 4px rgba(255, 255, 255, 0.9); opacity: 0; animation: ftxw-merge 640ms ease forwards; }
-@keyframes ftxw-merge { 0%, 40% { opacity: 0; transform: translateX(-50%) scaleY(0); } 52% { opacity: 1; transform: translateX(-50%) scaleY(1); } 66% { opacity: 0.9; } 100% { opacity: 0; transform: translateX(-50%) scaleY(1); } }
+.film-tx--weave .ftx-wl,
+.film-tx--weave .ftx-wr {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  width: 56%;
+  opacity: 0;
+}
+.film-tx--weave .ftx-wl {
+  left: 0;
+  transform: translateX(-100%);
+  background: linear-gradient(90deg, transparent 0%, rgba(217, 138, 61, 0.12) 55%, rgba(255, 214, 150, 0.85) 100%);
+  animation: ftxw-l 640ms var(--ease-standard) forwards;
+}
+.film-tx--weave .ftx-wr {
+  right: 0;
+  transform: translateX(100%);
+  background: linear-gradient(270deg, transparent 0%, rgba(74, 179, 204, 0.12) 55%, rgba(160, 235, 255, 0.85) 100%);
+  animation: ftxw-r 640ms var(--ease-standard) forwards;
+}
+@keyframes ftxw-l {
+  0% {
+    transform: translateX(-100%);
+    opacity: 0;
+  }
+  14% {
+    opacity: 1;
+  }
+  50% {
+    transform: translateX(0);
+    opacity: 1;
+  }
+  72% {
+    opacity: 0.5;
+  }
+  100% {
+    transform: translateX(8%);
+    opacity: 0;
+  }
+}
+@keyframes ftxw-r {
+  0% {
+    transform: translateX(100%);
+    opacity: 0;
+  }
+  14% {
+    opacity: 1;
+  }
+  50% {
+    transform: translateX(0);
+    opacity: 1;
+  }
+  72% {
+    opacity: 0.5;
+  }
+  100% {
+    transform: translateX(-8%);
+    opacity: 0;
+  }
+}
+.film-tx--weave .ftx-merge {
+  position: absolute;
+  left: 50%;
+  top: 0;
+  bottom: 0;
+  width: 3px;
+  transform: translateX(-50%) scaleY(0);
+  background: #fff;
+  box-shadow:
+    0 0 60px 16px rgba(190, 235, 255, 0.7),
+    0 0 18px 4px rgba(255, 255, 255, 0.9);
+  opacity: 0;
+  animation: ftxw-merge 640ms ease forwards;
+}
+@keyframes ftxw-merge {
+  0%,
+  40% {
+    opacity: 0;
+    transform: translateX(-50%) scaleY(0);
+  }
+  52% {
+    opacity: 1;
+    transform: translateX(-50%) scaleY(1);
+  }
+  66% {
+    opacity: 0.9;
+  }
+  100% {
+    opacity: 0;
+    transform: translateX(-50%) scaleY(1);
+  }
+}
 
 /* 엔딩: 중앙에서 빛이 바깥으로 열림 */
-.film-tx--bloom .ftx-b { position: absolute; left: 50%; top: 50%; width: 46vmax; height: 46vmax; transform: translate(-50%, -50%) scale(0); border-radius: 50%; mix-blend-mode: screen; opacity: 0; background: radial-gradient(circle, rgba(220, 245, 255, 0.55) 0%, rgba(150, 210, 255, 0.2) 40%, transparent 68%); animation: ftxb 720ms cubic-bezier(0.3, 0.7, 0.2, 1) forwards; }
-@keyframes ftxb { 0% { transform: translate(-50%, -50%) scale(0); opacity: 0; } 16% { opacity: 0.8; } 100% { transform: translate(-50%, -50%) scale(1.6); opacity: 0; } }
-
+.film-tx--bloom .ftx-b {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 46vmax;
+  height: 46vmax;
+  transform: translate(-50%, -50%) scale(0);
+  border-radius: 50%;
+  mix-blend-mode: screen;
+  opacity: 0;
+  background: radial-gradient(circle, rgba(220, 245, 255, 0.55) 0%, rgba(150, 210, 255, 0.2) 40%, transparent 68%);
+  animation: ftxb 720ms cubic-bezier(0.3, 0.7, 0.2, 1) forwards;
+}
+@keyframes ftxb {
+  0% {
+    transform: translate(-50%, -50%) scale(0);
+    opacity: 0;
+  }
+  16% {
+    opacity: 0.8;
+  }
+  100% {
+    transform: translate(-50%, -50%) scale(1.6);
+    opacity: 0;
+  }
+}
 
 /* ===== 필름 슬롯 전환 (Film.tsx) — 끝 상태는 filter/transform 없음(정착 후 GPU 추가 패스 방지) ===== */
 @keyframes film-materialize {
-  0% { opacity: 0; filter: blur(11px); transform: scale(1.035); }
-  89% { opacity: 1; }
-  99.9% { filter: blur(0); transform: scale(1); }
-  100% { opacity: 1; filter: none; transform: none; }
+  0% {
+    opacity: 0;
+    filter: blur(11px);
+    transform: scale(1.035);
+  }
+  89% {
+    opacity: 1;
+  }
+  99.9% {
+    filter: blur(0);
+    transform: scale(1);
+  }
+  100% {
+    opacity: 1;
+    filter: none;
+    transform: none;
+  }
 }
 @media (prefers-reduced-motion: reduce) {
-  @keyframes film-materialize { from { opacity: 0; } to { opacity: 1; } }
+  @keyframes film-materialize {
+    from {
+      opacity: 0;
+    }
+    to {
+      opacity: 1;
+    }
+  }
 }
 
 /* ===== Film: boot-screen sound intro (FilmControls SoundIntro) ===== */
@@ -614,7 +1038,9 @@ html[data-film-idle]:not([data-embed="tv"]) * {
   backdrop-filter: blur(6px);
   transform-origin: center;
   will-change: transform, opacity;
-  transition: background 160ms ease, border-color 160ms ease;
+  transition:
+    background 160ms ease,
+    border-color 160ms ease;
 }
 .film-sound-intro__btn:hover {
   background: rgba(255, 255, 255, 0.12);
@@ -626,10 +1052,12 @@ html[data-film-idle]:not([data-embed="tv"]) * {
   inset: -1px;
   border-radius: 50%;
   border: 1px solid rgba(255, 255, 255, 0.28);
-  animation: film-sound-intro-ring 2.4s cubic-bezier(.2,.6,.3,1) infinite;
+  animation: film-sound-intro-ring 2.4s cubic-bezier(0.2, 0.6, 0.3, 1) infinite;
   pointer-events: none;
 }
-.film-sound-intro__btn[data-state='off'] { opacity: 0.7; }
+.film-sound-intro__btn[data-state='off'] {
+  opacity: 0.7;
+}
 .film-sound-intro__label {
   margin: 0;
   font-family: var(--font-sans);
@@ -637,29 +1065,68 @@ html[data-film-idle]:not([data-embed="tv"]) * {
   letter-spacing: 0.02em;
   color: rgba(255, 255, 255, 0.62);
   white-space: nowrap;
-  transition: opacity 220ms ease, transform 220ms ease;
+  transition:
+    opacity 220ms ease,
+    transform 220ms ease;
 }
-.film-sound-intro.is-flying .film-sound-intro__label { opacity: 0; transform: translateY(6px); }
-.film-sound-intro.is-flying .film-sound-intro__btn::after { animation: none; opacity: 0; }
+.film-sound-intro.is-flying .film-sound-intro__label {
+  opacity: 0;
+  transform: translateY(6px);
+}
+.film-sound-intro.is-flying .film-sound-intro__btn::after {
+  animation: none;
+  opacity: 0;
+}
 
 /* Docked sound button waits invisibly, then lands with a small settle once the intro arrives. */
-.film-ctrl--await { opacity: 0; pointer-events: none; }
-.film-ctrl--land { animation: film-ctrl-land 420ms cubic-bezier(.2,.8,.2,1.2) both; }
+.film-ctrl--await {
+  opacity: 0;
+  pointer-events: none;
+}
+.film-ctrl--land {
+  animation: film-ctrl-land 420ms cubic-bezier(0.2, 0.8, 0.2, 1.2) both;
+}
 
 @keyframes film-sound-intro-in {
-  from { opacity: 0; transform: translate(-50%, -46%) scale(0.96); }
-  to { opacity: 1; transform: translate(-50%, -50%) scale(1); }
+  from {
+    opacity: 0;
+    transform: translate(-50%, -46%) scale(0.96);
+  }
+  to {
+    opacity: 1;
+    transform: translate(-50%, -50%) scale(1);
+  }
 }
 @keyframes film-sound-intro-ring {
-  0% { transform: scale(1); opacity: 0.55; }
-  100% { transform: scale(1.55); opacity: 0; }
+  0% {
+    transform: scale(1);
+    opacity: 0.55;
+  }
+  100% {
+    transform: scale(1.55);
+    opacity: 0;
+  }
 }
 @keyframes film-ctrl-land {
-  0% { opacity: 0.4; transform: scale(0.85); }
-  60% { opacity: 1; transform: scale(1.1); }
-  100% { opacity: 1; transform: scale(1); }
+  0% {
+    opacity: 0.4;
+    transform: scale(0.85);
+  }
+  60% {
+    opacity: 1;
+    transform: scale(1.1);
+  }
+  100% {
+    opacity: 1;
+    transform: scale(1);
+  }
 }
 @media (prefers-reduced-motion: reduce) {
-  .film-sound-intro, .film-ctrl--land { animation: none; }
-  .film-sound-intro__btn::after { animation: none; }
+  .film-sound-intro,
+  .film-ctrl--land {
+    animation: none;
+  }
+  .film-sound-intro__btn::after {
+    animation: none;
+  }
 }

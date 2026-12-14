@@ -284,9 +284,7 @@ export function ResumeDoc({ data }: { data: ResumeData }) {
                   <li className="rz-list-row" key={`${c.name}|${c.date}`}>
                     <div>
                       <p className="rz-list-title kr">{c.name}</p>
-                      <p className="rz-list-sub kr">
-                        {[c.issuer, c.summary].filter(Boolean).join(' · ')}
-                      </p>
+                      <p className="rz-list-sub kr">{[c.issuer, c.summary].filter(Boolean).join(' · ')}</p>
                     </div>
                     {c.date && <span className="rz-period">{c.date}</span>}
                   </li>
@@ -297,7 +295,9 @@ export function ResumeDoc({ data }: { data: ResumeData }) {
         </div>
 
         <footer className="rz-foot">
-          <span>{basics.name} · {NAME_EN}</span>
+          <span>
+            {basics.name} · {NAME_EN}
+          </span>
         </footer>
       </div>
       <ProjectDrawerHost />

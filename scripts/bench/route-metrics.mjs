@@ -9,9 +9,15 @@
 import { baseUrl, launch } from './lib.mjs'
 
 const [mode, urlArg, label = mode] = process.argv.slice(2, 5)
-if (!['home', 'film', 'scenes'].includes(mode)) { console.error('mode: home | film | scenes'); process.exit(2) }
+if (!['home', 'film', 'scenes'].includes(mode)) {
+  console.error('mode: home | film | scenes')
+  process.exit(2)
+}
 const base = baseUrl(urlArg)
-const w = +(process.argv[5] || 1440), h = +(process.argv[6] || 900), dpr = +(process.argv[7] || 1), thr = +(process.argv[8] || 1)
+const w = +(process.argv[5] || 1440),
+  h = +(process.argv[6] || 900),
+  dpr = +(process.argv[7] || 1),
+  thr = +(process.argv[8] || 1)
 const extra = process.argv[9] || ''
 const b = await launch()
 const ctx = await b.newContext({ viewport: { width: w, height: h }, deviceScaleFactor: dpr })
@@ -31,9 +37,17 @@ p.on('console', (m) => {
 p.on('pageerror', (e) => errs.push(e.message.slice(0, 120)))
 await ctx.addInitScript(() => {
   const S = (window.__s = { lt: [], gaps: [], ctx: 0, lost: 0, ctxObjs: 0, firstDraw: null, target: null })
-  try { new PerformanceObserver((l) => { for (const e of l.getEntries()) S.lt.push([Math.round(e.startTime), Math.round(e.duration)]) }).observe({ type: 'longtask', buffered: true }) } catch {}
+  try {
+    new PerformanceObserver((l) => {
+      for (const e of l.getEntries()) S.lt.push([Math.round(e.startTime), Math.round(e.duration)])
+    }).observe({ type: 'longtask', buffered: true })
+  } catch {}
   let last = 0
-  const tick = (n) => { if (last) S.gaps.push(+(n - last).toFixed(1)); last = n; requestAnimationFrame(tick) }
+  const tick = (n) => {
+    if (last) S.gaps.push(+(n - last).toFixed(1))
+    last = n
+    requestAnimationFrame(tick)
+  }
   requestAnimationFrame(tick)
   const orig = HTMLCanvasElement.prototype.getContext
   const seenCanvas = new WeakSet()
@@ -41,8 +55,15 @@ await ctx.addInitScript(() => {
   HTMLCanvasElement.prototype.getContext = function (type, ...a) {
     const r = orig.call(this, type, ...a)
     if (r && /webgl/.test(String(type))) {
-      if (!seenCanvas.has(this)) { seenCanvas.add(this); S.ctx++; this.addEventListener('webglcontextlost', () => S.lost++) }
-      if (!seenCtx.has(r)) { seenCtx.add(r); S.ctxObjs++ }
+      if (!seenCanvas.has(this)) {
+        seenCanvas.add(this)
+        S.ctx++
+        this.addEventListener('webglcontextlost', () => S.lost++)
+      }
+      if (!seenCtx.has(r)) {
+        seenCtx.add(r)
+        S.ctxObjs++
+      }
     }
     return r
   }
@@ -60,20 +81,34 @@ await ctx.addInitScript(() => {
 })
 
 async function heap() {
-  try { await cdp.send('HeapProfiler.enable'); await cdp.send('HeapProfiler.collectGarbage') } catch {}
+  try {
+    await cdp.send('HeapProfiler.enable')
+    await cdp.send('HeapProfiler.collectGarbage')
+  } catch {}
   const m = await cdp.send('Performance.getMetrics')
   return +(m.metrics.find((x) => x.name === 'JSHeapUsedSize').value / 1048576).toFixed(1)
 }
 // long task 와 컨텍스트 수는 iframe(장면 TV 등)까지 모은다. 프레임 간격은 메인 프레임만.
 async function collect() {
   const all = []
-  for (const f of p.frames()) { try { const s = await f.evaluate(() => window.__s); if (s) all.push(s) } catch {} }
+  for (const f of p.frames()) {
+    try {
+      const s = await f.evaluate(() => window.__s)
+      if (s) all.push(s)
+    } catch {}
+  }
   const gaps = await p.evaluate(() => window.__s.gaps)
   const lt = all.flatMap((s) => s.lt)
   return {
-    ltN: lt.length, ltMs: lt.reduce((a, [, d]) => a + d, 0), ltMax: lt.length ? Math.max(...lt.map((x) => x[1])) : 0,
-    fr: gaps.length, gt34: gaps.filter((d) => d > 34).length, gt50: gaps.filter((d) => d > 50).length, worst: gaps.length ? Math.max(...gaps) : 0,
-    ctx: all.reduce((a, s) => a + s.ctx, 0), lost: all.reduce((a, s) => a + s.lost, 0),
+    ltN: lt.length,
+    ltMs: lt.reduce((a, [, d]) => a + d, 0),
+    ltMax: lt.length ? Math.max(...lt.map((x) => x[1])) : 0,
+    fr: gaps.length,
+    gt34: gaps.filter((d) => d > 34).length,
+    gt50: gaps.filter((d) => d > 50).length,
+    worst: gaps.length ? Math.max(...gaps) : 0,
+    ctx: all.reduce((a, s) => a + s.ctx, 0),
+    lost: all.reduce((a, s) => a + s.lost, 0),
   }
 }
 
@@ -87,12 +122,17 @@ if (mode === 'home') {
   await p.goto(base + '/film' + extra, { waitUntil: 'domcontentloaded' })
   await p.waitForTimeout(2000)
   const heap0 = await heap()
-  await p.evaluate(() => { window.__s.lt.length = 0; window.__s.gaps.length = 0 })
+  await p.evaluate(() => {
+    window.__s.lt.length = 0
+    window.__s.gaps.length = 0
+  })
   const shots = new Set()
   const t0 = Date.now()
   while (Date.now() - t0 < dur) {
     await p.waitForTimeout(1000)
-    const f = await p.evaluate(() => [...document.querySelectorAll('[data-film-slot-file]')].find((el) => getComputedStyle(el).zIndex === '2')?.getAttribute('data-film-slot-file')).catch(() => null)
+    const f = await p
+      .evaluate(() => [...document.querySelectorAll('[data-film-slot-file]')].find((el) => getComputedStyle(el).zIndex === '2')?.getAttribute('data-film-slot-file'))
+      .catch(() => null)
     if (f) shots.add(f)
   }
   Object.assign(out, await collect(), { ctxObjs: await p.evaluate(() => window.__s.ctxObjs), heap0, heap1: await heap(), shots: shots.size })
@@ -100,25 +140,40 @@ if (mode === 'home') {
   const slugs = (extra || 'smart-factory,vision-inspection,weld-doe,line-balance,mes-line').split(',')
   await p.goto(base + '/scenes', { waitUntil: 'domcontentloaded' })
   await p.waitForTimeout(1500)
-  await p.evaluate(() => { window.__mark = 1 })
+  await p.evaluate(() => {
+    window.__mark = 1
+  })
   const heap0 = await heap()
   const ttf = []
-  for (let round = 0; round < 2; round++) for (const s of slugs) {
-    const t0 = await p.evaluate((href) => { window.__s.firstDraw = null; window.__s.target = href; const t = performance.now(); window.next.router.push(href); return t }, '/s/' + s)
-    await p.waitForURL('**/s/' + s, { timeout: 20000 })
-    try {
-      await p.waitForFunction(() => window.__s.firstDraw != null, null, { timeout: 30000, polling: 20 })
-      ttf.push(Math.round((await p.evaluate(() => window.__s.firstDraw)) - t0))
-    } catch { ttf.push(-1) }
-    await p.waitForTimeout(2500)
-  }
+  for (let round = 0; round < 2; round++)
+    for (const s of slugs) {
+      const t0 = await p.evaluate((href) => {
+        window.__s.firstDraw = null
+        window.__s.target = href
+        const t = performance.now()
+        window.next.router.push(href)
+        return t
+      }, '/s/' + s)
+      await p.waitForURL('**/s/' + s, { timeout: 20000 })
+      try {
+        await p.waitForFunction(() => window.__s.firstDraw != null, null, { timeout: 30000, polling: 20 })
+        ttf.push(Math.round((await p.evaluate(() => window.__s.firstDraw)) - t0))
+      } catch {
+        ttf.push(-1)
+      }
+      await p.waitForTimeout(2500)
+    }
   await p.evaluate(() => window.next.router.push('/scenes'))
   await p.waitForURL('**/scenes')
   await p.waitForTimeout(2000)
   // softNav=false 면 이동이 전체 새로고침이었다 — 측정이 무효
   Object.assign(out, await collect(), {
-    ctxObjs: await p.evaluate(() => window.__s.ctxObjs), heap0, heap1: await heap(), ttf: ttf.join('/'),
-    canvasesAfter: await p.evaluate(() => document.querySelectorAll('canvas').length), softNav: await p.evaluate(() => window.__mark === 1),
+    ctxObjs: await p.evaluate(() => window.__s.ctxObjs),
+    heap0,
+    heap1: await heap(),
+    ttf: ttf.join('/'),
+    canvasesAfter: await p.evaluate(() => document.querySelectorAll('canvas').length),
+    softNav: await p.evaluate(() => window.__mark === 1),
   })
 }
 out.gl = glWarn.total

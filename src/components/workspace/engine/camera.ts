@@ -170,7 +170,11 @@ export function createCamera(ctx: Ctx, frames: Frames, hasDrag: () => boolean) {
   }
   /** 카메라에서 본 깊이(시선 방향 거리, cm) */
   const fwd = new THREE.Vector3()
-  const depthOf = (p: THREE.Vector3, pos: THREE.Vector3, quat: THREE.Quaternion) => tmpV.copy(p).sub(pos).dot(fwd.set(0, 0, -1).applyQuaternion(quat))
+  const depthOf = (p: THREE.Vector3, pos: THREE.Vector3, quat: THREE.Quaternion) =>
+    tmpV
+      .copy(p)
+      .sub(pos)
+      .dot(fwd.set(0, 0, -1).applyQuaternion(quat))
   /** 심도 — radius 0 이면 끔(평소대로 그린다). 엔진의 프레임이 읽는다 */
   const dof = { radius: 0, focus: 100 }
   /** 클로즈업에 서 있는 동안의 확대(cover) · 물러나는 동안 1 로 */

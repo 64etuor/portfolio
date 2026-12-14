@@ -232,7 +232,10 @@ class SfxEngine {
     if (this.spriteLoad) return this.spriteLoad
     const OAC = window.OfflineAudioContext ?? (window as unknown as { webkitOfflineAudioContext?: typeof OfflineAudioContext }).webkitOfflineAudioContext
     if (!OAC) return (this.spriteLoad = Promise.resolve(false))
-    this.spriteLoad = Promise.all([fetch(url).then((r) => (r.ok ? r.arrayBuffer() : Promise.reject(r.status))), fetch(mapUrl).then((r) => (r.ok ? r.json() : Promise.reject(r.status)))])
+    this.spriteLoad = Promise.all([
+      fetch(url).then((r) => (r.ok ? r.arrayBuffer() : Promise.reject(r.status))),
+      fetch(mapUrl).then((r) => (r.ok ? r.json() : Promise.reject(r.status))),
+    ])
       .then(async ([bin, map]: [ArrayBuffer, { firstOnset: number; sounds: Record<string, SpriteSound> }]) => {
         const buf = await new OAC(1, 1, 44100).decodeAudioData(bin)
         // Decoders differ in how much encoder delay they trim: locate the first sound and shift.
@@ -650,19 +653,7 @@ class Voice {
   }
 
   /** Oscillator with optional exponential pitch glide f0→f1 over `glide` s. */
-  tone(o: {
-    t: number
-    f0: number
-    f1?: number
-    glide?: number
-    type?: OscillatorType
-    peak: number
-    a: number
-    d: number
-    detune?: number
-    lowpass?: number
-    swell?: boolean
-  }) {
+  tone(o: { t: number; f0: number; f1?: number; glide?: number; type?: OscillatorType; peak: number; a: number; d: number; detune?: number; lowpass?: number; swell?: boolean }) {
     const osc = this.ctx.createOscillator()
     osc.type = o.type ?? 'sine'
     osc.detune.value = o.detune ?? 0
@@ -804,7 +795,17 @@ const RECIPES: Record<SfxName, Recipe> = {
       .tone({ t, f0: 180 * p, peak: 0.06, a: 0.002, d: 0.05, lowpass: 600 })
     for (let i = 0; i < 14; i++) {
       const pan = rand(-0.35, 0.35)
-      v.noise({ t: t + i * 0.048 + rand(0, 0.022), filter: 'bandpass', f0: rand(1700, 4300) * p, q: 3, peak: rand(0.32, 0.5), a: 0.0008, d: rand(0.005, 0.013), panFrom: pan, panTo: pan })
+      v.noise({
+        t: t + i * 0.048 + rand(0, 0.022),
+        filter: 'bandpass',
+        f0: rand(1700, 4300) * p,
+        q: 3,
+        peak: rand(0.32, 0.5),
+        a: 0.0008,
+        d: rand(0.005, 0.013),
+        panFrom: pan,
+        panTo: pan,
+      })
     }
   },
   // Scan: an optical light-bar pass — resonant band of noise rising and settling while it crosses
@@ -898,9 +899,7 @@ const RECIPES: Record<SfxName, Recipe> = {
   // Glitch: a signal dropout — a few tiny static bursts scattered over ~0.12 s, a mains-hum blip and
   // a crackle of air. Tape/cable trouble rather than a video-game zap.
   glitch: (v, t, p) => {
-    v.reverb(0.06)
-      .tone({ t, type: 'sawtooth', f0: 60, peak: 0.08, a: 0.001, d: 0.05, lowpass: 220 })
-      .noise({ t, filter: 'highpass', f0: 7000, peak: 0.08, a: 0.001, d: 0.12 })
+    v.reverb(0.06).tone({ t, type: 'sawtooth', f0: 60, peak: 0.08, a: 0.001, d: 0.05, lowpass: 220 }).noise({ t, filter: 'highpass', f0: 7000, peak: 0.08, a: 0.001, d: 0.12 })
     for (const dt of [0, 0.018, 0.041, 0.07, 0.11]) {
       const pan = rand(-0.4, 0.4)
       v.noise({ t: t + dt, filter: 'bandpass', f0: rand(900, 5000) * p, q: 0.9, peak: rand(0.26, 0.4), a: 0.0005, d: rand(0.008, 0.02), panFrom: pan, panTo: pan })

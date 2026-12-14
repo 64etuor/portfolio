@@ -10,17 +10,7 @@
  */
 
 import type { Letter } from './dragonHeroTypes'
-import {
-  ACCENT,
-  CFG,
-  DRAGON_CHARS,
-  EMBER_CHARS,
-  FIRE_CHARS,
-  PHOS_HI,
-  RUNE_CHARS,
-  SEG_SPACING,
-  fireColor,
-} from './dragonHeroPalette'
+import { ACCENT, CFG, DRAGON_CHARS, EMBER_CHARS, FIRE_CHARS, PHOS_HI, RUNE_CHARS, SEG_SPACING, fireColor } from './dragonHeroPalette'
 
 // Canvas text is rasterised per (font, pixel size): a font string whose size drifts
 // by fractions of a px every frame (spines pulse, particles shrink) misses Skia's
@@ -292,13 +282,7 @@ export function interactLetters(state: DragonHeroState, dt: number): void {
   }
 }
 
-function fireBlastAt(
-  state: DragonHeroState,
-  bx: number,
-  by: number,
-  dx: number,
-  dy: number,
-): void {
+function fireBlastAt(state: DragonHeroState, bx: number, by: number, dx: number, dy: number): void {
   let hits = 0
   const rSq = CFG.fireRadius * CFG.fireRadius
   const ff = CFG.fireForce
@@ -310,8 +294,8 @@ function fireBlastAt(
     if (dSq < rSq && dSq > 0.01) {
       const d = Math.sqrt(dSq)
       const f = ff * (1 - d / fr) ** 2
-      L.vx += (ldx / d * 0.4 + dx * 0.6) * f
-      L.vy += (ldy / d * 0.4 + dy * 0.6) * f - f * 0.2
+      L.vx += ((ldx / d) * 0.4 + dx * 0.6) * f
+      L.vy += ((ldy / d) * 0.4 + dy * 0.6) * f - f * 0.2
       L.angVel += (Math.random() - 0.5) * f * 0.3
       L.burnTimer = Math.max(L.burnTimer, 0.5 + Math.random() * 1.2)
       hits++
@@ -497,9 +481,7 @@ export function drawDragon(ctx: CanvasRenderingContext2D, state: DragonHeroState
       color = `rgba(${r},${g},${b},${1 - t * 0.5})`
     }
     let angle =
-      i === 0
-        ? Math.atan2((pointer.active ? pointer.y : chY[0]) - chY[0], (pointer.active ? pointer.x : chX[0]) - chX[0])
-        : Math.atan2(chY[i - 1] - chY[i], chX[i - 1] - chX[i])
+      i === 0 ? Math.atan2((pointer.active ? pointer.y : chY[0]) - chY[0], (pointer.active ? pointer.x : chX[0]) - chX[0]) : Math.atan2(chY[i - 1] - chY[i], chX[i - 1] - chX[i])
     if (i === 0 && !pointer.active) angle = Math.atan2(chY[0] - chY[1], chX[0] - chX[1])
 
     // Head glow (teal).

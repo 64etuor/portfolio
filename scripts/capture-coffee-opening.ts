@@ -104,10 +104,10 @@ async function main() {
         // 첫 장면은 맑은 하늘 — 날씨는 방이 선 뒤에 스민다
         await page.goto(`${base}/?weather=clear&opening-capture`, { waitUntil: 'load' })
         await page.waitForFunction(() => !!(window as unknown as { __deskOpening?: unknown }).__deskOpening, null, { timeout: 120_000 })
-        const g: Geometry = await page.evaluate(
-          ([e, f]) => (window as unknown as { __deskOpening: { geometry(l: number[]): Geometry } }).__deskOpening.geometry([e, f]),
-          [COFFEE_LEVEL.empty, COFFEE_LEVEL.full] as const,
-        )
+        const g: Geometry = await page.evaluate(([e, f]) => (window as unknown as { __deskOpening: { geometry(l: number[]): Geometry } }).__deskOpening.geometry([e, f]), [
+          COFFEE_LEVEL.empty,
+          COFFEE_LEVEL.full,
+        ] as const)
         if (Math.abs(g.zoom - 1) > 1e-6) throw new Error(`기준 화면인데 확대가 걸렸다: ${bucket} zoom=${g.zoom}`)
 
         const empty = await raw(await render(page, 'empty'))
@@ -254,12 +254,61 @@ async function main() {
             .toFile(join(fdir, `${String(i).padStart(4, '0')}.png`))
         }
         const seq = join(fdir, '%04d.png')
-        execFileSync('ffmpeg', ['-y', '-loglevel', 'error', '-framerate', String(STEAM.fps), '-i', seq, '-c:v', 'libvpx-vp9', '-pix_fmt', 'yuva420p', '-b:v', '0', '-crf', '46', '-deadline', 'good', '-cpu-used', '1', '-row-mt', '1', '-auto-alt-ref', '0', '-an', join(OUT, `${tag}.steam.webm`)])
-        execFileSync('ffmpeg', ['-y', '-loglevel', 'error', '-framerate', String(STEAM.fps), '-i', seq, '-c:v', 'hevc_videotoolbox', '-alpha_quality', '0.5', '-b:v', '220k', '-allow_sw', '1', '-tag:v', 'hvc1', '-pix_fmt', 'bgra', '-an', join(OUT, `${tag}.steam.mov`)])
+        execFileSync('ffmpeg', [
+          '-y',
+          '-loglevel',
+          'error',
+          '-framerate',
+          String(STEAM.fps),
+          '-i',
+          seq,
+          '-c:v',
+          'libvpx-vp9',
+          '-pix_fmt',
+          'yuva420p',
+          '-b:v',
+          '0',
+          '-crf',
+          '46',
+          '-deadline',
+          'good',
+          '-cpu-used',
+          '1',
+          '-row-mt',
+          '1',
+          '-auto-alt-ref',
+          '0',
+          '-an',
+          join(OUT, `${tag}.steam.webm`),
+        ])
+        execFileSync('ffmpeg', [
+          '-y',
+          '-loglevel',
+          'error',
+          '-framerate',
+          String(STEAM.fps),
+          '-i',
+          seq,
+          '-c:v',
+          'hevc_videotoolbox',
+          '-alpha_quality',
+          '0.5',
+          '-b:v',
+          '220k',
+          '-allow_sw',
+          '1',
+          '-tag:v',
+          'hvc1',
+          '-pix_fmt',
+          'bgra',
+          '-an',
+          join(OUT, `${tag}.steam.mov`),
+        ])
         const steam = { x: pct(S.x0, W), y: pct(S.y0, H), w: pct(sw, W), h: pct(sh, H) }
 
         const prev = geometry[bucket]
-        if (prev && JSON.stringify(prev.liquid) !== JSON.stringify(liquid)) console.warn(`! ${bucket}: 낮 · 밤의 수면 자리가 다르다(${JSON.stringify(prev.liquid)} ≠ ${JSON.stringify(liquid)})`)
+        if (prev && JSON.stringify(prev.liquid) !== JSON.stringify(liquid))
+          console.warn(`! ${bucket}: 낮 · 밤의 수면 자리가 다르다(${JSON.stringify(prev.liquid)} ≠ ${JSON.stringify(liquid)})`)
         geometry[bucket] = prev ?? { liquid, lip: { x: pct(P.x0, W), y: pct(P.y0, H), w: pct(pw, W), h: pct(ph, H) }, steam }
         console.log(`✓ ${tag} — 가득 겹침 오차 ${(diff / n).toFixed(2)}/255, 김 ${vw}×${vh}`)
         await page.close()

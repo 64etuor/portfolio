@@ -28,7 +28,10 @@ await p.addInitScript(() => {
       if (L.prev) {
         let sum = 0
         for (let i = 0; i < d.length; i += 4) sum += Math.abs(d[i] - L.prev[i]) + Math.abs(d[i + 1] - L.prev[i + 1])
-        if (sum / (64 * 40) < 0.6) { L.still = (L.still || 0) + 1; if (L.still >= 6 && L.settled == null) L.settled = performance.now() - 600 } else L.still = 0
+        if (sum / (64 * 40) < 0.6) {
+          L.still = (L.still || 0) + 1
+          if (L.still >= 6 && L.settled == null) L.settled = performance.now() - 600
+        } else L.still = 0
       }
       L.prev = d.slice()
     }

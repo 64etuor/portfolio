@@ -1,15 +1,11 @@
-import type { DeepPartial, Profile } from './types';
-import { profile } from './profile';
-import { overrides } from './overrides';
+import type { DeepPartial, Profile } from './types'
+import { profile } from './profile'
+import { overrides } from './overrides'
 
-export * from './types';
+export * from './types'
 
 function isPlainObject(value: unknown): value is Record<string, unknown> {
-  return (
-    typeof value === 'object' &&
-    value !== null &&
-    !Array.isArray(value)
-  );
+  return typeof value === 'object' && value !== null && !Array.isArray(value)
 }
 
 /**
@@ -23,29 +19,28 @@ function isPlainObject(value: unknown): value is Record<string, unknown> {
  */
 function deepMerge<T>(base: T, patch: DeepPartial<T>): T {
   if (!isPlainObject(base) || !isPlainObject(patch)) {
-    return (patch as unknown as T) ?? base;
+    return (patch as unknown as T) ?? base
   }
 
-  const result: Record<string, unknown> = { ...(base as Record<string, unknown>) };
+  const result: Record<string, unknown> = { ...(base as Record<string, unknown>) }
 
   for (const [key, patchValue] of Object.entries(patch)) {
-    if (patchValue === undefined) continue;
+    if (patchValue === undefined) continue
 
-    const baseValue = (base as Record<string, unknown>)[key];
+    const baseValue = (base as Record<string, unknown>)[key]
     if (isPlainObject(baseValue) && isPlainObject(patchValue)) {
-      result[key] = deepMerge(baseValue, patchValue as DeepPartial<typeof baseValue>);
+      result[key] = deepMerge(baseValue, patchValue as DeepPartial<typeof baseValue>)
     } else {
-      result[key] = patchValue;
+      result[key] = patchValue
     }
   }
 
-  return result as T;
+  return result as T
 }
 
 function mergeProfile(base: Profile, patch: DeepPartial<Profile>): Profile {
-  return deepMerge(base, patch);
+  return deepMerge(base, patch)
 }
 
 /** Canonical, fully-merged profile. Import this everywhere. */
-export const PROFILE = mergeProfile(profile, overrides);
-
+export const PROFILE = mergeProfile(profile, overrides)

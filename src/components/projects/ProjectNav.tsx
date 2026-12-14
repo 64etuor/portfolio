@@ -13,15 +13,11 @@ export function ProjectNav({ prev, next }: { prev?: ProjectContent; next?: Proje
   const localizedNext = next ? projectForLocale(next, locale) : undefined
   return (
     <nav className="pj-nav" aria-label={t(SITE.project.navigation)}>
-      <span>
-        {localizedPrev ? <Link href={`/projects/${localizedPrev.slug}`}>← {localizedPrev.hero.title}</Link> : <span />}
-      </span>
+      <span>{localizedPrev ? <Link href={`/projects/${localizedPrev.slug}`}>← {localizedPrev.hero.title}</Link> : <span />}</span>
       <Link className="pj-nav-back" href="/s/gantt-cpm">
         {t(SITE.project.backToTimeline)}
       </Link>
-      <span>
-        {localizedNext ? <Link href={`/projects/${localizedNext.slug}`}>{localizedNext.hero.title} →</Link> : <span />}
-      </span>
+      <span>{localizedNext ? <Link href={`/projects/${localizedNext.slug}`}>{localizedNext.hero.title} →</Link> : <span />}</span>
     </nav>
   )
 }

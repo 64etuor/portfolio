@@ -24,7 +24,6 @@ export const PREVIEW_FRAMES: Record<ZoneId, { w: number; h: number }> = {
 /** 저화질은 폭 1/4 — 둘러보기에서 먼저 뜨고, 고화질이 오면 바뀐다 */
 export const PREVIEW_LO_SCALE = 0.25
 
-
 /** 영역이 아닌 사진 — 프린터 옆 전체 이력서 더미의 맨 위 장(/resume 첫 쪽). iframe 이 켜지지 않으니 사진이 곧 실물이다 */
 export const STACK_SHOT = { id: 'stack', href: '/resume', w: 800, h: 1131 } as const
 

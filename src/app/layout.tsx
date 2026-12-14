@@ -96,10 +96,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         <style dangerouslySetInnerHTML={{ __html: skipLinkCss }} />
         <LocaleProvider>
           <SkipToContent />
-          <script
-            type="application/ld+json"
-            dangerouslySetInnerHTML={{ __html: serializeJsonLd(personJsonLd) }}
-          />
+          <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: serializeJsonLd(personJsonLd) }} />
           {/* 모든 페이지는 작업실의 물건 하나를 가까이 든 모습 — 위 막대 · 바탕 · 재질(#main 포함)은 DeskShell 이 그린다.
               페이지가 각자 <main> 을 가지므로 건너뛰기 목적지 #main 은 <div> 다. */}
           <DeskShell>{children}</DeskShell>

@@ -9,15 +9,7 @@ import type { ReactNode } from 'react'
  * cmd-click → new tab, SEO). Dispatches a window event that ProjectDrawerHost
  * listens for, so it works from server-rendered markup (e.g. the résumé).
  */
-export function ProjectDetailLink({
-  slug,
-  className,
-  children,
-}: {
-  slug: string
-  className?: string
-  children: ReactNode
-}) {
+export function ProjectDetailLink({ slug, className, children }: { slug: string; className?: string; children: ReactNode }) {
   return (
     <Link
       href={`/projects/${slug}`}

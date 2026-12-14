@@ -1,4 +1,4 @@
-import { test, expect, type Page } from '@playwright/test';
+import { test, expect, type Page } from '@playwright/test'
 
 /**
  * Functional smoke test for the portfolio.
@@ -9,24 +9,24 @@ import { test, expect, type Page } from '@playwright/test';
  * stable across environments.
  */
 
-const routes = ['/', '/resume', '/scenes', '/s/gantt-cpm'] as const;
+const routes = ['/', '/resume', '/scenes', '/s/gantt-cpm'] as const
 
 /** Collect uncaught runtime errors raised on the page during a visit. */
 function trackPageErrors(page: Page): string[] {
-  const errors: string[] = [];
-  page.on('pageerror', (err) => errors.push(err.message));
-  return errors;
+  const errors: string[] = []
+  page.on('pageerror', (err) => errors.push(err.message))
+  return errors
 }
 
 for (const route of routes) {
   test(`route ${route} loads without runtime errors`, async ({ page }) => {
-    const pageErrors = trackPageErrors(page);
+    const pageErrors = trackPageErrors(page)
 
-    const response = await page.goto(route, { waitUntil: 'domcontentloaded' });
+    const response = await page.goto(route, { waitUntil: 'domcontentloaded' })
 
     // Server responded successfully.
-    expect(response, `no response for ${route}`).not.toBeNull();
-    expect(response!.ok(), `bad status ${response!.status()} for ${route}`).toBeTruthy();
+    expect(response, `no response for ${route}`).not.toBeNull()
+    expect(response!.ok(), `bad status ${response!.status()} for ${route}`).toBeTruthy()
 
     // A real document rendered with a non-empty title.
     //
@@ -35,10 +35,10 @@ for (const route of routes) {
     // hidden — the route was failing this check while rendering perfectly. #main is the
     // layout's content wrapper, so its first non-script child is the page's own root element
     // (the home page puts its first-paint boot <script> ahead of it).
-    await expect(page.locator('#main > :not(script, link)').first()).toBeVisible();
-    await expect(page).toHaveTitle(/.+/);
+    await expect(page.locator('#main > :not(script, link)').first()).toBeVisible()
+    await expect(page).toHaveTitle(/.+/)
 
     // No uncaught runtime errors fired while loading.
-    expect(pageErrors, `uncaught page errors on ${route}: ${pageErrors.join(' | ')}`).toEqual([]);
-  });
+    expect(pageErrors, `uncaught page errors on ${route}: ${pageErrors.join(' | ')}`).toEqual([])
+  })
 }

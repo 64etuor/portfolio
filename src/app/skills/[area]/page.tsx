@@ -4,11 +4,7 @@ import { notFound } from 'next/navigation'
 import { AREA_META, SKILL_AREAS, type SkillAreaKey } from '@/components/gallery/data'
 import { SkillArea } from '@/components/skills/SkillArea'
 
-export async function generateMetadata({
-  params,
-}: {
-  params: Promise<{ area: string }>
-}): Promise<Metadata> {
+export async function generateMetadata({ params }: { params: Promise<{ area: string }> }): Promise<Metadata> {
   const { area } = await params
   const found = SKILL_AREAS.find((a) => a.key === area)
   if (!found) return {}

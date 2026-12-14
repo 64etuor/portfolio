@@ -86,13 +86,9 @@ export function toResumeData(p: Profile): ResumeData {
         {
           network: 'GitHub',
           username: p.contact.github.replace(/.*\//, ''),
-          url: p.contact.github.startsWith('http')
-            ? p.contact.github
-            : `https://${p.contact.github}`,
+          url: p.contact.github.startsWith('http') ? p.contact.github : `https://${p.contact.github}`,
         },
-        ...(p.contact.blog
-          ? [{ network: 'Blog', username: p.contact.blog.replace(/^https?:\/\//, ''), url: p.contact.blog }]
-          : []),
+        ...(p.contact.blog ? [{ network: 'Blog', username: p.contact.blog.replace(/^https?:\/\//, ''), url: p.contact.blog }] : []),
       ],
     },
     work: p.experience.map((e) => ({
@@ -106,13 +102,7 @@ export function toResumeData(p: Profile): ResumeData {
     projects: p.projects.map((pr) => ({
       name: pr.name,
       description: pr.background,
-      highlights: [
-        ...pr.work,
-        ...pr.impact.map(
-          (i) => `${i.metric}: ${i.value}${i.krw ? ` (${i.krw})` : ''}`,
-        ),
-        ...(pr.awards ?? []).map((a) => `수상: ${a}`),
-      ],
+      highlights: [...pr.work, ...pr.impact.map((i) => `${i.metric}: ${i.value}${i.krw ? ` (${i.krw})` : ''}`), ...(pr.awards ?? []).map((a) => `수상: ${a}`)],
       keywords: pr.tech,
       roles: [pr.role],
       entity: pr.org,
@@ -134,6 +124,8 @@ export function toResumeData(p: Profile): ResumeData {
     awards: (p.training ?? []).filter((t) => t.kind === 'award').map((t) => ({ title: t.name, date: t.period, awarder: t.org, summary: t.summary })),
     languages: (p.training ?? []).filter((t) => t.kind === 'language').map((t) => ({ language: '영어', fluency: `${t.name} (${t.period}) · 호주 4년 체류` })),
     courses: (p.training ?? []).filter((t) => t.kind === 'course').map((t) => ({ name: t.name, org: t.org, summary: t.summary, date: t.period })),
-    achievements: p.metrics.filter((m) => m.bar).map((m) => ({ label: m.bar!.label ?? m.metric, labelEn: m.bar!.labelEn, pct: m.bar!.pct, text: m.bar!.text ?? `${m.bar!.pct > 0 ? '+' : '−'}${Math.abs(m.bar!.pct)}%` })),
+    achievements: p.metrics
+      .filter((m) => m.bar)
+      .map((m) => ({ label: m.bar!.label ?? m.metric, labelEn: m.bar!.labelEn, pct: m.bar!.pct, text: m.bar!.text ?? `${m.bar!.pct > 0 ? '+' : '−'}${Math.abs(m.bar!.pct)}%` })),
   }
 }

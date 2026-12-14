@@ -40,9 +40,15 @@ export function seoulPhase() {
 
 /** 컨텍스트의 테마를 light | dark 로 고정한다(로컬 저장소에 사용자가 고른 것처럼 넣는다). */
 export async function pinTheme(ctx, theme) {
-  await ctx.addInitScript(([t, id]) => {
-    try { localStorage.setItem('pf-theme', t); localStorage.setItem('pf-theme-at', id) } catch {}
-  }, [theme, seoulPhase().id])
+  await ctx.addInitScript(
+    ([t, id]) => {
+      try {
+        localStorage.setItem('pf-theme', t)
+        localStorage.setItem('pf-theme-at', id)
+      } catch {}
+    },
+    [theme, seoulPhase().id],
+  )
 }
 
 export async function throttleCpu(ctx, page, rate) {
@@ -52,4 +58,8 @@ export async function throttleCpu(ctx, page, rate) {
   return cdp
 }
 
-export const median = (xs) => { const s = [...xs].sort((a, b) => a - b); const k = s.length >> 1; return s.length % 2 ? s[k] : (s[k - 1] + s[k]) / 2 }
+export const median = (xs) => {
+  const s = [...xs].sort((a, b) => a - b)
+  const k = s.length >> 1
+  return s.length % 2 ? s[k] : (s[k - 1] + s[k]) / 2
+}

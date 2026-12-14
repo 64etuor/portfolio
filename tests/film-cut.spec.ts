@@ -1,4 +1,4 @@
-import { test, expect } from '@playwright/test';
+import { test, expect } from '@playwright/test'
 
 /**
  * Film scene-cut regression test — runs in both locales.
@@ -18,62 +18,58 @@ import { test, expect } from '@playwright/test';
  */
 for (const locale of ['ko', 'en'] as const) {
   test(`scene cuts reveal an already-painted slot, in sync with the cut flash (${locale})`, async ({ page }) => {
-    test.setTimeout(60_000);
+    test.setTimeout(60_000)
 
     await page.addInitScript((loc) => {
-      window.localStorage.setItem('pf-locale', loc);
-    }, locale);
+      window.localStorage.setItem('pf-locale', loc)
+    }, locale)
 
-    await page.goto('/film', { waitUntil: 'domcontentloaded' });
-    await page.waitForSelector('[role="region"]');
+    await page.goto('/film', { waitUntil: 'domcontentloaded' })
+    await page.waitForSelector('[role="region"]')
 
     await page.evaluate(() => {
-      const region = document.querySelector('[role="region"]')!;
-      const slotWrap = region.querySelector(':scope > div')!;
-      const cuts: { incomingHasDom: boolean; flashPresent: boolean; file: string | null }[] = [];
-      (window as unknown as { __cuts: typeof cuts }).__cuts = cuts;
+      const region = document.querySelector('[role="region"]')!
+      const slotWrap = region.querySelector(':scope > div')!
+      const cuts: { incomingHasDom: boolean; flashPresent: boolean; file: string | null }[] = []
+      ;(window as unknown as { __cuts: typeof cuts }).__cuts = cuts
 
-      let prevVisible: number | null = null;
+      let prevVisible: number | null = null
       setInterval(() => {
-        const slots = Array.from(slotWrap.children);
+        const slots = Array.from(slotWrap.children)
         // The revealed slot is the one the film raises above the other.
-        const vi = slots.findIndex((el) => getComputedStyle(el).zIndex === '2');
+        const vi = slots.findIndex((el) => getComputedStyle(el).zIndex === '2')
         if (prevVisible !== null && vi !== prevVisible) {
           cuts.push({
             incomingHasDom: !!slots[vi]?.querySelector('div,canvas'),
             flashPresent: !!region.querySelector(':scope > .film-tx'),
             file: slots[vi]?.getAttribute('data-film-slot-file') ?? null,
-          });
+          })
         }
-        prevVisible = vi;
-      }, 16);
-    });
+        prevVisible = vi
+      }, 16)
+    })
 
     // The opening beat runs 6.2s; wait past the first cut plus its load gap.
-    await page.waitForFunction(
-      () => (window as unknown as { __cuts: unknown[] }).__cuts.length > 0,
-      undefined,
-      { timeout: 30_000 },
-    );
+    await page.waitForFunction(() => (window as unknown as { __cuts: unknown[] }).__cuts.length > 0, undefined, { timeout: 30_000 })
 
     const cuts = await page.evaluate(
       () =>
         (
           window as unknown as {
-            __cuts: { incomingHasDom: boolean; flashPresent: boolean; file: string | null }[];
+            __cuts: { incomingHasDom: boolean; flashPresent: boolean; file: string | null }[]
           }
         ).__cuts,
-    );
+    )
 
-    expect(cuts.length).toBeGreaterThan(0);
-    const seen = new Set<string>();
+    expect(cuts.length).toBeGreaterThan(0)
+    const seen = new Set<string>()
     for (const cut of cuts) {
-      expect(cut.incomingHasDom, 'cut revealed a slot whose scene had not painted yet').toBe(true);
-      expect(cut.flashPresent, 'cut flash was not on screen when the picture changed').toBe(true);
+      expect(cut.incomingHasDom, 'cut revealed a slot whose scene had not painted yet').toBe(true)
+      expect(cut.flashPresent, 'cut flash was not on screen when the picture changed').toBe(true)
       if (cut.file) {
-        expect(seen.has(cut.file), `scene repeated: ${cut.file} was already shown in this window`).toBe(false);
-        seen.add(cut.file);
+        expect(seen.has(cut.file), `scene repeated: ${cut.file} was already shown in this window`).toBe(false)
+        seen.add(cut.file)
       }
     }
-  });
+  })
 }

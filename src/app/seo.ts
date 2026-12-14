@@ -10,15 +10,7 @@ import { SITE } from '@content/site'
  * No `alternates.languages`: the EN locale is a client-side toggle on the same URL,
  * so there is no separate English URL to advertise as an hreflang alternate.
  */
-export function pageMetadata({
-  title,
-  description,
-  path,
-}: {
-  title: string
-  description: string
-  path: string
-}): Metadata {
+export function pageMetadata({ title, description, path }: { title: string; description: string; path: string }): Metadata {
   const images = ['/opengraph-image']
   return {
     title,

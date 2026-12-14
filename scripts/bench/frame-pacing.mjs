@@ -10,7 +10,11 @@ const p = await b.newPage({ viewport: { width: 1440, height: 900 } })
 await p.addInitScript(() => {
   const f = (window.__f = [])
   let l = 0
-  const t = (n) => { if (l) f.push([Math.round(n), +(n - l).toFixed(1)]); l = n; requestAnimationFrame(t) }
+  const t = (n) => {
+    if (l) f.push([Math.round(n), +(n - l).toFixed(1)])
+    l = n
+    requestAnimationFrame(t)
+  }
   requestAnimationFrame(t)
 })
 await p.goto(baseUrl(urlArg) + '/')

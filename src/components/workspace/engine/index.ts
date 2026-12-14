@@ -342,87 +342,89 @@ export async function createWorkspace(canvas: HTMLCanvasElement, cssHost: HTMLEl
     }
     return p.finally(() => rt.dispose())
   }
-  const warm = room.ready.then(async () => {
-    if (disposed) return
-    // 앞서 지은 셰이더(실사 재질 전의 compileAsync)를 GPU 가 다 소화한 뒤에 올린다 — 안 그러면 첫 사진 올리기가 그 밀린 일을 통째로 기다린다
-    await gpuIdle()
-    if (disposed) return
-    // 텍스처를 GPU 로 미리 올린다 — 한 번에 다 올리면 수백 ms 한 덩어리로 화면이 멈추니, 한 장면에 ~6ms 씩 나눠 올린다
-    const texs = new Set<THREE.Texture>()
-    scene.traverse((o) => {
-      const m = (o as THREE.Mesh).material
-      for (const mat of Array.isArray(m) ? m : m ? [m] : []) for (const v of Object.values(mat)) if (v instanceof THREE.Texture) texs.add(v)
-    })
-    let t0 = performance.now()
-    for (const t of texs) {
-      renderer.initTexture(t)
-      if (performance.now() - t0 > 6) {
+  const warm = room.ready
+    .then(async () => {
+      if (disposed) return
+      // 앞서 지은 셰이더(실사 재질 전의 compileAsync)를 GPU 가 다 소화한 뒤에 올린다 — 안 그러면 첫 사진 올리기가 그 밀린 일을 통째로 기다린다
+      await gpuIdle()
+      if (disposed) return
+      // 텍스처를 GPU 로 미리 올린다 — 한 번에 다 올리면 수백 ms 한 덩어리로 화면이 멈추니, 한 장면에 ~6ms 씩 나눠 올린다
+      const texs = new Set<THREE.Texture>()
+      scene.traverse((o) => {
+        const m = (o as THREE.Mesh).material
+        for (const mat of Array.isArray(m) ? m : m ? [m] : []) for (const v of Object.values(mat)) if (v instanceof THREE.Texture) texs.add(v)
+      })
+      let t0 = performance.now()
+      for (const t of texs) {
+        renderer.initTexture(t)
+        if (performance.now() - t0 > 6) {
+          await new Promise((r) => setTimeout(r, 0))
+          if (disposed) return
+          t0 = performance.now()
+        }
+      }
+      // 국기의 천을 무게대로 늘어뜨린다(동역학 걸음) — 한 장면에 ~6ms 씩
+      while (!room.flag.warm(6)) {
         await new Promise((r) => setTimeout(r, 0))
         if (disposed) return
-        t0 = performance.now()
       }
-    }
-    // 국기의 천을 무게대로 늘어뜨린다(동역학 걸음) — 한 장면에 ~6ms 씩
-    while (!room.flag.warm(6)) {
-      await new Promise((r) => setTimeout(r, 0))
-      if (disposed) return
-    }
-    // 셰이더도 미리 — 숨은 것(유리 키 판 · 키 · 사진 잔상 등)까지. 열기(live) 전엔 프레임을 그리지 않는다
-    const hidden: THREE.Object3D[] = []
-    scene.traverse((o) => {
-      if (!o.visible) hidden.push(o)
-    })
-    const showHidden = (v: boolean) => {
-      for (const o of hidden) o.visible = v
-    }
-    // compile 은 곧바로 짓고 기다리기만 비동기다 — 숨은 것은 짓는 그 순간에만 켠다(기다리는 사이 프레임이 그려져도 비치지 않게)
-    let compiled: Promise<unknown>
-    showHidden(true)
-    try {
-      // 첫 화면이 클로즈업이면 심도 길의 셰이더(옮기기 · 김의 빛 없는 변형)도 — 열자마자 엮지 않게
-      compiled = Promise.all([renderer.compileAsync(scene, camera), compileTransmission(), dofOn() ? dof.compile() : null])
-    } finally {
-      showHidden(false)
-    }
-    await compiled
-    if (disposed) return
-    opts.onStage?.('compiled')
-    if (!live) {
-      // 아직 보이지 않는 캔버스(또는 덮개 · 떠 둔 화면 아래)에 미리 그려 둔다. 시야 밖도 거르지 않고 그려
-      // compile 이 못 짓는 변형(그림자 깊이 재질 · 자르는 면 수 · 투과 패스)과 처음 그리는 상태 조합까지 이때 엮는다.
-      const culled: THREE.Object3D[] = []
+      // 셰이더도 미리 — 숨은 것(유리 키 판 · 키 · 사진 잔상 등)까지. 열기(live) 전엔 프레임을 그리지 않는다
+      const hidden: THREE.Object3D[] = []
+      scene.traverse((o) => {
+        if (!o.visible) hidden.push(o)
+      })
+      const showHidden = (v: boolean) => {
+        for (const o of hidden) o.visible = v
+      }
+      // compile 은 곧바로 짓고 기다리기만 비동기다 — 숨은 것은 짓는 그 순간에만 켠다(기다리는 사이 프레임이 그려져도 비치지 않게)
+      let compiled: Promise<unknown>
+      showHidden(true)
       try {
-        // ① 보이는 그대로 — 모든 그림자 지도를 이때 한 번 굽는다(지도가 없으면 그림자를 받는 재질이 통째로 그려지지 않는다).
-        // 바르게 구웠으니 첫 프레임에 다시 굽지 않는다(이 뒤에 빛 · 물건이 움직이면 그쪽이 다시 표시한다)
-        cam.step(0)
-        scene.traverse((o) => {
-          if (o.frustumCulled) {
-            culled.push(o)
-            o.frustumCulled = false
-          }
-        })
-        renderer.shadowMap.needsUpdate = true
-        renderer.render(scene, camera)
-        ctx.shadowsDirty = false
-        // ② 숨은 것까지 켜고 한 번 더(그림자는 굽지 않는다 — 숨은 것이 그림자 지도에 남지 않게). 다음 프레임이 제대로 다시 그린다
-        showHidden(true)
-        renderer.render(scene, camera)
+        // 첫 화면이 클로즈업이면 심도 길의 셰이더(옮기기 · 김의 빛 없는 변형)도 — 열자마자 엮지 않게
+        compiled = Promise.all([renderer.compileAsync(scene, camera), compileTransmission(), dofOn() ? dof.compile() : null])
       } finally {
         showHidden(false)
-        for (const o of culled) o.frustumCulled = true
       }
-    }
-    // GPU 가 이 모든 것을 다 마친 뒤에 연다 — 보이는 첫 프레임들이 밀린 일을 기다리느라 멈추지 않게
-    await gpuIdle()
-    if (disposed) return
-    startLive()
-    await new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r)))
-    opts.onStage?.('ready')
-  }).catch((err: unknown) => {
-    // 데우다 실패해도(컨텍스트 잃음 등) 방은 그대로 그린다 — 받는 쪽이 첫 화면에 갇히지 않게
-    console.warn('[workspace] warm-up failed:', err)
-    if (!disposed) startLive()
-  })
+      await compiled
+      if (disposed) return
+      opts.onStage?.('compiled')
+      if (!live) {
+        // 아직 보이지 않는 캔버스(또는 덮개 · 떠 둔 화면 아래)에 미리 그려 둔다. 시야 밖도 거르지 않고 그려
+        // compile 이 못 짓는 변형(그림자 깊이 재질 · 자르는 면 수 · 투과 패스)과 처음 그리는 상태 조합까지 이때 엮는다.
+        const culled: THREE.Object3D[] = []
+        try {
+          // ① 보이는 그대로 — 모든 그림자 지도를 이때 한 번 굽는다(지도가 없으면 그림자를 받는 재질이 통째로 그려지지 않는다).
+          // 바르게 구웠으니 첫 프레임에 다시 굽지 않는다(이 뒤에 빛 · 물건이 움직이면 그쪽이 다시 표시한다)
+          cam.step(0)
+          scene.traverse((o) => {
+            if (o.frustumCulled) {
+              culled.push(o)
+              o.frustumCulled = false
+            }
+          })
+          renderer.shadowMap.needsUpdate = true
+          renderer.render(scene, camera)
+          ctx.shadowsDirty = false
+          // ② 숨은 것까지 켜고 한 번 더(그림자는 굽지 않는다 — 숨은 것이 그림자 지도에 남지 않게). 다음 프레임이 제대로 다시 그린다
+          showHidden(true)
+          renderer.render(scene, camera)
+        } finally {
+          showHidden(false)
+          for (const o of culled) o.frustumCulled = true
+        }
+      }
+      // GPU 가 이 모든 것을 다 마친 뒤에 연다 — 보이는 첫 프레임들이 밀린 일을 기다리느라 멈추지 않게
+      await gpuIdle()
+      if (disposed) return
+      startLive()
+      await new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r)))
+      opts.onStage?.('ready')
+    })
+    .catch((err: unknown) => {
+      // 데우다 실패해도(컨텍스트 잃음 등) 방은 그대로 그린다 — 받는 쪽이 첫 화면에 갇히지 않게
+      console.warn('[workspace] warm-up failed:', err)
+      if (!disposed) startLive()
+    })
   const book = createBook(ctx)
   // 책장 위 턴테이블 — 누르면 판이 돌고 팔이 건너가 바늘이 내려앉는 순간 음악이 차오른다(들면 바로 사그라든다)
   // 음악은 창 하나에 하나(bgm.ts) — 작업실을 떠나도 흐른다. 흐르던 채로 돌아오면 판은 이미 돌고 바늘은 앉아 있다

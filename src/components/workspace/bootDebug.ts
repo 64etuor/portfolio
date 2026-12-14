@@ -74,20 +74,45 @@ export function installBootDebug(): (() => void) | null {
 
   let box: HTMLPreElement | null = null
   const report = () => {
-    const marks = Object.fromEntries(performance.getEntriesByType('mark').filter((m) => m.name.startsWith('desk:')).map((m) => [m.name.slice(5), Math.round(m.startTime)]))
+    const marks = Object.fromEntries(
+      performance
+        .getEntriesByType('mark')
+        .filter((m) => m.name.startsWith('desk:'))
+        .map((m) => [m.name.slice(5), Math.round(m.startTime)]),
+    )
     const fcp = performance.getEntriesByName('first-contentful-paint')[0]
     const v = vid.el
     const top = [...long].sort((a, b) => b[1] - a[1]).slice(0, 8)
     const data = {
       at: t(),
       gpu,
-      dev: { mem: nav.deviceMemory, cores: navigator.hardwareConcurrency, dpr: devicePixelRatio, vw: innerWidth, vh: innerHeight, net: nav.connection?.effectiveType, save: nav.connection?.saveData },
+      dev: {
+        mem: nav.deviceMemory,
+        cores: navigator.hardwareConcurrency,
+        dpr: devicePixelRatio,
+        vw: innerWidth,
+        vh: innerHeight,
+        net: nav.connection?.effectiveType,
+        save: nav.connection?.saveData,
+      },
       fcp: fcp ? Math.round(fcp.startTime) : null,
       marks,
       ready: document.querySelector('main')?.getAttribute('data-ready'),
       long: { n: long.length, sum: long.reduce((s, x) => s + x[1], 0), top },
       raf: { n: raf.n, gaps: raf.gaps.slice(0, 10) },
-      video: v ? { src: v.currentSrc.split('/').pop(), paused: v.paused, rs: v.readyState, on: v.dataset.on ?? null, lean: v.dataset.lean ?? null, frames: vid.frames, first: vid.first, maxGap: vid.maxGap, gaps: vid.gaps.slice(0, 8) } : 'none',
+      video: v
+        ? {
+            src: v.currentSrc.split('/').pop(),
+            paused: v.paused,
+            rs: v.readyState,
+            on: v.dataset.on ?? null,
+            lean: v.dataset.lean ?? null,
+            frames: vid.frames,
+            first: vid.first,
+            maxGap: vid.maxGap,
+            gaps: vid.gaps.slice(0, 8),
+          }
+        : 'none',
     }
     const text = JSON.stringify(data)
     console.log('[boot-debug]', text)

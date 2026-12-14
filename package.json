@@ -8,6 +8,8 @@
     "build": "next build",
     "start": "next start",
     "lint": "eslint .",
+    "format": "prettier --write \"src/**/*.{ts,tsx,css}\" \"scripts/**/*.{ts,mjs,js}\" \"tests/**/*.ts\" \"content/**/*.ts\" \"*.{ts,mjs,json}\"",
+    "format:check": "prettier --check \"src/**/*.{ts,tsx,css}\" \"scripts/**/*.{ts,mjs,js}\" \"tests/**/*.ts\" \"content/**/*.ts\" \"*.{ts,mjs,json}\"",
     "test:e2e": "playwright test",
     "gen:resume": "tsx scripts/gen-resume.ts",
     "audit:react": "react-doctor ./src",

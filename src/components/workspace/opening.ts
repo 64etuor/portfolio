@@ -176,8 +176,7 @@ export function createPour(root: HTMLElement, reduced: boolean, hard: boolean) {
     anims = []
     cancelCss()
     seg = { t0: now - 1, dur: 1, from: p, to: p, curve: [0, 0, 1, 1] }
-    for (const el of root.querySelectorAll<HTMLElement>('[data-pour="liquid"]'))
-      el.style.transform = liquidAt(bucketOf(el), p)
+    for (const el of root.querySelectorAll<HTMLElement>('[data-pour="liquid"]')) el.style.transform = liquidAt(bucketOf(el), p)
     for (const el of root.querySelectorAll<HTMLElement>('[data-pour="steam"]')) {
       el.style.opacity = String(steamOpacity(p))
       el.style.transform = steamAt(p)

@@ -1,18 +1,19 @@
 import type { ProjectContent } from './types'
 
 export const process_data: ProjectContent = {
-  slug: "process-data",
-  ganttId: "p-procdata",
+  slug: 'process-data',
+  ganttId: 'p-procdata',
   order: 4,
   enabled: true,
   hero: {
-    title: "공정 데이터 관리 시스템 개발",
-    company: "솔라엣지",
-    companyKey: "sol",
-    period: "2023.10–12",
-    role: "기획, DB 설계, 솔루션 개발, 데이터 분석·시각화",
+    title: '공정 데이터 관리 시스템 개발',
+    company: '솔라엣지',
+    companyKey: 'sol',
+    period: '2023.10–12',
+    role: '기획, DB 설계, 솔루션 개발, 데이터 분석·시각화',
   },
-  summary: '생산 실적·공수·불량 데이터가 담당자별 엑셀 파일로 흩어져 있어 집계에 수작업이 많고 신뢰도가 낮았다. SharePoint DB로 통합하고 입력 솔루션과 Power BI 통합 대시보드를 직접 개발했다. 사무 공수를 하루 451분(연 약 5천만원) 줄였고 2023 MOC Best Employee를 받았다.',
+  summary:
+    '생산 실적·공수·불량 데이터가 담당자별 엑셀 파일로 흩어져 있어 집계에 수작업이 많고 신뢰도가 낮았다. SharePoint DB로 통합하고 입력 솔루션과 Power BI 통합 대시보드를 직접 개발했다. 사무 공수를 하루 451분(연 약 5천만원) 줄였고 2023 MOC Best Employee를 받았다.',
   metrics: [
     { label: '사무 공수', value: '−451분/일', note: '연 약 5천만원 절감' },
     { label: '제품 ST', value: '−50%', note: '실 공수 데이터로 표준시간 정상화' },

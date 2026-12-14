@@ -21,6 +21,15 @@ export interface Return {
   film: boolean
 }
 
+/** 돌아온 물건이 적혀 있나 — 읽기만 한다(작업실에 드는 길을 정할 때, lib/desk/entry.ts) */
+export function pendingReturn(): boolean {
+  try {
+    return ZONES.includes(sessionStorage.getItem(KEY) as ZoneId)
+  } catch {
+    return false
+  }
+}
+
 /** 작업실이 시작할 때 — 돌아온 물건(없으면 null). 읽으면 지운다. */
 export function takeReturn(): Return | null {
   let zone: string | null = null

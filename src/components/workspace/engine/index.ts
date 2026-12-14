@@ -66,6 +66,12 @@ export interface WorkspaceOptions {
    * film 이면 화면이 꺼진 채로 시작해 물러나는 동안 다시 켜진다.
    */
   start: { zone: ZoneId; film: boolean } | null
+  /**
+   * 돌아온 물건이 없을 때의 시작 — mug: 첫 화면(커피 오프닝)과 같은 머그 클로즈업에서 물러난다(play 를 기다린다) ·
+   * none: 첫 방문이 아니다(lib/desk/entry.ts return · revisit) — 돌아온 물건이 없으면 방 전체 자리에 바로 서고 화면도 켜 둔다(덮개가 걷히며
+   * 드러난다). 어느 쪽이든 판의 이름은 이미 새겨진 채로 선다
+   */
+  intro?: 'mug' | 'none'
   /** 물건 위 이름표(엔진이 자리를 옮긴다) */
   tag?: HTMLElement | null
   /** 턴테이블 위 음표 층(엔진이 자리를 옮기고 울리는지 알린다) */
@@ -190,7 +196,8 @@ export async function createWorkspace(canvas: HTMLCanvasElement, cssHost: HTMLEl
   const camera = new THREE.PerspectiveCamera(FOV, 1, 5, 3000)
   scene.add(camera)
   // 유리 키 판(카메라에 붙은 조작판)
-  const deck = createDeck(renderer, camera, opts.reducedMotion, pmrem)
+  // 각인은 첫 방문(커피 오프닝)에만 — 다시 드는 길은 다 새겨진 판으로 선다
+  const deck = createDeck(renderer, camera, opts.reducedMotion, pmrem, opts.reducedMotion || opts.intro === 'none')
   pmrem.dispose()
   deck.setContent(opts.deck.nav, opts.deck.util, opts.deck.copy)
 

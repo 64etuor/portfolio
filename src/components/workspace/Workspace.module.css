@@ -943,6 +943,20 @@
   opacity: 1;
   transition: opacity 0.38s var(--ease-in) 0.42s;
 }
+/* 다시 들어옴(lib/desk/entry.ts revisit) — 커피 없이 방 색으로 덮어 두었다가 방이 서면 걷는다(Workspace) */
+.veil[data-state='boot'] {
+  opacity: 1;
+  transition: none;
+}
+/* 새로 고침의 revisit — 서버 HTML 은 첫 화면을 그리니, 하이드레이션 전까지 부트 스크립트 표시(html[data-desk-entry])로 덮는다.
+   첫 화면 층은 아예 빼 둔다(그림 · 김을 받지 않는다). 표시는 방이 서서 덮개를 걷을 때 지운다(Workspace) */
+:global(html[data-desk-entry='revisit']) .veil {
+  opacity: 1;
+  transition: none;
+}
+:global(html[data-desk-entry='revisit']) :is(.opening, .openHaze, .welcome) {
+  display: none;
+}
 .veil[data-state='off'] {
   transition: opacity 1.1s ease;
 }

@@ -102,6 +102,9 @@ interface Segment {
 }
 
 /** 이 화면이 하드 로드로 열렸나(부트 스크립트가 표시를 남긴다) — 한 번만 읽는다(그 뒤 클라이언트 이동으로 다시 오면 그때부터 잰다) */
+/** 하드 로드의 표시가 아직 남았나 — 읽기만 한다(첫 렌더가 하이드레이션인지, Workspace initialEntry) */
+export const bootMarkPending = () => typeof (window as unknown as { __deskBoot?: number }).__deskBoot === 'number'
+
 export function takeBootMark() {
   const w = window as unknown as { __deskBoot?: number }
   const hard = typeof w.__deskBoot === 'number'

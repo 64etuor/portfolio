@@ -265,7 +265,8 @@ export function createCamera(ctx: Ctx, frames: Frames, hasDrag: () => boolean) {
    *  첫 비행 · 돌아온 길의 비행은 그 뒤에. 따로 시한을 두지 않는다(보이지 않는 캔버스에서 먼저 날아가 버리지 않게) */
   function start(powerOn: () => void, ready: Promise<unknown>) {
     const end = overviewPose()
-    if (opts.reducedMotion) {
+    // 움직임 줄이기 · 다시 들어옴(intro none, 돌아온 물건 없음) — 방 전체 자리에 바로 선다
+    if (opts.reducedMotion || (!opts.start && opts.intro === 'none')) {
       cur.pos.copy(end.pos)
       cur.quat.copy(end.quat)
       powerOn()

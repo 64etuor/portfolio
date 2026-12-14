@@ -94,6 +94,16 @@ function openingBoot(bucketOf: typeof openingBucket, steam: typeof attachOpening
   const d = document.documentElement
   // 하드 로드 표시 — 잔 채우기(opening.ts)가 전체 로딩 시간을 문서를 연 때부터 잰다
   ;(window as unknown as { __deskBoot?: number }).__deskBoot = 1
+  // 이 탭에서 이미 맞았다(새로 고침) — 첫 화면을 그리지 않는다. 첫 페인트 전에 표시만 하고 그림 · 김은 받지 않는다(Workspace 가 덮개로 맡는다).
+  // 저장소 이름은 entry.ts WELCOMED_KEY 를 손으로 따라 쓴다(이 함수는 글로 실려 간다)
+  try {
+    if (sessionStorage.getItem('pf-welcomed') === '1' && !/[?&]opening-capture/.test(location.search)) {
+      d.dataset.deskEntry = 'revisit'
+      return
+    }
+  } catch {
+    /* storage blocked — 처음으로 친다 */
+  }
   // 칸은 첫 화면 층(.opening — 고정, 화면 가득)의 크기로 — 스크롤바를 뺀 크기(CSS 컨테이너 질의와 같은 값)
   const b = bucketOf(d.clientWidth || window.innerWidth, d.clientHeight || window.innerHeight)
   const base = '/room/opening/' + (d.dataset.theme === 'dark' ? 'dark' : 'light') + '.' + b + '.'

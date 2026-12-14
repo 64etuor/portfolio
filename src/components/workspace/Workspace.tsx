@@ -15,12 +15,13 @@ import { DESK_COPY } from '@/lib/desk/copy'
 import type { LocalizedString } from '@/i18n/content'
 import { setTheme, useDeskTheme } from '@/lib/desk/theme'
 import { takeReturn, type Return } from '@/lib/desk/handoff'
+import { deskEntry, markWelcomed, type DeskEntry } from '@/lib/desk/entry'
 import { holdBackdrop, holdHandoff, keepHandoff, releaseHandoff } from '@/lib/desk/page-handoff'
 import { useFrameBox, useFrameBridge } from './hooks'
 import { usePresence, useSwap } from '@/lib/motion'
 import { OPENING_BUCKETS, attachOpeningSteam, isOpeningCapture, openingBase, openingBucket, openingFile, type OpeningBucket } from '@/lib/desk/opening'
 import { OPENING_GEOMETRY, OPENING_STEAM } from '@/lib/desk/opening-geometry'
-import { createPour, prepourVars, takeBootMark, type Pour } from './opening'
+import { bootMarkPending, createPour, prepourVars, takeBootMark, type Pour } from './opening'
 import { installBootDebug } from './bootDebug'
 import styles from './Workspace.module.css'
 
@@ -92,8 +93,11 @@ const themed = (b: OpeningBucket, layer: 'plate' | 'liquid' | 'lip') => ({
 
 /** 필름 끝에서 넘어오는 중인가(html[data-from-film] — takeReturn 이 읽고 지운다) */
 const fromFilmNow = () => typeof document !== 'undefined' && document.documentElement.dataset.fromFilm === '1'
-/** 필름 끝이나 페이지(떠 둔 화면)에서 넘어오는 중인가 — 그 길엔 첫 화면(커피 오프닝)을 쓰지 않는다 */
-const arrivingNow = () => fromFilmNow() || (typeof document !== 'undefined' && !!document.documentElement.dataset.deskHandoff)
+/**
+ * 첫 렌더의 길(lib/desk/entry.ts) — 하드 로드는 서버 HTML(첫 화면)과 같게 그려야 하니(하이드레이션) welcome 으로 두고,
+ * 레이아웃 이펙트(첫 페인트 전)에서 고친다. 새로 고침의 revisit 은 그 사이를 부트 스크립트(html[data-desk-entry])가 가린다
+ */
+const initialEntry = (): DeskEntry => (typeof window === 'undefined' || bootMarkPending() ? 'welcome' : deskEntry())
 /** 클립보드 「← 점검표」 단추의 높이(글자 · 아이콘만) · 위 막대 「← 작업실」 단추의 오른끝 · 아래끝(Workspace.module.css .bar · .barBtn) */
 const CLIP_BACK_H = 38
 const CLIP_ICON_H = 34
@@ -249,8 +253,12 @@ export function Workspace() {
   const theme = useDeskTheme()
   // load: 3D 를 세우는 중(HTML 글자 층은 숨겨 둔다 — 2D 가 먼저 번쩍이지 않게) · 3d: 섰다 · html: WebGL 실패 → HTML 메뉴가 페이지
   const [mode, setMode] = useState<'load' | '3d' | 'html'>('load')
-  // 필름 끝에서 넘어오면 첫 프레임부터 검은 덮개 — 레이아웃 이펙트에서 씌우면 방 색 바탕이 한 프레임 번쩍인다(하드 로드엔 표시가 없어 서버와 같다)
-  const [veil, setVeil] = useState<'off' | 'in' | 'film' | 'dark'>(() => (fromFilmNow() ? 'film' : 'off'))
+  /** 작업실에 든 길 — 첫 렌더에 한 번 정하고, 하드 로드면 레이아웃 이펙트에서 고친다(lib/desk/entry.ts) */
+  const [entry0] = useState(initialEntry)
+  const entryRef = useRef<DeskEntry>(entry0)
+  // 첫 프레임부터 덮는다 — 필름 끝에서 넘어오면 검은 덮개, 다시 들어오면(revisit) 방 색 덮개. 레이아웃 이펙트에서 씌우면
+  // 아래가 한 프레임 번쩍인다(하드 로드는 서버와 같게 두고, 그 사이는 부트 스크립트 표시가 CSS 로 덮는다)
+  const [veil, setVeil] = useState<'off' | 'in' | 'film' | 'dark' | 'boot'>(() => (fromFilmNow() ? 'film' : entry0 === 'revisit' ? 'boot' : 'off'))
   const [zone, setZone] = useState<ZoneId | null>(null)
   const [arrived, setArrived] = useState(false)
   const [hover, setHover] = useState<HoverTarget | null>(null)
@@ -327,11 +335,11 @@ export function Workspace() {
 
   // 어디서 돌아왔나(필름이 끝남 · 페이지의 「작업실」) — 하이드레이션 뒤에만 읽을 수 있는 외부 값
   const returnRef = useRef<Return | null>(null)
-  // 돌아온 길이면 첫 화면(커피 오프닝)을 쓰지 않는다 — 카메라는 그 물건 앞에서 출발하고, 그 사이는 덮개 · 떠 둔 페이지 화면이 덮는다
-  const [returning, setReturning] = useState(arrivingNow)
+  // 첫 화면(커피 오프닝)은 welcome 에서만 — 그 밖의 길은 덮개 · 떠 둔 페이지 화면 밑에서 캔버스가 바로 선다
+  const [covered, setCovered] = useState(entry0 !== 'welcome')
   /** 첫 화면 — on: 잔이 차오름 · bloom: 가득 차 김이 한 번 피어오름 · out: 같은 구도의 3D 캔버스로 스미며 걷힘 ·
    *  deck: 카메라가 물러나며 HTML 이름 · 메뉴가 스러지고 유리 키 판이 넘겨받음 · off: 없음 */
-  const [opening, setOpening] = useState<'on' | 'bloom' | 'out' | 'deck' | 'off'>(() => (arrivingNow() ? 'off' : 'on'))
+  const [opening, setOpening] = useState<'on' | 'bloom' | 'out' | 'deck' | 'off'>(() => (entry0 === 'welcome' ? 'on' : 'off'))
   const openingRef = useRef<HTMLDivElement>(null)
   const pourRef = useRef<Pour | null>(null)
   /** 방이 손에 들어왔다 — 첫 화면이 있으면 카메라가 물러나기 시작한 뒤(play), 없으면 3D 가 선 뒤. 그 전엔 메뉴는 보통 링크,
@@ -339,23 +347,35 @@ export function Workspace() {
   const [live, setLive] = useState(false)
   const liveRef = useRef(false)
   function goLive(eng: WorkspaceEngine) {
+    // 방이 한 번 손에 들어왔다 — 이 탭에선 다시 첫 화면(웰컴 드링크)을 띄우지 않는다
+    markWelcomed()
     eng.play()
     liveRef.current = true
     setLive(true)
   }
   useLayoutEffect(() => {
+    // 길을 정한다 — 돌아온 물건 · 필름 표시를 지우기(takeReturn) 전에. 부트 스크립트의 표시(새로 고침의 revisit)는 덮개가 걷힐 때 지운다 —
+    // 하이드레이션 중의 상태 갱신은 한참(수백 ms) 늦게 그려질 수 있어, 여기서 지우면 그 사이 첫 화면이 비친다
+    const hard = takeBootMark()
+    const entry = deskEntry()
+    // 표시는 revisit 의 덮개만을 위한 것 — 다른 길(돌아오는 길이 이겼다)이면 바로 지운다. 남겨 두면 덮개가 걷히지 않는다
+    if (entry !== 'revisit') delete document.documentElement.dataset.deskEntry
+    const drawn = entryRef.current
+    entryRef.current = entry
     returnRef.current = takeReturn()
-    if (returnRef.current) {
-      setReturning(true)
-      setOpening('off')
-      if (returnRef.current.film) setVeil('film')
+    if (entry !== 'welcome') {
+      // 클라이언트 이동이면 첫 렌더가 이미 이 길로 그렸다. 하드 로드(하이드레이션)만 서버 HTML(첫 화면)을 여기서 고친다 — 첫 페인트 전
+      if (drawn !== entry) {
+        setCovered(true)
+        setOpening('off')
+        setVeil(returnRef.current?.film ? 'film' : entry === 'revisit' ? 'boot' : 'off')
+      }
       return
     }
     const el = openingRef.current
     if (!el) return
     // 잔 채우기를 넘겨받는다(첫 페인트부터 CSS 가 붓고 있었다). 하드 로드가 아니면(다른 페이지에서 링크로) 부트 스크립트가 그림을 미리 받지도,
     // 김 영상을 걸지도 않았다 — 그림은 풀릴 때까지 바탕 색으로 두었다가 스미게 하고(덜 받은 판이 툭 뜨지 않게), 김은 여기서 건다
-    const hard = takeBootMark()
     const reduced = reducedNow()
     pourRef.current = createPour(el, reduced, hard)
     const theme = () => (document.documentElement.dataset.theme === 'dark' ? 'dark' : 'light')
@@ -396,11 +416,21 @@ export function Workspace() {
       pourRef.current = null
     }
   }, [])
+  // 방이 서기 전에 떠나도(뒤로 가기) 부트 스크립트 표시를 남기지 않는다 — 남으면 다음 작업실의 덮개가 걷히지 않는다
+  useLayoutEffect(
+    () => () => {
+      delete document.documentElement.dataset.deskEntry
+    },
+    [],
+  )
   const toggleTheme = () => setTheme(latest.current.theme === 'light' ? 'dark' : 'light')
-  // 필름 끝의 검은 화면은 방이 서고 나서 걷는다 — 먼저 걷으면 데워지는 동안의 빈 화면이 비친다
+  // 필름 끝의 검은 화면 · 다시 들어올 때의 방 색 덮개는 방이 서고 나서 걷는다 — 먼저 걷으면 데워지는 동안의 빈 화면이 비친다
   useEffect(() => {
-    if (veil !== 'film' || mode === 'load') return
-    const id = window.setTimeout(() => setVeil('off'), 60)
+    if ((veil !== 'film' && veil !== 'boot') || mode === 'load') return
+    const id = window.setTimeout(() => {
+      delete document.documentElement.dataset.deskEntry
+      setVeil('off')
+    }, 60)
     return () => window.clearTimeout(id)
   }, [veil, mode])
 
@@ -533,6 +563,7 @@ export function Workspace() {
           labels: cur.labels,
           src,
           start: returnRef.current,
+          intro: entryRef.current === 'welcome' ? 'mug' : 'none',
           tag: tagRef.current,
           notes: notesRef.current,
           contact: contactRef.current,
@@ -862,7 +893,7 @@ export function Workspace() {
       data-theme={theme}
       data-ready={mode === '3d' ? '1' : mode === 'load' ? 'load' : '0'}
       data-zone={zone ?? ''}
-      data-return={returning ? '1' : undefined}
+      data-return={covered ? '1' : undefined}
       data-opening={opening === 'off' ? undefined : opening}
       data-arrived={arrived ? '1' : '0'}
     >

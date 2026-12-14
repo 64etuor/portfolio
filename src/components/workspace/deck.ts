@@ -130,7 +130,8 @@ export interface Deck {
 const KEY_LIGHT = new THREE.Color('#ff9a3d')
 
 /** pmrem — 방 환경을 구운 생성기를 함께 쓴다(흐림 셰이더를 다시 엮지 않게). 없으면 따로 만들어 쓰고 버린다 */
-export function createDeck(renderer: THREE.WebGLRenderer, camera: THREE.PerspectiveCamera, reduced: boolean, pmrem?: THREE.PMREMGenerator): Deck {
+/** `engraved` = 히어로가 이미 새겨진 채로 선다(움직임 줄이기 · 첫 방문이 아닌 길 — lib/desk/entry.ts) */
+export function createDeck(renderer: THREE.WebGLRenderer, camera: THREE.PerspectiveCamera, reduced: boolean, pmrem?: THREE.PMREMGenerator, engraved = reduced): Deck {
   const env = createStudioEnvironment(renderer, pmrem)
   const maxAniso = renderer.capabilities.getMaxAnisotropy()
   const keyMeshes: THREE.Mesh[] = []
@@ -306,9 +307,9 @@ export function createDeck(renderer: THREE.WebGLRenderer, camera: THREE.Perspect
     printDark = dark > 0.5 ? 1 : 0
     redrawHero()
   }
-  /** 히어로 각인 — 처음 한 번은 레이저로 새기듯(heroAt 부터), 그 뒤로는 다 새겨진 모습 */
+  /** 히어로 각인 — 이 탭의 첫 방문에만 레이저로 새기듯(heroAt 부터), 그 밖엔 처음부터 다 새겨진 모습 */
   let heroAt = -1
-  let heroDone = reduced
+  let heroDone = engraved
   const heroScale = () => Math.min(window.devicePixelRatio || 1, 2) * 1.5
   function redrawHero() {
     if (!nav?.heroCanvas || !nav.heroTex || !nav.layout?.hero || !copy) return true

@@ -43,6 +43,12 @@ export const SITE = {
       copy('YANGHA PARK', 'YANGHA PARK'),
       copy('Designing an awesome future', 'Designing an awesome future'),
     ] as const,
+    /** 첫 화면(커피 오프닝) 동안만 이름 자리에 서는 인사 — 주소 · 인사 · 한 줄. 방이 서면 이름(hero)이 넘겨받는다 */
+    welcome: [
+      copy('YANGHAPARK.COM', 'YANGHAPARK.COM'),
+      copy('Welcome.', 'Welcome.'),
+      copy('Make yourself at home.', 'Make yourself at home.'),
+    ] as const,
     ambientWords: [
       { word: copy('Love', 'Love'), lum: 1 }, { word: copy('Hope', 'Hope'), lum: 1 },
       { word: copy('Peace', 'Peace'), lum: 0.92 }, { word: copy('Service', 'Service'), lum: 0.7 },

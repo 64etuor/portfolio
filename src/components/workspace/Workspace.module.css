@@ -207,6 +207,84 @@
     opacity: 0.7;
   }
 }
+/* 칩 위에 둥둥 떠 있는 인사 「웰컴 드링크를 준비해 드릴게요 · 잠시만 기다려 주세요」. 세 층이 하나씩 맡는다 —
+   .openHello 는 걷히기(transition), .openHelloIn 은 첫 등장(animation), .openHelloFloat 는 위아래로 뜨기(animation).
+   한 층에 animation 과 transition 을 같이 두면 등장이 끝나기 전에 걷힐 때 한 프레임에 사라진다.
+   모두 opacity · transform 만 — 메인 스레드가 막혀도 합성기가 돌린다. 뒤의 흐린 빛무리(블러는 한 번만 그려 둔다)가
+   나무 · 램프 어느 쪽 위에서도 글을 읽히게 한다 */
+.openHello {
+  position: absolute;
+  left: 50%;
+  bottom: calc(50% + clamp(30px, 2.6vw, 38px));
+  width: max-content;
+  max-width: calc(100vw - 48px);
+  transform: translateX(-50%);
+  text-align: center;
+  color: var(--ws-ink);
+  transition:
+    opacity 0.55s ease,
+    translate 0.9s var(--ease-out);
+}
+.openHelloIn {
+  position: relative;
+  isolation: isolate;
+  animation: openHelloIn 1.1s var(--ease-out) 0.35s backwards;
+}
+.openHelloIn::before {
+  content: '';
+  position: absolute;
+  inset: -18px -36px;
+  z-index: -1;
+  border-radius: 999px;
+  background: radial-gradient(closest-side, rgb(250 246 239 / 0.82), rgb(250 246 239 / 0.5) 62%, rgb(250 246 239 / 0));
+  filter: blur(10px);
+}
+:global(html[data-theme='dark']) .openHelloIn::before {
+  background: radial-gradient(closest-side, rgb(24 22 20 / 0.78), rgb(24 22 20 / 0.45) 62%, rgb(24 22 20 / 0));
+}
+.openHelloFloat {
+  animation: openHelloFloat 4.2s ease-in-out 1.45s infinite alternate;
+}
+.openHelloMain {
+  margin: 0;
+  font: 600 clamp(16px, 1.35vw, 20px) / 1.35 var(--font-sans);
+  letter-spacing: -0.005em;
+  word-break: keep-all;
+}
+.openHelloSub {
+  margin: 0.4em 0 0;
+  font: 500 clamp(12px, 0.95vw, 14px) / 1.3 var(--font-sans);
+  letter-spacing: 0.01em;
+  color: var(--ws-muted);
+}
+/* 김이 피면 칩과 함께 — 김을 따라 조금 더 떠오르며 걷힌다 */
+.opening:is([data-state='bloom'], [data-state='out'], [data-state='deck']) .openHello {
+  opacity: 0;
+  translate: 0 -10px;
+}
+@keyframes openHelloIn {
+  from {
+    opacity: 0;
+    translate: 0 10px;
+  }
+}
+@keyframes openHelloFloat {
+  from {
+    transform: translateY(0);
+  }
+  to {
+    transform: translateY(-6px);
+  }
+}
+.opening[data-lean] .openHelloFloat {
+  animation: none;
+}
+@media (prefers-reduced-motion: reduce) {
+  .openHelloIn,
+  .openHelloFloat {
+    animation: none;
+  }
+}
 /* 첫 페인트부터 JS 가 받을 때까지 홀로 붓는다(--pour) */
 .openLiquid {
   animation: openPour var(--pour) both;
@@ -319,7 +397,8 @@
   pointer-events: auto;
 }
 
-.brand {
+.brand,
+.welcome {
   position: absolute;
   left: clamp(28px, 4.4vw, 72px);
   top: clamp(32px, 6vh, 64px);
@@ -795,11 +874,43 @@
     transition: opacity 0.6s ease 0.55s;
   }
 }
+/* 첫 화면의 인사 — 잔이 차는 동안은 이름 자리에 「YANGHAPARK.COM · Welcome.」이 서고, 이름(HTML)은 읽는 이에게만 남는다.
+   넓은 화면: 판이 이름을 새기기 시작할 즈음 인사가 스러진다(위 .brand 와 같은 때).
+   폰: 각인이 없으니 인사가 먼저 스러지고, 그 자리에 이름이 살짝 떠오르며 이어진다(겹쳐 두면 두 글이 엇갈려 보인다).
+   3D 가 실패하면(data-ready='0') 인사는 곧바로 물러나고 이름이 HTML 페이지로 선다 */
+.root[data-opening]:not([data-opening='deck']):not([data-ready='0']) .brand {
+  opacity: 0;
+  transform: translateY(6px);
+  transition: none;
+}
+.root[data-opening='deck'] .welcome,
+.root[data-ready='0'] .welcome {
+  opacity: 0;
+  transition: opacity 0.6s ease 0.55s;
+}
+@media (max-width: 759px) {
+  .root[data-opening='deck'] .welcome,
+  .root[data-ready='0'] .welcome {
+    transition: opacity 0.45s ease 0.15s;
+  }
+  .root[data-opening='deck'] .brand {
+    transition:
+      opacity 0.7s ease 0.6s,
+      transform 0.9s var(--ease-out) 0.6s,
+      color 1s ease 0.1s;
+  }
+}
 /* 움직임 줄이기 — 물러나는 비행 없이 판이 바로 서 있으니, 첫 화면과 함께 곧바로 스러진다(이름이 겹쳐 보이지 않게) */
 @media (prefers-reduced-motion: reduce) {
   .root[data-ready='1']:is([data-opening='out'], [data-opening='deck']) .menu {
     opacity: 0;
     pointer-events: none !important;
+    transition: opacity 0.45s ease;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .root[data-ready='1']:is([data-opening='out'], [data-opening='deck']) .welcome {
+    opacity: 0;
     transition: opacity 0.45s ease;
   }
 }
@@ -838,7 +949,8 @@
 
 /* ── 폰 ──────────────────────────────────────────────────── */
 @media (max-width: 759px) {
-  .brand {
+  .brand,
+  .welcome {
     left: 22px;
     right: 22px;
     top: 64px;
@@ -916,6 +1028,7 @@
     animation: none;
   }
   .brand,
+  .welcome,
   .menu,
   .bar {
     transition: opacity 0.2s ease;
@@ -939,7 +1052,8 @@
 }
 
 /* 낮 ⇄ 밤 — 창 밖이 천천히 저무는 동안 글자도 함께 바뀐다(방 빛 전환 2.2초에 맞춤) */
-.brand * {
+.brand *,
+.welcome * {
   transition: color 1s ease 0.1s;
 }
 

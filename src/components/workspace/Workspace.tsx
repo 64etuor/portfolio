@@ -271,6 +271,7 @@ export function Workspace() {
   const [canBack, setCanBack] = useState<Window | null>(null)
 
   const [heroPortfolio, heroItsMe, heroName, heroTagline] = SITE.landing.hero.map((value) => t(value))
+  const [welcomeSite, welcomeHi, welcomeLine] = SITE.landing.welcome.map((value) => t(value))
   const nav = DESK_ZONES.map((z) => ({
     href: z.href,
     zone: z.id,
@@ -900,6 +901,16 @@ export function Workspace() {
               </div>
             )
           })}
+          {/* 칩 위에 둥둥 떠 있는 인사 — 바깥은 걷히기, 가운데는 떠오르며 들어오기, 안은 떠 있기만(한 층에 하나씩 — 섞으면 서로 끊는다).
+              칩과 함께 김이 피면 걷힌다 */}
+          <div className={styles.openHello}>
+            <div className={styles.openHelloIn}>
+              <div className={styles.openHelloFloat}>
+                <p className={styles.openHelloMain}>{t(DESK_COPY.welcomeDrink)}</p>
+                <p className={styles.openHelloSub}>{t(DESK_COPY.welcomeWait)}</p>
+              </div>
+            </div>
+          </div>
           {/* 화면 가운데 회색 칩 — 점 셋은 김 · 잔처럼 합성기만 써서 메인 스레드가 막혀도 멈추지 않는다 */}
           <p className={styles.openBrew}>
             {t(DESK_COPY.brewing)}
@@ -1020,8 +1031,16 @@ export function Workspace() {
       <div className={styles.ui}>
         {/* JS 가 없으면 3D 도 없다 — 숨겨 둔 HTML 글자 층을 되살린다 */}
         <noscript>
-          <style>{'[data-ws-html]{opacity:1!important;pointer-events:auto!important}'}</style>
+          <style>{'[data-ws-html]{opacity:1!important;pointer-events:auto!important}[data-ws-welcome]{display:none!important}'}</style>
         </noscript>
+        {/* 첫 화면 동안만 이름 자리에 서는 인사 — 넓은 화면은 판의 각인이, 폰은 HTML 이름이 이어받는다(이름은 그동안에도 읽는 이에게 남는다) */}
+        {opening !== 'off' && (
+          <div className={styles.welcome} data-ws-welcome aria-hidden>
+            <p className={styles.eyebrow}>{welcomeSite}</p>
+            <p className={styles.name}>{welcomeHi}</p>
+            <p className={styles.tagline}>{welcomeLine}</p>
+          </div>
+        )}
         <header className={styles.brand} data-ws-html>
           <p className={styles.eyebrow}>{heroPortfolio}</p>
           <p className={styles.itsMe}>{heroItsMe}</p>

@@ -7,6 +7,9 @@ export const DESK_COPY = {
   backLabel: { ko: '작업실로 돌아가기', en: 'Back to the desk' },
   /** 첫 화면(커피 오프닝) — 잔이 차는 동안. 뒤의 점 셋은 따로 깜빡인다 */
   brewing: { ko: '커피 내리는 중', en: 'Brewing coffee' },
+  /** 칩 위에 둥둥 떠 있는 두 줄 — 잔이 차는 동안의 인사 */
+  welcomeDrink: { ko: '웰컴 드링크를 준비해 드릴게요', en: 'Let me make you a welcome drink' },
+  welcomeWait: { ko: '잠시만 기다려 주세요', en: 'Just a moment, please' },
   /** 클립보드 집게 왼쪽 단추 — 스킬 영역 장에서 점검표(목록)로 */
   toChecklist: { ko: '점검표', en: 'Checklist' },
   /** 다른 페이지 위 막대 — 작업실 턴테이블에서 튼 음악이 흐르는 동안 */

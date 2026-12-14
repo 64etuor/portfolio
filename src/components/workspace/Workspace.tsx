@@ -93,6 +93,10 @@ const themed = (b: OpeningBucket, layer: 'plate' | 'liquid' | 'lip') => ({
 const fromFilmNow = () => typeof document !== 'undefined' && document.documentElement.dataset.fromFilm === '1'
 /** 필름 끝이나 페이지(떠 둔 화면)에서 넘어오는 중인가 — 그 길엔 첫 화면(커피 오프닝)을 쓰지 않는다 */
 const arrivingNow = () => fromFilmNow() || (typeof document !== 'undefined' && !!document.documentElement.dataset.deskHandoff)
+/** 클립보드 「← 점검표」 단추의 높이(글자 · 아이콘만) · 위 막대 「← 작업실」 단추의 오른끝 · 아래끝(Workspace.module.css .bar · .barBtn) */
+const CLIP_BACK_H = 38
+const CLIP_ICON_H = 34
+const BAR_BACK = { right: 126, bottom: 57 }
 const reducedNow = () => window.matchMedia('(prefers-reduced-motion: reduce)').matches
 /** 울리는 동안 판에서 차례로 살짝 떠오르는 음표 셋 — 홑음표 · 잇단음표를 섞는다 */
 const NOTE_KINDS = ['one', 'two', 'one'] as const
@@ -912,7 +916,11 @@ export function Workspace() {
             </svg>
             {ko ? '작업실' : 'Desk'}
           </button>
-          {barTitle && <p className={styles.barTitle}>{barTitle}</p>}
+          {barTitle && (
+            <p className={styles.barTitle} data-hide={clipBackBtn.shown ? '' : undefined}>
+              {barTitle}
+            </p>
+          )}
           <div className={styles.barRight}>
             <button type="button" className={styles.barBtn} onClick={() => openFull()} tabIndex={zone ? 0 : -1}>
               {ko ? '크게 열기' : 'Open'}
@@ -924,29 +932,57 @@ export function Workspace() {
         </div>
 
         {/* 클립보드 집게 왼쪽 — 스킬 영역 장에서 점검표(목록)로. 집게(폭 = 종이의 0.476배)는 종이 윗변 위 1.6cm(종이 높이의 0.045배)에 걸려 있다.
-            왼쪽에 단추 하나 들어갈 틈(150px)이 없으면(좁은 화면) 집게 오른쪽에 선다 */}
+            세로는 집게 가운데에 맞추되 종이 윗변보다 6px 위에서 그친다(종이를 가리지 않게). 집게 왼쪽이 위 막대의 「← 작업실」과 겹치면
+            글자를 접고 아이콘 단추만 남긴다. 그만한 틈도 없으면(좁은 화면) 집게 오른쪽에 선다 */}
         {clipBackBtn.shown &&
           clipBox &&
           (() => {
             const cx = (clipBox.left + clipBox.right) / 2
             const half = (clipBox.right - clipBox.left) * 0.238
-            const side = cx - half > 150 ? 'left' : 'right'
+            const clipL = cx - half - 10
+            const mid = clipBox.top - (clipBox.bottom - clipBox.top) * 0.045
+            // 단추(높이 h)를 세로 c 에 세우면 들어갈 수 있는 왼끝 — 위 막대 높이에 걸치면 「← 작업실」 오른끝 + 틈
+            const floor = (c: number, h: number) => (c - h / 2 < BAR_BACK.bottom + 6 ? BAR_BACK.right + 8 : 0)
+            const above = (h: number) => Math.min(mid, clipBox.top - 6 - h / 2)
+            const below = BAR_BACK.bottom + 6 + CLIP_ICON_H / 2
+            const fullW = ko ? 92 : 116
+            let mode: 'full' | 'icon' | 'right' = 'right'
+            let y = above(CLIP_BACK_H)
+            if (clipL - fullW >= floor(y, CLIP_BACK_H)) mode = 'full'
+            else if (clipL - CLIP_ICON_H >= floor((y = above(CLIP_ICON_H)), CLIP_ICON_H)) mode = 'icon'
+            else if (below + CLIP_ICON_H / 2 <= clipBox.top - 4) {
+              mode = 'icon'
+              y = below
+            } else y = above(CLIP_BACK_H)
+            const label = t(DESK_COPY.toChecklist)
             return (
               <button
                 type="button"
                 className={styles.clipBack}
                 data-state={clipBackBtn.state}
-                data-side={side}
+                data-side={mode === 'right' ? 'right' : 'left'}
+                data-compact={mode === 'icon' ? '' : undefined}
+                aria-label={mode === 'icon' ? label : undefined}
+                title={mode === 'icon' ? label : undefined}
                 style={{
-                  ['--cb-x' as string]: `${side === 'left' ? cx - half - 10 : cx + half + 10}px`,
-                  ['--cb-y' as string]: `${clipBox.top - (clipBox.bottom - clipBox.top) * 0.045}px`,
+                  ['--cb-x' as string]: `${mode === 'right' ? cx + half + 10 : clipL}px`,
+                  ['--cb-y' as string]: `${y}px`,
                 }}
                 onClick={clipBack}
               >
-                <svg viewBox="0 0 24 24" aria-hidden>
-                  <path d="M19 12H5M11 6l-6 6 6 6" />
-                </svg>
-                {t(DESK_COPY.toChecklist)}
+                {mode === 'icon' ? (
+                  // 점검표 — 체크 표시 셋 · 줄 셋(옆의 「← 작업실」 화살표와 헷갈리지 않게)
+                  <svg viewBox="0 0 24 24" aria-hidden>
+                    <path d="M10 6.5h10M10 12h10M10 17.5h10M3.5 6.5l1.5 1.5 2.5-2.5M3.5 12l1.5 1.5 2.5-2.5M3.5 17.5l1.5 1.5 2.5-2.5" />
+                  </svg>
+                ) : (
+                  <>
+                    <svg viewBox="0 0 24 24" aria-hidden>
+                      <path d="M19 12H5M11 6l-6 6 6 6" />
+                    </svg>
+                    {label}
+                  </>
+                )}
               </button>
             )
           })()}

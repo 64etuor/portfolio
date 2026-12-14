@@ -488,6 +488,7 @@
     var(--font-serif, serif);
   white-space: nowrap;
   overflow: hidden;
+  transition: opacity 0.2s ease;
 }
 .barRight {
   margin-left: auto;
@@ -1046,8 +1047,7 @@
 .clipBack {
   position: absolute;
   left: var(--cb-x);
-  /* 집게가 위 막대(76px) 쪽으로 올라가 있으면 막대의 「← 작업실」(아래 끝 56px) 밑으로 6px 비켜 선다 */
-  top: max(var(--cb-y), 81px);
+  top: var(--cb-y);
   display: inline-flex;
   align-items: center;
   gap: 6px;
@@ -1076,6 +1076,17 @@
 }
 .clipBack[data-side='right'] {
   transform: translate(0, -50%);
+}
+/* 집게 왼쪽 틈이 좁으면 — 글자를 접은 둥근 아이콘 단추(이름은 aria-label · title) */
+.clipBack[data-compact] {
+  width: 34px;
+  height: 34px;
+  padding: 0;
+  justify-content: center;
+}
+/* 점검표 단추가 서 있는 동안 막대의 제목은 걷는다 — 집게 · 단추와 겹치고, 종이에 같은 제목이 있다 */
+.barTitle[data-hide] {
+  opacity: 0;
 }
 .clipBack svg {
   width: 16px;

@@ -80,6 +80,7 @@
 
 | 날짜 | 제목 | 영역 | 판정 | 한 줄 결과 |
 |---|---|---|---|---|
+| 2026-12-14 | [부팅 중 언어 전환과 3D 키 판](2026-12-14-desk-content.md) | desk | adopted | 모바일 크기에서 영어 전환 후 EN으로 남던 3D 키가 HTML과 함께 KO로 바뀐다 |
 | 2026-12-14 | [Workspace 분리와 첫 화면 확인](2026-12-14-workspace-split.md) | desk · test | adopted | 서버 HTML 7곳 일치(빌드 ID · 해시 제외), three.js 캔버스 대기 후 E2E 75개 통과 |
 | 2026-12-14 | [Tailwind 빼기](2026-12-14-tailwind-removal.md) | css · build | adopted | preflight 만 reset.css 로 옮김 — 52페이지 계산 스타일 차이 0(포트 · 동치 표기 제외), 라우트 CSS gzip −1.3~1.7 KB. PostCSS 설정은 `plugins: []` 로 남겨야 Next 기본이 안 돈다 |
 | 2026-12-14 | [셸 디자인 토큰을 한 곳에서](2026-12-14-design-token-single-source.md) | css · build | partial | tokens.ts 정본 · 생성 · CI 게이트 채택(계산값 195개 차이 0), stylelint color-no-hex 는 날 색 89개가 거의 의도된 값이라 기각 → 재정의 가드로 |

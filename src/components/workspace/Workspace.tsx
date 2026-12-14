@@ -135,7 +135,7 @@ const CARD_LINKS: { id: 'email' | 'github' | 'blog' | 'linkedin'; href: string; 
   { id: 'github' as const, href: PROFILE.contact.github, text: PROFILE.contact.github.replace(/^https?:\/\//, '') },
   ...(PROFILE.contact.blog ? [{ id: 'blog' as const, href: PROFILE.contact.blog, text: PROFILE.contact.blog.replace(/^https?:\/\//, '') }] : []),
   ...(PROFILE.contact.linkedin
-    ? [{ id: 'linkedin' as const, href: PROFILE.contact.linkedin, text: PROFILE.contact.linkedin.replace(/^https?:\/\/(www\.)?/, '').replace(/\/$/, '') }]
+    ? [{ id: 'linkedin' as const, href: PROFILE.contact.linkedin, text: PROFILE.contact.linkedin.replace(/^https?:\/\/(www\.)?linkedin\.com\//, '').replace(/\/$/, '') }]
     : []),
 ]
 

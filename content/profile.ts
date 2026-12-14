@@ -43,6 +43,7 @@ export const profile: Profile = {
     githubPage: 'https://64etuor.github.io',
     url: 'https://yanghapark.com',
     blog: 'https://blog.yanghapark.com',
+    linkedin: 'https://www.linkedin.com/in/yangha-park-613b9815b/',
   },
 
   projects: [

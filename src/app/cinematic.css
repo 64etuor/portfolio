@@ -133,7 +133,7 @@
   font-family: var(--font-mono);
   font-size: var(--fs-xs);
   font-weight: 500;
-  letter-spacing: var(--track-label);
+  letter-spacing: var(--track-label); /* nav 라벨은 양 로케일 라틴(content/site.ts landing.nav) */
   text-transform: uppercase;
   color: var(--shell-btn-muted);
   background: transparent;

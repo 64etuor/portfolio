@@ -1,10 +1,10 @@
 import { test, expect } from '@playwright/test'
 
-test('Korean locale shows Korean navigation and keeps the English brand name', async ({ page }) => {
+test('Korean locale preserves intentional English brand and navigation copy', async ({ page }) => {
   await page.goto('/', { waitUntil: 'domcontentloaded' })
 
-  await expect(page.getByRole('link', { name: '포트폴리오' })).toBeVisible()
-  await expect(page.getByRole('link', { name: '프로젝트' })).toBeVisible()
+  await expect(page.getByRole('link', { name: 'Portfolio' })).toBeVisible()
+  await expect(page.getByRole('link', { name: 'Projects' })).toBeVisible()
   // Hero copy is painted on aria-hidden canvases; the accessible name lives in the sr-only <h1>.
   await expect(page.getByRole('heading', { level: 1 })).toContainText('YANGHA PARK')
 })

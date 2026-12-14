@@ -339,10 +339,6 @@
   letter-spacing: 0.42em;
   color: var(--ws-muted);
 }
-/* 한글은 라틴 대문자만큼 자간을 벌리면 흩어져 보인다 */
-.eyebrow:lang(ko) {
-  letter-spacing: 0.16em;
-}
 .eyebrow::after {
   content: '';
   width: 48px;

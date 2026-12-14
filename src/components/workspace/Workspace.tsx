@@ -288,14 +288,14 @@ export function Workspace() {
     itsMe: heroItsMe,
     name: heroName,
     tagline: heroTagline,
-    navLabel: ko ? '목차' : 'INDEX',
+    navLabel: 'INDEX',
   }
   const labelOf = (z: ZoneId) => nav.find((n) => n.zone === z)
   const labels: PreviewLabels = {
     filmTitle: `${labelOf('computer')?.label ?? 'Portfolio'}.film`,
     filmHint: ko ? '재생' : 'Play',
     ganttTitle: labelOf('poster')?.label ?? 'Projects',
-    ganttKicker: ko ? '프로젝트 일정' : 'Project timeline',
+    ganttKicker: 'Project timeline',
     name: heroName,
     resumeHeading: labelOf('paper')?.label ?? 'Resume',
     skillsHeading: labelOf('clipboard')?.label ?? 'Skills',

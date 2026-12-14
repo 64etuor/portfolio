@@ -1,0 +1,67 @@
+// 작업실 HTML 위에 뜨는 작은 그림 — 음표 · 이퀄라이저 · 물건 아이콘
+import styles from './Workspace.module.css'
+
+/** 울리는 동안 판에서 차례로 살짝 떠오르는 음표 셋 — 홑음표 · 잇단음표를 섞는다 */
+export const NOTE_KINDS = ['one', 'two', 'one'] as const
+
+export function Note({ kind }: { kind: 'one' | 'two' }) {
+  return (
+    <svg className={styles.note} viewBox="0 0 24 24">
+      {kind === 'one' ? (
+        <path d="M12 3v10.55A4 4 0 1 0 14 17V7h4V3h-6Z" />
+      ) : (
+        <>
+          <path d="M9 18V5.5l11-2V16" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinejoin="round" />
+          <circle cx="6.2" cy="18" r="3" />
+          <circle cx="17.2" cy="16" r="3" />
+        </>
+      )}
+    </svg>
+  )
+}
+
+/** 음악이 흐르는 동안 이름표 글자 옆에서 출렁이는 막대 셋 */
+export function Eq() {
+  return (
+    <span className={styles.eq}>
+      <i />
+      <i />
+      <i />
+    </span>
+  )
+}
+
+/** 아이콘을 띄울 물건 — 창(낮 ⇄ 밤) · 게양대(언어) · 전화기(메일) · 명함 꽂이(블로그는 메뉴 키가 있다) */
+export const MARK_IDS = ['window', 'flag', 'phone', 'card'] as const
+/**
+ * 떠 있는 아이콘 — 한 색의 굵고 둥근 선(끝 · 모서리 모두 둥글게), 모양은 최소로.
+ * 창: 누르면 갈 쪽(낮이면 초승달, 밤이면 해) · 게양대: 지구 · 전화기: 편지 · 명함 꽂이: 명함
+ */
+export function MarkIcon({ id, dark }: { id: (typeof MARK_IDS)[number]; dark: boolean }) {
+  const shape =
+    id === 'window' && !dark ? (
+      <path d="M15.5 4.6A7.6 7.6 0 1 0 19.4 15a6 6 0 0 1-3.9-10.4Z" />
+    ) : id === 'window' ? (
+      <>
+        <circle cx="12" cy="12" r="4" />
+        <path d="M12 3.6v.4M12 20v.4M3.6 12h.4M20 12h.4M6.06 6.06l.28.28M17.66 17.66l.28.28M6.06 17.94l.28-.28M17.66 6.34l.28-.28" />
+      </>
+    ) : id === 'flag' ? (
+      <>
+        <circle cx="12" cy="12" r="8" />
+        <path d="M4.4 9.5h15.2M4.4 14.5h15.2M12 4c-2.2 2.3-3.2 5-3.2 8s1 5.7 3.2 8c2.2-2.3 3.2-5 3.2-8s-1-5.7-3.2-8Z" />
+      </>
+    ) : id === 'phone' ? (
+      <>
+        <rect x="3.6" y="6" width="16.8" height="12" rx="3.4" />
+        <path d="m4.6 8 6.2 4.4a2 2 0 0 0 2.4 0L19.4 8" />
+      </>
+    ) : (
+      <>
+        <rect x="3.2" y="6" width="17.6" height="12" rx="3.4" />
+        <circle cx="8.6" cy="11" r="1.6" />
+        <path d="M13 10.2h3.8M13 13.8h2.6" />
+      </>
+    )
+  return <svg viewBox="0 0 24 24">{shape}</svg>
+}

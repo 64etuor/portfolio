@@ -15,8 +15,8 @@
 // 시각은 문서 타임라인(document.timeline — performance.now() 와 같은 원점)이다. 애니메이션의 시작 시각을 구간의 t0 로 못 박는다 —
 // 메인 스레드가 막힌 동안 타임라인이 서 있어서, 지연(delay)으로 맞추면 막힘이 풀린 뒤 곡선이 막힌 만큼 앞서 튄다.
 // 단계는 그 단계를 알린 작업(셰이더 엮기 등 긴 작업)이 끝난 뒤에 받는다 — 그동안 합성기가 앞 구간을 계속 돌리고, 끝난 자리에서 이어 받는다.
-import { OPENING_GEOMETRY } from '@/lib/desk/opening-geometry'
-import type { OpeningBucket } from '@/lib/desk/opening'
+import { OPENING_GEOMETRY, OPENING_STEAM } from '@/lib/desk/opening-geometry'
+import { OPENING_BUCKETS, openingFile, type OpeningBucket } from '@/lib/desk/opening'
 import type { EngineStage } from './engine'
 
 /** 로딩의 단계 — chunk: 엔진 코드를 받음 · built ~ ready: 엔진이 알린다 */
@@ -312,5 +312,42 @@ export function createPour(root: HTMLElement, reduced: boolean, hard: boolean) {
       for (const a of anims) a.cancel()
       anims = []
     },
+  }
+}
+
+// ── Workspace 가 첫 화면 DOM 에 쓰는 도우미 ──
+
+export const BUCKETS = Object.keys(OPENING_BUCKETS) as OpeningBucket[]
+/** 첫 화면의 김 영상이 보여 주던 순간 → 엔진 김의 시각. 영상의 처음 이음 섞기 구간 앞 절반은 한 바퀴 뒤의 장면이 더 짙다 */
+export function steamTimeAt(videoT: number) {
+  const { t0, loop, blend } = OPENING_STEAM
+  return t0 + (videoT < blend / 2 ? loop + videoT : videoT)
+}
+export const pctRect = (r: { x: number; y: number; w: number; h: number }) => ({ left: `${r.x}%`, top: `${r.y}%`, width: `${r.w}%`, height: `${r.h}%` })
+export const themed = (b: OpeningBucket, layer: 'plate' | 'liquid' | 'lip') => ({
+  ['--l' as string]: `url(${openingFile('light', b, layer)})`,
+  ['--d' as string]: `url(${openingFile('dark', b, layer)})`,
+})
+
+/** GPU 없이 그릴 때 첫 화면을 가볍게 — 김 영상은 멈춰 첫 장만 보이고, 점 셋도 멈춘다 */
+export function leanOpeningDom(el: HTMLElement | null) {
+  // 점 셋도 멈춘다 — GPU 없이 합성하면 쉼 없는 움직임이 데우기와 CPU 를 다툰다(docs/experiments/2026-12-12-coffee-opening-software-gpu.md)
+  if (el) el.dataset.lean = '1'
+  for (const v of el?.querySelectorAll<HTMLVideoElement>('video[data-steam]') ?? []) {
+    v.dataset.lean = '1'
+    v.pause()
+    // 재생을 기다리지 않고 받은 첫 장을 멈춘 김으로 보인다
+    if (v.readyState >= 2) v.dataset.on = '1'
+    else v.addEventListener('loadeddata', () => (v.dataset.on = '1'), { once: true })
+    const hold = () => (v.dataset.lean ? v.pause() : v.removeEventListener('playing', hold))
+    v.addEventListener('playing', hold)
+  }
+}
+
+/** 가득 채울 때 — leanOpeningDom 이 멈춘 김 영상을 다시 돌린다 */
+export function unleanOpeningVideos(el: HTMLElement | null) {
+  for (const v of el?.querySelectorAll<HTMLVideoElement>('video[data-lean]') ?? []) {
+    delete v.dataset.lean
+    if (v.dataset.src) v.play().catch(() => {})
   }
 }

@@ -19,41 +19,19 @@ import { deskEntry, markWelcomed, type DeskEntry } from '@/lib/desk/entry'
 import { holdBackdrop, holdHandoff, keepHandoff, releaseHandoff } from '@/lib/desk/page-handoff'
 import { useFrameBox, useFrameBridge } from './hooks'
 import { usePresence, useSwap } from '@/lib/motion'
-import { OPENING_BUCKETS, attachOpeningSteam, isOpeningCapture, openingBase, openingBucket, openingFile, type OpeningBucket } from '@/lib/desk/opening'
-import { OPENING_GEOMETRY, OPENING_STEAM } from '@/lib/desk/opening-geometry'
-import { bootMarkPending, createPour, prepourVars, takeBootMark, type Pour } from './opening'
+import { attachOpeningSteam, isOpeningCapture, openingBase, openingBucket, openingFile } from '@/lib/desk/opening'
+import { OPENING_GEOMETRY } from '@/lib/desk/opening-geometry'
+import { BUCKETS, bootMarkPending, createPour, leanOpeningDom, pctRect, prepourVars, steamTimeAt, takeBootMark, themed, unleanOpeningVideos, type Pour } from './opening'
+import { deckRects, insets, pageRect } from './layout'
+import { Eq, MARK_IDS, MarkIcon, NOTE_KINDS, Note } from './icons'
+import { CARD_LINKS, CardIcon, saveVcard } from './contact'
+import { loadKoMono, printText } from './print-fonts'
 import { installBootDebug } from './bootDebug'
 import styles from './Workspace.module.css'
 
 const DIVE_MS = 600
 const BLOG = PROFILE.contact.blog
 const EMAIL = PROFILE.contact.email
-
-/** 유리 키 판 자리(px) — 넓은 화면은 왼쪽 글자 칸 아래, 폰은 아래 띠. 작은 판(언어)은 오른쪽 위 */
-/** 데스크톱의 아래 여유 — 맥 독(자동 숨김 포함)이 창 아래 70px 남짓을 덮는다. 웹에선 독을 알 수 없으니 넓은 화면이면 늘 비워 둔다. */
-function dockGap(w: number, h: number) {
-  return w >= 760 && h >= 640 ? 78 : 26
-}
-
-function deckRects() {
-  const w = window.innerWidth
-  const h = window.innerHeight
-  if (w < 760)
-    return {
-      narrow: true,
-      nav: { x: 12, y: h - 132, w: w - 24, h: 116 },
-      util: { x: w - 162, y: 12, w: 150, h: 44 },
-    }
-  // 판 위쪽에 이름이 새겨져 있으므로 판이 화면 왼쪽 칸 위에서 아래까지 선다
-  const clamp = (v: number, a: number, b: number) => Math.min(b, Math.max(a, v))
-  const top = clamp(h * 0.035, 18, 36)
-  const left = Math.round(Math.min(Math.max(w * 0.3, 380), 560))
-  return {
-    narrow: false,
-    nav: { x: 30, y: top, w: left - 60, h: Math.max(300, h - top - dockGap(w, h) - 70) },
-    util: { x: w - 40 - 110, y: 22, w: 110, h: 76 },
-  }
-}
 
 /**
  * Home — 작업실. 책상 위 컴퓨터 · 이력서, 벽의 간트 차트 · 코르크 보드, 벽에 기댄 클립보드.
@@ -68,7 +46,6 @@ function deckRects() {
  *  걸린 요청 하나가 방을 붙잡지 않는다(room/kit PHOTO_TIMEOUT_MS) */
 const READY_MAX_MS = 25000
 
-const BUCKETS = Object.keys(OPENING_BUCKETS) as OpeningBucket[]
 const wait = (ms: number) => new Promise((r) => window.setTimeout(r, ms))
 /** 카메라가 물러나기 시작해 HTML 이름 · 메뉴가 판으로 넘어가는 동안(ms) — 이름 · 메뉴가 다 스러진 뒤(Workspace.module.css) */
 const DECK_MS = 1300
@@ -80,16 +57,6 @@ const OUT_MS = 470
 const OUT_DONE_MS = 650
 /** 링크로 왔을 때 첫 화면 그림이 풀리길 기다리는 최대 시간(ms) — 넘기면 바탕 색 위에 잔이 늦게라도 뜬다 */
 const FADE_MAX_MS = 1500
-/** 첫 화면의 김 영상이 보여 주던 순간 → 엔진 김의 시각. 영상의 처음 이음 섞기 구간 앞 절반은 한 바퀴 뒤의 장면이 더 짙다 */
-function steamTimeAt(videoT: number) {
-  const { t0, loop, blend } = OPENING_STEAM
-  return t0 + (videoT < blend / 2 ? loop + videoT : videoT)
-}
-const pctRect = (r: { x: number; y: number; w: number; h: number }) => ({ left: `${r.x}%`, top: `${r.y}%`, width: `${r.w}%`, height: `${r.h}%` })
-const themed = (b: OpeningBucket, layer: 'plate' | 'liquid' | 'lip') => ({
-  ['--l' as string]: `url(${openingFile('light', b, layer)})`,
-  ['--d' as string]: `url(${openingFile('dark', b, layer)})`,
-})
 
 /** 필름 끝에서 넘어오는 중인가(html[data-from-film] — takeReturn 이 읽고 지운다) */
 const fromFilmNow = () => typeof document !== 'undefined' && document.documentElement.dataset.fromFilm === '1'
@@ -103,131 +70,6 @@ const CLIP_BACK_H = 38
 const CLIP_ICON_H = 34
 const BAR_BACK = { right: 126, bottom: 57 }
 const reducedNow = () => window.matchMedia('(prefers-reduced-motion: reduce)').matches
-/** 울리는 동안 판에서 차례로 살짝 떠오르는 음표 셋 — 홑음표 · 잇단음표를 섞는다 */
-const NOTE_KINDS = ['one', 'two', 'one'] as const
-
-function Note({ kind }: { kind: 'one' | 'two' }) {
-  return (
-    <svg className={styles.note} viewBox="0 0 24 24">
-      {kind === 'one' ? (
-        <path d="M12 3v10.55A4 4 0 1 0 14 17V7h4V3h-6Z" />
-      ) : (
-        <>
-          <path d="M9 18V5.5l11-2V16" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinejoin="round" />
-          <circle cx="6.2" cy="18" r="3" />
-          <circle cx="17.2" cy="16" r="3" />
-        </>
-      )}
-    </svg>
-  )
-}
-
-/** 음악이 흐르는 동안 이름표 글자 옆에서 출렁이는 막대 셋 */
-function Eq() {
-  return (
-    <span className={styles.eq}>
-      <i />
-      <i />
-      <i />
-    </span>
-  )
-}
-
-/** 명함의 연락 길 — 링크드인은 주소가 있을 때만 */
-const CARD_LINKS: { id: 'email' | 'github' | 'blog' | 'linkedin'; href: string; text: string }[] = [
-  { id: 'email' as const, href: `mailto:${PROFILE.contact.email}`, text: PROFILE.contact.email },
-  { id: 'github' as const, href: PROFILE.contact.github, text: PROFILE.contact.github.replace(/^https?:\/\//, '') },
-  ...(PROFILE.contact.blog ? [{ id: 'blog' as const, href: PROFILE.contact.blog, text: PROFILE.contact.blog.replace(/^https?:\/\//, '') }] : []),
-  ...(PROFILE.contact.linkedin
-    ? [{ id: 'linkedin' as const, href: PROFILE.contact.linkedin, text: PROFILE.contact.linkedin.replace(/^https?:\/\/(www\.)?linkedin\.com\//, '').replace(/\/$/, '') }]
-    : []),
-]
-
-/** 연락처 저장 — vCard(.vcf) 한 장을 내려받는다(휴대폰 · 메일 앱이 바로 연락처로 넣는다) */
-function saveVcard(ko: boolean) {
-  const { identity: id, contact: c } = PROFILE
-  const esc = (v: string) => v.replace(/[\\,;]/g, (m) => `\\${m}`)
-  const lines = [
-    'BEGIN:VCARD',
-    'VERSION:3.0',
-    `FN:${esc(ko ? id.name : id.nameEn)}`,
-    `N:${esc(id.nameEn.split(' ').slice(1).join(' '))};${esc(id.nameEn.split(' ')[0])};;;`,
-    `TITLE:${esc(DESK_COPY.cardRole[ko ? 'ko' : 'en'])}`,
-    `EMAIL;TYPE=INTERNET:${c.email}`,
-    ...(c.url ? [`URL:${c.url}`] : []),
-    `URL:${c.github}`,
-    ...(c.blog ? [`URL:${c.blog}`] : []),
-    ...(c.linkedin ? [`URL:${c.linkedin}`] : []),
-    'END:VCARD',
-  ]
-  const url = URL.createObjectURL(new Blob([lines.join('\r\n')], { type: 'text/vcard;charset=utf-8' }))
-  const a = document.createElement('a')
-  a.href = url
-  a.download = 'yangha-park.vcf'
-  a.click()
-  window.setTimeout(() => URL.revokeObjectURL(url), 1000)
-}
-
-const CARD_ICON: Record<(typeof CARD_LINKS)[number]['id'], string> = {
-  email: 'M2.5 4.5h11v7h-11zM2.8 4.8 8 9l5.2-4.2',
-  github:
-    'M6 13c-3 .9-3-1.5-4.2-1.8M10 14.5v-2.3c0-.7.1-1-.4-1.4 1.6-.2 3.4-.8 3.4-3.6a2.8 2.8 0 0 0-.8-1.9 2.6 2.6 0 0 0 0-1.9s-.6-.2-2 .7a6.9 6.9 0 0 0-3.6 0c-1.4-.9-2-.7-2-.7a2.6 2.6 0 0 0 0 1.9 2.8 2.8 0 0 0-.8 1.9c0 2.8 1.8 3.4 3.4 3.6-.4.4-.5.8-.4 1.4v2.3',
-  blog: 'M3 13l1-3.5L10.5 3l2.5 2.5L6.5 12zM9 4.5l2.5 2.5',
-  linkedin: 'M3.5 6.5v6M3.5 3.6v.1M6.5 12.5v-6M6.5 9a2.5 2.5 0 0 1 5 0v3.5',
-}
-function CardIcon({ id }: { id: keyof typeof CARD_ICON }) {
-  return (
-    <svg viewBox="0 0 16 16" aria-hidden>
-      <path d={CARD_ICON[id]} />
-    </svg>
-  )
-}
-
-/** 아이콘을 띄울 물건 — 창(낮 ⇄ 밤) · 게양대(언어) · 전화기(메일) · 명함 꽂이(블로그는 메뉴 키가 있다) */
-const MARK_IDS = ['window', 'flag', 'phone', 'card'] as const
-/**
- * 떠 있는 아이콘 — 한 색의 굵고 둥근 선(끝 · 모서리 모두 둥글게), 모양은 최소로.
- * 창: 누르면 갈 쪽(낮이면 초승달, 밤이면 해) · 게양대: 지구 · 전화기: 편지 · 명함 꽂이: 명함
- */
-function MarkIcon({ id, dark }: { id: (typeof MARK_IDS)[number]; dark: boolean }) {
-  const shape =
-    id === 'window' && !dark ? (
-      <path d="M15.5 4.6A7.6 7.6 0 1 0 19.4 15a6 6 0 0 1-3.9-10.4Z" />
-    ) : id === 'window' ? (
-      <>
-        <circle cx="12" cy="12" r="4" />
-        <path d="M12 3.6v.4M12 20v.4M3.6 12h.4M20 12h.4M6.06 6.06l.28.28M17.66 17.66l.28.28M6.06 17.94l.28-.28M17.66 6.34l.28-.28" />
-      </>
-    ) : id === 'flag' ? (
-      <>
-        <circle cx="12" cy="12" r="8" />
-        <path d="M4.4 9.5h15.2M4.4 14.5h15.2M12 4c-2.2 2.3-3.2 5-3.2 8s1 5.7 3.2 8c2.2-2.3 3.2-5 3.2-8s-1-5.7-3.2-8Z" />
-      </>
-    ) : id === 'phone' ? (
-      <>
-        <rect x="3.6" y="6" width="16.8" height="12" rx="3.4" />
-        <path d="m4.6 8 6.2 4.4a2 2 0 0 0 2.4 0L19.4 8" />
-      </>
-    ) : (
-      <>
-        <rect x="3.2" y="6" width="17.6" height="12" rx="3.4" />
-        <circle cx="8.6" cy="11" r="1.6" />
-        <path d="M13 10.2h3.8M13 13.8h2.6" />
-      </>
-    )
-  return <svg viewBox="0 0 24 24">{shape}</svg>
-}
-
-/** 3D 인쇄물(키 판 · 미리보기)에 찍히는 글자 — 그 글자가 든 한글 글꼴 조각을 미리 받는다 */
-function printText(cur: { labels: PreviewLabels; deckNav: DeckKeySpec[]; deckUtil: DeckKeySpec[]; deckCopy: PrintCopy }) {
-  return [...Object.values(cur.labels), ...cur.deckNav.map((k) => k.label ?? ''), ...cur.deckUtil.map((k) => k.label ?? k.text ?? ''), ...Object.values(cur.deckCopy)].join('')
-}
-/** 모노 글자의 한글(D2Coding) — 그 글자가 든 조각을 두 굵기로 받는다 */
-function loadKoMono(text: string) {
-  if (!document.fonts || !/[\u3131-\uD7A3]/.test(text)) return Promise.resolve()
-  return Promise.all(["500 16px 'D2Coding'", "600 16px 'D2Coding'"].map((f) => document.fonts.load(f, text).catch(() => undefined))).then(() => undefined)
-}
-
 /** 물건 위 이름표(호버)의 말 — 지금 언어로(메뉴 단추 · 위 막대의 영어 이름과 따로) */
 const ZONE_TAG: Record<ZoneId, LocalizedString> = {
   computer: DESK_COPY.tagComputer,
@@ -589,14 +431,7 @@ export function Workspace() {
           deck: { nav: cur.deckNav, util: cur.deckUtil, copy: cur.deckCopy },
           deckRects,
           onFull: (z) => latest.current.enterFull(z),
-          // desk.css 의 종이(.desk-object) 자리와 같은 셈 — 폭 min(화면 − 2·여백, 1000), 위 막대 아래 여백
-          pageRect: () => {
-            const vw = window.innerWidth
-            if (vw < 760) return { x: 10, y: 64, w: vw - 20 }
-            const gutter = Math.min(40, Math.max(10, vw * 0.03))
-            const w = Math.min(vw - 2 * gutter, 1000)
-            return { x: (vw - w) / 2, y: 76 + Math.min(18, Math.max(4, vw * 0.014)), w }
-          },
+          pageRect,
           onStage: (s) => {
             performance.mark(`desk:${s}`)
             pourRef.current?.stage(s)
@@ -604,45 +439,13 @@ export function Workspace() {
           // GPU 없이 그린다 — 김 영상은 스러져 멈추고 잔은 단계마다 한 걸음씩(합성이 데우기와 CPU 를 다투지 않게). 가득 채울 때 다시 오른다
           onSoftware: () => {
             pourRef.current?.lean()
-            // 점 셋도 멈춘다 — GPU 없이 합성하면 쉼 없는 움직임이 데우기와 CPU 를 다툰다(docs/experiments/2026-12-12-coffee-opening-software-gpu.md)
-            if (openingRef.current) openingRef.current.dataset.lean = '1'
-            for (const v of openingRef.current?.querySelectorAll<HTMLVideoElement>('video[data-steam]') ?? []) {
-              v.dataset.lean = '1'
-              v.pause()
-              // 재생을 기다리지 않고 받은 첫 장을 멈춘 김으로 보인다
-              if (v.readyState >= 2) v.dataset.on = '1'
-              else v.addEventListener('loadeddata', () => (v.dataset.on = '1'), { once: true })
-              const hold = () => (v.dataset.lean ? v.pause() : v.removeEventListener('playing', hold))
-              v.addEventListener('playing', hold)
-            }
+            leanOpeningDom(openingRef.current)
           },
           onZone: (z, done) => {
             setZone(z)
             setArrived(done)
           },
-          insets: () => {
-            const w = window.innerWidth
-            const h = window.innerHeight
-            if (w < 760)
-              return {
-                top: 64,
-                bottom: 18,
-                left: 10,
-                right: 10,
-                overviewLeft: 0,
-                overviewTop: Math.round(h * 0.25),
-                overviewBottom: 150,
-              }
-            return {
-              top: 84,
-              bottom: dockGap(w, h) + 40,
-              left: 40,
-              right: 40,
-              overviewLeft: Math.round(Math.min(Math.max(w * 0.3, 360), 560)),
-              overviewTop: 64,
-              overviewBottom: dockGap(w, h) + 4,
-            }
-          },
+          insets,
         })
         if (disposed) {
           engine.dispose()
@@ -680,10 +483,7 @@ export function Workspace() {
             // 첫 화면 → 3D: 남은 만큼 잔을 채우고(가득 = 3D 의 커피 높이), 김이 한 번 피어오르는 사이 같은 구도의 캔버스로 스민 뒤 물러난다
             const pour = pourRef.current
             const reduced = reducedNow()
-            for (const v of openingRef.current?.querySelectorAll<HTMLVideoElement>('video[data-lean]') ?? []) {
-              delete v.dataset.lean
-              if (v.dataset.src) v.play().catch(() => {})
-            }
+            unleanOpeningVideos(openingRef.current)
             // 가득 차기 조금 전에 김이 피어오르기 시작해, 가득 찬 순간 같은 구도의 캔버스로 스미기 시작한다
             if (pour) await pour.finish(reduced ? 0 : BLOOM_LEAD_MS)
             if (disposed) return

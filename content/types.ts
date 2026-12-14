@@ -82,6 +82,8 @@ interface Contact {
   githubPage?: string
   url?: string
   blog?: string
+  /** 링크드인 프로필 주소 — 있으면 명함에 싣는다 */
+  linkedin?: string
 }
 export interface Profile {
   identity: Identity
@@ -97,9 +99,5 @@ export interface Profile {
 }
 
 export type DeepPartial<T> = {
-  [K in keyof T]?: T[K] extends Array<infer U>
-    ? Array<U>
-    : T[K] extends object
-      ? DeepPartial<T[K]>
-      : T[K]
+  [K in keyof T]?: T[K] extends Array<infer U> ? Array<U> : T[K] extends object ? DeepPartial<T[K]> : T[K]
 }

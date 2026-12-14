@@ -6,7 +6,7 @@ import { SITE } from '@content/site'
 import { PROFILE } from '@content/index'
 import { useLocale } from '../LocaleProvider'
 import { TV_CMD, type TvCommand } from '@/lib/tv-embed'
-import type { DeckKeySpec, HoverTarget, PreviewLabels, WorkspaceEngine, ZoneId } from './engine'
+import type { DeckKeySpec, HoverTarget, Popup, PreviewLabels, WorkspaceEngine, ZoneId } from './engine'
 import type { PrintCopy } from './keys/draw'
 import { KEY_TONE } from './keys/theme'
 import { fetchWeather, weatherOverride } from './weather'
@@ -128,6 +128,91 @@ function Eq() {
   )
 }
 
+/** 명함의 연락 길 — 링크드인은 주소가 있을 때만 */
+const CARD_LINKS: { id: 'email' | 'github' | 'blog' | 'linkedin'; href: string; text: string }[] = [
+  { id: 'email' as const, href: `mailto:${PROFILE.contact.email}`, text: PROFILE.contact.email },
+  { id: 'github' as const, href: PROFILE.contact.github, text: PROFILE.contact.github.replace(/^https?:\/\//, '') },
+  ...(PROFILE.contact.blog ? [{ id: 'blog' as const, href: PROFILE.contact.blog, text: PROFILE.contact.blog.replace(/^https?:\/\//, '') }] : []),
+  ...(PROFILE.contact.linkedin
+    ? [{ id: 'linkedin' as const, href: PROFILE.contact.linkedin, text: PROFILE.contact.linkedin.replace(/^https?:\/\/(www\.)?/, '').replace(/\/$/, '') }]
+    : []),
+]
+
+/** 연락처 저장 — vCard(.vcf) 한 장을 내려받는다(휴대폰 · 메일 앱이 바로 연락처로 넣는다) */
+function saveVcard(ko: boolean) {
+  const { identity: id, contact: c } = PROFILE
+  const esc = (v: string) => v.replace(/[\\,;]/g, (m) => `\\${m}`)
+  const lines = [
+    'BEGIN:VCARD',
+    'VERSION:3.0',
+    `FN:${esc(ko ? id.name : id.nameEn)}`,
+    `N:${esc(id.nameEn.split(' ').slice(1).join(' '))};${esc(id.nameEn.split(' ')[0])};;;`,
+    `TITLE:${esc(DESK_COPY.cardRole[ko ? 'ko' : 'en'])}`,
+    `EMAIL;TYPE=INTERNET:${c.email}`,
+    ...(c.url ? [`URL:${c.url}`] : []),
+    `URL:${c.github}`,
+    ...(c.blog ? [`URL:${c.blog}`] : []),
+    ...(c.linkedin ? [`URL:${c.linkedin}`] : []),
+    'END:VCARD',
+  ]
+  const url = URL.createObjectURL(new Blob([lines.join('\r\n')], { type: 'text/vcard;charset=utf-8' }))
+  const a = document.createElement('a')
+  a.href = url
+  a.download = 'yangha-park.vcf'
+  a.click()
+  window.setTimeout(() => URL.revokeObjectURL(url), 1000)
+}
+
+const CARD_ICON: Record<(typeof CARD_LINKS)[number]['id'], string> = {
+  email: 'M2.5 4.5h11v7h-11zM2.8 4.8 8 9l5.2-4.2',
+  github:
+    'M6 13c-3 .9-3-1.5-4.2-1.8M10 14.5v-2.3c0-.7.1-1-.4-1.4 1.6-.2 3.4-.8 3.4-3.6a2.8 2.8 0 0 0-.8-1.9 2.6 2.6 0 0 0 0-1.9s-.6-.2-2 .7a6.9 6.9 0 0 0-3.6 0c-1.4-.9-2-.7-2-.7a2.6 2.6 0 0 0 0 1.9 2.8 2.8 0 0 0-.8 1.9c0 2.8 1.8 3.4 3.4 3.6-.4.4-.5.8-.4 1.4v2.3',
+  blog: 'M3 13l1-3.5L10.5 3l2.5 2.5L6.5 12zM9 4.5l2.5 2.5',
+  linkedin: 'M3.5 6.5v6M3.5 3.6v.1M6.5 12.5v-6M6.5 9a2.5 2.5 0 0 1 5 0v3.5',
+}
+function CardIcon({ id }: { id: keyof typeof CARD_ICON }) {
+  return (
+    <svg viewBox="0 0 16 16" aria-hidden>
+      <path d={CARD_ICON[id]} />
+    </svg>
+  )
+}
+
+/** 아이콘을 띄울 물건 — 창(낮 ⇄ 밤) · 게양대(언어) · 블로그 책장 · 이력서 더미 · 전화기(메일) · 명함 꽂이 */
+const MARK_IDS = ['window', 'flag', 'shelf', 'stack', 'phone', 'card'] as const
+function MarkIcon({ id, dark }: { id: (typeof MARK_IDS)[number]; dark: boolean }) {
+  const d =
+    id === 'window'
+      ? // 누르면 갈 쪽 — 낮이면 달, 밤이면 해(작은 판 키와 같다)
+        !dark
+        ? 'M12 3.2a5 5 0 1 0 4.8 6.6A4 4 0 0 1 12 3.2Z'
+        : 'M10 6.6a3.4 3.4 0 1 0 0 6.8 3.4 3.4 0 0 0 0-6.8ZM10 2v1.8M10 16.2V18M2 10h1.8M16.2 10H18M4.3 4.3l1.3 1.3M14.4 14.4l1.3 1.3M4.3 15.7l1.3-1.3M14.4 5.6l1.3-1.3'
+      : id === 'flag'
+        ? 'M10 2.5a7.5 7.5 0 1 0 0 15 7.5 7.5 0 0 0 0-15ZM2.5 10h15M10 2.5c2 2.1 3 4.6 3 7.5s-1 5.4-3 7.5c-2-2.1-3-4.6-3-7.5s1-5.4 3-7.5Z'
+        : id === 'shelf'
+          ? 'M4 16l1.3-4.4L13.6 3.3l3.1 3.1-8.3 8.3zM12 4.9l3.1 3.1'
+          : id === 'stack'
+            ? 'M5 2.5h7l3.5 3.5v11.5H5zM12 2.5V6h3.5M7.5 10h5.5M7.5 13h5.5'
+            : id === 'phone'
+              ? 'M2.5 5h15v10h-15zM3 5.4l7 5.3 7-5.3'
+              : 'M2.5 5h15v10h-15zM5 8.2h5M5 11h3.5M12.5 8a1.6 1.6 0 1 0 0 3.2 1.6 1.6 0 0 0 0-3.2Z'
+  return (
+    <svg viewBox="0 0 20 20">
+      <path d={d} />
+    </svg>
+  )
+}
+
+/** 3D 인쇄물(키 판 · 미리보기)에 찍히는 글자 — 그 글자가 든 한글 글꼴 조각을 미리 받는다 */
+function printText(cur: { labels: PreviewLabels; deckNav: DeckKeySpec[]; deckUtil: DeckKeySpec[]; deckCopy: PrintCopy }) {
+  return [...Object.values(cur.labels), ...cur.deckNav.map((k) => k.label ?? ''), ...cur.deckUtil.map((k) => k.label ?? k.text ?? ''), ...Object.values(cur.deckCopy)].join('')
+}
+/** 모노 글자의 한글(D2Coding) — 그 글자가 든 조각을 두 굵기로 받는다 */
+function loadKoMono(text: string) {
+  if (!document.fonts || !/[\u3131-\uD7A3]/.test(text)) return Promise.resolve()
+  return Promise.all(["500 16px 'D2Coding'", "600 16px 'D2Coding'"].map((f) => document.fonts.load(f, text).catch(() => undefined))).then(() => undefined)
+}
+
 export function Workspace() {
   const router = useRouter()
   const { locale, setLocale, t } = useLocale()
@@ -137,6 +222,8 @@ export function Workspace() {
   const tagRef = useRef<HTMLDivElement>(null)
   const notesRef = useRef<HTMLDivElement>(null)
   const contactRef = useRef<HTMLDivElement>(null)
+  const namecardRef = useRef<HTMLDivElement>(null)
+  const marksRef = useRef<HTMLDivElement>(null)
   const engineRef = useRef<WorkspaceEngine | null>(null)
   const leavingRef = useRef(false)
   const theme = useDeskTheme()
@@ -150,10 +237,13 @@ export function Workspace() {
   /** 책장 위 턴테이블이 돌고 있다(이름표의 말) */
   const [musicOn, setMusicOn] = useState(false)
   // 전화기 옆 연락 카드 — 전화기를 누르면 열린다
-  const [contactOn, setContactOn] = useState(false)
+  // 펼친 카드 — 전화기 옆 연락 카드(phone) · 꽂이에서 뽑은 명함(card). 한 번에 하나만
+  const [popup, setPopup] = useState<Popup | null>(null)
+  const contactOn = popup === 'phone'
+  const cardOn = popup === 'card'
   const [copied, setCopied] = useState(false)
   /** 엔진 콜백이 부를 최신 손잡이 — 전화기 누르기 · 지금 포인터 아래 */
-  const phoneCb = useRef<{ toggle: () => void; hover: HoverTarget | null }>({ toggle: () => {}, hover: null })
+  const phoneCb = useRef<{ toggle: (p: Popup) => void; hover: HoverTarget | null }>({ toggle: () => {}, hover: null })
   const [lit, setLit] = useState<ZoneId | null>(null)
   // 이력서 종이의 장 — 종이(iframe)가 알려 준다. 다가가 섰을 때 종이 옆 화살표로 넘긴다
   const [pages, setPages] = useState<{ at: number; total: number } | null>(null)
@@ -198,14 +288,14 @@ export function Workspace() {
     itsMe: heroItsMe,
     name: heroName,
     tagline: heroTagline,
-    navLabel: 'INDEX',
+    navLabel: ko ? '목차' : 'INDEX',
   }
   const labelOf = (z: ZoneId) => nav.find((n) => n.zone === z)
   const labels: PreviewLabels = {
     filmTitle: `${labelOf('computer')?.label ?? 'Portfolio'}.film`,
     filmHint: ko ? '재생' : 'Play',
     ganttTitle: labelOf('poster')?.label ?? 'Projects',
-    ganttKicker: ko ? 'Project timeline' : 'Project timeline',
+    ganttKicker: ko ? '프로젝트 일정' : 'Project timeline',
     name: heroName,
     resumeHeading: labelOf('paper')?.label ?? 'Resume',
     skillsHeading: labelOf('clipboard')?.label ?? 'Skills',
@@ -401,7 +491,10 @@ export function Workspace() {
     ;(async () => {
       try {
         const { createWorkspace } = await import('./engine')
-        await Promise.all(["600 16px 'Playfair Display'", "500 16px 'JetBrains Mono'", "600 16px 'JetBrains Mono'"].map((f) => document.fonts?.load(f).catch(() => undefined)))
+        await Promise.all([
+          ...["600 16px 'Playfair Display'", "500 16px 'JetBrains Mono'", "600 16px 'JetBrains Mono'"].map((f) => document.fonts?.load(f).catch(() => undefined)),
+          loadKoMono(printText(latest.current)),
+        ])
         if (disposed) return
         performance.mark('desk:chunk')
         pourRef.current?.stage('chunk', true)
@@ -419,6 +512,8 @@ export function Workspace() {
           tag: tagRef.current,
           notes: notesRef.current,
           contact: contactRef.current,
+          namecard: namecardRef.current,
+          marks: marksRef.current,
           onHover: (z) => setHover(z),
           onSelect: (z) => select(z),
           onDayNight: toggleTheme,
@@ -427,8 +522,9 @@ export function Workspace() {
           locale: cur.locale,
           onMusic: setMusicOn,
           onFlag: () => latest.current.setLocale(latest.current.locale === 'ko' ? 'en' : 'ko'),
-          onPhone: () => phoneCb.current.toggle(),
-          onPhoneAway: () => setContactOn(false),
+          onPhone: () => phoneCb.current.toggle('phone'),
+          onCard: () => phoneCb.current.toggle('card'),
+          onPopupAway: () => setPopup(null),
           onDeck: (id) => {
             if (id === 'locale') latest.current.setLocale(latest.current.locale === 'ko' ? 'en' : 'ko')
             else if (id === 'theme') toggleTheme()
@@ -593,9 +689,19 @@ export function Workspace() {
 
   // 언어가 바뀌면 물건 위 인쇄물을 다시 찍는다
   useEffect(() => {
-    const cur = latest.current
-    engineRef.current?.setLabels(cur.labels)
-    engineRef.current?.setDeck(cur.deckNav, cur.deckUtil, cur.deckCopy)
+    let live = true
+    const print = () => {
+      const cur = latest.current
+      engineRef.current?.setLabels(cur.labels)
+      engineRef.current?.setDeck(cur.deckNav, cur.deckUtil, cur.deckCopy)
+    }
+    print()
+    // 한글 글꼴(D2Coding)은 쓰인 글자의 조각만 받는다 — 아직 안 받은 조각이 있으면 받아 온 뒤 한 번 더 찍는다(캔버스는 스스로 다시 그리지 않는다)
+    const text = printText(latest.current)
+    if (document.fonts && !document.fonts.check("500 16px 'D2Coding'", text)) loadKoMono(text).then(() => live && print())
+    return () => {
+      live = false
+    }
   }, [locale, theme])
   // 창 밖 날씨(서울) — 15분마다 새로 받아 몇 초에 걸쳐 스민다. ?weather=rain 처럼 못 박으면 그 날씨로만.
   // 방이 다 서고 첫 화면이 걷히는 동안엔 하늘을 그대로 둔다(캔버스가 맑은 날 찍은 첫 화면 그림과 맞물려 있다)
@@ -644,9 +750,10 @@ export function Workspace() {
     flag: t(DESK_COPY.flagTo),
     music: musicOn ? stopMusic : ko ? '음악 틀기' : 'Play music',
     phone: t(DESK_COPY.phoneTag),
+    card: t(DESK_COPY.cardTag),
   }
   // 연락 카드가 열려 있으면 전화기 이름표는 걷는다(카드와 겹친다)
-  const tagLabel = tagItem?.label ?? (tagZone && !(tagZone === 'phone' && contactOn) ? (tagExtra[tagZone] ?? null) : null)
+  const tagLabel = tagItem?.label ?? (tagZone && tagZone !== popup ? (tagExtra[tagZone] ?? null) : null)
   // 이름표 — 포인터가 떠나도 알약이 사라지는 동안(.tag opacity 0.2s, 엔진이 다음 프레임에 끈다 — 여유를 둔다)은 마지막 이름을 든다.
   // 물건 사이를 옮기면 글자가 겹쳐 바뀐다
   const tagShown = usePresence(tagLabel, 260).shown
@@ -677,28 +784,32 @@ export function Workspace() {
   // 연락 카드 — 열리면 카드에 초점, Esc · 카드 밖을 누르면 닫힌다(물건 앞으로 다가가면 onZone 이 닫는다)
   const contact = usePresence(contactOn ? 'on' : null, 200)
   const contactCard = useRef<HTMLDivElement>(null)
-  // 전화기를 누르면 — 닫혀 있으면 벨을 울리며 열고(복사 표시는 새로), 열려 있으면 닫는다
-  const togglePhone = () => {
-    if (contactOn) return setContactOn(false)
+  const namecard = usePresence(cardOn ? 'on' : null, 260)
+  const namecardCard = useRef<HTMLDivElement>(null)
+  // 전화기 · 명함 꽂이를 누르면 — 닫혀 있으면 연다(전화기는 벨이 울리고 복사 표시는 새로), 열려 있으면 닫는다. 다른 카드는 접힌다
+  const togglePopup = (p: Popup) => {
+    if (popup === p) return setPopup(null)
     setCopied(false)
-    setContactOn(true)
-    engineRef.current?.ringPhone()
+    setPopup(p)
+    if (p === 'phone') engineRef.current?.ringPhone()
   }
   useLayoutEffect(() => {
-    phoneCb.current = { toggle: togglePhone, hover }
+    phoneCb.current = { toggle: togglePopup, hover }
   })
   useEffect(() => {
-    engineRef.current?.setPhoneCard(contactOn)
-  }, [contactOn])
+    engineRef.current?.setPopup(popup)
+  }, [popup])
+  // 열리면 카드에 초점, Esc · 카드 밖을 누르면 닫힌다(물건이 화면 밖으로 나가거나 다른 물건 앞으로 다가가면 엔진이 닫는다)
   useEffect(() => {
-    if (!contactOn) return
-    // 카드 자체에 초점(테두리 없이) — 탭 한 번이면 「메일 쓰기」, 화면 읽기는 대화 상자를 읽는다
-    contactCard.current?.focus({ preventScroll: true })
-    const onKey = (e: KeyboardEvent) => e.key === 'Escape' && setContactOn(false)
+    if (!popup) return
+    const card = popup === 'phone' ? contactCard : namecardCard
+    // 카드 자체에 초점(테두리 없이) — 탭 한 번이면 첫 단추, 화면 읽기는 대화 상자를 읽는다
+    card.current?.focus({ preventScroll: true })
+    const onKey = (e: KeyboardEvent) => e.key === 'Escape' && setPopup(null)
     const onDown = (e: PointerEvent) => {
-      // 카드 안 · 전화기 위(눌러 닫기는 togglePhone 이 한다)는 그냥 둔다
-      if (contactCard.current?.contains(e.target as Node) || phoneCb.current.hover === 'phone') return
-      setContactOn(false)
+      // 카드 안 · 그 물건 위(눌러 닫기는 togglePopup 이 한다)는 그냥 둔다
+      if (card.current?.contains(e.target as Node) || phoneCb.current.hover === popup) return
+      setPopup(null)
     }
     document.addEventListener('keydown', onKey)
     document.addEventListener('pointerdown', onDown, true)
@@ -706,7 +817,7 @@ export function Workspace() {
       document.removeEventListener('keydown', onKey)
       document.removeEventListener('pointerdown', onDown, true)
     }
-  }, [contactOn])
+  }, [popup])
   useEffect(() => {
     if (!copied) return
     const id = window.setTimeout(() => setCopied(false), 1800)
@@ -821,20 +932,62 @@ export function Workspace() {
               {EMAIL}
             </p>
             <div className={styles.contactActions}>
-              <a className={styles.contactBtn} data-primary href={`mailto:${EMAIL}?subject=${encodeURIComponent(t(DESK_COPY.contactSubject))}`} onClick={() => setContactOn(false)}>
+              <a className={styles.contactBtn} data-primary href={`mailto:${EMAIL}?subject=${encodeURIComponent(t(DESK_COPY.contactSubject))}`} onClick={() => setPopup(null)}>
                 {t(DESK_COPY.contactWrite)}
               </a>
               <button type="button" className={styles.contactBtn} onClick={copyEmail} aria-live="polite">
                 {copied ? t(DESK_COPY.contactCopied) : t(DESK_COPY.contactCopy)}
               </button>
             </div>
-            <button type="button" className={styles.contactClose} onClick={() => setContactOn(false)} aria-label={t(DESK_COPY.contactClose)}>
+            <button type="button" className={styles.contactClose} onClick={() => setPopup(null)} aria-label={t(DESK_COPY.contactClose)}>
               <svg viewBox="0 0 16 16" aria-hidden>
                 <path d="M4 4l8 8M12 4l-8 8" />
               </svg>
             </button>
           </div>
         )}
+      </div>
+
+      {/* 수납장 위 명함 꽂이 옆 — 뽑아 든 명함(엔진이 자리를 옮긴다). 이름 · 직함 · 연락 길 · 연락처 저장(vCard) */}
+      <div ref={namecardRef} className={styles.namecard}>
+        {namecard.shown && (
+          <div ref={namecardCard} className={styles.namecardCard} data-state={namecard.state} role="dialog" aria-label={t(DESK_COPY.cardLabel)} tabIndex={-1}>
+            <div className={styles.namecardHead}>
+              <p className={styles.namecardName}>{ko ? PROFILE.identity.name : PROFILE.identity.nameEn}</p>
+              <p className={styles.namecardRole}>{t(DESK_COPY.cardRole)}</p>
+            </div>
+            <ul className={styles.namecardLinks}>
+              {CARD_LINKS.map((l) => (
+                <li key={l.id}>
+                  <a href={l.href} target={l.id === 'email' ? undefined : '_blank'} rel={l.id === 'email' ? undefined : 'noopener noreferrer'}>
+                    <CardIcon id={l.id} />
+                    <span>{l.text}</span>
+                  </a>
+                </li>
+              ))}
+            </ul>
+            <button type="button" className={styles.namecardSave} onClick={() => saveVcard(ko)}>
+              <svg viewBox="0 0 16 16" aria-hidden>
+                <path d="M8 2.5v8M4.5 7 8 10.5 11.5 7M3 13.5h10" />
+              </svg>
+              {t(DESK_COPY.cardSave)}
+            </button>
+            <button type="button" className={styles.contactClose} onClick={() => setPopup(null)} aria-label={t(DESK_COPY.contactClose)}>
+              <svg viewBox="0 0 16 16" aria-hidden>
+                <path d="M4 4l8 8M12 4l-8 8" />
+              </svg>
+            </button>
+          </div>
+        )}
+      </div>
+
+      {/* 메뉴에 없는 물건 위 작은 아이콘 — 턴테이블 위 음표처럼 「누를 수 있다」를 알린다(엔진이 자리 · 보임을 맞춘다) */}
+      <div ref={marksRef} className={styles.marks} aria-hidden>
+        {MARK_IDS.map((id, i) => (
+          <span key={id} className={styles.mark} data-mark={id} style={{ ['--mk-d' as string]: `${-i * 0.9}s` }}>
+            <MarkIcon id={id} dark={theme === 'dark'} />
+          </span>
+        ))}
       </div>
 
       <div className={styles.ui}>

@@ -339,6 +339,10 @@
   letter-spacing: 0.42em;
   color: var(--ws-muted);
 }
+/* 한글은 라틴 대문자만큼 자간을 벌리면 흩어져 보인다 */
+.eyebrow:lang(ko) {
+  letter-spacing: 0.16em;
+}
 .eyebrow::after {
   content: '';
   width: 48px;
@@ -1278,6 +1282,226 @@
 @media (prefers-reduced-motion: reduce) {
   .contactCard,
   .contactCard[data-state='out'] {
+    animation: none;
+  }
+}
+
+/* 명함 꽂이에서 뽑아 든 명함 — 엔진이 꽂이 위 점으로 옮긴다(transform). 명함의 왼쪽 아래 모서리가 그 점에 선다.
+   방 안의 종이라 낮 · 밤 모두 종이 색(밤엔 조금 가라앉힌다). 3D 의 맨 앞 명함이 꽂이에서 올라오기 시작한 뒤(0.12s) 커지며 떠오른다 */
+.namecard {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 0;
+  height: 0;
+  z-index: 3;
+  transition: opacity 0.2s ease;
+}
+.namecard:not([data-on='1']) {
+  opacity: 0;
+  pointer-events: none;
+}
+.namecardCard {
+  --nc-paper: #f7f4ec;
+  --nc-ink: #1d1b18;
+  --nc-muted: #6a655c;
+  --nc-accent: #c2553a;
+  position: absolute;
+  left: 6px;
+  bottom: 4px;
+  box-sizing: border-box;
+  display: grid;
+  grid-template-rows: auto 1fr auto;
+  gap: 14px;
+  width: 360px;
+  min-height: 206px;
+  padding: 22px 24px 18px;
+  border-radius: 6px;
+  background: radial-gradient(120% 90% at 0% 0%, rgba(255, 255, 255, 0.55), transparent 60%), var(--nc-paper);
+  color: var(--nc-ink);
+  box-shadow:
+    0 1px 0 rgba(255, 255, 255, 0.7) inset,
+    0 2px 4px rgba(40, 25, 10, 0.12),
+    0 24px 48px -24px rgba(40, 25, 10, 0.55);
+  transform-origin: 0% 100%;
+  outline: none;
+  animation: namecardIn 0.46s var(--ease-out) 0.12s both;
+}
+:global(html[data-theme='dark']) .namecardCard {
+  --nc-paper: #e7e2d6;
+  box-shadow:
+    0 2px 4px rgba(0, 0, 0, 0.3),
+    0 24px 48px -20px rgba(0, 0, 0, 0.75);
+}
+.namecardCard[data-state='out'] {
+  pointer-events: none;
+  animation: namecardOut 0.22s var(--ease-in) both;
+}
+@keyframes namecardIn {
+  from {
+    opacity: 0;
+    transform: translateY(18px) rotate(-3deg) scale(0.62);
+  }
+  40% {
+    opacity: 1;
+  }
+}
+@keyframes namecardOut {
+  to {
+    opacity: 0;
+    transform: translateY(14px) rotate(-2deg) scale(0.7);
+  }
+}
+.namecardHead {
+  padding-right: 24px;
+}
+.namecardName {
+  margin: 0;
+  font:
+    600 24px/1.1 'Playfair Display',
+    var(--font-serif, serif);
+  letter-spacing: 0.01em;
+}
+.namecardRole {
+  position: relative;
+  margin: 12px 0 0;
+  padding-top: 10px;
+  font: 500 11px/1.5 var(--font-mono);
+  letter-spacing: 0.03em;
+  color: var(--nc-muted);
+}
+.namecardRole::before {
+  content: '';
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 28px;
+  height: 2px;
+  background: var(--nc-accent);
+}
+.namecardLinks {
+  display: grid;
+  gap: 2px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.namecardLinks a {
+  display: inline-flex;
+  align-items: center;
+  gap: 9px;
+  padding: 3px 0;
+  color: var(--nc-ink);
+  font: 500 12.5px/1.3 var(--font-mono);
+  text-decoration: none;
+  transition: color 0.2s ease;
+}
+.namecardLinks a:hover {
+  color: var(--nc-accent);
+}
+.namecardLinks a:hover span {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.namecardLinks svg,
+.namecardSave svg {
+  flex: none;
+  width: 15px;
+  height: 15px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.4;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.namecardLinks svg {
+  color: var(--nc-muted);
+}
+.namecardLinks a:hover svg {
+  color: inherit;
+}
+.namecardSave {
+  justify-self: end;
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  height: 32px;
+  padding: 0 14px 0 12px;
+  border: 1px solid var(--nc-ink);
+  border-radius: 999px;
+  background: var(--nc-ink);
+  color: var(--nc-paper);
+  font: 500 12px/1 var(--font-mono);
+  letter-spacing: 0.04em;
+  cursor: pointer;
+  transition:
+    background-color 0.2s ease,
+    border-color 0.2s ease;
+}
+.namecardSave:hover {
+  border-color: var(--nc-accent);
+  background: var(--nc-accent);
+}
+.namecardLinks a:focus-visible,
+.namecardSave:focus-visible {
+  outline: 2px solid var(--nc-accent);
+  outline-offset: 2px;
+}
+.namecardCard .contactClose {
+  color: var(--nc-ink);
+}
+
+/* 메뉴에 없는 물건 위 작은 아이콘 — 엔진이 물건 위 자리로 옮긴다(transform). 턴테이블의 음표처럼 옅게 떠서 숨 쉬고,
+   포인터가 올라가면(data-hot) 이름표가 같은 자리에서 올라오며 아이콘은 스러진다 */
+.marks {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  color: var(--ws-ink);
+}
+.mark {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 0;
+  height: 0;
+  opacity: 0;
+  transition: opacity 0.4s ease;
+}
+.mark[data-on='1'] {
+  opacity: 0.5;
+}
+.mark[data-on='1'][data-hot='1'] {
+  opacity: 0;
+  transition-duration: 0.15s;
+}
+.mark svg {
+  position: absolute;
+  left: -8px;
+  top: -8px;
+  width: 16px;
+  height: 16px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.5;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  overflow: visible;
+  animation: noteBob 3.4s ease-in-out var(--mk-d, 0s) infinite;
+}
+.mark:not([data-on='1']) svg {
+  animation-play-state: paused;
+}
+.root:not([data-ready='1']) .marks,
+.root[data-opening] .marks {
+  display: none;
+}
+@media (prefers-reduced-motion: reduce) {
+  .namecardCard,
+  .namecardCard[data-state='out'] {
+    animation: none;
+  }
+  .mark svg {
     animation: none;
   }
 }

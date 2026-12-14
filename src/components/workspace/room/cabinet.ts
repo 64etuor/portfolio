@@ -4,7 +4,7 @@
 // 수납장 · 전화기 몸통은 움직이지 않는다(batchStatic 이 합친다). 수화기만 따로 — 누르면 벨이 울리듯 받침 위에서 떤다.
 import * as THREE from 'three'
 import { RoundedBoxGeometry } from 'three/examples/jsm/geometries/RoundedBoxGeometry.js'
-import { canvas, FONT_MONO } from '@/lib/desk/canvas'
+import { canvas, FONT_MONO, FONT_SERIF } from '@/lib/desk/canvas'
 import { drawWood, tex } from '../textures'
 import { DESK_L } from './constants'
 import { blob, mesh, rounded, std, type Kit } from './kit'
@@ -35,7 +35,21 @@ export interface Phone {
   step(dt: number, reduced: boolean): boolean
 }
 
-export function buildCabinet(kit: Kit): { phone: Phone } {
+export interface NameCard {
+  /** 누를 것(꽂이 · 명함 묶음) */
+  pick: THREE.Object3D[]
+  /** 맨 앞 명함 — 명함을 보면 꽂이에서 쑥 올라온다 */
+  top: THREE.Object3D
+  /** 이름표 자리 · 명함 카드가 붙을 자리 · 스탠드가 비출 곳(세계 좌표) */
+  tagAt: THREE.Vector3
+  cardAt: THREE.Vector3
+  aimAt: THREE.Vector3
+  /** 맨 앞 명함을 뽑아 든다(true) · 도로 꽂는다(false) */
+  set(out: boolean): void
+  step(dt: number, reduced: boolean): boolean
+}
+
+export function buildCabinet(kit: Kit): { phone: Phone; card: NameCard } {
   const { root, keep, photo, blank, blobTex } = kit
   const { w: W, d: D, h: H } = CABINET
   const cab = new THREE.Group()
@@ -348,18 +362,94 @@ export function buildCabinet(kit: Kit): { phone: Phone } {
   }
   phone.add(at(blob(blobTex, 28, 26, 0.45), 1, 0.05, 0))
 
-  // 상판 위 — 앞쪽으로 · 방 쪽으로 조금 돌려 놓는다(다이얼이 보이게)
-  phone.position.set(1.5, H + 0.02, 3.5)
+  // 상판 위 — 오른쪽 앞으로 · 방 쪽으로 조금 돌려 놓는다(다이얼이 보이게)
+  phone.position.set(5.5, H + 0.02, 3.5)
   phone.rotation.y = 0.28
   cab.add(phone)
+  // ── 명함 꽂이 ─────────────────────────────────────────────
+  // 상판 왼쪽 앞 — 호두나무 토막에 홈을 내고 명함 묶음(9 × 5cm)을 비스듬히 세워 꽂았다. 맨 앞 한 장만 따로(뽑혀 올라온다)
+  const hold = new THREE.Group()
+  const pickCard: THREE.Object3D[] = []
+  const LEAN = -0.26
+  /** 맨 앞 명함 — 묶음 앞에 기대어 선 한 장(뽑으면 위로 · 앞으로 조금 기울며 올라온다) */
+  const top = new THREE.Group()
+  {
+    const walnut = std('#5b3b26', 0.5, 0, { clearcoat: 0.35, clearcoatRoughness: 0.4 })
+    const block = mesh(new RoundedBoxGeometry(11.4, 2.4, 4.6, 3, 0.5), walnut)
+    hold.add(at(block, 0, 1.2, 0))
+    pickCard.push(block)
+    // 홈 — 윗면의 가는 어두운 틈(명함이 그 안으로 들어간다)
+    hold.add(at(mesh(new THREE.BoxGeometry(9.6, 0.02, 0.9), std('#1f140c', 0.9), false, false), 0, 2.41, 0.1))
+    hold.add(at(blob(blobTex, 16, 9, 0.4), 0, 0.03, 0))
+
+    const lean = new THREE.Group()
+    lean.position.set(0, 1.5, 0.1)
+    lean.rotation.x = LEAN
+    hold.add(lean)
+    const paperMat = std('#f2efe7', 0.82)
+    // 뒤의 묶음 — 열댓 장(두께 0.45). 위 가장자리에 장 사이 틈이 얇게 보이도록 위로 갈수록 살짝 어긋나 있다
+    for (let i = 0; i < 3; i++) {
+      const s = mesh(new THREE.BoxGeometry(9, 5, 0.15), paperMat)
+      at(s, (i - 1) * 0.05, 2.5 - i * 0.04, -0.12 - i * 0.16)
+      lean.add(s)
+      pickCard.push(s)
+    }
+    // 앞면 — 이름 · 직함 · 주소. 방에선 작게 보이지만 다가가면 읽힌다
+    const CW = 512
+    const CH = Math.round((CW * 5) / 9)
+    const c = canvas(CW, CH)
+    const g = c.getContext('2d')!
+    g.fillStyle = '#f6f3ec'
+    g.fillRect(0, 0, CW, CH)
+    g.fillStyle = '#1d1b18'
+    g.textBaseline = 'alphabetic'
+    g.font = `600 ${CH * 0.15}px ${FONT_SERIF}`
+    g.fillText('YANGHA PARK', CW * 0.08, CH * 0.42)
+    g.fillStyle = '#c2553a'
+    g.fillRect(CW * 0.08, CH * 0.5, CW * 0.1, CH * 0.012)
+    g.fillStyle = '#4a463f'
+    g.font = `500 ${CH * 0.052}px ${FONT_MONO}`
+    g.fillText('OPERATIONS PM · SYSTEMS BUILDER', CW * 0.08, CH * 0.62)
+    g.fillStyle = '#6d685f'
+    g.font = `400 ${CH * 0.048}px ${FONT_MONO}`
+    g.fillText('yanghapark.com', CW * 0.08, CH * 0.86)
+    const face = keep(tex(c))
+    const card = mesh(new THREE.BoxGeometry(9, 5, 0.04), paperMat)
+    card.position.y = 2.5
+    top.add(card)
+    const print = mesh(new THREE.PlaneGeometry(9, 5), std('#ffffff', 0.78, 0, { map: face }), false, true)
+    print.position.set(0, 2.5, 0.021)
+    top.add(print)
+    top.position.z = 0.12
+    lean.add(top)
+    pickCard.push(card, print)
+  }
+  hold.position.set(-13, H + 0.02, 9.5)
+  hold.rotation.y = 0.32
+  cab.add(hold)
+
   cab.position.set(CABINET.x, 0, CABINET.z)
   root.add(cab)
   for (const m of pickPhone) m.userData.action = 'phone'
+  for (const m of pickCard) m.userData.action = 'card'
 
   cab.updateMatrixWorld(true)
   const tagAt = phone.localToWorld(new THREE.Vector3(0, 24, 0))
   const cardAt = phone.localToWorld(new THREE.Vector3(10, 10, 0))
   const aimAt = phone.localToWorld(new THREE.Vector3(0, 8, 2))
+  const cardTagAt = hold.localToWorld(new THREE.Vector3(0, 10.5, 0))
+  const cardCardAt = hold.localToWorld(new THREE.Vector3(-4, 8, 0))
+  const cardAimAt = hold.localToWorld(new THREE.Vector3(0, 3, 0))
+
+  // 명함 — 뽑을 때 · 꽂을 때 임계 감쇠 용수철로(시작 · 끝이 부드럽고 넘치지 않는다). lift 0 = 꽂힘, 1 = 뽑혀 올라옴
+  let lift = 0
+  let liftV = 0
+  let liftTo = 0
+  const K = 13
+  const placeTop = () => {
+    top.position.set(0, lift * 3.4, 0.12 + lift * 0.9)
+    top.rotation.x = lift * 0.2
+  }
 
   // 벨 — 수화기가 받침 위에서 잘게 떨다 잦아든다(두 번 울림: 0.35s 씩, 사이 0.25s)
   let ringT = -1
@@ -391,6 +481,33 @@ export function buildCabinet(kit: Kit): { phone: Phone } {
         const w = Math.sin(ringT * Math.PI * 2 * 22)
         handset.rotation.set(w * env * 0.035, 0, w * env * 0.02)
         handset.position.set(HANDSET_REST.x, HANDSET_REST.y + Math.abs(w) * env * 0.35, HANDSET_REST.z)
+        return true
+      },
+    },
+    card: {
+      pick: pickCard,
+      top,
+      tagAt: cardTagAt,
+      cardAt: cardCardAt,
+      aimAt: cardAimAt,
+      set(out) {
+        liftTo = out ? 1 : 0
+      },
+      step(dt, reduced) {
+        if (lift === liftTo && liftV === 0) return false
+        if (reduced) {
+          lift = liftTo
+          liftV = 0
+        } else {
+          const h = Math.min(dt, 1 / 30)
+          liftV += (K * K * (liftTo - lift) - 2 * K * liftV) * h
+          lift += liftV * h
+          if (Math.abs(liftTo - lift) < 1e-3 && Math.abs(liftV) < 1e-2) {
+            lift = liftTo
+            liftV = 0
+          }
+        }
+        placeTop()
         return true
       },
     },

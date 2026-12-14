@@ -30,6 +30,7 @@ import { createLamp } from './lamp'
 import { createPrint } from './print'
 import { createTag } from './tag'
 import { createNotes } from './notes'
+import { createMarks } from './marks'
 import { createPin } from './pin'
 import { createDof } from './dof'
 import { COFFEE_LEVEL, OPENING_DOF, isOpeningCapture, type OpeningShot } from '@/lib/desk/opening'
@@ -40,7 +41,9 @@ export type { DeckKeySpec, DeckRect } from '../deck'
  *  photos = 실사 재질이 다 들어옴 · compiled = 데우기의 셰이더 짓기 끝 · ready = 다 데워 그리기 시작 */
 export type EngineStage = 'built' | 'photos' | 'compiled' | 'ready'
 /** 포인터가 올라간 것 — 물건(영역) · 창 · 유리 키 */
-export type HoverTarget = ZoneId | 'window' | 'shelf' | 'flag' | 'stack' | 'music' | 'phone'
+export type HoverTarget = ZoneId | 'window' | 'shelf' | 'flag' | 'stack' | 'music' | 'phone' | 'card'
+/** 방 안에서 따로 펼쳐 보이는 카드 — 전화기 옆 연락 카드 · 꽂이에서 뽑은 명함 */
+export type Popup = 'phone' | 'card'
 
 export interface PreviewLabels {
   filmTitle: string
@@ -67,8 +70,11 @@ export interface WorkspaceOptions {
   tag?: HTMLElement | null
   /** 턴테이블 위 음표 층(엔진이 자리를 옮기고 울리는지 알린다) */
   notes?: HTMLElement | null
-  /** 전화기 옆 연락 카드(엔진이 자리를 옮긴다) */
+  /** 전화기 옆 연락 카드 · 명함 꽂이 옆 명함(엔진이 자리를 옮긴다) */
   contact?: HTMLElement | null
+  namecard?: HTMLElement | null
+  /** 메뉴에 없는 물건 위 작은 아이콘들(자식마다 data-mark = 물건) — 엔진이 자리를 옮기고 보임을 알린다 */
+  marks?: HTMLElement | null
   onHover?: (target: HoverTarget | null) => void
   onSelect?: (zone: ZoneId) => void
   /** 창을 눌렀다 — 낮 ⇄ 밤 */
@@ -85,8 +91,10 @@ export interface WorkspaceOptions {
   onFlag?: () => void
   /** 책상 왼쪽 수납장 위 전화기를 눌렀다 — 벨이 울리고(엔진) 연락 카드를 연다 */
   onPhone?: () => void
-  /** 전화기가 화면 밖으로 나갔거나 물건 앞으로 다가갔다(연락 카드를 닫는다) */
-  onPhoneAway?: () => void
+  /** 수납장 위 명함 꽂이를 눌렀다 — 맨 앞 명함을 뽑아(엔진) 명함을 연다 */
+  onCard?: () => void
+  /** 펼친 카드의 물건이 화면 밖으로 나갔거나 다른 물건 앞으로 다가갔다(카드를 닫는다) */
+  onPopupAway?: () => void
   /** 유리 키 판: 메뉴 키(id = 영역) · 작은 판 키 · 판 각인 */
   deck: { nav: DeckKeySpec[]; util: DeckKeySpec[]; copy: PrintCopy }
   /** 유리 키 판이 놓일 화면 상자(px) */
@@ -129,9 +137,10 @@ export interface WorkspaceEngine {
   setDeck(nav: DeckKeySpec[], util: DeckKeySpec[], copy: PrintCopy): void
   /** 메뉴 포커스 · 호버 — 물건 위 이름표만 띄운다 */
   highlight(zone: ZoneId | null): void
-  /** 전화기 — 벨을 울린다(연락 카드를 열 때) · 그 이름표를 걷는다(카드가 열려 있는 동안) */
+  /** 전화기 — 벨을 울린다(연락 카드를 열 때) */
   ringPhone(): void
-  setPhoneCard(open: boolean): void
+  /** 펼친 카드 — 그 물건의 이름표 · 아이콘을 걷고, 명함이면 맨 앞 한 장을 뽑아 든다(null: 다 접는다) */
+  setPopup(open: Popup | null): void
   /** 그 물건으로 다가간다 */
   focus(zone: ZoneId): void
   /** 둘러보기로 물러난다 */
@@ -463,7 +472,9 @@ export async function createWorkspace(canvas: HTMLCanvasElement, cssHost: HTMLEl
   const print = createPrint(ctx, cam, arriveFull)
   const tag = createTag(ctx)
   const notes = createNotes(ctx)
-  const contactPin = createPin(ctx, opts.contact, room.phone.cardAt, () => opts.onPhoneAway?.())
+  const contactPin = createPin(ctx, opts.contact, room.phone.cardAt, () => ctx.tagMute === 'phone' && opts.onPopupAway?.())
+  const cardPin = createPin(ctx, opts.namecard, room.card.cardAt, () => ctx.tagMute === 'card' && opts.onPopupAway?.())
+  const marks = createMarks(ctx)
 
   // ── 프레임 ─────────────────────────────────────────────────
   let raf = 0
@@ -591,6 +602,10 @@ export async function createWorkspace(canvas: HTMLCanvasElement, cssHost: HTMLEl
       moving = true
       ctx.shadowsDirty = true
     }
+    if (room.card.step(dt, opts.reducedMotion)) {
+      moving = true
+      ctx.shadowsDirty = true
+    }
     if (lamp.step(dt)) moving = true
 
     if (cam.step(dt)) moving = true
@@ -601,6 +616,8 @@ export async function createWorkspace(canvas: HTMLCanvasElement, cssHost: HTMLEl
     tag.step(now)
     notes.step()
     contactPin.step()
+    cardPin.step()
+    marks.step()
 
     if (moving || ctx.dirty || ctx.shadowsDirty) {
       if (ctx.shadowsDirty) {
@@ -776,8 +793,9 @@ export async function createWorkspace(canvas: HTMLCanvasElement, cssHost: HTMLEl
     ringPhone() {
       room.phone.ring()
     },
-    setPhoneCard(open) {
-      ctx.tagMute = open ? 'phone' : null
+    setPopup(open) {
+      ctx.tagMute = open
+      room.card.set(open === 'card')
     },
     focus(z) {
       if (ctx.zone === z && (ctx.arrived || cam.flying)) return

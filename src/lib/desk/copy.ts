@@ -24,6 +24,11 @@ export const DESK_COPY = {
   contactClose: { ko: '닫기', en: 'Close' },
   /** 메일 쓰기의 제목 — 받은 편지함에서 포트폴리오로 온 것을 알아보게 */
   contactSubject: { ko: '포트폴리오를 보고 연락드립니다', en: 'Hello from your portfolio' },
+  /** 수납장 위 명함 꽂이 — 이름표 · 명함 */
+  cardTag: { ko: '명함 받기', en: 'Take a card' },
+  cardLabel: { ko: '명함', en: 'Business card' },
+  cardRole: { ko: '생산운영 PM · 공정기술 · 데이터/AI 시스템', en: 'Operations PM · Process engineering · Data & AI systems' },
+  cardSave: { ko: '연락처 저장', en: 'Save contact' },
   /** 게양대 이름표 — 누르면 바뀔 언어를 지금 화면의 말로 */
   flagTo: { ko: '영어로 보기', en: 'View in Korean' },
   /** 스크린 리더 · 툴팁 — 풀어서 */

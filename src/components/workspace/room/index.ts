@@ -25,7 +25,7 @@ import { batchStatic } from './batch'
 import { buildClock, type DeskClock } from './clock'
 import { buildTurntable, type Turntable } from './turntable'
 import { buildPrinter3d } from './printer3d'
-import { buildCabinet, type Phone } from './cabinet'
+import { buildCabinet, type NameCard, type Phone } from './cabinet'
 
 export type { ZoneId }
 export { SCREEN_R_FRAC } from './constants'
@@ -94,6 +94,7 @@ export interface Room {
   turntable: Turntable
   /** 책상 왼쪽 수납장 위 다이얼 전화기 — 누르면 벨이 울리고 연락 카드(메일 쓰기)가 열린다 */
   phone: Phone
+  card: NameCard
   /** 클립보드 앞 홀로그램 투영기 — 클립보드(iframe)에서 고른 장면들이 떠오른다 · 언어마다 장면 스틸 */
   holo: {
     /** 투영기 전체(원판 · 고리 · 큰 화면) — 부분 다시 그리기의 범위 */
@@ -144,7 +145,7 @@ export function buildRoom(): Room {
   // 책장 오른쪽 — 보조 테이블 위 3D 프린터(맨 끝에 짓는다: 앞의 물건들 번호 · 그리는 차례가 그대로)
   buildPrinter3d(kit)
   // 책상 왼쪽 — 세로형 수납장 · 그 위 전화기(역시 맨 끝에)
-  const { phone } = buildCabinet(kit)
+  const { phone, card } = buildCabinet(kit)
 
   const surfaces: Record<ZoneId, Surface> = {
     computer: computer.surface,
@@ -173,10 +174,11 @@ export function buildRoom(): Room {
       clock.clock, // 탁상시계 — 화면이 초마다 바뀐다
       ...turntable.moving, // 턴테이블의 판 · 톤암 · 불빛 — 돌고 움직이고 켜진다
       phone.handset, // 전화 수화기 — 벨이 울리면 받침 위에서 떤다
+      card.top, // 맨 앞 명함 — 명함을 보면 꽂이에서 뽑혀 올라온다
       ...Object.values(surfaces).map((s) => s.anchor), // 실제 페이지 자리(미리보기 · 구멍) — 엔진이 따로 켜고 끈다
     ],
     // 물건을 따로 쥔 목록 — 같은 목록끼리만 합치고 목록엔 합친 메시가 대신 든다(누르기 · 함께 숨기기가 그대로)
-    [winPick, shelf.pick, flag.pick, paper.stack.pick, turntable.pick, phone.pick, ...Object.values(surfaces).flatMap((s) => [s.pickables, s.extras])],
+    [winPick, shelf.pick, flag.pick, paper.stack.pick, turntable.pick, phone.pick, card.pick, ...Object.values(surfaces).flatMap((s) => [s.pickables, s.extras])],
   )
 
   const screenGlowAt = new THREE.Vector3()
@@ -207,6 +209,7 @@ export function buildRoom(): Room {
     clock: { face: clock.face, step: clock.step, setTemp: clock.setTemp },
     turntable,
     phone,
+    card,
     holo: clipboard.holo,
     printer: paper.printer,
     paperObjects: paper.paperObjects,

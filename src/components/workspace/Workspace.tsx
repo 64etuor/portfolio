@@ -179,8 +179,8 @@ function CardIcon({ id }: { id: keyof typeof CARD_ICON }) {
   )
 }
 
-/** 아이콘을 띄울 물건 — 창(낮 ⇄ 밤) · 게양대(언어) · 블로그 책장 · 전화기(메일) · 명함 꽂이 */
-const MARK_IDS = ['window', 'flag', 'shelf', 'phone', 'card'] as const
+/** 아이콘을 띄울 물건 — 창(낮 ⇄ 밤) · 게양대(언어) · 전화기(메일) · 명함 꽂이(블로그는 메뉴 키가 있다) */
+const MARK_IDS = ['window', 'flag', 'phone', 'card'] as const
 function MarkIcon({ id, dark }: { id: (typeof MARK_IDS)[number]; dark: boolean }) {
   const d =
     id === 'window'
@@ -190,11 +190,9 @@ function MarkIcon({ id, dark }: { id: (typeof MARK_IDS)[number]; dark: boolean }
         : 'M10 6.6a3.4 3.4 0 1 0 0 6.8 3.4 3.4 0 0 0 0-6.8ZM10 2v1.8M10 16.2V18M2 10h1.8M16.2 10H18M4.3 4.3l1.3 1.3M14.4 14.4l1.3 1.3M4.3 15.7l1.3-1.3M14.4 5.6l1.3-1.3'
       : id === 'flag'
         ? 'M10 2.5a7.5 7.5 0 1 0 0 15 7.5 7.5 0 0 0 0-15ZM2.5 10h15M10 2.5c2 2.1 3 4.6 3 7.5s-1 5.4-3 7.5c-2-2.1-3-4.6-3-7.5s1-5.4 3-7.5Z'
-        : id === 'shelf'
-          ? 'M4 16l1.3-4.4L13.6 3.3l3.1 3.1-8.3 8.3zM12 4.9l3.1 3.1'
-          : id === 'phone'
-            ? 'M2.5 5h15v10h-15zM3 5.4l7 5.3 7-5.3'
-            : 'M2.5 5h15v10h-15zM5 8.2h5M5 11h3.5M12.5 8a1.6 1.6 0 1 0 0 3.2 1.6 1.6 0 0 0 0-3.2Z'
+        : id === 'phone'
+          ? 'M2.5 5h15v10h-15zM3 5.4l7 5.3 7-5.3'
+          : 'M2.5 5h15v10h-15zM5 8.2h5M5 11h3.5M12.5 8a1.6 1.6 0 1 0 0 3.2 1.6 1.6 0 0 0 0-3.2Z'
   return (
     <svg viewBox="0 0 20 20">
       <path d={d} />

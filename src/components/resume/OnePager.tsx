@@ -20,7 +20,6 @@ const L = {
     skills: 'Skills',
     experience: 'Experience',
     achievements: 'Key Achievements',
-    awards: 'Awards',
     courses: 'Courses & Training',
     full: '프로젝트까지 담은 전체 이력서',
   },
@@ -32,7 +31,6 @@ const L = {
     skills: 'Skills',
     experience: 'Experience',
     achievements: 'Key Achievements',
-    awards: 'Awards',
     courses: 'Courses & Training',
     full: 'Full résumé with projects',
   },
@@ -199,21 +197,17 @@ export function OnePager({ data, inline = false }: { data: ResumeData; inline?: 
           )}
 
           <div className={s.pair}>
-            {(data.awards?.length ?? 0) > 0 && (
-              <section className={s.section}>
-                <h2 className={s.head}>{t.awards}</h2>
-                {data.awards!.map((a) => (
-                  <p key={a.title} className={s.line}>
-                    <b>{en ? 'Maekyung TEST — Excellence' : a.title}</b>
-                    <span>
-                      {en ? 'Economics & business literacy, Maeil Business' : `${a.awarder} · ${a.summary}`} | {a.date}
-                    </span>
-                  </p>
-                ))}
-              </section>
-            )}
             <section className={s.section}>
               <h2 className={s.head}>{t.courses}</h2>
+              {/* 수상(매경TEST)은 따로 칸을 두지 않고 이 목록 맨 위에 함께 */}
+              {(data.awards ?? []).map((a) => (
+                <p key={a.title} className={s.line}>
+                  <b>{en ? 'Maekyung TEST — Excellence' : a.title}</b>
+                  <span>
+                    {en ? 'Economics & business literacy, Maeil Business' : `${a.awarder} · ${a.summary}`} | {a.date}
+                  </span>
+                </p>
+              ))}
               {(data.courses ?? []).map((c) => (
                 <p key={c.name} className={s.line}>
                   <b>{en ? (COURSE_EN[c.org ?? '']?.[0] ?? c.name) : c.name}</b>

@@ -73,9 +73,8 @@ Key Achievements
 −100%
 0
 +100%
-Awards
-매경TEST 최우수매일경제신문사 · 경제경영 이해력 인증시험 | 2026.07
 Courses & Training
+매경TEST 최우수매일경제신문사 · 경제경영 이해력 인증시험 | 2026.07
 플레이데이터 — 한화시스템 Beyond SW 부트캠프Back/Front-end · DevOps | 2025.01 – 2025.07
 메타코드 데이터 분석 부트캠프Python · SQL · BI · 머신러닝 | 2024.11 – 2025.04
 삼성전자 상생협력아카데미 제조 리더 양성 과정 1기SPS · 공정 혁신 · 물류 SCM | 2023.03 – 2023.07
@@ -420,8 +419,6 @@ YBM 한국TOEIC위원회 · 영어 공인 어학 성적
 스파르타코딩클럽 · 앱/웹 구현 · DB 연동 · 배포
 2022.01 ~ 2022.02
 박양하 · Yangha Park
-·
-ASCII dragon & layout ported from pretext-playground (MIT)
 — 1 —
 
 --- images ---

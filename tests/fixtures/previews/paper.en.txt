@@ -64,9 +64,8 @@ Inventory turnover
 −100%
 0
 +100%
-Awards
-Maekyung TEST — ExcellenceEconomics & business literacy, Maeil Business | 2026.07
 Courses & Training
+Maekyung TEST — ExcellenceEconomics & business literacy, Maeil Business | 2026.07
 Beyond SW Bootcamp, Hanwha Systems (Playdata)Backend · Frontend · DevOps | 2025.01 – 2025.07
 Data Analytics Bootcamp (Metacode)Python · SQL · BI · Machine learning | 2024.11 – 2025.04
 Samsung Win-Win Academy — Manufacturing Leader ProgramSPS · Process innovation · Logistics SCM | 2023.03 – 2023.07
@@ -244,8 +243,6 @@ Backend, frontend, and DevOps · Jan 2025 – Jul 2025
 Data Analytics Bootcamp (Metacode)
 Python, SQL, BI, and machine learning · Nov 2024 – Apr 2025
 Yangha Park
-·
-ASCII dragon & layout ported from pretext-playground (MIT)
 — 1 —
 
 --- images ---

@@ -338,8 +338,6 @@ YBM 한국TOEIC위원회 · 영어 공인 어학 성적
 스파르타코딩클럽 · 앱/웹 구현 · DB 연동 · 배포
 2022.01 ~ 2022.02
 박양하 · Yangha Park
-·
-ASCII dragon & layout ported from pretext-playground (MIT)
 — 1 —
 
 --- images ---

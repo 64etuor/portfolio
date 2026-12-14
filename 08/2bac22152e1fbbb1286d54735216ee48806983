@@ -1,0 +1,23 @@
+public/audio/LICENSES.md
+  s_8f87d8528f518a::t_afa6dd5eb84e35 3,49,51-52,54-61,63-65,67,69-70,72-73
+src/components/workspace/bgm.test.ts
+  s_8f87d8528f518a::t_22eb74462f7550 9,20-21,30,41,59-63,67-69,73-74,77-78
+src/components/workspace/bgm.ts
+  s_8f87d8528f518a::t_86f90f6d6f9ef6 6,8-11,22,57-63,73-74,86,88-100,131,140,157-163,176-178,189
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.6.19",
+  "base_commit_sha": "082bac22152e1fbbb1286d54735216ee48806983",
+  "prompts": {},
+  "sessions": {
+    "s_8f87d8528f518a": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a27471-6b20-71c0-9cef-0e2811428bc4",
+        "model": "gpt-6.3-astra"
+      },
+      "human_author": "64etuor <64etuor@gmail.com>"
+    }
+  }
+}

@@ -1,0 +1,27 @@
+public/audio/LICENSES.md
+  s_1d006e4bf3ef1d::t_39ed64d937d319 46
+src/lib/sfx/engine.ts
+  s_1d006e4bf3ef1d::t_d75133050a1d24 26-27
+  s_1d006e4bf3ef1d::t_39ed64d937d319 3
+src/lib/sfx/recipes.ts
+  s_1d006e4bf3ef1d::t_d75133050a1d24 1,4-384
+  s_1d006e4bf3ef1d::t_39ed64d937d319 2-3
+src/components/film/soundCues.ts
+  s_1d006e4bf3ef1d::t_39ed64d937d319 16
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.6.19",
+  "base_commit_sha": "bc622347fc040481a1715d22b07968264db7a302",
+  "prompts": {},
+  "sessions": {
+    "s_1d006e4bf3ef1d": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "0a89b9f3-839d-4443-a700-aa2363d0a428",
+        "model": "claude-opus-5-5"
+      },
+      "human_author": "64etuor <64etuor@gmail.com>"
+    }
+  }
+}

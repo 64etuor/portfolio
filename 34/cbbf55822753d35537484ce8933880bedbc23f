@@ -1,0 +1,45 @@
+docs/experiments/2026-12-14-tailwind-removal.md
+  s_1d006e4bf3ef1d::t_f0637b7f8128f4 15,35-36,46
+  s_1d006e4bf3ef1d::t_188b8566a8f3aa 45
+  s_1d006e4bf3ef1d::t_7b2d0d275e6f46 1-14,16-34,39-44,47-57
+  s_1d006e4bf3ef1d::t_e5bcee5d74794c 37-38
+src/app/layout.tsx
+  s_1d006e4bf3ef1d::t_e2257b33d84d16 4
+postcss.config.mjs
+  s_1d006e4bf3ef1d::t_505bd6ccd0844b 1
+  s_1d006e4bf3ef1d::t_97d95399f835c9 2-4
+README.md
+  s_1d006e4bf3ef1d::t_a6d3f877e70c78 14
+THIRD_PARTY_NOTICES.md
+  s_1d006e4bf3ef1d::t_a6d3f877e70c78 38-66
+next.config.ts
+  s_1d006e4bf3ef1d::t_505bd6ccd0844b 1,38-45
+  s_1d006e4bf3ef1d::t_6e9473da0a8c72 46
+docs/experiments/README.md
+  s_1d006e4bf3ef1d::t_e5bcee5d74794c 83
+src/app/globals.css
+  s_1d006e4bf3ef1d::t_e2257b33d84d16 14
+src/scenes/_host/ScenePageContent.module.css
+  s_1d006e4bf3ef1d::t_f46dc42e5fd7bf 1-41
+src/app/reset.css
+  s_1d006e4bf3ef1d::t_c22500ec973b66 15-16
+  s_1d006e4bf3ef1d::t_79c65ef2ece3fb 1-14,17-247
+src/scenes/_host/ScenePageContent.tsx
+  s_1d006e4bf3ef1d::t_f46dc42e5fd7bf 8,27-30,32
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.6.19",
+  "base_commit_sha": "34cbbf55822753d35537484ce8933880bedbc23f",
+  "prompts": {},
+  "sessions": {
+    "s_1d006e4bf3ef1d": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "0a89b9f3-839d-4443-a700-aa2363d0a428",
+        "model": "claude-opus-5-5"
+      },
+      "human_author": "64etuor <64etuor@gmail.com>"
+    }
+  }
+}

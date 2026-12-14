@@ -67,6 +67,9 @@
   display: flex;
   gap: 8px;
   width: 100%;
+  /* 누를 수 있는 줄이라 최소 터치 크기 24px(WCAG 2.5.8) — 글꼴 줄 높이와 상관없이 */
+  min-height: 24px;
+  align-items: center;
   padding: 2.5px 0 2.5px 8px;
   border: 0;
   background: none;

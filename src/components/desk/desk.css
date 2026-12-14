@@ -569,7 +569,8 @@ html[data-embed='tv'] .desk-object[data-immersive] > :first-child {
 .paper-pages__count {
   font: 500 10px/1 var(--font-mono, ui-monospace, monospace);
   letter-spacing: 0.04em;
-  color: var(--desk-muted);
+  /* 단추 전체가 opacity 0.72 라 글자가 한 번 더 옅어진다 — muted 면 낮에 3.2:1, 잉크라야 4.5:1 을 넘는다(10px 글자) */
+  color: var(--desk-ink);
 }
 .paper-pages__arrow:hover,
 .paper-pages__arrow:focus-visible {

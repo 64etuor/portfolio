@@ -15,7 +15,7 @@ export function ScenePageContent({ scene }: { scene: SceneEntry }) {
 
   // document.title is owned by LocaleProvider (titleForPath covers /s/<slug>).
   return (
-    <section
+    <main
       aria-labelledby={headingId}
       data-tv-fill
       style={{ height: 'calc(100dvh - var(--desk-chrome-h, 49px))', display: 'flex', flexDirection: 'column', background: localized.bg }}
@@ -33,6 +33,6 @@ export function ScenePageContent({ scene }: { scene: SceneEntry }) {
       <div style={{ flex: 1, minHeight: 0, position: 'relative' }}>
         <SceneMount name={localized.file} title={localized.title} bg={localized.bg} />
       </div>
-    </section>
+    </main>
   )
 }

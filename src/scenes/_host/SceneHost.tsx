@@ -126,8 +126,8 @@ export function SceneHost({
     scan?: ScanOverlay
     vignette?: VignetteOverlay
   }
-  /** 선택. 지정 시 호스트 컨테이너를 role="img" + aria-label 로 노출해
-   *  캔버스/SVG 씬을 스크린리더에 의미있는 이름으로 알린다. 미지정(기본)이면 변화 없음. */
+  /** 선택. 지정 시 호스트 컨테이너를 role="figure" + aria-label 로 노출해 장면을 이름으로 알린다.
+   *  img 가 아니라 figure — img 는 안의 단추 · 링크를 보조기술에서 지워 버린다(만질 수 있는 장면이 많다). 미지정(기본)이면 변화 없음. */
   label?: string
 }) {
   const ref = useRef<HTMLDivElement | null>(null)
@@ -136,7 +136,7 @@ export function SceneHost({
     <div
       ref={ref}
       className={className}
-      role={label ? 'img' : undefined}
+      role={label ? 'figure' : undefined}
       aria-label={label}
       style={{
         position: 'absolute',

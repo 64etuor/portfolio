@@ -22,6 +22,7 @@ const L = {
     achievements: 'Key Achievements',
     courses: 'Courses & Training',
     full: '프로젝트까지 담은 전체 이력서',
+    onePager: '한 장 이력서',
   },
   en: {
     about: 'About',
@@ -33,6 +34,7 @@ const L = {
     achievements: 'Key Achievements',
     courses: 'Courses & Training',
     full: 'Full résumé with projects',
+    onePager: 'One-page résumé',
   },
 } as const
 
@@ -46,9 +48,9 @@ const COURSE_EN: Record<string, [string, string]> = {
 
 const strip = (u: string) => u.replace(/^https?:\/\//, '').replace(/\/$/, '')
 
-/** `inline` = 다른 문서의 첫 장으로 든다(<main> 은 뒤따르는 본문이 가진다) */
+/** `inline` = 다른 문서의 첫 장으로 든다(<main> 은 뒤따르는 본문이 가진다 — 이 장은 이름 붙은 section 으로, 랜드마크 밖에 남지 않게) */
 export function OnePager({ data, inline = false }: { data: ResumeData; inline?: boolean }) {
-  const Wrap = inline ? 'div' : 'main'
+  const Wrap = inline ? 'section' : 'main'
   const { locale } = useLocale()
   const en = locale === 'en'
   const t = L[en ? 'en' : 'ko']
@@ -67,7 +69,7 @@ export function OnePager({ data, inline = false }: { data: ResumeData; inline?: 
   const github = b.profiles?.find((p) => p.network === 'GitHub')
 
   return (
-    <Wrap className={s.desk}>
+    <Wrap className={s.desk} aria-label={inline ? t.onePager : undefined}>
       <article className={s.sheet} lang={en ? 'en' : 'ko'} aria-label={en ? 'One-page résumé' : '한 장 이력서'}>
         <header className={s.mast}>
           <h1 className={s.name}>{en ? (b.nameEn ?? b.name) : (b.nameEn ?? b.name).split(' ').reverse().join(' ')}</h1>

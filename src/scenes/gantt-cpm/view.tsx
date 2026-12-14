@@ -116,13 +116,14 @@ export function GanttView({ locale, rootRef, plotRef, width, availH, selected, o
     onOpenDoc(slug)
   }
 
-  const rowProps = (t: Row, i: number, extra = '') => ({
+  const rowProps = (t: Row, i: number, extra = '', coRole?: string) => ({
     'data-row': t.id,
     className: [s.row, t.kind === 'study' ? s.study : '', selected === t.id ? s.sel : '', extra].join(' '),
     style: { '--c': t.color, '--i': i } as CSSProperties,
     role: 'button',
     tabIndex: 0,
-    'aria-label': `${t.tier === 0 ? t.co : t.role}, ${period(t)}`,
+    // 보이는 글자(이름 · 곁말)로 시작한다 — 음성 제어로 「○○ 눌러」 하면 맞아야 한다(WCAG 2.5.3)
+    'aria-label': `${t.tier === 0 ? [t.co, coRole].filter(Boolean).join(' ') : [shortLabel(t), t.color === COLORS.self ? c.personal : sideLabel(t)].filter(Boolean).join(' ')}, ${period(t)}`,
     'aria-expanded': selected === t.id,
     'aria-controls': selected === t.id ? CARD_ID : undefined,
     onClick: (e: MouseEvent) => onSelect(t.id, e.detail === 0),
@@ -144,7 +145,7 @@ export function GanttView({ locale, rootRef, plotRef, width, availH, selected, o
         <rect className={s.band} x={band.bx} y={g.top} width={band.bx2 - band.bx} height={g.bottom - g.top} aria-hidden />
         <line className={s.bandEdge} x1={crisp(band.bx) - 1} x2={crisp(band.bx) - 1} y1={g.top} y2={g.bottom} aria-hidden />
 
-        <g {...rowProps(co, rowIndex++, s.coCell)}>
+        <g {...rowProps(co, rowIndex++, s.coCell, roleFits ? role : undefined)}>
           {compact ? (
             <>
               <rect className={s.hit} x={0} y={g.top} width={W} height={(g.headCy ?? g.top) - g.top + 10} rx={3} />

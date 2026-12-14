@@ -31,6 +31,8 @@ export interface Ctx {
   /** 포인터 아래: 물건(영역) · 창 — 그리고 메뉴 포커스로 밝힌 물건 */
   hover: HoverTarget | null
   highlighted: ZoneId | null
+  /** 이름표를 걷을 물건(전화기 — 연락 카드가 열려 있다) */
+  tagMute: HoverTarget | null
   /** 엔진이 돈 시간(초) */
   clockT: number
   /**

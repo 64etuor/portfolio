@@ -25,6 +25,7 @@ import styles from './Workspace.module.css'
 
 const DIVE_MS = 600
 const BLOG = PROFILE.contact.blog
+const EMAIL = PROFILE.contact.email
 
 /** 유리 키 판 자리(px) — 넓은 화면은 왼쪽 글자 칸 아래, 폰은 아래 띠. 작은 판(언어)은 오른쪽 위 */
 /** 데스크톱의 아래 여유 — 맥 독(자동 숨김 포함)이 창 아래 70px 남짓을 덮는다. 웹에선 독을 알 수 없으니 넓은 화면이면 늘 비워 둔다. */
@@ -131,6 +132,7 @@ export function Workspace() {
   const stageRef = useRef<HTMLDivElement>(null)
   const tagRef = useRef<HTMLDivElement>(null)
   const notesRef = useRef<HTMLDivElement>(null)
+  const contactRef = useRef<HTMLDivElement>(null)
   const engineRef = useRef<WorkspaceEngine | null>(null)
   const leavingRef = useRef(false)
   const theme = useDeskTheme()
@@ -143,6 +145,11 @@ export function Workspace() {
   const [hover, setHover] = useState<HoverTarget | null>(null)
   /** 책장 위 턴테이블이 돌고 있다(이름표의 말) */
   const [musicOn, setMusicOn] = useState(false)
+  // 전화기 옆 연락 카드 — 전화기를 누르면 열린다
+  const [contactOn, setContactOn] = useState(false)
+  const [copied, setCopied] = useState(false)
+  /** 엔진 콜백이 부를 최신 손잡이 — 전화기 누르기 · 지금 포인터 아래 */
+  const phoneCb = useRef<{ toggle: () => void; hover: HoverTarget | null }>({ toggle: () => {}, hover: null })
   const [lit, setLit] = useState<ZoneId | null>(null)
   // 이력서 종이의 장 — 종이(iframe)가 알려 준다. 다가가 섰을 때 종이 옆 화살표로 넘긴다
   const [pages, setPages] = useState<{ at: number; total: number } | null>(null)
@@ -407,6 +414,7 @@ export function Workspace() {
           start: returnRef.current,
           tag: tagRef.current,
           notes: notesRef.current,
+          contact: contactRef.current,
           onHover: (z) => setHover(z),
           onSelect: (z) => select(z),
           onDayNight: toggleTheme,
@@ -415,6 +423,8 @@ export function Workspace() {
           locale: cur.locale,
           onMusic: setMusicOn,
           onFlag: () => latest.current.setLocale(latest.current.locale === 'ko' ? 'en' : 'ko'),
+          onPhone: () => phoneCb.current.toggle(),
+          onPhoneAway: () => setContactOn(false),
           onDeck: (id) => {
             if (id === 'locale') latest.current.setLocale(latest.current.locale === 'ko' ? 'en' : 'ko')
             else if (id === 'theme') toggleTheme()
@@ -629,8 +639,10 @@ export function Workspace() {
     stack: ko ? '전체 이력서 ↗' : 'Full résumé ↗',
     flag: t(DESK_COPY.flagTo),
     music: musicOn ? stopMusic : ko ? '음악 틀기' : 'Play music',
+    phone: t(DESK_COPY.phoneTag),
   }
-  const tagLabel = tagItem?.label ?? (tagZone ? (tagExtra[tagZone] ?? null) : null)
+  // 연락 카드가 열려 있으면 전화기 이름표는 걷는다(카드와 겹친다)
+  const tagLabel = tagItem?.label ?? (tagZone && !(tagZone === 'phone' && contactOn) ? (tagExtra[tagZone] ?? null) : null)
   // 이름표 — 포인터가 떠나도 알약이 사라지는 동안(.tag opacity 0.2s, 엔진이 다음 프레임에 끈다 — 여유를 둔다)은 마지막 이름을 든다.
   // 물건 사이를 옮기면 글자가 겹쳐 바뀐다
   const tagShown = usePresence(tagLabel, 260).shown
@@ -658,6 +670,54 @@ export function Workspace() {
   const barTitle = usePresence(active?.label ?? null, 400).shown
   const pager = usePresence(atPaper && paperBox && pages && pages.total > 1 ? 'on' : null, 200)
   const clipBackBtn = usePresence(atClip && clipBox && canBack && canBack === clipBox.win ? 'on' : null, 200)
+  // 연락 카드 — 열리면 카드에 초점, Esc · 카드 밖을 누르면 닫힌다(물건 앞으로 다가가면 onZone 이 닫는다)
+  const contact = usePresence(contactOn ? 'on' : null, 200)
+  const contactCard = useRef<HTMLDivElement>(null)
+  // 전화기를 누르면 — 닫혀 있으면 벨을 울리며 열고(복사 표시는 새로), 열려 있으면 닫는다
+  const togglePhone = () => {
+    if (contactOn) return setContactOn(false)
+    setCopied(false)
+    setContactOn(true)
+    engineRef.current?.ringPhone()
+  }
+  useLayoutEffect(() => {
+    phoneCb.current = { toggle: togglePhone, hover }
+  })
+  useEffect(() => {
+    engineRef.current?.setPhoneCard(contactOn)
+  }, [contactOn])
+  useEffect(() => {
+    if (!contactOn) return
+    // 카드 자체에 초점(테두리 없이) — 탭 한 번이면 「메일 쓰기」, 화면 읽기는 대화 상자를 읽는다
+    contactCard.current?.focus({ preventScroll: true })
+    const onKey = (e: KeyboardEvent) => e.key === 'Escape' && setContactOn(false)
+    const onDown = (e: PointerEvent) => {
+      // 카드 안 · 전화기 위(눌러 닫기는 togglePhone 이 한다)는 그냥 둔다
+      if (contactCard.current?.contains(e.target as Node) || phoneCb.current.hover === 'phone') return
+      setContactOn(false)
+    }
+    document.addEventListener('keydown', onKey)
+    document.addEventListener('pointerdown', onDown, true)
+    return () => {
+      document.removeEventListener('keydown', onKey)
+      document.removeEventListener('pointerdown', onDown, true)
+    }
+  }, [contactOn])
+  useEffect(() => {
+    if (!copied) return
+    const id = window.setTimeout(() => setCopied(false), 1800)
+    return () => window.clearTimeout(id)
+  }, [copied])
+  const copyEmail = async () => {
+    try {
+      await navigator.clipboard.writeText(EMAIL)
+      setCopied(true)
+    } catch {
+      // 클립보드를 쓸 수 없으면(권한 · 오래된 브라우저) 주소 글자를 골라 둔다 — 바로 복사할 수 있게
+      const el = contactCard.current?.querySelector('[data-addr]')
+      if (el) window.getSelection()?.selectAllChildren(el)
+    }
+  }
 
   return (
     <main
@@ -746,6 +806,31 @@ export function Workspace() {
             <Note key={i} kind={k} />
           ))}
         </span>
+      </div>
+
+      {/* 수납장 위 전화기 옆 — 연락 카드(엔진이 자리를 옮긴다). 주소 · 메일 쓰기(mailto) · 주소 복사 */}
+      <div ref={contactRef} className={styles.contact}>
+        {contact.shown && (
+          <div ref={contactCard} className={styles.contactCard} data-state={contact.state} role="dialog" aria-label={t(DESK_COPY.contactTitle)} tabIndex={-1}>
+            <p className={styles.contactTitle}>{t(DESK_COPY.contactTitle)}</p>
+            <p className={styles.contactAddr} data-addr>
+              {EMAIL}
+            </p>
+            <div className={styles.contactActions}>
+              <a className={styles.contactBtn} data-primary href={`mailto:${EMAIL}?subject=${encodeURIComponent(t(DESK_COPY.contactSubject))}`} onClick={() => setContactOn(false)}>
+                {t(DESK_COPY.contactWrite)}
+              </a>
+              <button type="button" className={styles.contactBtn} onClick={copyEmail} aria-live="polite">
+                {copied ? t(DESK_COPY.contactCopied) : t(DESK_COPY.contactCopy)}
+              </button>
+            </div>
+            <button type="button" className={styles.contactClose} onClick={() => setContactOn(false)} aria-label={t(DESK_COPY.contactClose)}>
+              <svg viewBox="0 0 16 16" aria-hidden>
+                <path d="M4 4l8 8M12 4l-8 8" />
+              </svg>
+            </button>
+          </div>
+        )}
       </div>
 
       <div className={styles.ui}>

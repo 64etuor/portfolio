@@ -30,6 +30,7 @@ import { createLamp } from './lamp'
 import { createPrint } from './print'
 import { createTag } from './tag'
 import { createNotes } from './notes'
+import { createPin } from './pin'
 import { createDof } from './dof'
 import { COFFEE_LEVEL, OPENING_DOF, isOpeningCapture, type OpeningShot } from '@/lib/desk/opening'
 
@@ -39,7 +40,7 @@ export type { DeckKeySpec, DeckRect } from '../deck'
  *  photos = 실사 재질이 다 들어옴 · compiled = 데우기의 셰이더 짓기 끝 · ready = 다 데워 그리기 시작 */
 export type EngineStage = 'built' | 'photos' | 'compiled' | 'ready'
 /** 포인터가 올라간 것 — 물건(영역) · 창 · 유리 키 */
-export type HoverTarget = ZoneId | 'window' | 'shelf' | 'flag' | 'stack' | 'music'
+export type HoverTarget = ZoneId | 'window' | 'shelf' | 'flag' | 'stack' | 'music' | 'phone'
 
 export interface PreviewLabels {
   filmTitle: string
@@ -66,6 +67,8 @@ export interface WorkspaceOptions {
   tag?: HTMLElement | null
   /** 턴테이블 위 음표 층(엔진이 자리를 옮기고 울리는지 알린다) */
   notes?: HTMLElement | null
+  /** 전화기 옆 연락 카드(엔진이 자리를 옮긴다) */
+  contact?: HTMLElement | null
   onHover?: (target: HoverTarget | null) => void
   onSelect?: (zone: ZoneId) => void
   /** 창을 눌렀다 — 낮 ⇄ 밤 */
@@ -80,6 +83,10 @@ export interface WorkspaceOptions {
   locale: FlagId
   /** 게양대를 눌렀다 — 언어를 바꾼다(기는 setLocale 로 따라 바뀐다) */
   onFlag?: () => void
+  /** 책상 왼쪽 수납장 위 전화기를 눌렀다 — 벨이 울리고(엔진) 연락 카드를 연다 */
+  onPhone?: () => void
+  /** 전화기가 화면 밖으로 나갔거나 물건 앞으로 다가갔다(연락 카드를 닫는다) */
+  onPhoneAway?: () => void
   /** 유리 키 판: 메뉴 키(id = 영역) · 작은 판 키 · 판 각인 */
   deck: { nav: DeckKeySpec[]; util: DeckKeySpec[]; copy: PrintCopy }
   /** 유리 키 판이 놓일 화면 상자(px) */
@@ -122,6 +129,9 @@ export interface WorkspaceEngine {
   setDeck(nav: DeckKeySpec[], util: DeckKeySpec[], copy: PrintCopy): void
   /** 메뉴 포커스 · 호버 — 물건 위 이름표만 띄운다 */
   highlight(zone: ZoneId | null): void
+  /** 전화기 — 벨을 울린다(연락 카드를 열 때) · 그 이름표를 걷는다(카드가 열려 있는 동안) */
+  ringPhone(): void
+  setPhoneCard(open: boolean): void
   /** 그 물건으로 다가간다 */
   focus(zone: ZoneId): void
   /** 둘러보기로 물러난다 */
@@ -204,6 +214,7 @@ export async function createWorkspace(canvas: HTMLCanvasElement, cssHost: HTMLEl
     arrived: false,
     hover: null,
     highlighted: null,
+    tagMute: null,
     clockT: 0,
     boardShot: 0,
     windowTop,
@@ -452,6 +463,7 @@ export async function createWorkspace(canvas: HTMLCanvasElement, cssHost: HTMLEl
   const print = createPrint(ctx, cam, arriveFull)
   const tag = createTag(ctx)
   const notes = createNotes(ctx)
+  const contactPin = createPin(ctx, opts.contact, room.phone.cardAt, () => opts.onPhoneAway?.())
 
   // ── 프레임 ─────────────────────────────────────────────────
   let raf = 0
@@ -575,6 +587,10 @@ export async function createWorkspace(canvas: HTMLCanvasElement, cssHost: HTMLEl
       moving = true
       ctx.shadowsDirty = true
     }
+    if (room.phone.step(dt, opts.reducedMotion)) {
+      moving = true
+      ctx.shadowsDirty = true
+    }
     if (lamp.step(dt)) moving = true
 
     if (cam.step(dt)) moving = true
@@ -584,6 +600,7 @@ export async function createWorkspace(canvas: HTMLCanvasElement, cssHost: HTMLEl
 
     tag.step(now)
     notes.step()
+    contactPin.step()
 
     if (moving || ctx.dirty || ctx.shadowsDirty) {
       if (ctx.shadowsDirty) {
@@ -755,6 +772,12 @@ export async function createWorkspace(canvas: HTMLCanvasElement, cssHost: HTMLEl
     highlight(z) {
       ctx.highlighted = z
       input.syncLit()
+    },
+    ringPhone() {
+      room.phone.ring()
+    },
+    setPhoneCard(open) {
+      ctx.tagMute = open ? 'phone' : null
     },
     focus(z) {
       if (ctx.zone === z && (ctx.arrived || cam.flying)) return

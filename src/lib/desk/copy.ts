@@ -15,6 +15,15 @@ export const DESK_COPY = {
   /** 테마 단추 — 누르면 갈 쪽을 보인다(지금이 라이트면 「다크 모드」). 한국어 화면엔 한국어로만, 영어 화면엔 영어로만 */
   toDark: { ko: '다크 모드', en: 'Dark mode' },
   toLight: { ko: '라이트 모드', en: 'Light mode' },
+  /** 수납장 위 전화기 — 이름표 · 연락 카드 */
+  phoneTag: { ko: '메일 보내기', en: 'Send an email' },
+  contactTitle: { ko: '편하게 연락 주세요', en: 'Get in touch' },
+  contactWrite: { ko: '메일 쓰기', en: 'Write an email' },
+  contactCopy: { ko: '주소 복사', en: 'Copy address' },
+  contactCopied: { ko: '복사했어요', en: 'Copied' },
+  contactClose: { ko: '닫기', en: 'Close' },
+  /** 메일 쓰기의 제목 — 받은 편지함에서 포트폴리오로 온 것을 알아보게 */
+  contactSubject: { ko: '포트폴리오를 보고 연락드립니다', en: 'Hello from your portfolio' },
   /** 게양대 이름표 — 누르면 바뀔 언어를 지금 화면의 말로 */
   flagTo: { ko: '영어로 보기', en: 'View in Korean' },
   /** 스크린 리더 · 툴팁 — 풀어서 */

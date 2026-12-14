@@ -22,7 +22,7 @@ export function createInput(ctx: Ctx, cam: Cam, pullBook: () => void, toggleMusi
   room.root.traverse((o) => {
     if ((o as THREE.Mesh).isMesh && o.userData.zone) pickables.push(o)
   })
-  for (const o of [...room.windowPick, ...room.shelf.pick, ...room.flag.pick, ...room.stack.pick, ...room.turntable.pick])
+  for (const o of [...room.windowPick, ...room.shelf.pick, ...room.flag.pick, ...room.stack.pick, ...room.turntable.pick, ...room.phone.pick])
     o.traverse((x) => (x as THREE.Mesh).isMesh && pickables.push(x))
   /** 포인터 아래 유리 키(판 위, 따로) */
   let deckHover: string | null = null
@@ -42,6 +42,7 @@ export function createInput(ctx: Ctx, cam: Cam, pullBook: () => void, toggleMusi
     if (hit.object.userData.action === 'flag') return 'flag'
     if (hit.object.userData.action === 'stack') return 'stack'
     if (hit.object.userData.action === 'music') return 'music'
+    if (hit.object.userData.action === 'phone') return 'phone'
     return (hit.object.userData.zone as ZoneId | undefined) ?? null
   }
   function setNdc(e: PointerEvent) {
@@ -133,6 +134,7 @@ export function createInput(ctx: Ctx, cam: Cam, pullBook: () => void, toggleMusi
     } else if (d.hit === 'flag') opts.onFlag?.()
     else if (d.hit === 'stack') opts.onStack?.()
     else if (d.hit === 'music') toggleMusic()
+    else if (d.hit === 'phone') opts.onPhone?.()
     else if (d.hit.startsWith('deck:')) {
       const id = d.hit.slice(5)
       if (isZoneId(id)) opts.onSelect?.(id)

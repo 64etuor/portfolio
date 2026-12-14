@@ -20,7 +20,9 @@ export function createTag(ctx: Ctx) {
 
   return {
     step(now: number) {
-      const tagZone = ctx.zone ? null : (ctx.highlighted ?? ctx.hover)
+      const lit = ctx.zone ? null : (ctx.highlighted ?? ctx.hover)
+      // 걷힌 물건(연락 카드가 열린 전화기)은 이름표 없이 — 꺼진 것으로 다뤄, 다른 물건으로 옮겨 갈 때 미끄러져 오지 않는다
+      const tagZone = lit && lit === ctx.tagMute ? null : lit
       if (!opts.tag) return
       if (tagZone) {
         if (tagZone === 'window') tagAt.copy(ctx.windowTop).project(camera)
@@ -28,6 +30,7 @@ export function createTag(ctx: Ctx) {
         else if (tagZone === 'flag') tagAt.copy(room.flag.tagAt).project(camera)
         else if (tagZone === 'stack') tagAt.copy(room.stack.tagAt).project(camera)
         else if (tagZone === 'music') tagAt.copy(room.turntable.tagAt).project(camera)
+        else if (tagZone === 'phone') tagAt.copy(room.phone.tagAt).project(camera)
         else {
           const s = room.surfaces[tagZone]
           s.anchor.updateWorldMatrix(true, false)

@@ -65,6 +65,7 @@ export function createLamp(ctx: Ctx, lights: Lights) {
     if (t === 'flag') return room.flag.aimAt(out)
     if (t === 'stack') return room.stack.top.getWorldPosition(out)
     if (t === 'music') return room.turntable.disc.getWorldPosition(out)
+    if (t === 'phone') return out.copy(room.phone.aimAt)
     const s = room.surfaces[t]
     s.anchor.updateWorldMatrix(true, false)
     return out.setFromMatrixPosition(s.anchor.matrixWorld)

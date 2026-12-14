@@ -396,10 +396,11 @@ export function buildFlagpole(initial: FlagId, anisotropy: number): Flagpole {
   let dirty = true
   settle(initial)
 
+  // 이름표 · 아이콘 자리 — 깃대 가운데쯤 바로 위. 깃대 끝 너머(방 오른쪽 위 구석)에 두면 화면이 좁거나 낮을 때 잘려 안 보인다
   const tagLocal = new THREE.Vector3()
     .copy(pole.position)
-    .addScaledVector(dir, POLE_L + 6)
-    .add(new THREE.Vector3(0, 7, 0))
+    .addScaledVector(dir, POLE_L * 0.42)
+    .add(new THREE.Vector3(0, 8, 0))
 
   return {
     root,

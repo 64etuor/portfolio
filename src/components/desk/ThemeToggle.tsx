@@ -32,7 +32,7 @@ export function ThemeToggle({ className }: { className?: string }) {
       type="button"
       className={className}
       onClick={toggle}
-      // 접근 이름은 보이는 글(「다크 모드」 · 「Dark mode」)을 그대로 품는다 — 음성 명령으로 보이는 이름을 불러도 눌리게
+      // 접근 이름은 보이는 글(「밤으로」 · 「Night」)을 그대로 품는다 — 음성 명령으로 보이는 이름을 불러도 눌리게
       aria-label={t(next === 'dark' ? DESK_COPY.toDarkLabel : DESK_COPY.toLightLabel)}
       title={t(next === 'dark' ? DESK_COPY.toDarkLabel : DESK_COPY.toLightLabel)}
     >

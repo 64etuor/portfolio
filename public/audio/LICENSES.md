@@ -67,7 +67,8 @@ The Yamaha C5 samples were trimmed, pitch-shifted, sequenced, reverberated and m
 ### Record noise — `bgm-vinyl.mp3`
 
 Two [CC0](https://creativecommons.org/publicdomain/zero/1.0/) recordings from Freesound,
-trimmed, filtered, levelled and crossfaded. The needle drop plays once. Only the last 25.2 seconds loop.
+trimmed, filtered, levelled and crossfaded. The needle drop is pitched down two semitones.
+Both recordings have a low-mid boost around 155 Hz and softened treble. The needle drop plays once. Only the last 25.2 seconds loop.
 
 - [Record Player Needle is dropped & Vinyl crackling](https://freesound.org/people/Breviceps/sounds/556722/) by Breviceps
 - [vinyl record groove loop 2](https://freesound.org/people/jupiterr/sounds/721188/) by jupiterr

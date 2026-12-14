@@ -546,7 +546,9 @@ export function Workspace() {
       try {
         const { createWorkspace } = await import('./engine')
         await Promise.all([
-          ...["600 16px 'Playfair Display'", "500 16px 'JetBrains Mono'", "600 16px 'JetBrains Mono'"].map((f) => document.fonts?.load(f).catch(() => undefined)),
+          ...["600 16px 'Playfair Display'", "500 16px 'JetBrains Mono'", "600 16px 'JetBrains Mono'", "700 16px 'Pretendard Variable'"].map((f) =>
+            document.fonts?.load(f).catch(() => undefined),
+          ),
           loadKoMono(printText(latest.current)),
         ])
         if (disposed) return

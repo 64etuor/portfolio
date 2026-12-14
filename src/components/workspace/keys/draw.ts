@@ -1,6 +1,6 @@
 // 캔버스 그림 — 판에 인쇄할 글자와 키 윗면의 각인 마스크.
 // 각인은 색이 아니라 마스크(흰 = 각인, 검정 = 수지)다: 꺼진/켜진 색은 셰이더가 테마 · 키 색으로 고른다.
-import { FONT_MONO, FONT_SERIF } from '@/lib/desk/canvas'
+import { FONT_MONO, FONT_SANS, FONT_SERIF } from '@/lib/desk/canvas'
 
 type KeyIcon = 'film' | 'gantt' | 'scenes' | 'skills' | 'resume' | 'sun' | 'moon' | 'back' | 'open' | 'text'
 
@@ -215,7 +215,7 @@ const ICONS: Record<Exclude<KeyIcon, 'text'>, IconStroke[]> = {
  * 키 윗면 각인 마스크 — `w` · `h` = 윗면 평면 크기(px). 흰색이 각인.
  * 라벨이 있으면 아이콘은 위로 올라가고 라벨이 아래에 선다.
  */
-export function drawLegend(canvas: HTMLCanvasElement, w: number, h: number, face: KeyFace, scale = 4) {
+export function drawLegend(canvas: HTMLCanvasElement, w: number, h: number, face: KeyFace, scale = 4, fit?: string) {
   canvas.width = Math.round(w * scale)
   canvas.height = Math.round(h * scale)
   const ctx = canvas.getContext('2d')!
@@ -262,7 +262,7 @@ export function drawLegend(canvas: HTMLCanvasElement, w: number, h: number, face
   }
 
   const hasLabel = Boolean(face.label)
-  const cy = hasLabel ? h * 0.42 : h * 0.5
+  const cy = hasLabel ? h * 0.4 : h * 0.5
 
   if (face.icon === 'text') {
     ctx.font = `500 ${Math.round(Math.min(w, h) * 0.3)}px ${FONT_MONO}`
@@ -284,13 +284,20 @@ export function drawLegend(canvas: HTMLCanvasElement, w: number, h: number, face
     ctx.restore()
   }
 
+  // 네모 키(폰의 줄)의 라벨 — 키 폭을 거의 다 쓰는 굵은 산세리프 · 자간 없이. 폰에선 키가 화면 폭의 1/6(≈52 px)이라
+  // 예전 모노 · 넓은 자간(대문자 ≈ 3–4 px)은 각인 문턱에 가는 획이 먹혀 「PORTFOLTO」로 읽혔다. 크기는 판에서 가장 긴 라벨(fit)에
+  // 맞춰 모든 키가 같다
   if (face.label) {
     const text = face.label.toUpperCase()
-    const lt = labelType(text, Math.max(9, Math.min(12.5, w * 0.085)), 500, 0.14)
-    ctx.font = `${lt.weight} ${lt.px}px ${FONT_MONO}`
+    const ref = (fit ?? face.label).toUpperCase()
+    const TRACK = 0.02
+    ctx.font = `700 10px ${FONT_SANS}`
+    const per10 = trackedWidth(ctx, ref, 10 * TRACK)
+    const px = Math.min(w * 0.17, (w * 0.86 * 10) / per10)
+    ctx.font = `700 ${px}px ${FONT_SANS}`
     ctx.textBaseline = 'alphabetic'
     ctx.textAlign = 'left'
-    const tw = trackedWidth(ctx, text, lt.track)
-    tracked(ctx, text, w / 2 - tw / 2, h * 0.8, lt.track)
+    const tw = trackedWidth(ctx, text, px * TRACK)
+    tracked(ctx, text, w / 2 - tw / 2, h * 0.82, px * TRACK)
   }
 }

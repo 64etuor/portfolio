@@ -163,7 +163,9 @@ export function createDeck(renderer: THREE.WebGLRenderer, camera: THREE.Perspect
   const mix = (target: THREE.Color, a: string, b: string) => target.copy(cL.set(a)).lerp(cD.set(b), smooth(dark))
   const themeNum = (pick: (t: (typeof THEMES)['light']) => number) => pick(THEMES.light) + (pick(THEMES.dark) - pick(THEMES.light)) * smooth(dark)
 
-  function buildKey(spec: DeckKeySpec, rect: Rect, paneW: number, paneH: number, parent: THREE.Group, delay: number): Key {
+  /** 판에서 가장 긴 라벨 — 네모 키 라벨의 크기를 맞추는 기준(drawLegend fit) */
+  const longest = (specs: readonly DeckKeySpec[]) => specs.reduce((a, s) => ((s.label?.length ?? 0) > a.length ? (s.label ?? a) : a), '')
+  function buildKey(spec: DeckKeySpec, rect: Rect, paneW: number, paneH: number, parent: THREE.Group, delay: number, fit?: string): Key {
     const { w, h } = rect
     const b = KEY_BEVEL
     const r = w / h > 2 ? h / 2 : Math.min(w, h) * 0.24
@@ -179,7 +181,7 @@ export function createDeck(renderer: THREE.WebGLRenderer, camera: THREE.Perspect
     const cw = w - b * 2
     const ch = h - b * 2
     const kc = document.createElement('canvas')
-    drawLegend(kc, cw, ch, spec)
+    drawLegend(kc, cw, ch, spec, 4, fit)
     const tex = new THREE.CanvasTexture(kc)
     tex.colorSpace = THREE.NoColorSpace
     tex.wrapS = tex.wrapT = THREE.ClampToEdgeWrapping
@@ -331,7 +333,8 @@ export function createDeck(renderer: THREE.WebGLRenderer, camera: THREE.Perspect
     if (narrow) {
       const L = rowLayout(navSpecs.length, 92, 16, 12, 30)
       nav = buildPane(L.W, L.H, L.r, null)
-      nav.keys = navSpecs.map((s, i) => buildKey(s, L.rects[i], L.W, L.H, nav!.tilt, 0.35 + i * 0.06))
+      const fit = longest(navSpecs)
+      nav.keys = navSpecs.map((s, i) => buildKey(s, L.rects[i], L.W, L.H, nav!.tilt, 0.35 + i * 0.06, fit))
       nav.rot.set(-0.42, 0, 0)
       nav.away.set(0, 1.4)
     } else {
@@ -460,7 +463,7 @@ export function createDeck(renderer: THREE.WebGLRenderer, camera: THREE.Perspect
         p?.keys.forEach((k, i) => {
           const before = JSON.stringify(k.spec) === JSON.stringify(specs[i]) ? null : copyCanvas(k.canvas)
           k.spec = specs[i]
-          drawLegend(k.canvas, k.w - KEY_BEVEL * 2, k.h - KEY_BEVEL * 2, specs[i])
+          drawLegend(k.canvas, k.w - KEY_BEVEL * 2, k.h - KEY_BEVEL * 2, specs[i], 4, longest(specs))
           if (!reduced && before) legendFades.push({ k, from: before, to: copyCanvas(k.canvas)!, t: 0 })
           k.tex.needsUpdate = true
         })

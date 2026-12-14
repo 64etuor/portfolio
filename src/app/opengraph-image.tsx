@@ -4,12 +4,12 @@ import { ImageResponse } from 'next/og'
 import { PROFILE } from '@content/index'
 
 // 링크 미리보기 카드. Node 런타임 · 동적 데이터 없음 → 빌드 때 한 번 그려 정적 파일이 된다.
-// 글꼴은 assets/og-fonts(woff, KS X 1001 한글) — 렌더러가 woff2 를 못 읽는다. 문구에 그 밖의 한글을 쓰면 README 대로 다시 자른다.
+// 글꼴은 src/app/_og-fonts(woff, KS X 1001 한글) — 렌더러가 woff2 를 못 읽는다. 문구에 그 밖의 한글을 쓰면 README 대로 다시 자른다.
 export const alt = `${PROFILE.identity.name} · Portfolio`
 export const size = { width: 1200, height: 630 }
 export const contentType = 'image/png'
 
-const font = (file: string) => readFile(join(process.cwd(), 'assets/og-fonts', file))
+const font = (file: string) => readFile(join(process.cwd(), 'src/app/_og-fonts', file))
 
 export default async function OpengraphImage() {
   const [regular, bold] = await Promise.all([font('Pretendard-Regular.og.woff'), font('Pretendard-Bold.og.woff')])

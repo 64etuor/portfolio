@@ -22,3 +22,14 @@ export function SunMoonGlyph() {
     </svg>
   )
 }
+
+/** 인쇄기 — 위로 걸린 종이 · 둥근 몸통 · 아래로 나오는 종이 한 장(몸통 선은 나오는 종이 앞에서 끊는다) */
+export function PrintGlyph() {
+  return (
+    <svg viewBox="0 0 16 16" width="16" height="16" aria-hidden {...STROKE}>
+      <path d="M4.5 5.5v-3h7v3" />
+      <path d="M4.5 11.5h-.9A1.6 1.6 0 0 1 2 9.9V7.1a1.6 1.6 0 0 1 1.6-1.6h8.8A1.6 1.6 0 0 1 14 7.1v2.8a1.6 1.6 0 0 1-1.6 1.6h-.9" />
+      <path d="M4.5 9.5h7v4h-7z" />
+    </svg>
+  )
+}

@@ -10,7 +10,7 @@ import { markReturn } from '@/lib/desk/handoff'
 import { freezePage } from '@/lib/desk/page-handoff'
 import { reducedMotion } from '@/lib/motion'
 import type { DeskZone } from '@/lib/desk/zones'
-import { BackGlyph } from './icons'
+import { BackGlyph, PrintGlyph } from './icons'
 import { ThemeToggle } from './ThemeToggle'
 import { getBgm } from '@/components/workspace/bgm'
 
@@ -52,9 +52,9 @@ export function DeskBar({ zone, pathname }: { zone: DeskZone; pathname: string }
 
       <div className="desk-bar__right">
         {pathname === '/resume' && (
-          // 브라우저 인쇄 — 인쇄 CSS 가 막대 · 바탕을 지우고 종이만 남긴다
-          <button type="button" className="desk-pill desk-bar__action" onClick={() => window.print()}>
-            {t(SITE.chrome.print)}
+          // 브라우저 인쇄 — 인쇄 CSS 가 막대 · 바탕을 지우고 종이만 남긴다. 낮 · 밤처럼 글 없이 인쇄기 아이콘만
+          <button type="button" className="desk-pill desk-bar__action" onClick={() => window.print()} aria-label={t(SITE.chrome.print)} title={t(SITE.chrome.print)}>
+            <PrintGlyph />
           </button>
         )}
         <MusicPill />

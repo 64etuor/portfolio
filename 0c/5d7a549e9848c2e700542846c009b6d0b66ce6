@@ -1,0 +1,21 @@
+docs/experiments/2026-12-14-weather-turntable.md
+  s_8f87d8528f518a::t_6cbbf70c83621c 1-26
+docs/experiments/README.md
+  s_8f87d8528f518a::t_6cbbf70c83621c 83
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.6.19",
+  "base_commit_sha": "0c5d7a549e9848c2e700542846c009b6d0b66ce6",
+  "prompts": {},
+  "sessions": {
+    "s_8f87d8528f518a": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a27471-6b20-71c0-9cef-0e2811428bc4",
+        "model": "gpt-6.3-astra"
+      },
+      "human_author": "64etuor <64etuor@gmail.com>"
+    }
+  }
+}

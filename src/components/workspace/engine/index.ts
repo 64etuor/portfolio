@@ -33,7 +33,9 @@ import { createNotes } from './notes'
 import { createMarks } from './marks'
 import { createPin } from './pin'
 import { createDof } from './dof'
-import { COFFEE_LEVEL, OPENING_DOF, isOpeningCapture, type OpeningShot } from '@/lib/desk/opening'
+import { OPENING_DOF, isOpeningCapture } from '@/lib/desk/opening'
+import { compileTransmission, gpuIdle } from './gpu'
+import { exposeCapture } from './capture'
 
 export type { ZoneId } from '../room'
 export type { DeckKeySpec, DeckRect } from '../deck'
@@ -280,73 +282,11 @@ export async function createWorkspace(canvas: HTMLCanvasElement, cssHost: HTMLEl
   /** 연 뒤 처음으로 방 전체를 그렸다 — reveal() 은 이때 끝난다(빈 캔버스를 보이지 않게) */
   let drewFirst!: () => void
   const firstFrame = new Promise<void>((r) => (drewFirst = r))
-  /** GPU 가 앞서 받은 일(셰이더 엮기 · 처음 그리는 상태 조합의 파이프라인 · 그리기)을 다 마칠 때까지 — 메인 스레드를 막지 않고 기다린다.
-   *  안 기다리면 그 밀린 일이 다음 동기 호출(사진 올리기 등)에 몰려 화면이 보인 뒤에 수 초씩 멈춘다 */
-  async function gpuIdle(limitMs = 20000) {
-    const gl = renderer.getContext()
-    if (typeof WebGL2RenderingContext === 'undefined' || !(gl instanceof WebGL2RenderingContext)) return
-    const sync = gl.fenceSync(gl.SYNC_GPU_COMMANDS_COMPLETE, 0)
-    if (!sync) return
-    gl.flush()
-    const t0 = performance.now()
-    try {
-      while (!gl.isContextLost() && gl.getSyncParameter(sync, gl.SYNC_STATUS) !== gl.SIGNALED && performance.now() - t0 < limitMs) {
-        await new Promise((r) => setTimeout(r, 20))
-      }
-    } finally {
-      gl.deleteSync(sync)
-    }
-  }
-  /** 투과(유리) 패스가 불투명한 것을 다시 그리는 셰이더 변형 — 렌더 타깃에 그리므로 톤 매핑 없음 · 선형 출력으로 열쇠가 다르다.
-   *  같은 열쇠로 미리 지으려고 아무 렌더 타깃이나 걸고 짓는다(크기 · 형식은 열쇠에 들지 않는다) */
-  function compileTransmission() {
-    const rt = new THREE.WebGLRenderTarget(1, 1, { type: THREE.HalfFloatType })
-    // compile 은 재질만 본다 — 불투명한 것만 골라 짓는다(투명 · 투과 재질은 그 패스에 그려지지 않는다).
-    // 원본을 옮기지 않으려고 원본을 원형으로 삼은 가벼운 대리 물체를 쓴다(재질 · 꼴 · 종류 판별 값은 원본 그대로 읽힌다)
-    const probe = new THREE.Group()
-    const proxies: THREE.Object3D[] = []
-    // 양면 투과 재질은 그 패스에서 뒷면만 한 번 더 그린다(다중 샘플 렌더 투 텍스처가 없을 때) — 그 변형도
-    const backSided = new Set<THREE.Material>()
-    const msrtt = renderer.extensions.has('WEBGL_multisampled_render_to_texture')
-    scene.traverse((o) => {
-      const m = (o as THREE.Mesh).material
-      if (!m) return
-      const mats = Array.isArray(m) ? m : [m]
-      let use = false
-      for (const mat of mats) {
-        const transmissive = ((mat as THREE.MeshPhysicalMaterial).transmission ?? 0) > 0
-        if (!transmissive && !mat.transparent) use = true
-        else if (transmissive && mat.side === THREE.DoubleSide && !msrtt) {
-          backSided.add(mat)
-          use = true
-        }
-      }
-      if (!use) return
-      const p = Object.create(o) as THREE.Object3D
-      p.children = []
-      proxies.push(p)
-    })
-    probe.children = proxies
-    for (const mat of backSided) {
-      mat.side = THREE.BackSide
-      mat.needsUpdate = true
-    }
-    const prev = renderer.getRenderTarget()
-    renderer.setRenderTarget(rt)
-    // compileAsync 는 짓기(compile)를 곧바로 하고 기다리기만 비동기다 — 타깃 · 면은 바로 되돌려도 된다
-    const p = renderer.compileAsync(probe, camera, scene)
-    renderer.setRenderTarget(prev)
-    for (const mat of backSided) {
-      mat.side = THREE.DoubleSide
-      mat.needsUpdate = true
-    }
-    return p.finally(() => rt.dispose())
-  }
   const warm = room.ready
     .then(async () => {
       if (disposed) return
       // 앞서 지은 셰이더(실사 재질 전의 compileAsync)를 GPU 가 다 소화한 뒤에 올린다 — 안 그러면 첫 사진 올리기가 그 밀린 일을 통째로 기다린다
-      await gpuIdle()
+      await gpuIdle(renderer)
       if (disposed) return
       // 텍스처를 GPU 로 미리 올린다 — 한 번에 다 올리면 수백 ms 한 덩어리로 화면이 멈추니, 한 장면에 ~6ms 씩 나눠 올린다
       const texs = new Set<THREE.Texture>()
@@ -381,7 +321,7 @@ export async function createWorkspace(canvas: HTMLCanvasElement, cssHost: HTMLEl
       showHidden(true)
       try {
         // 첫 화면이 클로즈업이면 심도 길의 셰이더(옮기기 · 김의 빛 없는 변형)도 — 열자마자 엮지 않게
-        compiled = Promise.all([renderer.compileAsync(scene, camera), compileTransmission(), dofOn() ? dof.compile() : null])
+        compiled = Promise.all([renderer.compileAsync(scene, camera), compileTransmission(renderer, scene, camera), dofOn() ? dof.compile() : null])
       } finally {
         showHidden(false)
       }
@@ -414,7 +354,7 @@ export async function createWorkspace(canvas: HTMLCanvasElement, cssHost: HTMLEl
         }
       }
       // GPU 가 이 모든 것을 다 마친 뒤에 연다 — 보이는 첫 프레임들이 밀린 일을 기다리느라 멈추지 않게
-      await gpuIdle()
+      await gpuIdle(renderer)
       if (disposed) return
       startLive()
       await new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r)))
@@ -648,112 +588,13 @@ export async function createWorkspace(canvas: HTMLCanvasElement, cssHost: HTMLEl
   opts.onStage?.('built')
   await renderer.compileAsync(scene, camera)
   raf = requestAnimationFrame(frame)
-  if (isOpeningCapture()) void warm.then(() => !disposed && exposeCapture())
-
-  /**
-   * 찍는 스크립트(scripts/capture-coffee-opening.ts)의 손잡이 — ?opening-capture 일 때만 window.__deskOpening 에 단다.
-   * 프레임을 멈추고, 클로즈업 자세에서 빈 잔 · 가득 · 커피 수면만 · 김만을 그 자리에서 그려 캔버스를 읽고, 머그의 테두리 · 수면 · 김 판을 화면에 투영한다
-   */
-  function exposeCapture() {
-    // 프레임을 멈춘다 — 찍는 동안 김 · 카메라가 저절로 움직이지 않게
-    frozen = true
-    const coffee = room.mug.coffee
-    const steamMesh = room.steam.mesh
-    /** only 에 든 것만 보이게 잠깐 숨긴다 */
-    const isolate = (only: THREE.Object3D[], fn: () => void) => {
-      const keep = new Set<THREE.Object3D>(only)
-      const hidden: THREE.Object3D[] = []
-      scene.traverse((o) => {
-        if (keep.has(o) || !o.visible) return
-        if ((o as THREE.Mesh).isMesh || (o as THREE.Points).isPoints || (o as THREE.Line).isLine || (o as THREE.Sprite).isSprite) {
-          hidden.push(o)
-          o.visible = false
-        }
-      })
-      try {
-        fn()
-      } finally {
-        for (const o of hidden) o.visible = true
-      }
-    }
-    const project = (p: THREE.Vector3) => {
-      const v = p.clone().project(camera)
-      return [((v.x + 1) / 2) * ctx.vw, ((1 - v.y) / 2) * ctx.vh]
-    }
-    const circle = (y: number, r: number, n = 96) => {
-      const out: number[][] = []
-      for (let i = 0; i < n; i++) {
-        const a = (i / n) * Math.PI * 2
-        out.push(project(room.mug.group.localToWorld(new THREE.Vector3(Math.cos(a) * r, y, Math.sin(a) * r))))
-      }
-      return out
-    }
-    const api = {
-      /** 구도를 바꿔 본다(null = 정해 둔 구도) */
-      shot(s: OpeningShot | null) {
-        cam.overrideShot(s)
-        cam.step(0)
-      },
-      /** 그 자리에서 한 장 그려 PNG 로. what: full(가득 · 김 없음) · empty(빈 잔) · coffee(커피 수면만) · steam(김만, t = 김의 시각) · live(가득 + 김) */
-      render(what: 'full' | 'empty' | 'coffee' | 'steam' | 'live', t?: number, sharp = false) {
-        cam.step(0)
-        room.steam.step(0, camera)
-        if (t != null) room.steam.time = t
-        const radius = sharp ? 0 : cam.dof.radius || OPENING_DOF.radius
-        const draw = (hideScene = false) => {
-          if (radius > 0) dof.render(radius, cam.dof.focus, OPENING_DOF.band, hideScene)
-          else renderer.render(scene, camera)
-        }
-        const coffeeShown = coffee.visible
-        const steamShown = steamMesh.visible
-        try {
-          if (what === 'full') {
-            steamMesh.visible = false
-            draw()
-          } else if (what === 'empty') {
-            steamMesh.visible = false
-            coffee.visible = false
-            draw()
-          } else if (what === 'coffee') {
-            steamMesh.visible = false
-            isolate([coffee], () => draw())
-          } else if (what === 'steam') {
-            steamMesh.visible = true
-            draw(true)
-          } else draw()
-        } finally {
-          coffee.visible = coffeeShown
-          steamMesh.visible = steamShown
-        }
-        return canvas.toDataURL('image/png')
-      },
-      /** 화면 좌표(CSS px)로 투영 — 입구 안쪽 테두리 · 높이별 커피 수면 · 김 판 네 모서리, 그리고 지금 화면 · 확대 */
-      geometry(levels: number[] = [COFFEE_LEVEL.empty, COFFEE_LEVEL.full]) {
-        cam.step(0)
-        room.steam.step(0, camera)
-        steamMesh.updateMatrixWorld(true)
-        const g = steamMesh.geometry
-        g.computeBoundingBox()
-        const b = g.boundingBox!
-        const steamCorners = [
-          [b.min.x, b.min.y],
-          [b.max.x, b.min.y],
-          [b.max.x, b.max.y],
-          [b.min.x, b.max.y],
-        ].map(([x, y]) => project(steamMesh.localToWorld(new THREE.Vector3(x, y, 0))))
-        return {
-          vw: ctx.vw,
-          vh: ctx.vh,
-          zoom: camera.zoom,
-          rim: circle(9, 3.6),
-          levels: levels.map((h) => ({ h, pts: circle(h, 3.5) })),
-          steam: steamCorners,
-          steamTime: room.steam.time,
-        }
-      },
-    }
-    ;(window as unknown as { __deskOpening: typeof api }).__deskOpening = api
-  }
+  if (isOpeningCapture())
+    void warm.then(() => {
+      if (disposed) return
+      // 프레임을 멈춘다 — 찍는 동안 김 · 카메라가 저절로 움직이지 않게
+      frozen = true
+      exposeCapture(ctx, cam, dof)
+    })
 
   return {
     ready: warm,

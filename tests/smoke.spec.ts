@@ -42,3 +42,14 @@ for (const route of routes) {
     expect(pageErrors, `uncaught page errors on ${route}: ${pageErrors.join(' | ')}`).toEqual([])
   })
 }
+
+// 링크 미리보기 카드 — 렌더러 오류는 200 에 빈 본문으로 나가서(2026-12 운영에서 0 바이트였다) 상태 코드만으론 못 잡는다
+test('og image is a real 1200x630 png', async ({ request }) => {
+  const res = await request.get('/opengraph-image')
+  expect(res.ok()).toBeTruthy()
+  expect(res.headers()['content-type']).toContain('image/png')
+  const png = await res.body()
+  expect(png.subarray(1, 4).toString('latin1')).toBe('PNG')
+  expect([png.readUInt32BE(16), png.readUInt32BE(20)]).toEqual([1200, 630])
+  expect(png.length).toBeGreaterThan(5_000)
+})

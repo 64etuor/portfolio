@@ -21,6 +21,9 @@
 // (재생성: pretendard 패키지 CSS 에서 url→/fonts/pretendard, woff2-variations→woff2 치환)
 import './pretendard.css'
 
+// D2Coding — 모노 글자의 한글(라벨 · 단추 · 이름표). Family: 'D2Coding'. 한글 조각만 self-host(app/d2coding.css)
+import './d2coding.css'
+
 // JetBrains Mono + Playfair Display — latin-only, from public/fonts/lab.
 // Family names stay the literals globals.css and canvas ctx.font already use.
 import './shell-fonts.css'

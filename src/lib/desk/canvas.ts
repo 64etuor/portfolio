@@ -1,6 +1,6 @@
 // 캔버스 그림의 공용 재료 — 작업실(three)과 실제 페이지(/scenes)가 함께 쓴다. three 없이 캔버스만 쓴다.
 
-export const FONT_MONO = "'JetBrains Mono', 'Pretendard Variable', monospace"
+export const FONT_MONO = "'JetBrains Mono', 'D2Coding', 'Pretendard Variable', monospace"
 export const FONT_SERIF = "'Playfair Display', 'Noto Serif KR', 'Pretendard Variable', serif"
 /** 보드의 손글씨 — 가는 연필 글씨(Reenie Beanie, 라틴만 · 한글은 Pretendard 로). 같은 크기에서 글자가 작게 앉아 HAND_SCALE 만큼 키워 쓴다 */
 export const HAND = "'Reenie Beanie', 'Pretendard Variable', cursive"

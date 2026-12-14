@@ -44,6 +44,12 @@ function tracked(ctx: CanvasRenderingContext2D, text: string, x: number, y: numb
   return total
 }
 
+/** 한글 — 라틴 대문자에 맞춘 넓은 자간 · 가는 굵기로 찍으면 글자가 작고 흩어져 보인다. 한 치수 키우고 굵게, 자간은 좁게 */
+const HANGUL = /[\u3131-\uD7A3]/
+function labelType(text: string, px: number, weight: number, track: number) {
+  return HANGUL.test(text) ? { px: px * 1.14, weight: Math.max(weight, 600), track: px * 0.04 } : { px, weight, track: px * track }
+}
+
 function trackedWidth(ctx: CanvasRenderingContext2D, text: string, track: number) {
   return [...text].reduce((a, ch) => a + ctx.measureText(ch).width, 0) + track * Math.max(0, [...text].length - 1)
 }
@@ -152,7 +158,7 @@ export function drawHeroEngrave(canvas: HTMLCanvasElement, box: HeroBox, copy: P
   const w = box.w
   let y = 26
   // PORTFOLIO ———
-  const ew = line(copy.eyebrow.toUpperCase(), x, y, `600 12px ${FONT_MONO}`, muted, 0.85, 5, 0.025)
+  const ew = line(copy.eyebrow.toUpperCase(), x, y, `600 ${HANGUL.test(copy.eyebrow) ? 13 : 12}px ${FONT_MONO}`, muted, 0.85, HANGUL.test(copy.eyebrow) ? 2.5 : 5, 0.025)
   if (reveal - clock > -0.1) {
     const k = clamp01((reveal - clock + 0.1) / 0.4)
     ctx.globalAlpha = 0.55
@@ -238,13 +244,13 @@ export function drawLegend(canvas: HTMLCanvasElement, w: number, h: number, face
     }
     ctx.restore()
     if (face.label) {
-      const px = Math.max(11, Math.min(16, h * 0.19))
-      ctx.font = `400 ${px}px ${FONT_MONO}`
+      const text = face.label.toUpperCase()
+      const lt = labelType(text, Math.max(11, Math.min(16, h * 0.19)), 400, 0.16)
+      ctx.font = `${lt.weight} ${lt.px}px ${FONT_MONO}`
       ctx.textBaseline = 'middle'
       ctx.textAlign = 'left'
-      const text = face.label.toUpperCase()
-      const tw = trackedWidth(ctx, text, px * 0.16)
-      tracked(ctx, text, w / 2 - tw / 2, h / 2 + 1, px * 0.16)
+      const tw = trackedWidth(ctx, text, lt.track)
+      tracked(ctx, text, w / 2 - tw / 2, h / 2 + 1, lt.track)
     }
     const dr = Math.max(1.6, h * 0.032)
     for (let i = 0; i < 3; i++) {
@@ -279,12 +285,12 @@ export function drawLegend(canvas: HTMLCanvasElement, w: number, h: number, face
   }
 
   if (face.label) {
-    const px = Math.max(9, Math.min(12.5, w * 0.085))
-    ctx.font = `500 ${px}px ${FONT_MONO}`
+    const text = face.label.toUpperCase()
+    const lt = labelType(text, Math.max(9, Math.min(12.5, w * 0.085)), 500, 0.14)
+    ctx.font = `${lt.weight} ${lt.px}px ${FONT_MONO}`
     ctx.textBaseline = 'alphabetic'
     ctx.textAlign = 'left'
-    const text = face.label.toUpperCase()
-    const tw = trackedWidth(ctx, text, px * 0.14)
-    tracked(ctx, text, w / 2 - tw / 2, h * 0.8, px * 0.14)
+    const tw = trackedWidth(ctx, text, lt.track)
+    tracked(ctx, text, w / 2 - tw / 2, h * 0.8, lt.track)
   }
 }

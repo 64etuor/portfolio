@@ -37,7 +37,7 @@
   /* ── 타이포그래피 토큰 (Windows·macOS 동일 렌더) ──
      한글은 항상 Pretendard Variable 로 떨어지게 스택을 구성한다(OS 폰트 이름 금지). */
   --font-sans: 'Pretendard Variable', sans-serif;
-  --font-mono: 'JetBrains Mono', 'Pretendard Variable', monospace;
+  --font-mono: 'JetBrains Mono', 'D2Coding', 'Pretendard Variable', monospace;
   /* 제목 세리프는 하나 — 랜딩 이름과 같은 Playfair Display(+한글 Noto Serif KR). */
   --font-display: 'Playfair Display', 'Noto Serif KR', 'Pretendard Variable', serif;
   /* 크기 스케일 */

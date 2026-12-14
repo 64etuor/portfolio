@@ -9,7 +9,7 @@ const SHIFT_MS = 1000
 let shiftTimer = 0
 
 /**
- * 낮 · 밤 단추 — 작업실의 창과 같은 값을 바꾼다.
+ * 낮 · 밤 단추(둥근 아이콘 단추) — 작업실의 창과 같은 값을 바꾼다.
  * 바뀌는 동안만 html 에 desk-theme-shift 를 달아 바탕 · 글자가 창 밖이 저무는 속도로 함께 넘어가게 한다
  * (늘 걸어 두면 호버 같은 짧은 전환까지 느려진다).
  */
@@ -32,12 +32,11 @@ export function ThemeToggle({ className }: { className?: string }) {
       type="button"
       className={className}
       onClick={toggle}
-      // 접근 이름은 보이는 글(「밤으로」 · 「Night」)을 그대로 품는다 — 음성 명령으로 보이는 이름을 불러도 눌리게
+      // 글 없이 해 · 달 아이콘만 — 이름은 접근 이름 · 툴팁(「밤으로 전환」)이 맡는다
       aria-label={t(next === 'dark' ? DESK_COPY.toDarkLabel : DESK_COPY.toLightLabel)}
       title={t(next === 'dark' ? DESK_COPY.toDarkLabel : DESK_COPY.toLightLabel)}
     >
       <SunMoonGlyph />
-      <span className="desk-pill__text">{t(next === 'dark' ? DESK_COPY.toDark : DESK_COPY.toLight)}</span>
     </button>
   )
 }

@@ -12,6 +12,7 @@ import { KEY_TONE } from './keys/theme'
 import { fetchWeather, weatherOverride } from './weather'
 import { DESK_ZONES, isZoneId } from '@/lib/desk/zones'
 import { DESK_COPY } from '@/lib/desk/copy'
+import type { LocalizedString } from '@/i18n/content'
 import { setTheme, useDeskTheme } from '@/lib/desk/theme'
 import { takeReturn, type Return } from '@/lib/desk/handoff'
 import { holdBackdrop, holdHandoff, keepHandoff, releaseHandoff } from '@/lib/desk/page-handoff'
@@ -211,6 +212,15 @@ function printText(cur: { labels: PreviewLabels; deckNav: DeckKeySpec[]; deckUti
 function loadKoMono(text: string) {
   if (!document.fonts || !/[\u3131-\uD7A3]/.test(text)) return Promise.resolve()
   return Promise.all(["500 16px 'D2Coding'", "600 16px 'D2Coding'"].map((f) => document.fonts.load(f, text).catch(() => undefined))).then(() => undefined)
+}
+
+/** 물건 위 이름표(호버)의 말 — 지금 언어로(메뉴 단추 · 위 막대의 영어 이름과 따로) */
+const ZONE_TAG: Record<ZoneId, LocalizedString> = {
+  computer: DESK_COPY.tagComputer,
+  poster: DESK_COPY.tagPoster,
+  board: DESK_COPY.tagBoard,
+  clipboard: DESK_COPY.tagClipboard,
+  paper: DESK_COPY.tagPaper,
 }
 
 export function Workspace() {
@@ -753,7 +763,7 @@ export function Workspace() {
     card: t(DESK_COPY.cardTag),
   }
   // 연락 카드가 열려 있으면 전화기 이름표는 걷는다(카드와 겹친다)
-  const tagLabel = tagItem?.label ?? (tagZone && tagZone !== popup ? (tagExtra[tagZone] ?? null) : null)
+  const tagLabel = (tagItem && t(ZONE_TAG[tagItem.zone])) ?? (tagZone && tagZone !== popup ? (tagExtra[tagZone] ?? null) : null)
   // 이름표 — 포인터가 떠나도 알약이 사라지는 동안(.tag opacity 0.2s, 엔진이 다음 프레임에 끈다 — 여유를 둔다)은 마지막 이름을 든다.
   // 물건 사이를 옮기면 글자가 겹쳐 바뀐다
   const tagShown = usePresence(tagLabel, 260).shown
@@ -952,27 +962,33 @@ export function Workspace() {
       <div ref={namecardRef} className={styles.namecard}>
         {namecard.shown && (
           <div ref={namecardCard} className={styles.namecardCard} data-state={namecard.state} role="dialog" aria-label={t(DESK_COPY.cardLabel)} tabIndex={-1}>
-            <div className={styles.namecardHead}>
-              <p className={styles.namecardName}>{ko ? PROFILE.identity.name : PROFILE.identity.nameEn}</p>
+            {/* 실제 명함처럼 — 90 × 50mm 비율의 종이 한 장. 위: 이름(한국어 화면은 한글 이름 + 영문 이름) · 직함, 아래: 연락처 · 사이트 주소 */}
+            <div className={styles.namecardTop}>
+              <p className={styles.namecardName}>
+                {ko ? PROFILE.identity.name : PROFILE.identity.nameEn}
+                {ko && <span className={styles.namecardNameEn}>{PROFILE.identity.nameEn.toUpperCase()}</span>}
+              </p>
               <p className={styles.namecardRole}>{t(DESK_COPY.cardRole)}</p>
             </div>
-            <ul className={styles.namecardLinks}>
-              {CARD_LINKS.map((l) => (
-                <li key={l.id}>
-                  <a href={l.href} target={l.id === 'email' ? undefined : '_blank'} rel={l.id === 'email' ? undefined : 'noopener noreferrer'}>
-                    <CardIcon id={l.id} />
-                    <span>{l.text}</span>
-                  </a>
-                </li>
-              ))}
-            </ul>
-            <button type="button" className={styles.namecardSave} onClick={() => saveVcard(ko)}>
+            <div className={styles.namecardBottom}>
+              <ul className={styles.namecardLinks}>
+                {CARD_LINKS.map((l) => (
+                  <li key={l.id}>
+                    <a href={l.href} target={l.id === 'email' ? undefined : '_blank'} rel={l.id === 'email' ? undefined : 'noopener noreferrer'}>
+                      <CardIcon id={l.id} />
+                      <span>{l.text}</span>
+                    </a>
+                  </li>
+                ))}
+              </ul>
+              <p className={styles.namecardSite}>{(PROFILE.contact.url ?? '').replace(/^https?:\/\//, '')}</p>
+            </div>
+            <button type="button" className={styles.namecardSave} onClick={() => saveVcard(ko)} aria-label={t(DESK_COPY.cardSave)} title={t(DESK_COPY.cardSave)}>
               <svg viewBox="0 0 16 16" aria-hidden>
-                <path d="M8 2.5v8M4.5 7 8 10.5 11.5 7M3 13.5h10" />
+                <path d="M8 2.5v7.5M4.8 6.8 8 10l3.2-3.2M3.5 13h9" />
               </svg>
-              {t(DESK_COPY.cardSave)}
             </button>
-            <button type="button" className={styles.contactClose} onClick={() => setPopup(null)} aria-label={t(DESK_COPY.contactClose)}>
+            <button type="button" className={styles.namecardClose} onClick={() => setPopup(null)} aria-label={t(DESK_COPY.contactClose)}>
               <svg viewBox="0 0 16 16" aria-hidden>
                 <path d="M4 4l8 8M12 4l-8 8" />
               </svg>

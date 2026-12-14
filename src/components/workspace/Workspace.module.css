@@ -1298,36 +1298,46 @@
   pointer-events: none;
 }
 .namecardCard {
-  --nc-paper: #f7f4ec;
-  --nc-ink: #1d1b18;
-  --nc-muted: #6a655c;
+  --nc-paper: #f8f6f0;
+  --nc-ink: #1c1b19;
+  --nc-muted: #77726a;
   --nc-accent: #c2553a;
   position: absolute;
   left: 6px;
   bottom: 4px;
   box-sizing: border-box;
-  display: grid;
-  grid-template-rows: auto 1fr auto;
-  gap: 14px;
-  width: 360px;
-  min-height: 206px;
-  padding: 22px 24px 18px;
-  border-radius: 6px;
-  background: radial-gradient(120% 90% at 0% 0%, rgba(255, 255, 255, 0.55), transparent 60%), var(--nc-paper);
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  /* 90 × 50mm */
+  width: 396px;
+  height: 220px;
+  padding: 26px 28px 22px;
+  border-radius: 3px;
+  /* 무광 두꺼운 종이 — 아주 옅은 결(잡음)과 왼쪽 위에서 드는 빛 */
+  background:
+    linear-gradient(135deg, rgba(255, 255, 255, 0.5), rgba(255, 255, 255, 0) 45%, rgba(0, 0, 0, 0.025)),
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0.05 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E"),
+    var(--nc-paper);
   color: var(--nc-ink);
+  /* 종이 두께(아래 가장자리) · 손에 든 듯 가까운 그늘 · 멀리 퍼지는 그늘 */
   box-shadow:
-    0 1px 0 rgba(255, 255, 255, 0.7) inset,
-    0 2px 4px rgba(40, 25, 10, 0.12),
-    0 24px 48px -24px rgba(40, 25, 10, 0.55);
+    0 0.5px 0 rgba(255, 255, 255, 0.9) inset,
+    0 -0.5px 0 rgba(0, 0, 0, 0.06) inset,
+    0 1px 1px rgba(40, 25, 10, 0.18),
+    0 4px 10px -4px rgba(40, 25, 10, 0.2),
+    0 26px 50px -24px rgba(40, 25, 10, 0.5);
+  transform: rotate(-1.2deg);
   transform-origin: 0% 100%;
   outline: none;
-  animation: namecardIn 0.46s var(--ease-out) 0.12s both;
+  animation: namecardIn 0.5s var(--ease-out) 0.12s both;
 }
 :global(html[data-theme='dark']) .namecardCard {
-  --nc-paper: #e7e2d6;
+  --nc-paper: #ebe6da;
   box-shadow:
-    0 2px 4px rgba(0, 0, 0, 0.3),
-    0 24px 48px -20px rgba(0, 0, 0, 0.75);
+    0 1px 1px rgba(0, 0, 0, 0.35),
+    0 4px 10px -4px rgba(0, 0, 0, 0.4),
+    0 26px 50px -20px rgba(0, 0, 0, 0.8);
 }
 .namecardCard[data-state='out'] {
   pointer-events: none;
@@ -1336,7 +1346,7 @@
 @keyframes namecardIn {
   from {
     opacity: 0;
-    transform: translateY(18px) rotate(-3deg) scale(0.62);
+    transform: translateY(18px) rotate(-4deg) scale(0.6);
   }
   40% {
     opacity: 1;
@@ -1345,39 +1355,59 @@
 @keyframes namecardOut {
   to {
     opacity: 0;
-    transform: translateY(14px) rotate(-2deg) scale(0.7);
+    transform: translateY(14px) rotate(-3deg) scale(0.68);
   }
 }
-.namecardHead {
-  padding-right: 24px;
+.namecardTop {
+  min-width: 0;
 }
 .namecardName {
+  display: flex;
+  align-items: baseline;
+  gap: 12px;
   margin: 0;
   font:
-    600 24px/1.1 'Playfair Display',
+    600 25px/1.05 'Playfair Display',
     var(--font-serif, serif);
-  letter-spacing: 0.01em;
+  letter-spacing: 0.02em;
+}
+.namecardName:lang(ko) {
+  font-family: var(--font-sans);
+  font-weight: 700;
+  font-size: 23px;
+  letter-spacing: 0.12em;
+}
+.namecardNameEn {
+  font: 500 10px/1 var(--font-mono);
+  letter-spacing: 0.24em;
+  color: var(--nc-muted);
 }
 .namecardRole {
   position: relative;
-  margin: 12px 0 0;
-  padding-top: 10px;
-  font: 500 11px/1.5 var(--font-mono);
-  letter-spacing: 0.03em;
+  margin: 11px 0 0;
+  padding-left: 14px;
+  font: 500 10.5px/1.4 var(--font-mono);
+  letter-spacing: 0.02em;
   color: var(--nc-muted);
 }
 .namecardRole::before {
   content: '';
   position: absolute;
   left: 0;
-  top: 0;
-  width: 28px;
-  height: 2px;
+  top: 50%;
+  width: 8px;
+  height: 1.5px;
   background: var(--nc-accent);
+}
+.namecardBottom {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 12px;
 }
 .namecardLinks {
   display: grid;
-  gap: 2px;
+  gap: 3px;
   margin: 0;
   padding: 0;
   list-style: none;
@@ -1385,66 +1415,110 @@
 .namecardLinks a {
   display: inline-flex;
   align-items: center;
-  gap: 9px;
-  padding: 3px 0;
+  gap: 8px;
   color: var(--nc-ink);
-  font: 500 12.5px/1.3 var(--font-mono);
+  font: 500 11px/1.35 var(--font-mono);
+  letter-spacing: 0.01em;
   text-decoration: none;
   transition: color 0.2s ease;
 }
 .namecardLinks a:hover {
   color: var(--nc-accent);
 }
-.namecardLinks a:hover span {
-  text-decoration: underline;
-  text-underline-offset: 3px;
-}
-.namecardLinks svg,
-.namecardSave svg {
+.namecardLinks svg {
   flex: none;
-  width: 15px;
-  height: 15px;
+  width: 11px;
+  height: 11px;
+  fill: none;
+  stroke: var(--nc-muted);
+  stroke-width: 1.5;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  transition: stroke 0.2s ease;
+}
+.namecardLinks a:hover svg {
+  stroke: currentColor;
+}
+.namecardSite {
+  margin: 0 0 1px;
+  padding-right: 22px;
+  font: 600 10px/1 var(--font-mono);
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--nc-accent);
+}
+/* 연락처 저장 — 오른쪽 아래 귀퉁이의 작은 내려받기 표시 하나 */
+.namecardSave {
+  position: absolute;
+  right: 10px;
+  bottom: 10px;
+  display: grid;
+  place-items: center;
+  width: 22px;
+  height: 22px;
+  padding: 0;
+  border: 0;
+  border-radius: 999px;
+  background: transparent;
+  color: var(--nc-muted);
+  opacity: 0.75;
+  cursor: pointer;
+  transition:
+    opacity 0.2s ease,
+    color 0.2s ease,
+    background-color 0.2s ease;
+}
+.namecardSave:hover {
+  opacity: 1;
+  color: var(--nc-accent);
+  background: rgba(0, 0, 0, 0.05);
+}
+.namecardSave svg {
+  width: 13px;
+  height: 13px;
   fill: none;
   stroke: currentColor;
-  stroke-width: 1.4;
+  stroke-width: 1.6;
   stroke-linecap: round;
   stroke-linejoin: round;
 }
-.namecardLinks svg {
-  color: var(--nc-muted);
-}
-.namecardLinks a:hover svg {
-  color: inherit;
-}
-.namecardSave {
-  justify-self: end;
-  display: inline-flex;
-  align-items: center;
-  gap: 7px;
-  height: 32px;
-  padding: 0 14px 0 12px;
-  border: 1px solid var(--nc-ink);
+/* 닫기 — 명함 밖 오른쪽 위에 걸린 작은 유리 알(종이 위엔 인쇄된 것만) */
+.namecardClose {
+  position: absolute;
+  top: -12px;
+  right: -12px;
+  display: grid;
+  place-items: center;
+  width: 26px;
+  height: 26px;
+  padding: 0;
+  border: 1px solid color-mix(in oklab, var(--ws-ink) 12%, transparent);
   border-radius: 999px;
-  background: var(--nc-ink);
-  color: var(--nc-paper);
-  font: 500 12px/1 var(--font-mono);
-  letter-spacing: 0.04em;
+  background: color-mix(in oklab, var(--ws-paper) 88%, transparent);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  color: var(--ws-ink);
+  box-shadow: 0 4px 12px -6px rgba(40, 25, 10, 0.4);
   cursor: pointer;
-  transition:
-    background-color 0.2s ease,
-    border-color 0.2s ease;
+  opacity: 0.85;
+  transition: opacity 0.2s ease;
 }
-.namecardSave:hover {
-  border-color: var(--nc-accent);
-  background: var(--nc-accent);
+.namecardClose:hover {
+  opacity: 1;
+}
+.namecardClose svg {
+  width: 12px;
+  height: 12px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.6;
+  stroke-linecap: round;
 }
 .namecardLinks a:focus-visible,
-.namecardSave:focus-visible {
+.namecardSave:focus-visible,
+.namecardClose:focus-visible {
   outline: 2px solid var(--nc-accent);
   outline-offset: 2px;
-}
-.namecardCard .contactClose {
-  color: var(--nc-ink);
 }
 
 /* 메뉴에 없는 물건 위 작은 아이콘 — 엔진이 물건 위 자리로 옮긴다(transform). 턴테이블의 음표처럼 옅게 떠서 숨 쉬고,

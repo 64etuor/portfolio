@@ -6,9 +6,8 @@ import { SITE } from '@content/site'
 import { PROFILE } from '@content/index'
 import { useLocale } from '../LocaleProvider'
 import { TV_CMD, type TvCommand } from '@/lib/tv-embed'
-import type { DeckKeySpec, HoverTarget, Popup, PreviewLabels, WorkspaceEngine, ZoneId } from './engine'
-import type { PrintCopy } from './keys/draw'
-import { KEY_TONE } from './keys/theme'
+import type { HoverTarget, Popup, WorkspaceEngine, ZoneId } from './engine'
+import { deskContent, FRAME_PATHS, syncPrint } from './desk-content'
 import { fetchWeather, weatherOverride } from './weather'
 import { DESK_ZONES, isZoneId } from '@/lib/desk/zones'
 import { DESK_COPY } from '@/lib/desk/copy'
@@ -120,60 +119,10 @@ export function Workspace() {
   /** 클립보드의 장(스킬 영역)에 점검표로 돌아갈 길이 있다 — 집게 왼쪽에 단추 */
   const [canBack, setCanBack] = useState<Window | null>(null)
 
-  const [heroPortfolio, heroItsMe, heroName, heroTagline] = SITE.landing.hero.map((value) => t(value))
+  const content = deskContent(locale, theme, Boolean(BLOG))
+  const { nav, deck, nextLocale } = content
   const [welcomeSite, welcomeHi, welcomeLine] = SITE.landing.welcome.map((value) => t(value))
-  const nav = DESK_ZONES.map((z) => ({
-    href: z.href,
-    zone: z.id,
-    label: t(z.label),
-    icon: z.icon,
-    tone: z.tone,
-  }))
   const navLabel = t(SITE.landing.navigation)
-  // 메뉴 키 — 다섯 영역 + 블로그(새 탭, HTML 메뉴의 마지막 줄과 같다)
-  const deckNav: DeckKeySpec[] = [
-    ...nav.map((item) => ({
-      id: item.zone,
-      icon: item.icon,
-      label: item.label,
-      tone: item.tone,
-    })),
-    ...(BLOG ? [{ id: 'blog', icon: 'open' as const, label: 'Blog', tone: KEY_TONE.film }] : []),
-  ]
-  // 낮 · 밤은 방의 창, 언어는 창 옆 국기 게양대가 맡는다 — 넓은 화면엔 작은 판이 없다.
-  // 폰은 창 · 게양대가 화면 밖이라 그 둘을 작은 판 키로 둔다(블로그는 메뉴 키에 있다)
-  const deckUtil: DeckKeySpec[] = [
-    {
-      id: 'theme',
-      icon: theme === 'light' ? 'moon' : 'sun',
-      tone: theme === 'light' ? KEY_TONE.moon : KEY_TONE.sun,
-      narrowOnly: true,
-    },
-    {
-      id: 'locale',
-      icon: 'text',
-      text: ko ? 'EN' : 'KO',
-      tone: KEY_TONE.locale,
-      narrowOnly: true,
-    },
-  ]
-  const deckCopy: PrintCopy = {
-    eyebrow: heroPortfolio,
-    itsMe: heroItsMe,
-    name: heroName,
-    tagline: heroTagline,
-    navLabel: 'INDEX',
-  }
-  const labelOf = (z: ZoneId) => nav.find((n) => n.zone === z)
-  const labels: PreviewLabels = {
-    filmTitle: `${labelOf('computer')?.label ?? 'Portfolio'}.film`,
-    filmHint: ko ? '재생' : 'Play',
-    ganttTitle: labelOf('poster')?.label ?? 'Projects',
-    ganttKicker: 'Project timeline',
-    name: heroName,
-    resumeHeading: labelOf('paper')?.label ?? 'Resume',
-    skillsHeading: labelOf('clipboard')?.label ?? 'Skills',
-  }
 
   // 어디서 돌아왔나(필름이 끝남 · 페이지의 「작업실」) — 하이드레이션 뒤에만 읽을 수 있는 외부 값
   const returnRef = useRef<Return | null>(null)
@@ -265,7 +214,7 @@ export function Workspace() {
     },
     [],
   )
-  const toggleTheme = () => setTheme(latest.current.theme === 'light' ? 'dark' : 'light')
+  const toggleTheme = () => setTheme(latest.current.content.nextTheme)
   // 필름 끝의 검은 화면 · 다시 들어올 때의 방 색 덮개는 방이 서고 나서 걷는다 — 먼저 걷으면 데워지는 동안의 빈 화면이 비친다
   useEffect(() => {
     if ((veil !== 'film' && veil !== 'boot') || mode === 'load') return
@@ -330,36 +279,14 @@ export function Workspace() {
     if (BLOG) window.open(BLOG, '_blank', 'noopener,noreferrer')
   }
 
-  const latest = useRef({
-    theme,
-    labels,
-    zone,
-    nav,
-    locale,
-    deckNav,
-    deckUtil,
-    deckCopy,
-    setLocale,
-    openFull,
-    enterFull,
-    openPage,
-  })
+  const current = { content, zone, setLocale, openFull, enterFull, openPage }
+  const latest = useRef(current)
   useLayoutEffect(() => {
-    latest.current = {
-      theme,
-      labels,
-      zone,
-      nav,
-      locale,
-      deckNav,
-      deckUtil,
-      deckCopy,
-      setLocale,
-      openFull,
-      enterFull,
-      openPage,
-    }
+    latest.current = current
   })
+  function toggleLocale() {
+    latest.current.setLocale(latest.current.content.nextLocale)
+  }
   function clipBack() {
     engineRef.current?.frameWindow('clipboard')?.postMessage({ type: TV_CMD, cmd: 'back' } satisfies TvCommand, window.location.origin)
   }
@@ -391,7 +318,7 @@ export function Workspace() {
           ...["600 16px 'Playfair Display'", "500 16px 'JetBrains Mono'", "600 16px 'JetBrains Mono'", "700 16px 'Pretendard Variable'"].map((f) =>
             document.fonts?.load(f).catch(() => undefined),
           ),
-          loadKoMono(printText(latest.current)),
+          loadKoMono(printText(latest.current.content)),
         ])
         if (disposed) return
         performance.mark('desk:chunk')
@@ -399,13 +326,12 @@ export function Workspace() {
         // 잔 채우기의 다음 구간이 합성기에 넘어간 뒤에 방을 짓는다(곧 몇 초씩 막힌다 — 그동안 잔은 합성기가 계속 채운다)
         if (pourRef.current) await new Promise((r) => requestAnimationFrame(() => window.setTimeout(r, 0)))
         if (disposed) return
-        const cur = latest.current
-        const src = Object.fromEntries(cur.nav.map((n) => [n.zone, n.href])) as Record<ZoneId, string>
+        const cur = latest.current.content
         engine = await createWorkspace(canvas, stage, {
           theme: cur.theme,
           reducedMotion: reducedNow(),
           labels: cur.labels,
-          src,
+          src: FRAME_PATHS,
           start: returnRef.current,
           intro: entryRef.current === 'welcome' ? 'mug' : 'none',
           tag: tagRef.current,
@@ -419,16 +345,16 @@ export function Workspace() {
           onShelf: () => openBlog(),
           locale: cur.locale,
           onMusic: setMusicOn,
-          onFlag: () => latest.current.setLocale(latest.current.locale === 'ko' ? 'en' : 'ko'),
+          onFlag: toggleLocale,
           onPhone: () => phoneCb.current.toggle('phone'),
           onCard: () => phoneCb.current.toggle('card'),
           onPopupAway: () => setPopup(null),
           onDeck: (id) => {
-            if (id === 'locale') latest.current.setLocale(latest.current.locale === 'ko' ? 'en' : 'ko')
+            if (id === 'locale') toggleLocale()
             else if (id === 'theme') toggleTheme()
             else if (id === 'blog') openBlog()
           },
-          deck: { nav: cur.deckNav, util: cur.deckUtil, copy: cur.deckCopy },
+          deck: cur.deck,
           deckRects,
           onFull: (z) => latest.current.enterFull(z),
           pageRect,
@@ -452,9 +378,9 @@ export function Workspace() {
           return
         }
         engineRef.current = engine
-        engine.setTheme(latest.current.theme)
-        engine.setLabels(latest.current.labels)
-        engine.setLocale(latest.current.locale)
+        engine.setTheme(latest.current.content.theme)
+        syncPrint(engine, latest.current.content, cur)
+        engine.setLocale(latest.current.content.locale)
         // 페이지에서 돌아오며 그 화면을 얹어 두었다 — 캔버스는 스미지 않고 바로 서고, 방이 다 서면 얹은 화면을 걷는다
         const held = document.documentElement.dataset.deskHandoff === 'shot'
         if (held) canvas.style.transition = 'none'
@@ -534,8 +460,7 @@ export function Workspace() {
   const clipBox = useFrameBox(atClip ? 'clipboard' : null, engineRef)
 
   useEffect(() => {
-    nav.forEach((item) => router.prefetch(item.href))
-    // eslint-disable-next-line react-hooks/exhaustive-deps
+    DESK_ZONES.forEach((item) => router.prefetch(item.href))
   }, [router])
 
   // 테마(사이트 전체 값 — 저장 · html 속성은 desk/theme 이 맡는다) → 방의 빛
@@ -547,13 +472,11 @@ export function Workspace() {
   useEffect(() => {
     let live = true
     const print = () => {
-      const cur = latest.current
-      engineRef.current?.setLabels(cur.labels)
-      engineRef.current?.setDeck(cur.deckNav, cur.deckUtil, cur.deckCopy)
+      if (engineRef.current) syncPrint(engineRef.current, latest.current.content)
     }
     print()
     // 한글 글꼴(D2Coding)은 쓰인 글자의 조각만 받는다 — 아직 안 받은 조각이 있으면 받아 온 뒤 한 번 더 찍는다(캔버스는 스스로 다시 그리지 않는다)
-    const text = printText(latest.current)
+    const text = printText(latest.current.content)
     if (document.fonts && !document.fonts.check("500 16px 'D2Coding'", text)) loadKoMono(text).then(() => live && print())
     return () => {
       live = false
@@ -591,9 +514,8 @@ export function Workspace() {
     engineRef.current?.highlight(z)
   }
   const tagZone = lit ?? hover
-  const tagItem = isZoneId(tagZone) ? nav.find((n) => n.zone === tagZone) : null
   // 테마 — 누르면 갈 쪽(지금 언어로만). 창의 이름표도 같은 말
-  const toDark = theme === 'light'
+  const toDark = content.nextTheme === 'dark'
   const themeLabel = t(toDark ? DESK_COPY.toDark : DESK_COPY.toLight)
   const themeAria = t(toDark ? DESK_COPY.toDarkLabel : DESK_COPY.toLightLabel)
   const windowLabel = themeLabel
@@ -608,7 +530,7 @@ export function Workspace() {
     card: t(DESK_COPY.cardTag),
   }
   // 연락 카드가 열려 있으면 전화기 이름표는 걷는다(카드와 겹친다)
-  const tagLabel = (tagItem && t(ZONE_TAG[tagItem.zone])) ?? (tagZone && tagZone !== popup ? (tagExtra[tagZone] ?? null) : null)
+  const tagLabel = isZoneId(tagZone) ? t(ZONE_TAG[tagZone]) : tagZone && tagZone !== popup ? (tagExtra[tagZone] ?? null) : null
   // 이름표 — 포인터가 떠나도 알약이 사라지는 동안(.tag opacity 0.2s, 엔진이 다음 프레임에 끈다 — 여유를 둔다)은 마지막 이름을 든다.
   // 물건 사이를 옮기면 글자가 겹쳐 바뀐다
   const tagShown = usePresence(tagLabel, 260).shown
@@ -875,10 +797,10 @@ export function Workspace() {
           </div>
         )}
         <header className={styles.brand} data-ws-html>
-          <p className={styles.eyebrow}>{heroPortfolio}</p>
-          <p className={styles.itsMe}>{heroItsMe}</p>
-          <h1 className={styles.name}>{heroName}</h1>
-          <p className={styles.tagline}>{heroTagline}</p>
+          <p className={styles.eyebrow}>{deck.copy.eyebrow}</p>
+          <p className={styles.itsMe}>{deck.copy.itsMe}</p>
+          <h1 className={styles.name}>{deck.copy.name}</h1>
+          <p className={styles.tagline}>{deck.copy.tagline}</p>
         </header>
 
         <nav className={styles.menu} aria-label={navLabel} data-ws-html>
@@ -918,7 +840,7 @@ export function Workspace() {
 
         <div className={styles.util} data-ws-html>
           <button type="button" className={styles.utilBtn} onClick={toggleTheme} aria-label={themeAria} title={themeAria}>
-            {theme === 'light' ? (
+            {toDark ? (
               <svg viewBox="0 0 16 16" width="15" height="15" aria-hidden>
                 <path d="M11.8 10.4A5.4 5.4 0 1 1 6.6 2.6a4.3 4.3 0 0 0 5.2 7.8Z" fill="none" stroke="currentColor" strokeWidth="1.4" strokeLinejoin="round" />
               </svg>
@@ -935,8 +857,8 @@ export function Workspace() {
             )}
             <span>{themeLabel}</span>
           </button>
-          <button type="button" className={styles.utilBtn} onClick={() => setLocale(ko ? 'en' : 'ko')} aria-label={ko ? 'EN — English' : 'KO — 한국어'}>
-            {ko ? 'EN' : 'KO'}
+          <button type="button" className={styles.utilBtn} onClick={toggleLocale} aria-label={ko ? 'EN — English' : 'KO — 한국어'}>
+            {nextLocale.toUpperCase()}
           </button>
         </div>
 

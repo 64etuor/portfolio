@@ -1,5 +1,7 @@
 // 작업실 움직임의 공통 도구 — 감쇠(지수 접근) · 스프링 · 이징. 엔진과 유리 키 판이 같은 손맛을 쓰도록 한곳에 둔다.
 
+import { MOTION } from '@/lib/design/tokens'
+
 export const clamp01 = (v: number) => Math.min(1, Math.max(0, v))
 export const smooth = (k: number) => k * k * (3 - 2 * k)
 export const easeInOut = (k: number) => (k < 0.5 ? 4 * k * k * k : 1 - Math.pow(-2 * k + 2, 3) / 2)
@@ -23,8 +25,20 @@ export function cubicBezier(x1: number, y1: number, x2: number, y2: number) {
     return at(t, y1, y2)
   }
 }
-/** --ease-out(src/lib/design/tokens.ts 의 MOTION.ease.out) 과 같은 곡선 */
-export const easeOut = cubicBezier(0.2, 0.8, 0.2, 1)
+/** 'cubic-bezier(a, b, c, d)' → 곡선 함수 — CSS 와 같은 토큰 문자열을 그대로 쓴다 */
+export function cssBezier(css: string) {
+  const n = css
+    .match(/^cubic-bezier\(([^)]+)\)$/)?.[1]
+    .split(',')
+    .map((p) => (p.trim() === '' ? NaN : Number(p)))
+  // x1 · x2 는 0..1 이어야 곡선이 시간에 대해 함수가 된다(CSS 와 같은 제약)
+  const ok = n?.length === 4 && !n.some(Number.isNaN) && n[0] >= 0 && n[0] <= 1 && n[2] >= 0 && n[2] <= 1
+  if (!n || !ok) throw new Error(`cubic-bezier 가 아니다: ${css}`)
+  return cubicBezier(n[0], n[1], n[2], n[3])
+}
+
+/** --ease-out 과 같은 곡선(정본 src/lib/design/tokens.ts 의 MOTION.ease.out) */
+export const easeOut = cssBezier(MOTION.ease.out)
 
 /** 지수 접근에서 이번 프레임에 남은 거리 중 다가갈 몫(rate = 1초에 e 배로 줄어드는 정도). */
 export const dampK = (rate: number, dt: number) => 1 - Math.exp(-rate * dt)

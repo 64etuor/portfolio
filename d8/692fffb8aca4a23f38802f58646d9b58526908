@@ -1,0 +1,22 @@
+docs/experiments/2026-12-14-workspace-split.md
+  s_8f87d8528f518a::t_c3863a1150a0e1 31-32
+  s_8f87d8528f518a::t_874ece499c3bef 1-30,33-39
+docs/experiments/README.md
+  s_8f87d8528f518a::t_c0a94689cf75fb 83
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.6.19",
+  "base_commit_sha": "d8692fffb8aca4a23f38802f58646d9b58526908",
+  "prompts": {},
+  "sessions": {
+    "s_8f87d8528f518a": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a27471-6b20-71c0-9cef-0e2811428bc4",
+        "model": "gpt-6.3-astra"
+      },
+      "human_author": "64etuor <64etuor@gmail.com>"
+    }
+  }
+}

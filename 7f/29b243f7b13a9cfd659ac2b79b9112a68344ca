@@ -1,0 +1,24 @@
+src/components/desk/DeskBar.tsx
+  s_1d006e4bf3ef1d::t_6a3c33fcbf626a 56
+  s_1d006e4bf3ef1d::t_d604d03fe68531 13,55,57
+src/components/desk/desk.css
+  s_1d006e4bf3ef1d::t_84b525089c1968 142-143
+src/components/desk/icons.tsx
+  s_1d006e4bf3ef1d::t_57f1fe3241f6d3 25-35
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.6.19",
+  "base_commit_sha": "7f29b243f7b13a9cfd659ac2b79b9112a68344ca",
+  "prompts": {},
+  "sessions": {
+    "s_1d006e4bf3ef1d": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "0a89b9f3-839d-4443-a700-aa2363d0a428",
+        "model": "claude-opus-5-5"
+      },
+      "human_author": "64etuor <64etuor@gmail.com>"
+    }
+  }
+}

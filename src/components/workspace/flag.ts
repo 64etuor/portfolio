@@ -34,8 +34,8 @@ export interface Flagpole {
 const FURL_S = 0.75
 const UNFURL_S = 1.05
 /** 바람(cm/s) — 포인터가 오면 · 풀리는 동안 */
-const WIND_HOVER = 95
-const WIND_UNFURL = 150
+const WIND_HOVER = 38
+const WIND_UNFURL = 45
 /** 바람이 잦아든 뒤 흐르게 둘 시간(초) */
 const SETTLE_S = 2.6
 

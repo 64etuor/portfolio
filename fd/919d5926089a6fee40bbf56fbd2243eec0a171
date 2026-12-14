@@ -1,0 +1,21 @@
+docs/experiments/README.md
+  s_8f87d8528f518a::t_68b09fe4f6aadf 83
+docs/experiments/2026-12-14-desk-content.md
+  s_8f87d8528f518a::t_68b09fe4f6aadf 1-32
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.6.19",
+  "base_commit_sha": "fd919d5926089a6fee40bbf56fbd2243eec0a171",
+  "prompts": {},
+  "sessions": {
+    "s_8f87d8528f518a": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a27471-6b20-71c0-9cef-0e2811428bc4",
+        "model": "gpt-6.3-astra"
+      },
+      "human_author": "64etuor <64etuor@gmail.com>"
+    }
+  }
+}

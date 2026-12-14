@@ -22,13 +22,17 @@ test.describe.configure({ timeout: 90_000 })
 
 const KNOWN = [{ rule: 'label-content-name-mismatch', target: /^g\[data-row=/ }]
 
-async function scan(page: Page, path: string, theme: 'light' | 'dark') {
+async function scan(page: Page, path: string, theme: 'light' | 'dark', canvas = false) {
   // 테마는 사용자가 고른 것으로(그 값은 지금 낮 · 밤 구간 id 와 같이 적혀야 산다 — 브라우저에서 같은 함수로 구한다), 웰컴 드링크는 이미 본 탭으로
   await page.addInitScript(
     `localStorage.setItem('pf-theme', '${theme}'); localStorage.setItem('pf-theme-at', (${seoulPhase.toString()})().id); sessionStorage.setItem('pf-welcomed', '1')`,
   )
   await page.goto(path, { waitUntil: 'networkidle' })
   await expect(page.locator('html')).toHaveAttribute('data-theme', theme)
+  // three.js 장면(x-*)은 캔버스가 붙은 뒤에 훑는다 — 청크를 받고 GPU 를 데우느라 networkidle 뒤 1–8 초 걸린다.
+  // 장면 글자는 캔버스 위에 떠 있어 axe 가 그 바탕을 못 읽고(incomplete) 사람 눈 몫으로 남기는데, 캔버스가 붙기 전에 훑으면
+  // 페이지 바탕과 비교해 위반으로 잡는다(부하가 걸리면 가끔) — 그 경주를 없앤다
+  if (canvas) await page.locator('[role="figure"] canvas').first().waitFor({ state: 'attached', timeout: 30_000 })
   await page.waitForTimeout(1500)
   const { violations } = await new AxeBuilder({ page }).withTags(TAGS).analyze()
   return violations
@@ -45,5 +49,5 @@ for (const theme of ['light', 'dark'] as const)
 
 for (const s of SCENE_CATALOG)
   test(`a11y scene /s/${s.slug}`, async ({ page }) => {
-    expect(await scan(page, `/s/${s.slug}`, 'light')).toEqual([])
+    expect(await scan(page, `/s/${s.slug}`, 'light', s.key.startsWith('x-'))).toEqual([])
   })

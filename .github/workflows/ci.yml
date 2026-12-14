@@ -19,7 +19,9 @@ jobs:
 
       - uses: actions/setup-node@v4
         with:
-          node-version: 24
+          # package.json engines 와 같은 줄(Vercel 도 이걸 따른다). check-latest — 러너 캐시의 옛 패치(보안 수정 전)에 머물지 않게
+          node-version-file: package.json
+          check-latest: true
           cache: npm
 
       - name: Install dependencies
@@ -60,7 +62,9 @@ jobs:
 
       - uses: actions/setup-node@v4
         with:
-          node-version: 24
+          # package.json engines 와 같은 줄(Vercel 도 이걸 따른다). check-latest — 러너 캐시의 옛 패치(보안 수정 전)에 머물지 않게
+          node-version-file: package.json
+          check-latest: true
           cache: npm
 
       - name: Install dependencies

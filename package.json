@@ -1,6 +1,9 @@
 {
   "name": "portfolio",
   "private": true,
+  "engines": {
+    "node": "24.x"
+  },
   "version": "0.2.0",
   "description": "박양하 포트폴리오 — Next.js 통합 셸. 씬 SSOT(src/scenes/catalog.ts) + 33 씬(2D 캔버스 + three.js) + 필름(사운드·KO/EN) + 조합(composition).",
   "scripts": {
@@ -34,7 +37,7 @@
     "@fontsource/reenie-beanie": "^5.3.1",
     "@vercel/analytics": "^2.0.1",
     "@vercel/speed-insights": "^2.0.0",
-    "next": "^15.5.4",
+    "next": "^15.5.29",
     "react": "~19.2.6",
     "react-dom": "~19.2.6",
     "react-error-boundary": "^6.1.2",
@@ -51,13 +54,18 @@
     "@types/three": "^0.184.1",
     "babel-plugin-react-compiler": "^1.0.0",
     "eslint": "^9.39.4",
-    "eslint-config-next": "^15.5.19",
+    "eslint-config-next": "^15.5.29",
     "lighthouse": "^13.4.0",
     "prettier": "^3.10.2",
-    "react-doctor": "^0.5.8",
-    "sharp": "^0.34.5",
+    "react-doctor": "^0.9.23",
+    "sharp": "^0.35.6",
     "tailwindcss": "^4.3.1",
     "tsx": "^4.19.2",
     "typescript": "~6.0.2"
+  },
+  "overrides": {
+    "next": {
+      "postcss": "^8.5.35"
+    }
   }
 }

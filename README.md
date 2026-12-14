@@ -107,7 +107,7 @@ scripts/               gen-resume · ingest-projects · gen-image-dims
 ## 메모
 
 - **문서 · 실험 기록**: `docs/README.md` 가 색인이다. 최적화 전에 `docs/experiments/` 를 검색하고, 측정은 `scripts/bench/` + `docs/perf/README.md` 를 따른다. 에이전트 안내는 `AGENTS.md`.
-- **디자인 토큰**: 색·선·배경·모서리·모션은 `src/app/globals.css` `:root` 가 단일 출처다. 페이지 스코프 변수
+- **디자인 토큰**: 색·글·모서리·모션은 `src/lib/design/tokens.ts` 가 단일 출처다(`npm run gen:tokens` 가 `src/app/tokens.css` 를 만들고, `check:tokens` 가 CI 에서 어긋남을 막는다). 페이지 스코프 변수
   (`--pj-*`, `--rz-*`, 갤러리 모듈)는 이 토큰을 참조만 한다. 액센트는 코랄(`--accent`)=조작·강조,
   시안(`--accent-cool`)=필름·CRT 계열, 고용사 색(`--pj-acc`)=데이터 구분.
 

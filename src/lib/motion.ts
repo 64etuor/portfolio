@@ -1,26 +1,16 @@
-// 사이트 전체의 움직임 토큰 — 곡선 · 길이 · 등장/퇴장. CSS 는 globals.css 의 같은 이름 변수(--ease-*, --dur-*)를 쓰고,
-// JS(el.animate · 직접 돌리는 tween)는 여기를 쓴다. 두 쪽 값은 늘 같아야 한다 — 바꿀 땐 둘 다.
+// 사이트 전체의 움직임 — 곡선 · 길이 · 등장/퇴장. 값의 정본은 src/lib/design/tokens.ts 의 MOTION 하나 —
+// CSS 변수(--ease-*, --dur-*)는 거기서 만들어지고(tokens.css), JS(el.animate · 직접 돌리는 tween)는 여기를 쓴다.
 // 3D 작업실의 감쇠 · 스프링(프레임 단위 물리)은 components/workspace/anim.ts 에 따로 있다.
 'use client'
 
 import { useEffect, useState, useSyncExternalStore } from 'react'
+import { MOTION } from '@/lib/design/tokens'
 
-/** CSS cubic-bezier 문자열 — el.animate 의 easing · style.transition 에 그대로 */
-export const EASE = {
-  /** 기본: 빠르게 나와 길게 내려앉는다(등장 · 이동) */
-  out: 'cubic-bezier(0.2, 0.8, 0.2, 1)',
-  /** 대칭에 가까운 표준 곡선(겹쳐 바뀌는 페이드 · 덮개 걷기) */
-  standard: 'cubic-bezier(0.4, 0, 0.2, 1)',
-  /** 천천히 떠나 빨라진다(사라짐 · 덮기) */
-  in: 'cubic-bezier(0.5, 0, 0.75, 0)',
-  /** 아주 길게 감속(큰 면이 자리 잡을 때) */
-  expo: 'cubic-bezier(0.16, 1, 0.3, 1)',
-  /** 살짝 넘쳤다 돌아온다(누름 · 튀어 오름) */
-  spring: 'cubic-bezier(0.34, 1.56, 0.64, 1)',
-} as const
+/** CSS cubic-bezier 문자열 — el.animate 의 easing · style.transition 에 그대로(정본 src/lib/design/tokens.ts) */
+export const EASE = MOTION.ease
 
 /** ms */
-export const DUR = { fast: 160, base: 240, slow: 420, page: 560 } as const
+export const DUR = MOTION.dur
 
 export const reducedMotion = () => typeof matchMedia !== 'undefined' && matchMedia('(prefers-reduced-motion: reduce)').matches
 

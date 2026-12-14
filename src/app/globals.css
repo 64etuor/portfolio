@@ -4,74 +4,7 @@
    @font-face 를 제공하므로 씬 CSS 는 변경 없이 동작한다. */
 @import 'tailwindcss';
 
-/* 셸 테마 토큰 — ThemeProvider 가 :root inline style 로 덮어쓴다. 기본값 = Ink */
-:root {
-  --bg: #0b0d10;
-  --panel: #14171c;
-  --ink: #e9e9ec;
-  --muted: #8b909a;
-  --accent: #e07a5f;
-  --line: rgba(233, 233, 236, 0.12);
-  /* ── 셸 공용 팔레트 — /projects·/resume·갤러리가 각자 들고 있던 값을 한 곳으로.
-     액센트 규칙: 코랄(--accent)=조작·강조, 시안(--accent-cool)=필름·CRT 계열,
-     고용사 색(--pj-acc)=데이터 구분. 페이지 스코프 변수는 이 토큰을 참조만 한다. */
-  --accent-cool: #5fb5c2;
-  --bg-deep: #070809;
-  --ink-hi: #f3f4f6;
-  --ink-2: #c4c8ce;
-  /* 읽는 페이지 공통 배경: 상단 광원 → 딥 블랙 */
-  --page-wash: radial-gradient(ellipse 130% 120% at 50% 0%, #0c0f14 0%, var(--bg-deep) 62%, #000 100%);
-  /* 읽는 페이지의 스캔라인 세기 — 질감은 남기되 본문 가독성을 먼저 */
-  --scan-opacity: 0.3;
-  --radius-card: 14px;
-  --radius-sm: 10px;
-  --shell-btn-ink: var(--ink);
-  --shell-btn-muted: var(--muted);
-  --shell-btn-accent: var(--accent);
-  --shell-btn-line: var(--line);
-  --shell-btn-hover-border: color-mix(in srgb, var(--accent) 50%, transparent);
-  --shell-btn-hover-bg: rgba(255, 255, 255, 0.06);
-  --shell-btn-hover-glow: 0 0 14px color-mix(in srgb, var(--accent) 20%, transparent);
-  --shell-btn-transition-duration: 160ms;
-  --shell-btn-transition-easing: ease;
-  /* ── 타이포그래피 토큰 (Windows·macOS 동일 렌더) ──
-     한글은 항상 Pretendard Variable 로 떨어지게 스택을 구성한다(OS 폰트 이름 금지). */
-  --font-sans: 'Pretendard Variable', sans-serif;
-  --font-mono: 'JetBrains Mono', 'D2Coding', 'Pretendard Variable', monospace;
-  /* 제목 세리프는 하나 — 랜딩 이름과 같은 Playfair Display(+한글 Noto Serif KR). */
-  --font-display: 'Playfair Display', 'Noto Serif KR', 'Pretendard Variable', serif;
-  /* 크기 스케일 */
-  --fs-2xs: 10px;
-  --fs-xs: 11px;
-  --fs-sm: 12.5px;
-  --fs-base: 14px;
-  --fs-md: 15.5px;
-  --fs-lg: 19px;
-  --fs-xl: 24px;
-  --fs-2xl: clamp(28px, 4vw, 36px);
-  --fs-3xl: clamp(32px, 5vw, 48px);
-  --lh-tight: 1.2;
-  --lh-snug: 1.4;
-  --lh-body: 1.65;
-  /* 자간: 넓은 트래킹은 라틴 대문자 라벨에만. 한글이 들어갈 수 있는 요소는 --track-kr. */
-  --track-label: 0.14em;
-  --track-kr: 0;
-  --track-heading: -0.015em;
-  /* 모션 토큰 — 사이트 전체가 같은 곡선 · 길이를 쓴다. JS 쪽 짝은 src/lib/motion.ts(EASE · DUR) — 바꿀 땐 둘 다 */
-  --ease-out: cubic-bezier(0.2, 0.8, 0.2, 1);
-  --ease-standard: cubic-bezier(0.4, 0, 0.2, 1);
-  --ease-in: cubic-bezier(0.5, 0, 0.75, 0);
-  --ease-expo: cubic-bezier(0.16, 1, 0.3, 1);
-  --ease-spring: cubic-bezier(0.34, 1.56, 0.64, 1);
-  --dur-fast: 160ms;
-  --dur-base: 240ms;
-  --dur-slow: 420ms;
-  --dur-page: 560ms;
-  /* 표면 토큰 */
-  --surface-1: rgba(255, 255, 255, 0.022);
-  --surface-2: rgba(255, 255, 255, 0.045);
-  --shadow-lift: 0 18px 40px -18px rgba(0, 0, 0, 0.75), 0 2px 8px rgba(0, 0, 0, 0.35);
-}
+/* 셸 토큰(색 · 글 · 모서리 · 움직임)은 tokens.css 에 — src/lib/design/tokens.ts 가 정본이다(npm run gen:tokens) */
 
 @layer utilities {
   /* 숫자 정렬: 지표·표·카운터 */

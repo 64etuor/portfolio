@@ -1,6 +1,6 @@
 /* 작업실 셸 — 페이지 위 막대 · 바탕 · 물건의 재질.
  *
- * 색은 모두 desk-tokens.css 의 --desk-* 에서 온다(낮 · 밤이 여기서 갈리지 않는다).
+ * 색은 모두 tokens.css 의 --desk-*(정본 src/lib/design/tokens.ts) 에서 온다(낮 · 밤이 여기서 갈리지 않는다).
  * 어느 재질인지는 DeskShell 이 data-surface 로 정한다:
  *   바탕 .desk-backdrop[data-surface]  paper · clipboard = 책상 나무 / poster = 벽 / cork = 코르크 / room = 꺼진 방
  *   물건 #main.desk-object[data-surface] paper = 종이 / clipboard = 클립보드 / poster = 액자 / cork = 핀 보드 / screen = 모니터

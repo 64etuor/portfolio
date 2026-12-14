@@ -29,6 +29,9 @@ jobs:
         run: npx tsc --noEmit
 
       # 장면 글자는 copy.ts 에만 · 미리 찍은 사진(스틸 · 작업실 미리보기)이 소스와 맞는지 — 차단 게이트
+      - name: Design tokens (tokens.css = src/lib/design/tokens.ts)
+        run: npm run check:tokens
+
       - name: Scene copy
         run: npm run check:copy
 

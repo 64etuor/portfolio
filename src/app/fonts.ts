@@ -2,7 +2,7 @@
 // FONT LOADING — single source of truth for every self-hosted web font face.
 //
 // Self-hosted (replaces render-blocking CDN @import). Each package ships
-// @font-face with the LITERAL family names referenced by globals.css tokens,
+// @font-face with the LITERAL family names referenced by the --font-* tokens (src/lib/design/tokens.ts),
 // scene `--mono/--kr/--sans` stacks, and canvas `ctx.font` strings.
 //
 // Import this module ONCE (from app/layout.tsx), BEFORE globals.css, so the
@@ -25,7 +25,7 @@ import './pretendard.css'
 import './d2coding.css'
 
 // JetBrains Mono + Playfair Display — latin-only, from public/fonts/lab.
-// Family names stay the literals globals.css and canvas ctx.font already use.
+// Family names stay the literals the --font-* tokens and canvas ctx.font already use.
 import './shell-fonts.css'
 
 // NOTE: 씬 전용 디스플레이 폰트(Share Tech Mono · DM Mono · IBM Plex Sans KR ·

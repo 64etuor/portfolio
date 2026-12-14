@@ -23,7 +23,7 @@ export function cubicBezier(x1: number, y1: number, x2: number, y2: number) {
     return at(t, y1, y2)
   }
 }
-/** --ease-out(globals.css) 과 같은 곡선 */
+/** --ease-out(src/lib/design/tokens.ts 의 MOTION.ease.out) 과 같은 곡선 */
 export const easeOut = cubicBezier(0.2, 0.8, 0.2, 1)
 
 /** 지수 접근에서 이번 프레임에 남은 거리 중 다가갈 몫(rate = 1초에 e 배로 줄어드는 정도). */

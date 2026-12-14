@@ -1,7 +1,7 @@
 /* Right-side project detail drawer (gantt scene). Reuses the pj-* content
    styles from projects.css; defines the --pj-* token scope on the shell so
    the block components resolve their colors here too. Portaled to <body>.
-   색은 모두 작업실 팔레트(desk-tokens.css)에서 — 낮엔 종이, 밤엔 어두운 종이. 서랍만 따로 검게 두지 않는다. */
+   색은 모두 작업실 팔레트(tokens.css ← src/lib/design/tokens.ts)에서 — 낮엔 종이, 밤엔 어두운 종이. 서랍만 따로 검게 두지 않는다. */
 
 .pjd-backdrop {
   position: fixed;

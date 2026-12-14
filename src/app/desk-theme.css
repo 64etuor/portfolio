@@ -1,0 +1,33 @@
+/* 낮 · 밤의 규칙 — 값(--desk-* · 셸 별칭 · --ws-*)은 tokens.css(src/lib/design/tokens.ts 가 정본)에 있고,
+ * 여기엔 그 값을 쓰는 사이트 전체의 규칙만 둔다: 화면 속 글자색 · 낮 ⇄ 밤 전환 · 바탕.
+ * html[data-theme] 는 루트 레이아웃의 부트 스크립트가 첫 페인트 전에 맞춘다(src/lib/desk/theme-boot.ts). */
+
+/* 화면 속 — 컴퓨터 모니터 안(씬 · 컴포지션 · 필름)은 낮이어도 꺼진 방 안의 화면이라 늘 어둡다.
+ * 페이지 셸이 [data-screen] 로 감싸면 원래의 다크 셸 값이 그대로 돌아온다. */
+[data-screen] {
+  color: var(--ink);
+}
+
+/* 낮 ⇄ 밤 — 창 밖이 저무는 속도(작업실 1.2초)에 맞춰 바탕 · 글자가 함께 넘어간다 */
+/* (svg 안쪽은 빼 둔다 — 해 ⇄ 달 그림은 자기 transform 전환으로 움직인다) */
+html.desk-theme-shift,
+html.desk-theme-shift body,
+html.desk-theme-shift body *:not(svg *) {
+  transition:
+    background-color 0.9s ease,
+    border-color 0.9s ease,
+    color 0.9s ease,
+    fill 0.9s ease !important;
+}
+@media (prefers-reduced-motion: reduce) {
+  html.desk-theme-shift,
+  html.desk-theme-shift body,
+  html.desk-theme-shift body *:not(svg *) {
+    transition: none !important;
+  }
+}
+
+body {
+  background: var(--desk-veil);
+  color: var(--desk-ink);
+}

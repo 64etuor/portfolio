@@ -3,7 +3,7 @@
 
    움직임은 펜이 하는 일만: 종이가 놓이면 확인 칸에 체크가 줄 순서대로 그어지고, 줄에 손이 가면 제목에 형광펜이 스친다.
    큰 면의 그림자 · 크기 전환은 두지 않는다(작업실 iframe 안에서 스크롤 중 전체를 다시 칠하지 않게) — 움직이는 건
-   획(stroke-dashoffset) · 형광펜 띠(background-size) · 글자색뿐. 시간 · 곡선은 globals.css 의 --dur-* / --ease-*. */
+   획(stroke-dashoffset) · 형광펜 띠(background-size) · 글자색뿐. 시간 · 곡선은 tokens.css 의 --dur-* / --ease-*(정본 src/lib/design/tokens.ts). */
 
 .page {
   /* 펜(볼펜 잉크) · 형광펜 · 모눈 */

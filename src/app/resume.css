@@ -4,7 +4,7 @@
 /* ── resume chrome bar — slim sticky nav, CRT-acc tone ── */
 
 .rz-root {
-  /* 배경·선·액센트는 globals.css 의 셸 토큰을 참조. 인광(phos) 회색 계열만 이 문서 고유값. */
+  /* 배경·선·액센트는 셸 토큰(tokens.css ← src/lib/design/tokens.ts)을 참조. 인광(phos) 회색 계열만 이 문서 고유값. */
   --rz-bg: var(--bg-deep);
   --rz-phos: var(--ink-2);
   --rz-dim: var(--muted);
@@ -29,7 +29,7 @@
   background: repeating-linear-gradient(0deg, rgba(0, 0, 0, 0) 0 2px, rgba(0, 0, 0, 0.14) 3px, rgba(0, 0, 0, 0.14) 4px);
 }
 .rz-vignette {
-  /* 작업실 셸에선 꺼 둔다(--vignette-opacity: 0, desk-tokens.css) — 화면 속(CRT)일 때만의 질감 */
+  /* 작업실 셸에선 꺼 둔다(--vignette-opacity: 0, tokens.css) — 화면 속(CRT)일 때만의 질감 */
   opacity: var(--vignette-opacity, 1);
   position: fixed;
   inset: 0;

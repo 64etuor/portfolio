@@ -1,6 +1,7 @@
 // 작업실 테마 — 낮(라이트, 기본)과 밤(다크). 물건의 색은 그대로 두고 빛만 바꾼다:
 // 낮은 왼쪽 창으로 드는 햇빛이 창살 그림자를 벽 · 책상에 드리우고, 밤은 스탠드 하나와 모니터 불빛뿐이다.
 
+import { WORKSPACE } from '@/lib/design/tokens'
 import type { ThemeId } from '@/lib/desk/theme'
 
 export type { ThemeId }
@@ -22,7 +23,7 @@ export interface Lighting {
   screenK: number
   /** 노출 */
   exposure: number
-  /** DOM 글자 · 덮개 */
+  /** DOM 글자 · 덮개 — 값은 src/lib/design/tokens.ts 의 WORKSPACE(CSS --ws-* 와 같은 값) */
   ink: string
   muted: string
   accent: string
@@ -41,10 +42,7 @@ export const LIGHTING: Record<ThemeId, Lighting> = {
     bulbK: 0.15,
     screenK: 0,
     exposure: 1,
-    ink: '#1d1b18',
-    muted: '#6b655c',
-    accent: '#b4532f',
-    veil: '#e7e1d6',
+    ...WORKSPACE.light,
   },
   dark: {
     sun: '#8fa6d6',
@@ -57,9 +55,6 @@ export const LIGHTING: Record<ThemeId, Lighting> = {
     bulbK: 3.2,
     screenK: 0.6,
     exposure: 1.15,
-    ink: '#efe9df',
-    muted: '#a39a8d',
-    accent: '#f0b36a',
-    veil: '#0b0b0d',
+    ...WORKSPACE.dark,
   },
 }

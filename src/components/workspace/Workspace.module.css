@@ -1,10 +1,6 @@
 /* 작업실 홈 — 3D 방 위의 얇은 편집 층. 글자는 벽(회벽) 위에 직접 놓인다. */
 
 .root {
-  --ws-veil: #e7e1d6;
-  --ws-ink: #1d1b18;
-  --ws-muted: #6b655c;
-  --ws-accent: #b4532f;
   --ws-line: color-mix(in oklab, var(--ws-ink) 16%, transparent);
   --ws-paper: color-mix(in oklab, var(--ws-veil) 82%, white);
   position: fixed;
@@ -17,12 +13,8 @@
     color 0.8s ease;
 }
 /* 밤 — 첫 페인트 전에 맞춰지는 html[data-theme] 를 따른다(React 의 테마는 하이드레이션 뒤에야 읽혀, 그 값으로 칠하면 밤에 낮 색으로 떴다가 바뀐다).
-   값은 theme.ts LIGHTING 과 같다 */
+   --ws-veil · ink · muted · accent 는 tokens.css(src/lib/design/tokens.ts 의 WORKSPACE)에서 온다 */
 :global(html[data-theme='dark']) .root {
-  --ws-veil: #0b0b0d;
-  --ws-ink: #efe9df;
-  --ws-muted: #a39a8d;
-  --ws-accent: #f0b36a;
   --ws-paper: color-mix(in oklab, var(--ws-veil) 70%, #2a2a2e);
 }
 

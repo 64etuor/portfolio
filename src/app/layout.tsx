@@ -2,9 +2,10 @@ import type { Metadata } from 'next'
 // Self-hosted web fonts — single source of truth in ./fonts (must load before globals).
 import './fonts'
 import './globals.css'
+import './tokens.css' // 만들어진 파일 — src/lib/design/tokens.ts
 import './cinematic.css' // 랜딩/필름/전환 (globals 에서 분리)
-// 작업실 팔레트(낮 · 밤) — globals 의 셸 토큰 값을 덮으므로 그 뒤에
-import './desk-tokens.css'
+// 낮 · 밤 규칙(화면 속 글자색 · 전환 · 바탕) — 값은 위 tokens.css
+import './desk-theme.css'
 // resume.css 는 /resume 세그먼트(app/resume/layout.tsx)에서만 로드 — 글로벌 페이로드 축소
 import { DeskShell } from '@/components/desk/DeskShell'
 import { LocaleProvider } from '@/components/LocaleProvider'

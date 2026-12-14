@@ -1,13 +1,12 @@
 import { existsSync } from 'node:fs'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { weatherTrack } from './bgm'
-import { RUN_IN, vinylSamples } from './vinyl'
 import { fromRaw, weatherOverride } from './weather'
 
 describe('서울 날씨와 턴테이블', () => {
   it.each(['clear', 'cloudy', 'fog', 'rain', 'snow', 'storm'])('%s에 맞는 음원이 있다', (preset) => {
     const track = weatherTrack(weatherOverride('?weather=' + preset)!)
-    expect(track).toBe(preset === 'cloudy' ? 'chill-lofi' : preset)
+    expect(track).toBe(preset)
     expect(existsSync(`public/audio/bgm-${track}.mp3`)).toBe(true)
   })
 
@@ -18,15 +17,8 @@ describe('서울 날씨와 턴테이블', () => {
     expect(track(95)).toBe('storm')
   })
 
-  it.each([44100, 48000])('%i Hz에서 바늘 충격 뒤로 빈 홈과 지속적인 표면음이 남는다', (rate) => {
-    const intro = vinylSamples(rate, true)
-    const surface = vinylSamples(rate, false)
-    const rms = (data: Float32Array) => Math.sqrt(data.reduce((sum, v) => sum + v * v, 0) / data.length)
-    expect(intro.length).toBe(Math.round(rate * RUN_IN))
-    expect(rms(intro.slice(0, rate * 0.06))).toBeGreaterThan(rms(intro.slice(rate * 0.1)) * 2)
-    expect(rms(intro.slice(rate * 0.1))).toBeGreaterThan(rms(surface))
-    expect(rms(surface)).toBeGreaterThan(0.003)
-    expect(surface.every((x) => Math.abs(x) < 1)).toBe(true)
+  it('바늘과 표면음 녹음이 배포 대상에 있다', () => {
+    expect(existsSync('public/audio/bgm-vinyl.mp3')).toBe(true)
   })
 })
 
@@ -35,7 +27,7 @@ describe('바늘과 음원 수명', () => {
 
   it('누른 뒤에만 받고, 날씨가 바뀌어도 도입음은 한 번만 울린다', async () => {
     vi.useFakeTimers()
-    const sources: { start: ReturnType<typeof vi.fn>; stop: ReturnType<typeof vi.fn> }[] = []
+    const sources: { loopStart: number; loopEnd: number; start: ReturnType<typeof vi.fn>; stop: ReturnType<typeof vi.fn> }[] = []
     const gain = () => ({
       connect: vi.fn(),
       disconnect: vi.fn(),
@@ -45,9 +37,8 @@ describe('바늘과 음원 수명', () => {
       currentTime = 0
       sampleRate = 44100
       createGain = gain
-      createBuffer = () => ({ copyToChannel: vi.fn() })
       createBufferSource() {
-        const source = { connect: (node: unknown) => node, start: vi.fn(), stop: vi.fn() }
+        const source = { loopStart: 0, loopEnd: 0, connect: (node: unknown) => node, start: vi.fn(), stop: vi.fn() }
         sources.push(source)
         return source
       }
@@ -65,23 +56,25 @@ describe('바늘과 음원 수명', () => {
     await vi.advanceTimersByTimeAsync(0)
     expect(sources).toHaveLength(0)
     player.drop()
-    expect(sources).toHaveLength(3)
-    expect(sources[0].start).toHaveBeenCalledWith(0)
-    expect(sources[2].start).toHaveBeenCalledWith(RUN_IN, 0)
+    expect(sources).toHaveLength(2)
+    expect(sources[0].start).toHaveBeenCalledWith(0, 0)
+    expect(sources[0].loopStart).toBe(2.25)
+    expect(sources[0].loopEnd).toBeCloseTo(27.45)
+    expect(sources[1].start).toHaveBeenCalledWith(2.25, 0)
     player.setWeather(weatherOverride('?weather=rain')!)
     player.setWeather(weatherOverride('?weather=storm')!)
     await vi.advanceTimersByTimeAsync(0)
-    expect(sources).toHaveLength(4)
-    expect(sources[2].stop).toHaveBeenCalledOnce()
-    expect(sources[1].stop).not.toHaveBeenCalled()
+    expect(sources).toHaveLength(3)
+    expect(sources[1].stop).toHaveBeenCalledOnce()
+    expect(sources[0].stop).not.toHaveBeenCalled()
     player.lift()
     player.drop()
     await vi.advanceTimersByTimeAsync(4000)
-    expect(sources).toHaveLength(4)
-    expect(sources[3].stop).not.toHaveBeenCalled()
+    expect(sources).toHaveLength(3)
+    expect(sources[2].stop).not.toHaveBeenCalled()
     player.lift()
     await vi.advanceTimersByTimeAsync(4000)
-    expect(sources[1].stop).toHaveBeenCalledOnce()
-    expect(sources[3].stop).toHaveBeenCalledOnce()
+    expect(sources[0].stop).toHaveBeenCalledOnce()
+    expect(sources[2].stop).toHaveBeenCalledOnce()
   })
 })

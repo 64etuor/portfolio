@@ -1,6 +1,6 @@
 # Film audio — sources & licenses
 
-All audio below was downloaded 2026-10-13 from Pixabay. Everything is under the **Pixabay Content License**:
+The film score and sampled effects were downloaded 2026-10-13 from Pixabay. Everything is under the **Pixabay Content License**:
 free for commercial and non-commercial use, no attribution required, not to be sold or redistributed
 as standalone audio files. Summary: https://pixabay.com/service/license-summary/
 None of these items is marked "AI generated" on its Pixabay page.
@@ -46,29 +46,28 @@ All other sounds (`beep`, `data`, `scan`, `lock`, `confirm`, `chime`, `chime2`, 
 `reject`, `pulse` and `crack`) are synthesized in `src/lib/sfx/recipes.ts`.
 That file also has a synthesized fallback for every sample, used if the sprite fails to load.
 
-## Desk turntable BGM — `bgm-chill-lofi.mp3`
+## Seoul FM — desk turntable
 
-97.216 s seamless loop (4,287,228 samples at 44.1 kHz), stereo, 128 kbps. It is played in `src/components/workspace/bgm.ts`
-and loops gaplessly with Web Audio. Downloaded 2026-12-12 from OpenGameArt and re-encoded from Ogg Vorbis to MP3. No other edits.
+Six original instrumental arrangements, each 24 bars long. All are mastered with a narrower stereo field,
+soft high-frequency roll-off, mild saturation and pitch drift. Files are stereo MP3 at 44.1 kHz.
 
-| Title | Creator | Source page | License |
-|-------|---------|-------------|---------|
-| Chill lofi inspired | omfgdude | https://opengameart.org/content/chill-lofi-inspired | CC0 1.0 |
-| Chill lofi inspired (loop edit) | qubodup (seamless loop edit of the above) | https://opengameart.org/content/chill-lofi-inspired-loop-edit | CC0 1.0 |
+| File | Weather | Instrumentation | Seconds |
+|---|---|---|---:|
+| `bgm-clear.mp3` | Clear | Mondo lounge, vibraphone, electric piano, syncopated bass | 64 |
+| `bgm-cloudy.mp3` | Overcast, also the fallback | Grand piano with syncopated chords | 84 |
+| `bgm-rain.mp3` | Rain | Solo grand piano with a descending inner voice | 96 |
+| `bgm-storm.mp3` | Thunderstorm | Half-time drums, minor chords and low pads | 72 |
+| `bgm-fog.mp3` | Fog | New age pads and distant mallets | 96 |
+| `bgm-snow.mp3` | Snow | New age felt piano arpeggios and sustained pads | 90 |
 
-The overcast preset uses this recording. It also serves as the fallback if weather data or the selected recording is unavailable.
+The rain and overcast pieces use [Salamander Grand Piano V3](https://github.com/sfzinstruments/SalamanderGrandPiano)
+by Alexander Holm, [CC BY 3.0](https://creativecommons.org/licenses/by/3.0/).
+The Yamaha C5 samples were trimmed, pitch-shifted, sequenced, reverberated and mastered for these arrangements.
 
-## Seoul FM — weather loops
+### Record noise — `bgm-vinyl.mp3`
 
-Five original instrumentals synthesized for this project without third-party samples.
-The MP3s are stereo, 44.1 kHz, 128 kbps. Each arrangement spans 24 bars.
+Two [CC0](https://creativecommons.org/publicdomain/zero/1.0/) recordings from Freesound,
+trimmed, filtered, levelled and crossfaded. The needle drop plays once. Only the last 25.2 seconds loop.
 
-| File | Weather | Instrumentation | BPM | Seconds |
-|---|---|---|---:|---:|
-| `bgm-clear.mp3` | Clear | Mondo lounge, vibraphone, electric piano, syncopated bass | 90 | 64 |
-| `bgm-rain.mp3` | Rain | Lo-fi electric piano, felt piano and swung brushes | 72 | 80 |
-| `bgm-storm.mp3` | Thunderstorm | Half-time drums, minor chords and low pads | 80 | 72 |
-| `bgm-fog.mp3` | Fog | New age pads and distant mallets | 60 | 96 |
-| `bgm-snow.mp3` | Snow | New age felt piano arpeggios and sustained pads | 64 | 90 |
-
-The needle drop, run-in groove and continuous record noise are synthesized separately in `src/components/workspace/vinyl.ts`.
+- [Record Player Needle is dropped & Vinyl crackling](https://freesound.org/people/Breviceps/sounds/556722/) by Breviceps
+- [vinyl record groove loop 2](https://freesound.org/people/jupiterr/sounds/721188/) by jupiterr

@@ -1,12 +1,14 @@
 // 창 하나에 턴테이블 하나. 곡별 이득 → 바늘(표면음도 여기서 합류) → 자리(필름 · 컴퓨터 앞) → 출력.
 // 누를 때만 오디오를 깨우고 한 곡을 받는다. 날씨가 바뀌면 다음 곡이 준비될 때까지 이전 곡을 계속 튼다.
-import { RUN_IN, vinylSamples } from './vinyl'
 import type { Weather } from './weather'
 
 // 원곡 길이(초). MP3 디코더가 남긴 인코더 여백은 루프에서 제외한다.
-const DURATION = { clear: 64, 'chill-lofi': 4287228 / 44100, fog: 96, rain: 80, snow: 90, storm: 72 }
+const DURATION = { clear: 64, cloudy: 84, fog: 96, rain: 96, snow: 90, storm: 72 }
 type Track = keyof typeof DURATION
-const FALLBACK = 'chill-lofi'
+const FALLBACK = 'cloudy'
+// 한 파일의 앞부분은 바늘 착지, 이후 25.2초만 반복한다.
+const RUN_IN = 2.25
+const VINYL_LENGTH = RUN_IN + 25.2
 const VOLUME = 0.32
 const CROSSFADE = 3
 const FADE_OUT = 0.45
@@ -17,7 +19,7 @@ export function weatherTrack(w: Weather): Track {
   if (w.snow > 0) return 'snow'
   if (w.rain > 0) return 'rain'
   if (w.fog >= 0.5) return 'fog'
-  return w.cloud >= 0.65 ? 'chill-lofi' : 'clear'
+  return w.cloud >= 0.65 ? 'cloudy' : 'clear'
 }
 
 export interface Bgm {
@@ -52,13 +54,13 @@ function audioGraph(ac: AudioContext, volume: number) {
   const needle = ac.createGain()
   needle.gain.value = 0
   needle.connect(level)
-  function vinyl(intro: boolean) {
-    const data = vinylSamples(ac.sampleRate, intro)
-    const buffer = ac.createBuffer(1, data.length, ac.sampleRate)
-    buffer.copyToChannel(data, 0)
-    return buffer
-  }
-  return { ac, needle, level, contact: vinyl(true), surface: vinyl(false) }
+  return { ac, needle, level }
+}
+
+async function decode(ac: AudioContext, name: Track | 'vinyl', signal?: AbortSignal) {
+  const response = await fetch(`/audio/bgm-${name}.mp3`, { signal })
+  if (!response.ok) throw new Error(`bgm ${response.status}`)
+  return ac.decodeAudioData(await response.arrayBuffer())
 }
 
 function createBgm(): Bgm {
@@ -68,7 +70,8 @@ function createBgm(): Bgm {
   let ready: { track: Track; buffer: AudioBuffer } | null = null
   let active: { track: Track; source: AudioBufferSourceNode; gain: GainNode } | null = null
   let surface: AudioBufferSourceNode | null = null
-  let contact: AudioBufferSourceNode | null = null
+  // undefined는 녹음 로딩 중, null은 실패(음악만 재생).
+  let vinyl: AudioBuffer | null | undefined
   let musicAt = 0
   let stopTimer = 0
   let down = false
@@ -80,8 +83,21 @@ function createBgm(): Bgm {
   }
 
   function playReady() {
-    if (!down || !graph || !ready || active?.track === ready.track) return
+    if (!down || !graph || vinyl === undefined) return
     const { ac, needle } = graph
+    if (!surface && vinyl) {
+      surface = ac.createBufferSource()
+      surface.buffer = vinyl
+      surface.loop = true
+      const offset = leadIn(vinyl, VINYL_LENGTH)
+      surface.loopStart = offset + RUN_IN
+      surface.loopEnd = offset + VINYL_LENGTH
+      surface.connect(needle)
+      const t = ac.currentTime
+      surface.start(t, offset)
+      musicAt = t + RUN_IN
+    }
+    if (!ready || active?.track === ready.track) return
     const { track, buffer } = ready
     const start = Math.max(ac.currentTime, musicAt)
     const source = ac.createBufferSource()
@@ -112,9 +128,7 @@ function createBgm(): Bgm {
     if (ready) return playReady()
     const controller = (request = new AbortController())
     try {
-      const response = await fetch(`/audio/bgm-${track}.mp3`, { signal: controller.signal })
-      if (!response.ok) throw new Error(`bgm ${response.status}`)
-      const buffer = await graph.ac.decodeAudioData(await response.arrayBuffer())
+      const buffer = await decode(graph.ac, track, controller.signal)
       // decodeAudioData는 취소할 수 없어 도중에 날씨가 바뀌었으면 결과를 버린다.
       if (controller.signal.aborted) return
       request = null
@@ -123,7 +137,7 @@ function createBgm(): Bgm {
     } catch {
       if (controller.signal.aborted) return
       request = null
-      // 전환 실패 시 재생 중인 곡은 유지한다. 첫 재생이라면 기존 로파이로 한 번 더 시도한다.
+      // 전환 실패 시 재생 중인 곡은 유지한다. 첫 재생이라면 흐린 날 곡으로 한 번 더 시도한다.
       if (!active && track !== FALLBACK) void load(FALLBACK)
     }
   }
@@ -140,6 +154,13 @@ function createBgm(): Bgm {
         const Ctor = window.AudioContext ?? (window as unknown as { webkitAudioContext?: typeof AudioContext }).webkitAudioContext
         if (!Ctor) return
         graph = audioGraph(new Ctor(), levels.zone * levels.route)
+        // 팔이 움직일 때 표면음과 곡을 함께 받는다. 날씨가 바뀌어도 표면음은 취소하지 않는다.
+        void decode(graph.ac, 'vinyl')
+          .catch(() => null)
+          .then((buffer) => {
+            vinyl = buffer
+            playReady()
+          })
       }
       if (graph.ac.state === 'suspended') void graph.ac.resume()
       void load(wanted)
@@ -152,23 +173,9 @@ function createBgm(): Bgm {
       if (ac.state === 'suspended' && !document.hidden) void ac.resume()
       const t = ac.currentTime
       needle.gain.cancelScheduledValues(t)
-      if (!surface) {
-        // 실제 팔이 내려앉은 프레임에 ‘툭’. 음원 다운로드와 무관하게 빈 홈이 먼저 들린다.
-        needle.gain.setValueAtTime(VOLUME, t)
-        contact = ac.createBufferSource()
-        contact.buffer = graph.contact
-        contact.connect(needle)
-        contact.start(t)
-        surface = ac.createBufferSource()
-        surface.buffer = graph.surface
-        surface.loop = true
-        surface.connect(needle)
-        surface.start(t)
-        musicAt = t + RUN_IN
-      } else {
-        // 사그라드는 중에 다시 켜면 바늘 소리를 겹치지 않고 이어 듣는다.
-        needle.gain.setTargetAtTime(VOLUME, t, 0.2)
-      }
+      if (surface || active) needle.gain.setTargetAtTime(VOLUME, t, 0.2)
+      else needle.gain.setValueAtTime(VOLUME, t)
+      playReady()
       void load(wanted)
     },
     lift() {
@@ -179,8 +186,7 @@ function createBgm(): Bgm {
       stopTimer = window.setTimeout(() => {
         active?.source.stop()
         surface?.stop()
-        contact?.stop()
-        active = surface = contact = null
+        active = surface = null
       }, STOP_AFTER_MS)
     },
     setWeather(w) {

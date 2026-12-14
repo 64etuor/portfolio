@@ -182,51 +182,36 @@ function CardIcon({ id }: { id: keyof typeof CARD_ICON }) {
 /** 아이콘을 띄울 물건 — 창(낮 ⇄ 밤) · 게양대(언어) · 전화기(메일) · 명함 꽂이(블로그는 메뉴 키가 있다) */
 const MARK_IDS = ['window', 'flag', 'phone', 'card'] as const
 /**
- * 떠 있는 아이콘 — 딱딱한 선 대신 둥글고 따뜻한 두 톤(옅은 채움 + 같은 계열의 진한 둥근 선). 색은 CSS 변수(낮 · 밤에 맞춤).
- * 창: 누르면 갈 쪽(낮이면 반짝이는 초승달, 밤이면 둥근 해) · 게양대: 말풍선 속 「가A」 · 전화기: 하트 봉인 편지 · 명함 꽂이: 얼굴이 든 명함
+ * 떠 있는 아이콘 — 한 색의 굵고 둥근 선(끝 · 모서리 모두 둥글게), 모양은 최소로.
+ * 창: 누르면 갈 쪽(낮이면 초승달, 밤이면 해) · 게양대: 지구 · 전화기: 편지 · 명함 꽂이: 명함
  */
 function MarkIcon({ id, dark }: { id: (typeof MARK_IDS)[number]; dark: boolean }) {
-  if (id === 'window' && !dark)
-    return (
-      <svg viewBox="0 0 24 24" data-tone="moon">
-        <path className={styles.mkFill} d="M14.6 3.6a8 8 0 1 0 5.8 11.6 6.4 6.4 0 0 1-5.8-11.6Z" />
-        <path className={styles.mkSpark} d="M19 3.2c.25 1.25.75 1.75 2 2-1.25.25-1.75.75-2 2-.25-1.25-.75-1.75-2-2 1.25-.25 1.75-.75 2-2Z" />
-      </svg>
+  const shape =
+    id === 'window' && !dark ? (
+      <path d="M15.5 4.6A7.6 7.6 0 1 0 19.4 15a6 6 0 0 1-3.9-10.4Z" />
+    ) : id === 'window' ? (
+      <>
+        <circle cx="12" cy="12" r="4" />
+        <path d="M12 3.6v.4M12 20v.4M3.6 12h.4M20 12h.4M6.06 6.06l.28.28M17.66 17.66l.28.28M6.06 17.94l.28-.28M17.66 6.34l.28-.28" />
+      </>
+    ) : id === 'flag' ? (
+      <>
+        <circle cx="12" cy="12" r="8" />
+        <path d="M4.4 9.5h15.2M4.4 14.5h15.2M12 4c-2.2 2.3-3.2 5-3.2 8s1 5.7 3.2 8c2.2-2.3 3.2-5 3.2-8s-1-5.7-3.2-8Z" />
+      </>
+    ) : id === 'phone' ? (
+      <>
+        <rect x="3.6" y="6" width="16.8" height="12" rx="3.4" />
+        <path d="m4.6 8 6.2 4.4a2 2 0 0 0 2.4 0L19.4 8" />
+      </>
+    ) : (
+      <>
+        <rect x="3.2" y="6" width="17.6" height="12" rx="3.4" />
+        <circle cx="8.6" cy="11" r="1.6" />
+        <path d="M13 10.2h3.8M13 13.8h2.6" />
+      </>
     )
-  if (id === 'window')
-    return (
-      <svg viewBox="0 0 24 24" data-tone="sun">
-        <circle className={styles.mkFill} cx="12" cy="12" r="4.6" />
-        <path className={styles.mkLine} d="M12 2.8v1.9M12 19.3v1.9M2.8 12h1.9M19.3 12h1.9M5.5 5.5l1.35 1.35M17.15 17.15l1.35 1.35M5.5 18.5l1.35-1.35M17.15 6.85l1.35-1.35" />
-      </svg>
-    )
-  if (id === 'flag')
-    return (
-      <svg viewBox="0 0 24 24" data-tone="lang">
-        <path
-          className={styles.mkFill}
-          d="M6.5 4h11a3.5 3.5 0 0 1 3.5 3.5v6a3.5 3.5 0 0 1-3.5 3.5h-6l-4 3.2c-.4.3-.9 0-.9-.4V17h-.1A3.5 3.5 0 0 1 3 13.5v-6A3.5 3.5 0 0 1 6.5 4Z"
-        />
-        <text className={styles.mkText} x="12" y="12.9" textAnchor="middle">
-          가A
-        </text>
-      </svg>
-    )
-  if (id === 'phone')
-    return (
-      <svg viewBox="0 0 24 24" data-tone="mail">
-        <rect className={styles.mkFill} x="3" y="5.5" width="18" height="13" rx="3.2" />
-        <path className={styles.mkLine} d="M4.2 7.4 12 12.6l7.8-5.2" />
-        <path className={styles.mkHeart} d="M12 17.4s-2.6-1.6-2.6-3.2c0-.9.7-1.5 1.4-1.5.5 0 .9.3 1.2.7.3-.4.7-.7 1.2-.7.7 0 1.4.6 1.4 1.5 0 1.6-2.6 3.2-2.6 3.2Z" />
-      </svg>
-    )
-  return (
-    <svg viewBox="0 0 24 24" data-tone="card">
-      <rect className={styles.mkFill} x="2.5" y="5.5" width="19" height="13" rx="2.6" />
-      <circle className={styles.mkDot} cx="8" cy="10" r="1.7" />
-      <path className={styles.mkLine} d="M5.2 15.8c.5-1.2 1.6-1.9 2.8-1.9s2.3.7 2.8 1.9M13.2 10h4.6M13.2 13.2h3.2" />
-    </svg>
-  )
+  return <svg viewBox="0 0 24 24">{shape}</svg>
 }
 
 /** 3D 인쇄물(키 판 · 미리보기)에 찍히는 글자 — 그 글자가 든 한글 글꼴 조각을 미리 받는다 */

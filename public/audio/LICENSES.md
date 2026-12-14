@@ -43,7 +43,7 @@ faded and normalized (`.omc/score/v3/sprite.mjs`).
 
 The sprite still contains every key above, but only `tick`, `type`, `whoosh`, `swish`, `impact` and `thud` are played.
 All other sounds (`beep`, `data`, `scan`, `lock`, `confirm`, `chime`, `chime2`, `pop`, `glitch`, `riser`, plus `cut`, `boot`,
-`reject`, `pulse` and `crack`) are synthesized in `src/lib/sfx/engine.ts`.
+`reject`, `pulse` and `crack`) are synthesized in `src/lib/sfx/recipes.ts`.
 That file also has a synthesized fallback for every sample, used if the sprite fails to load.
 
 ## Desk turntable BGM — `bgm-chill-lofi.mp3`

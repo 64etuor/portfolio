@@ -13,7 +13,7 @@ import { ACTS } from './acts'
  * (29: the gold word), the cue follows the locale-independent beat (the gold base layer).
  *
  * Grammar (one palette: foley samples from public/audio/sfx/film-sfx.mp3 — see LICENSES.md — plus
- * procedural hardware/glass voices in src/lib/sfx/engine.ts RECIPES):
+ * procedural hardware/glass voices in src/lib/sfx/recipes.ts RECIPES):
  *   type/tick      text type-on, labels, log rows, small HUD steps   (rate-matched, quiet)
  *   count          counters rolling — a rising tick run ending in `confirm` on the landing
  *   pop            nodes / panels / blocks appearing                  (pitch steps per element)

@@ -1,0 +1,19 @@
+src/app/opengraph-image.tsx
+  s_8f87d8528f518a::t_ed13b0570b33c1 7,12
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.6.19",
+  "base_commit_sha": "2347918a1d8d675a6fb5916691b2b0d284da014e",
+  "prompts": {},
+  "sessions": {
+    "s_8f87d8528f518a": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a27471-6b20-71c0-9cef-0e2811428bc4",
+        "model": "gpt-6.3-astra"
+      },
+      "human_author": "64etuor <64etuor@gmail.com>"
+    }
+  }
+}

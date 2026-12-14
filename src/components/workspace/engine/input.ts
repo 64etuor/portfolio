@@ -22,7 +22,7 @@ export function createInput(ctx: Ctx, cam: Cam, pullBook: () => void, toggleMusi
   room.root.traverse((o) => {
     if ((o as THREE.Mesh).isMesh && o.userData.zone) pickables.push(o)
   })
-  for (const o of [...room.windowPick, ...room.shelf.pick, ...room.flag.pick, ...room.stack.pick, ...room.turntable.pick, ...room.phone.pick, ...room.card.pick])
+  for (const o of [...room.windowPick, ...room.shelf.pick, ...room.flag.pick, ...room.turntable.pick, ...room.phone.pick, ...room.card.pick])
     o.traverse((x) => (x as THREE.Mesh).isMesh && pickables.push(x))
   /** 포인터 아래 유리 키(판 위, 따로) */
   let deckHover: string | null = null
@@ -40,7 +40,6 @@ export function createInput(ctx: Ctx, cam: Cam, pullBook: () => void, toggleMusi
     if (hit.object.userData.action === 'daynight') return 'window'
     if (hit.object.userData.action === 'shelf') return 'shelf'
     if (hit.object.userData.action === 'flag') return 'flag'
-    if (hit.object.userData.action === 'stack') return 'stack'
     if (hit.object.userData.action === 'music') return 'music'
     if (hit.object.userData.action === 'phone') return 'phone'
     if (hit.object.userData.action === 'card') return 'card'
@@ -124,8 +123,8 @@ export function createInput(ctx: Ctx, cam: Cam, pullBook: () => void, toggleMusi
       setHoverHit(ctx.zone ? null : pick())
       return
     }
-    // 다가가 선 동안엔 방의 물건을 누르지 않는다 — 단 이력서 옆 전체 이력서 더미는 그 자리에서 집는다
-    if (!d || !d.hit || (ctx.zone && d.hit !== 'stack')) return
+    // 다가가 선 동안엔 방의 물건을 누르지 않는다
+    if (!d || !d.hit || ctx.zone) return
     if (Math.hypot(e.clientX - d.x, e.clientY - d.y) > 8) return
     if (pick() !== d.hit) return
     if (d.hit === 'window') opts.onDayNight?.()
@@ -133,7 +132,6 @@ export function createInput(ctx: Ctx, cam: Cam, pullBook: () => void, toggleMusi
       opts.onShelf?.()
       pullBook()
     } else if (d.hit === 'flag') opts.onFlag?.()
-    else if (d.hit === 'stack') opts.onStack?.()
     else if (d.hit === 'music') toggleMusic()
     else if (d.hit === 'phone') opts.onPhone?.()
     else if (d.hit === 'card') opts.onCard?.()

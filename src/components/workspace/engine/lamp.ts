@@ -63,7 +63,6 @@ export function createLamp(ctx: Ctx, lights: Lights) {
     if (t === 'window') return out.copy(ctx.windowTop).setY(ctx.windowTop.y - 40)
     if (t === 'shelf') return book.getWorldPosition(out)
     if (t === 'flag') return room.flag.aimAt(out)
-    if (t === 'stack') return room.stack.top.getWorldPosition(out)
     if (t === 'music') return room.turntable.disc.getWorldPosition(out)
     if (t === 'phone') return out.copy(room.phone.aimAt)
     if (t === 'card') return out.copy(room.card.aimAt)

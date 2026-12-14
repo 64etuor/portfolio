@@ -179,8 +179,8 @@ function CardIcon({ id }: { id: keyof typeof CARD_ICON }) {
   )
 }
 
-/** 아이콘을 띄울 물건 — 창(낮 ⇄ 밤) · 게양대(언어) · 블로그 책장 · 이력서 더미 · 전화기(메일) · 명함 꽂이 */
-const MARK_IDS = ['window', 'flag', 'shelf', 'stack', 'phone', 'card'] as const
+/** 아이콘을 띄울 물건 — 창(낮 ⇄ 밤) · 게양대(언어) · 블로그 책장 · 전화기(메일) · 명함 꽂이 */
+const MARK_IDS = ['window', 'flag', 'shelf', 'phone', 'card'] as const
 function MarkIcon({ id, dark }: { id: (typeof MARK_IDS)[number]; dark: boolean }) {
   const d =
     id === 'window'
@@ -192,11 +192,9 @@ function MarkIcon({ id, dark }: { id: (typeof MARK_IDS)[number]; dark: boolean }
         ? 'M10 2.5a7.5 7.5 0 1 0 0 15 7.5 7.5 0 0 0 0-15ZM2.5 10h15M10 2.5c2 2.1 3 4.6 3 7.5s-1 5.4-3 7.5c-2-2.1-3-4.6-3-7.5s1-5.4 3-7.5Z'
         : id === 'shelf'
           ? 'M4 16l1.3-4.4L13.6 3.3l3.1 3.1-8.3 8.3zM12 4.9l3.1 3.1'
-          : id === 'stack'
-            ? 'M5 2.5h7l3.5 3.5v11.5H5zM12 2.5V6h3.5M7.5 10h5.5M7.5 13h5.5'
-            : id === 'phone'
-              ? 'M2.5 5h15v10h-15zM3 5.4l7 5.3 7-5.3'
-              : 'M2.5 5h15v10h-15zM5 8.2h5M5 11h3.5M12.5 8a1.6 1.6 0 1 0 0 3.2 1.6 1.6 0 0 0 0-3.2Z'
+          : id === 'phone'
+            ? 'M2.5 5h15v10h-15zM3 5.4l7 5.3 7-5.3'
+            : 'M2.5 5h15v10h-15zM5 8.2h5M5 11h3.5M12.5 8a1.6 1.6 0 1 0 0 3.2 1.6 1.6 0 0 0 0-3.2Z'
   return (
     <svg viewBox="0 0 20 20">
       <path d={d} />
@@ -528,7 +526,6 @@ export function Workspace() {
           onSelect: (z) => select(z),
           onDayNight: toggleTheme,
           onShelf: () => openBlog(),
-          onStack: () => latest.current.openPage('/resume'),
           locale: cur.locale,
           onMusic: setMusicOn,
           onFlag: () => latest.current.setLocale(latest.current.locale === 'ko' ? 'en' : 'ko'),
@@ -751,12 +748,11 @@ export function Workspace() {
   const themeLabel = t(toDark ? DESK_COPY.toDark : DESK_COPY.toLight)
   const themeAria = t(toDark ? DESK_COPY.toDarkLabel : DESK_COPY.toLightLabel)
   const windowLabel = themeLabel
-  // 메뉴 밖 물건(창 · 책장 · 이력서 더미 · 게양대)의 이름. 음악이 흐르는 동안의 이름엔 막대 셋이 함께 출렁인다(아래 tagWord)
+  // 메뉴 밖 물건(창 · 책장 · 게양대 · 턴테이블 · 전화기 · 명함 꽂이)의 이름. 음악이 흐르는 동안의 이름엔 막대 셋이 함께 출렁인다(아래 tagWord)
   const stopMusic = ko ? '음악 끄기' : 'Stop music'
   const tagExtra: Partial<Record<string, string>> = {
     window: windowLabel,
     shelf: ko ? '블로그 ↗' : 'Blog ↗',
-    stack: ko ? '전체 이력서 ↗' : 'Full résumé ↗',
     flag: t(DESK_COPY.flagTo),
     music: musicOn ? stopMusic : ko ? '음악 틀기' : 'Play music',
     phone: t(DESK_COPY.phoneTag),

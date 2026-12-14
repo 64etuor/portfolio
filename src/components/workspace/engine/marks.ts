@@ -1,4 +1,4 @@
-// 메뉴에 없는 물건(창 · 게양대 · 블로그 책장 · 이력서 더미 · 전화기 · 명함 꽂이) 위의 작은 아이콘 — 턴테이블 위 음표처럼
+// 메뉴에 없는 물건(창 · 게양대 · 블로그 책장 · 전화기 · 명함 꽂이) 위의 작은 아이콘 — 턴테이블 위 음표처럼
 // 「누를 수 있다」를 조용히 알린다. HTML 층(Workspace 의 .marks)의 자식(data-mark = 물건)을 그 물건 위 자리로 옮기고,
 // 보이는지(data-on) · 포인터가 올라갔는지(data-hot — 이름표가 같은 자리에서 넘겨받는다)를 알린다. 떠 있는 움직임은 CSS 가 맡는다.
 import * as THREE from 'three'
@@ -16,7 +16,6 @@ export function createMarks(ctx: Ctx) {
     window: ctx.windowTop,
     flag: room.flag.tagAt,
     shelf: book,
-    stack: room.stack.tagAt,
     phone: room.phone.tagAt,
     card: room.card.tagAt,
   }

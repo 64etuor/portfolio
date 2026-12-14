@@ -9,5 +9,5 @@
    - 성능 주장은 같은 세션에서 기준과 변경을 번갈아 ≥3회(`scripts/bench/ab.mjs`), 중앙값과 [범위]로 쓴다. 범위가 겹치면 차이 없음.
    - 측정 없이 "개선" · "빨라짐" 이라고 쓰지 않는다(커밋 · PR 포함).
    - 캔버스 화면은 실제 GPU 인자(`--enable-gpu --use-angle=metal --ignore-gpu-blocklist`)나 SwiftShader 로 찍는다. GPU 인자 없는 헤드리스 스크린숏은 빈 프레임이다.
-   - e2e 는 이미 뜬 서버를 가리키는 자기 설정으로 돌린다(기본 설정은 `:3000` 에 dev 서버를 새로 띄운다).
+   - e2e 는 이미 뜬 서버를 가리킨다 — `PW_BASE_URL=http://localhost:3000 npm run test:e2e`(없으면 기본 설정이 `:3000` 에 dev 서버를 새로 띄운다).
 5. 커밋 메시지는 `git log` 의 한국어 스타일을 따른다.

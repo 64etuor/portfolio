@@ -19,7 +19,7 @@ jobs:
 
       - uses: actions/setup-node@v4
         with:
-          node-version: 20
+          node-version: 24
           cache: npm
 
       - name: Install dependencies
@@ -38,26 +38,26 @@ jobs:
       - name: Prebaked assets
         run: npm run check:assets
 
-      # 기존 씬 lint 위반 다수(의도적 명령형 스타일) — advisory 로만 두고 파이프라인을 막지 않는다.
-      # 타입(tsc)·빌드가 실제 차단 게이트.
-      - name: Lint (advisory)
+      - name: Lint
         run: npm run lint
-        continue-on-error: true
+
+      # 형식(prettier) — 장면 소스는 .prettierignore 로 뺀다(스틸 장부가 내용 해시로 묶는다)
+      - name: Format
+        run: npm run format:check
 
       - name: Build
         run: npm run build
 
   e2e:
-    name: playwright smoke (non-blocking)
+    name: playwright e2e
     runs-on: ubuntu-latest
     needs: build
-    continue-on-error: true
     steps:
       - uses: actions/checkout@v4
 
       - uses: actions/setup-node@v4
         with:
-          node-version: 20
+          node-version: 24
           cache: npm
 
       - name: Install dependencies

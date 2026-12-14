@@ -47,7 +47,7 @@ node scripts/bench/ab.mjs --base http://localhost:3491 --head http://localhost:3
 그 밖에:
 - **requestVideoFrameCallback 간격은 메인 스레드를 따라간다.** 메인 스레드가 막히면 같이 벌어지므로 합성기 멈춤 지표가 아니다. `presentedFrames` 총수로 본다.
 - **rAF 간격(frame-pacing · route-metrics)은 메인 스레드 지표다.** CSS · 영상 끊김은 `frames.mjs` 로 본다.
-- **e2e 는 자기 설정으로 돌린다.** 기본 `playwright.config.ts` 는 `:3000` 에 `next dev` 를 새로 띄운다 — 같은 워크트리에 dev 서버가 돌고 있으면 둘이 `.next` 를 같이 써서 깨진다. 임시 설정(baseURL = 이미 뜬 서버, `webServer: undefined`, `visual.spec` 제외, `--workers=1`)을 쓴다.
+- **e2e 는 이미 뜬 서버를 가리킨다.** 기본 `playwright.config.ts` 는 `:3000` 에 `next dev` 를 새로 띄운다 — 같은 워크트리에 dev 서버가 돌고 있으면 둘이 `.next` 를 같이 써서 깨진다. `PW_BASE_URL=http://localhost:3000 npm run test:e2e` 처럼 이미 뜬 서버를 준다(그러면 서버를 띄우지 않는다). 시각 스냅숏 테스트(`visual.spec.ts`)는 헤드리스 빈 프레임이라 지웠다([기록](../experiments/2026-06-24-headless-visual-snapshots.md)).
 - **시계 칸은 늘 다르다.** 스틸 비교는 `diff.mjs` 의 영역 상자로 시계 밖이 같은지 본다.
 - **CPU 감속은 메인 스레드만 늦춘다.** GPU 프로세스 · 합성기는 그대로다.
 

@@ -1,0 +1,19 @@
+next.config.ts
+  s_a485ea9cc85715::t_f2596f2bd81c8c 40-50
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.6.19",
+  "base_commit_sha": "c85688fcaf928830575141f2d200c7e16f4f22fb",
+  "prompts": {},
+  "sessions": {
+    "s_a485ea9cc85715": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a27cdd-54b2-7592-b8f5-ace1cd269f35",
+        "model": "gpt-6.3-astra"
+      },
+      "human_author": "64etuor <64etuor@gmail.com>"
+    }
+  }
+}

@@ -46,12 +46,8 @@ export const DESK_COPY = {
   cardLabel: { ko: '명함', en: 'Business card' },
   cardBack: { ko: '뒷면 보기', en: 'Show back' },
   cardFront: { ko: '앞면 보기', en: 'Show front' },
-  cardRole: { ko: '생산운영 PM · 공정기술 · 데이터/AI 시스템', en: 'Operations PM · Process Eng. · Data & AI' },
-  cardMotifs: {
-    ko: '생산관리 · 공정기술 · 소프트웨어 개발 · 데이터 · AI 자동화',
-    en: 'Production · Process Eng. · Software · Data · AI Automation',
-  },
-  cardSave: { ko: '연락처 저장', en: 'Save contact' },
+  cardRole: { ko: '생산 · 공정기술 · 개발 · 설계', en: 'Production · Process Eng. · Development · Design' },
+  cardSave: { ko: '연락처 다운로드', en: 'Download contact' },
   /** 게양대 이름표 — 누르면 바뀔 언어를 지금 화면의 말로 */
   flagTo: { ko: '영어로 보기', en: 'View in Korean' },
   /** 스크린 리더 · 툴팁 — 풀어서 */

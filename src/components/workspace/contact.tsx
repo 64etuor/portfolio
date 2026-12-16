@@ -80,6 +80,7 @@ export function BusinessCard({ ko }: { ko: boolean }) {
       <svg viewBox="0 0 20 20" aria-hidden>
         <path d="M3 11V4h14v7M5 14c2 3 10 3 12-1M5 18v-4h4" />
       </svg>
+      {(reverse ? DESK_COPY.cardFront : DESK_COPY.cardBack)[locale]}
     </button>
   )
   return (
@@ -102,7 +103,7 @@ export function BusinessCard({ ko }: { ko: boolean }) {
       <div className={`${styles.face} ${styles.back}`} inert={!back}>
         <div className={styles.byline}>
           <span>{ko ? identity.name : cardNameEn}</span>
-          {DESK_COPY.cardMotifs[locale]}
+          {DESK_COPY.cardRole[locale]}
         </div>
         <ul className={styles.links}>
           {CARD_LINKS.map(({ id, href, text }) => (
@@ -116,6 +117,7 @@ export function BusinessCard({ ko }: { ko: boolean }) {
         </ul>
         <button type="button" className={styles.save} aria-label={DESK_COPY.cardSave[locale]} title={DESK_COPY.cardSave[locale]} onClick={() => saveVcard(ko)}>
           <DownloadIcon />
+          {ko ? '다운로드' : 'Download'}
         </button>
         {flip(true)}
       </div>

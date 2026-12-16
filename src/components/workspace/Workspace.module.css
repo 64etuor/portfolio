@@ -1329,11 +1329,13 @@
   position: absolute;
   top: 10px;
   right: 10px;
-  display: grid;
-  place-items: center;
-  width: 28px;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  font: 500 11px/1.2 var(--font-mono);
+  white-space: nowrap;
   height: 28px;
-  padding: 0;
+  padding: 0 9px;
   border: 0;
   border-radius: 999px;
   background: transparent;
@@ -1499,9 +1501,11 @@
   position: absolute;
   right: 15px;
   bottom: 12px;
-  display: grid;
-  place-items: center;
-  width: 40px;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  font: 500 11px/1.2 var(--font-mono);
+  white-space: nowrap;
   height: 40px;
   border: none;
   background: none;
@@ -1513,7 +1517,7 @@
   bottom: auto;
 }
 .save {
-  right: 54px;
+  bottom: 52px;
 }
 .back {
   transform: rotateY(180deg);
@@ -1574,11 +1578,13 @@
   position: absolute;
   top: -12px;
   right: -12px;
-  display: grid;
-  place-items: center;
-  width: 26px;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  font: 500 11px/1.2 var(--font-mono);
+  white-space: nowrap;
   height: 26px;
-  padding: 0;
+  padding: 0 9px;
   border: 1px solid color-mix(in oklab, var(--ws-ink) 12%, transparent);
   border-radius: 999px;
   background: color-mix(in oklab, var(--ws-paper) 88%, transparent);

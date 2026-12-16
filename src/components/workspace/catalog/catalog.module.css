@@ -103,10 +103,16 @@
 .sheet .circle {
   margin-left: auto;
   border: 1px solid var(--catalog-line);
-  width: 36px;
-  height: 36px;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 0 11px;
+  height: 32px;
   border-radius: 50%;
-  font: 300 23px/1 sans-serif;
+  font-size: 12px;
+}
+.sheet .circle span {
+  font: 300 19px/1 sans-serif;
 }
 .viewport {
   position: absolute;
@@ -205,7 +211,9 @@
 }
 .spec > div {
   display: flex;
-  gap: 14px;
+  align-items: center;
+  font-size: 11px;
+  gap: 9px;
 }
 .spec a {
   display: inline-flex;
@@ -240,7 +248,7 @@
   padding: 7px;
   font-size: 12px;
 }
-.tools button[aria-label] {
+.tools button[aria-label] span {
   font-size: 16px;
 }
 .sheet footer {
@@ -266,8 +274,7 @@
     height: 8%;
   }
   .sheet .circle {
-    width: 34px;
-    height: 34px;
+    height: 30px;
   }
   .title {
     top: 10%;
@@ -275,6 +282,13 @@
   .title h2 {
     font-size: clamp(29px, 8vw, 36px);
     margin: 0;
+  }
+  .title h2:lang(en) {
+    font-size: clamp(18px, 6vw, 30px);
+  }
+  .spec > div {
+    gap: 6px;
+    font-size: 10px;
   }
   .title p,
   .title small {
@@ -318,6 +332,13 @@
   }
 }
 @media (max-height: 690px) and (orientation: landscape) {
+  .title h2:lang(en) {
+    font-size: clamp(18px, 6vw, 30px);
+  }
+  .spec > div {
+    gap: 6px;
+    font-size: 10px;
+  }
   .title p,
   .title small {
     display: none;
@@ -425,7 +446,7 @@
   height: 11%;
   bottom: auto;
   left: auto;
-  right: 80px;
+  right: 115px;
   display: flex;
   flex-direction: row;
   align-items: center;

@@ -747,6 +747,7 @@ export function Workspace() {
               <svg viewBox="0 0 16 16" aria-hidden>
                 <path d="M4 4l8 8M12 4l-8 8" />
               </svg>
+              {t(DESK_COPY.contactClose)}
             </button>
           </div>
         )}
@@ -761,6 +762,7 @@ export function Workspace() {
               <svg viewBox="0 0 16 16" aria-hidden>
                 <path d="M4 4l8 8M12 4l-8 8" />
               </svg>
+              {t(DESK_COPY.contactClose)}
             </button>
           </div>
         )}

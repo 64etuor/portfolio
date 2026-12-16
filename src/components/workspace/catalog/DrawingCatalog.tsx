@@ -13,6 +13,7 @@ function Downloads({ part, ko }: { part: number; ko: boolean }) {
     <div className={css.spec}>
       <small>{dims.join(' × ')} mm</small>
       <div>
+        <span>{ko ? '다운로드' : 'Download'}</span>
         {(part === 0 ? ['STEP'] : ['STEP', 'STL']).map((format) => (
           <a key={format} download href={drawingRoot + file + '.' + format.toLowerCase()} aria-label={ko ? format + ' 다운로드' : 'Download ' + format}>
             {format}
@@ -75,7 +76,7 @@ export default function DrawingCatalog({ ko, close, initial }: { initial: 'mumu'
     <header>
       <strong>{title}</strong>
       <button className={css.circle} aria-label={label('닫기', 'Close')} onClick={dismiss}>
-        ×
+        <span aria-hidden>×</span> {label('닫기', 'Close')}
       </button>
     </header>
   )
@@ -177,7 +178,7 @@ function Organizer({ ko, header }: { ko: boolean; header: React.ReactNode }) {
               {playing ? label('Ⅱ　일시정지', 'Ⅱ　Pause') : label('▷　자동 회전', '▷　Rotate')}
             </button>
             <button aria-label={label('시점 초기화', 'Reset view')} onClick={() => set({ ...view, exploded: false, reset: view.reset + 1, playing: false })}>
-              ↺
+              <span aria-hidden>↺</span> {label('시점 초기화', 'Reset view')}
             </button>
           </>
         )}

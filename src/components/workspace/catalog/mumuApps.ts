@@ -1,14 +1,11 @@
-export const apps = {
-  GitHub: 'https://github.com/',
-  Gmail: 'https://mail.google.com/',
-  Calendar: 'https://calendar.google.com/',
-  Notion: 'https://www.notion.so/',
-  Figma: 'https://www.figma.com/',
-  YouTube: 'https://www.youtube.com/',
-}
-export type AppName = keyof typeof apps
+import { actions } from './mumuKeys'
+export type AppName = (typeof actions.APPS)[number]
+const korean: Record<AppName, string> = { GitHub: '깃허브', Gmail: '지메일', Calendar: '캘린더', Notion: '노션', Figma: '피그마', YouTube: '유튜브' }
 export function isApp(action: string | null): action is AppName {
-  return action !== null && Object.hasOwn(apps, action)
+  return actions.APPS.some((app) => app === action)
+}
+export function openingMessage(app: AppName, ko: boolean) {
+  return ko ? korean[app] + ' 여는 중…' : 'Opening ' + app + '…'
 }
 
 // 원점이 키 중앙인 128px 화면. GitHub 경로는 public/icons.svg의 github-icon을 사용한다.

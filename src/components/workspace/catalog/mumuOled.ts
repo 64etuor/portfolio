@@ -1,5 +1,5 @@
 import { assistants, type Assistant } from './mumuAssistant'
-import { appIcon, isApp } from './mumuApps'
+import { appIcon, isApp, openingMessage } from './mumuApps'
 import * as T from 'three'
 import { actions, pages, type DeckAction } from './mumuKeys'
 import { accents, createKeyDisplays, displayTexture } from './mumuDisplays'
@@ -20,29 +20,17 @@ function bar(ctx: Context, x: number, y: number, w: number, h: number, color: st
 }
 
 // 시연용 부하 곡선. 실제 기기 정보와 마이크는 읽지 않는다.
-function telemetry(ctx: Context, t: number, mode: DeckAction | null) {
+function telemetry(ctx: Context, t: number) {
   const values = {
     CPU: Math.round(36 + 13 * Math.sin(t * 1.5) + 8 * Math.cos(t * 3.7)),
     RAM: Math.round(54 + 3 * Math.sin(t * 0.7)),
     DISK: 68,
     GPU: Math.round(42 + 18 * Math.cos(t * 1.9)) + '%',
-    TEMP: Math.round(52 + 5 * Math.sin(t * 0.5)) + '°C',
-    NET: Math.round(34 + 23 * Math.sin(t * 2)) + ' Mb/s',
   }
-  const extra = mode === 'TEMP' || mode === 'NET' ? mode : 'GPU'
   text(ctx, new Date().toTimeString().slice(0, 8), 16, 39, 40, '#c9ebff')
-  if (mode === extra) {
-    ctx.fillStyle = accents[actions.SYSTEM.indexOf(extra)] + '33'
-    ctx.fillRect(240, 0, 272, 52)
-  }
-  text(ctx, extra + ' ' + values[extra], 494, 39, 36, accents[actions.SYSTEM.indexOf(extra)], 'right')
+  text(ctx, 'GPU ' + values.GPU, 494, 39, 36, accents[3], 'right')
   for (const [i, key] of (['CPU', 'RAM', 'DISK'] as const).entries()) {
     const y = 96 + i * 67
-    if (mode === key) {
-      ctx.fillStyle = accents[i] + '33'
-      ctx.fillRect(0, y - 47, 512, 60)
-      bar(ctx, 0, y - 47, 6, 60, accents[i])
-    }
     const value = values[key]
     text(ctx, key, 16, y, 42, accents[i])
     for (let b = 0; b < 15; b++) bar(ctx, 134 + b * 16, y - 34, 11, 34, b < Math.round(value * 0.15) ? accents[i] : '#243143')
@@ -104,7 +92,7 @@ function writing(ctx: Context, t: number, key: keyof typeof messages) {
     for (let i = 0; i < 3; i++) bar(ctx, 20, 187 + i * 20, 1 + Math.min(1, Math.max(0, t - i * 0.23)) * [390, 305, 198][i], 6, accents[i + 2])
 }
 
-export function createOled(model: ReturnType<typeof mumuExterior>) {
+export function createOled(model: ReturnType<typeof mumuExterior>, ko: boolean) {
   const { ctx, texture, material } = displayTexture(512, 256)
   const screen = new T.Mesh(new T.PlaneGeometry(5.52, 2.76), material)
   screen.position.set(0, 2.25, 0.012)
@@ -136,8 +124,7 @@ export function createOled(model: ReturnType<typeof mumuExterior>) {
     mode = null
   }
   function activate(action: DeckAction) {
-    if (pages[pageIndex] === 'SYSTEM' && actions.SYSTEM.some((k) => k === action) && (!mode || actions.SYSTEM.some((k) => k === mode))) transition = false
-    else change(1)
+    change(1)
     const repeatable = isApp(action) || actions.MEDIA.some((k) => k === action) || action === 'VOLUME'
     mode = mode === action && !repeatable ? null : action
     switch (mode) {
@@ -182,16 +169,17 @@ export function createOled(model: ReturnType<typeof mumuExterior>) {
       mode = null
       faces.paint(page, null, playing, muted, 1)
     }
-    const dashboard = mode === null ? page !== 'MEDIA' : actions.SYSTEM.some((action) => mode === action)
+    const dashboard = mode === null && page !== 'MEDIA'
     const media = page === 'MEDIA' && mode !== 'LISTENING' && mode !== 'STT'
     const heading = media ? ['Midnight', 'Daylight', 'Drift'][track] : (mode ?? page)
-    if (!dashboard) {
+    if (!dashboard && !isApp(mode)) {
       text(ctx, mode === 'LISTENING' ? assistant : heading, 16, 39, 40, mode === 'LISTENING' ? assistants[assistant].accent : '#c9ebff')
       text(ctx, mode === 'STT' || mode === 'LISTENING' ? 'DEMO' : '0' + (pageIndex + 1) + ' / 0' + pages.length, 496, 37, 30, mode === 'STT' ? '#75ffd5' : '#97bafc', 'right')
     }
     if (isApp(mode)) {
       ctx.save()
-      ctx.translate(256, 145)
+      text(ctx, openingMessage(mode, ko), 256, 192, ko ? 48 : 42, '#eff7ff', 'center')
+      ctx.translate(256, 73)
       const scale = 1 + 0.15 * Math.sin(Math.min(1, t * 1.8) * Math.PI)
       ctx.scale(scale, scale)
       appIcon(ctx, mode)
@@ -210,7 +198,7 @@ export function createOled(model: ReturnType<typeof mumuExterior>) {
       if (level) bar(ctx, 166, 209, (197 * level) / 100, 16, '#78e6ff')
       text(ctx, level + '%', 498, 236, 42, 'white', 'right')
     } else if (mode && mode in messages) writing(ctx, t, mode as keyof typeof messages)
-    else telemetry(ctx, reduced ? 0 : now / 1000, mode)
+    else telemetry(ctx, reduced ? 0 : now / 1000)
     ctx.restore()
     texture.needsUpdate = true
     if (isApp(mode)) return reduced ? 1800 : 33
@@ -227,7 +215,7 @@ export function createOled(model: ReturnType<typeof mumuExterior>) {
       return pages[pageIndex]
     },
     get display() {
-      return mode ?? (pages[pageIndex] === 'MEDIA' ? 'MEDIA' : 'SYSTEM')
+      return mode ?? (pages[pageIndex] === 'MEDIA' ? 'MEDIA' : 'DASHBOARD')
     },
     dispose() {
       texture.dispose()

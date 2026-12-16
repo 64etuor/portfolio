@@ -34,7 +34,7 @@ test('작업실 도면 카탈로그 · R3 분해와 도면 전환', async ({ pag
   await model.press('7')
   await expect(model).toHaveAttribute('data-display', 'LISTENING')
   await model.press('7')
-  await expect(model).toHaveAttribute('data-display', 'SYSTEM')
+  await expect(model).toHaveAttribute('data-display', 'DASHBOARD')
   await model.press('8')
   await expect(model).toHaveAttribute('data-display', 'STT')
   const tilt = dialog.getByRole('slider')
@@ -97,28 +97,22 @@ test('무무 · 아홉 키의 OLED와 누름·복귀음, 드래그 취소', asyn
     [817, 487, 'VOLUME'],
   ] as const
   await expect(model).toHaveAttribute('data-page', 'APPS')
-  const shortcuts = [
-    ['GitHub', 'github.com'],
-    ['Gmail', 'mail.google.com'],
-    ['Calendar', 'calendar.google.com'],
-    ['Notion', 'www.notion.so'],
-    ['Figma', 'www.figma.com'],
-    ['YouTube', 'www.youtube.com'],
-  ] as const
-  // 외부 서비스에 실제 요청을 보내지 않고 새 탭과 목적지를 검증한다.
-  await page.context().route(
-    (url) => shortcuts.some(([, host]) => url.hostname === host),
-    (route) => route.fulfill({ contentType: 'text/html', body: 'App' }),
-  )
-  for (const [index, [app, host]] of shortcuts.entries()) {
-    const popup = page.waitForEvent('popup', { timeout: 5000 })
+  const url = page.url()
+  const popups: string[] = []
+  page.on('popup', (popup) => {
+    popups.push(popup.url())
+    void popup.close()
+  })
+  for (const [index, app] of ['GitHub', 'Gmail', 'Calendar', 'Notion', 'Figma', 'YouTube'].entries()) {
     await page.mouse.click(keys[index][0], keys[index][1])
-    const tab = await popup
-    await expect(tab).toHaveURL('https://' + host + '/')
-    await tab.close()
     await expect(model).toHaveAttribute('data-display', app)
   }
-  await model.press('ArrowRight')
+  await model.press('4')
+  await expect(model).toHaveAttribute('data-display', 'Notion')
+  await expect(model).toHaveAttribute('data-display', 'DASHBOARD')
+  expect(popups).toEqual([])
+  expect(page.url()).toBe(url)
+  await dialog.getByRole('button', { name: '다음 키 페이지' }).click()
   await expect(model).toHaveAttribute('data-page', 'WRITE')
   const sounds = await page.evaluateHandle(() => {
     const times: { start: number; duration: number }[] = []
@@ -137,31 +131,29 @@ test('무무 · 아홉 키의 OLED와 누름·복귀음, 드래그 취소', asyn
     const expected = display === 'LISTENING' || display === 'STT' ? 0.09 : 0.06
     for (const event of (await sounds.jsonValue()).slice(-2)) expect(event.duration).toBeCloseTo(expected, 3)
   }
-  await page.mouse.move(817, 487)
+  await page.mouse.move(837, 487)
   await page.mouse.down()
-  await page.mouse.move(852, 487, { steps: 6 })
+  await page.mouse.move(850, 487, { steps: 4 })
   await page.mouse.up()
-  await expect(model).toHaveAttribute('data-page', 'SYSTEM')
+  await expect(model).toHaveAttribute('data-page', 'MEDIA')
   expect(await sounds.jsonValue()).toHaveLength(keys.length * 2)
-  for (const [i, metric] of ['CPU', 'RAM', 'DISK', 'GPU', 'TEMP', 'NET'].entries()) {
-    await page.mouse.click(keys[i][0], keys[i][1])
-    await expect(model).toHaveAttribute('data-display', metric)
-  }
   await page.mouse.move(817, 487)
   await page.mouse.wheel(0, 100)
+  await expect(model).toHaveAttribute('data-page', 'APPS')
+  await dialog.getByRole('button', { name: '이전 키 페이지' }).click()
   await expect(model).toHaveAttribute('data-page', 'MEDIA')
   await page.mouse.click(850, 365)
   await expect(model).toHaveAttribute('data-display', 'PLAY')
   await model.press('ArrowRight')
   await expect(model).toHaveAttribute('data-page', 'APPS')
-  await expect.poll(() => sounds.evaluate((events) => events.length)).toBe((keys.length + 7) * 2)
+  await expect.poll(() => sounds.evaluate((events) => events.length)).toBe((keys.length + 1) * 2)
   await page.mouse.move(716, 458)
   await page.mouse.down()
   await page.mouse.move(786, 458, { steps: 5 })
   await page.mouse.up()
-  await expect(model).toHaveAttribute('data-display', 'SYSTEM')
+  await expect(model).toHaveAttribute('data-display', 'DASHBOARD')
   const times = await sounds.jsonValue()
-  expect(times).toHaveLength((keys.length + 7) * 2)
+  expect(times).toHaveLength((keys.length + 1) * 2)
   for (let i = 0; i < times.length; i += 2) expect(times[i + 1].start - times[i].start).toBeCloseTo(0.1, 3)
 })
 

@@ -1,3 +1,4 @@
+import { pages, type DeckPage } from './mumuKeys'
 import type { SwitchId } from './mumuSwitch'
 import type { Assistant } from './mumuAssistant'
 import MumuOptions from './MumuOptions'
@@ -10,7 +11,7 @@ import { mumuExterior } from './mumuExterior'
 import { ProductCanvas, type Surface } from './surface'
 import css from './catalog.module.css'
 
-function createMumuViewer(surface: Surface) {
+function createMumuViewer(surface: Surface, ko: boolean, onPage: (page: DeckPage) => void) {
   const { canvas } = surface
   const scene = new T.Scene()
   const renderer = surface.configure('mumu', scene)
@@ -44,7 +45,7 @@ function createMumuViewer(surface: Surface) {
     controls.update()
     draw()
   }
-  const input = mumuInput(canvas, camera, model, (geometryChanged) => {
+  const input = mumuInput(canvas, camera, model, ko, onPage, (geometryChanged) => {
     if (geometryChanged) renderer.shadowMap.needsUpdate = true
     draw()
   })
@@ -61,6 +62,7 @@ function createMumuViewer(surface: Surface) {
   observer.observe(canvas)
   return {
     view,
+    turn: input.turn,
     angle: input.angle,
     choose: input.choose,
     setAssistant: input.setAssistant,
@@ -96,19 +98,21 @@ export default function Mumu({ ko, surface }: { ko: boolean; surface: Surface })
   const setAssistant = useCallback((name: Assistant) => viewer.current?.setAssistant(name), [])
   const choose = useCallback((id: SwitchId, preview?: boolean) => viewer.current?.choose(id, preview), [])
   const paint = useCallback((hex: string) => viewer.current?.paint(hex), [])
+  const [page, setPage] = useState<DeckPage>('APPS')
+  const pageName = ko ? { APPS: '앱', WRITE: '글쓰기', MEDIA: '미디어' }[page] : { APPS: 'Apps', WRITE: 'Writing', MEDIA: 'Media' }[page]
   const [angle, setAngle] = useState(60)
   useLayoutEffect(() => {
-    const model = createMumuViewer(surface)
+    const model = createMumuViewer(surface, ko, setPage)
     viewer.current = model
     return () => {
       model.dispose()
       viewer.current = null
     }
-  }, [surface])
+  }, [surface, ko])
   useEffect(() => viewer.current?.angle(angle), [angle])
   return (
     <>
-      <div className={css.viewport}>
+      <div className={css.viewport} data-mumu>
         <ProductCanvas interactive surface={surface} label={name + (ko ? ' 3D 모델' : ' 3D model')} />
       </div>
       <div className={css.title}>
@@ -116,11 +120,7 @@ export default function Mumu({ ko, surface }: { ko: boolean; surface: Surface })
         <h2 className={css.mumuHeading} lang={ko ? 'ko' : 'en'}>
           {name}
         </h2>
-        <p>
-          {ko
-            ? '앱을 누르면 새 탭에서 열립니다. 노브를 드래그해 키를 바꿔보세요. 사용률과 음성은 시연용입니다.'
-            : 'Apps open in new tabs. Drag the dial to switch keys. Stats and voice are simulated.'}
-        </p>
+        <p>{ko ? '앱 실행, 자원 사용률, 음성 입력은 시연용입니다.' : 'App launches, PC stats and voice input are simulated.'}</p>
       </div>
       <div className={`${css.spec} ${css.development}`}>
         <strong>{ko ? '개발 중' : 'In development'}</strong>
@@ -134,9 +134,22 @@ export default function Mumu({ ko, surface }: { ko: boolean; surface: Surface })
         ))}
         <button onClick={() => viewer.current?.view(true)}>{ko ? '측면' : 'Side'}</button>
       </div>
+      <div className={css.dialNav}>
+        <button aria-label={ko ? '이전 키 페이지' : 'Previous key page'} onClick={() => viewer.current?.turn(-1)}>
+          ‹
+        </button>
+        <div>
+          <strong aria-live="polite">
+            {pageName}　{pages.indexOf(page) + 1} / {pages.length}
+          </strong>
+          <span>{ko ? '노브를 누른 채 좌우로 드래그하세요' : 'Hold the dial and drag left or right'}</span>
+        </div>
+        <button aria-label={ko ? '다음 키 페이지' : 'Next key page'} onClick={() => viewer.current?.turn(1)}>
+          ›
+        </button>
+      </div>
       <div className={css.tools}>
         <MumuOptions setAssistant={setAssistant} paint={paint} ko={ko} choose={choose} />
-        <span className={css.dialHint}>{ko ? '노브 드래그 · 시연용' : 'Drag dial · Demo'}</span>
         <button
           onClick={() => {
             viewer.current?.view(false)

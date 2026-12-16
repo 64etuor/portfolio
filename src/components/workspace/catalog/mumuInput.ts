@@ -1,31 +1,43 @@
 import type { Assistant } from './mumuAssistant'
-import { apps, isApp } from './mumuApps'
-import { pages, resolveKey } from './mumuKeys'
+import { pages, resolveKey, type DeckPage } from './mumuKeys'
 import { createSwitchSound } from './mumuSwitch'
 import * as T from 'three'
 import type { mumuExterior } from './mumuExterior'
 import { createOled } from './mumuOled'
 
-export function mumuInput(canvas: HTMLCanvasElement, camera: T.Camera, model: ReturnType<typeof mumuExterior>, draw: (geometryChanged: boolean) => void) {
+export function mumuInput(
+  canvas: HTMLCanvasElement,
+  camera: T.Camera,
+  model: ReturnType<typeof mumuExterior>,
+  ko: boolean,
+  onPage: (page: DeckPage) => void,
+  draw: (geometryChanged: boolean) => void,
+) {
   const { body, keys, tilt } = model
   type Key = (typeof keys)[number]
-  const oled = createOled(model)
+  const oled = createOled(model, ko)
   const sound = createSwitchSound()
   let assistant: Assistant = 'ChatGPT'
   const motion = matchMedia('(prefers-reduced-motion: reduce)')
   const ray = new T.Raycaster()
   const point = new T.Vector2()
+  const knobCenter = new T.Vector3()
   function pick(e: PointerEvent | WheelEvent) {
     const r = canvas.getBoundingClientRect()
     point.set((2 * (e.clientX - r.left)) / r.width - 1, 1 - (2 * (e.clientY - r.top)) / r.height)
     ray.setFromCamera(point, camera)
     const parent = ray.intersectObject(body)[0]?.object.parent
-    return keys.find((k) => k.cap === parent)
+    const key = keys.find((k) => k.cap === parent)
+    if (key) return key
+    // 작은 노브 주변에 여유를 주되 다른 키의 직접 적중을 우선한다.
+    const center = dial.localToWorld(knobCenter.set(0, 0, 1.4)).project(camera)
+    if (Math.hypot(((point.x - center.x) * r.width) / 2, ((point.y - center.y) * r.height) / 2) < 30) return knob
   }
   let down: { id: number; x: number; y: number; key: Key } | null = null
-  const dial = keys.find((k) => k.id === 'volume')!.cap
+  const knob = keys.find((k) => k.id === 'volume')!
+  const dial = knob.cap
   let rotation = 0
-  let dragSteps = 0
+  let turned = false
   let timer = 0
   let lastWheel = -Infinity
   function sync() {
@@ -37,6 +49,7 @@ export function mumuInput(canvas: HTMLCanvasElement, camera: T.Camera, model: Re
     rotation -= (direction * Math.PI * 2) / pages.length
     canvas.removeAttribute('title')
     oled.turn(direction)
+    onPage(oled.page)
     sync()
   }
   let current = 60,
@@ -87,7 +100,6 @@ export function mumuInput(canvas: HTMLCanvasElement, camera: T.Camera, model: Re
     release.set(key, performance.now() + 100)
     const action = resolveKey(oled.page, key.id)
     oled.activate(action)
-    if (isApp(action)) window.open(apps[action], '_blank', 'noopener,noreferrer')
     sync()
   }
   function press(e: PointerEvent) {
@@ -100,7 +112,7 @@ export function mumuInput(canvas: HTMLCanvasElement, camera: T.Camera, model: Re
     if (key.id === 'volume') {
       e.stopImmediatePropagation()
       canvas.setPointerCapture(e.pointerId)
-      dragSteps = 0
+      turned = false
     }
     down = { id: e.pointerId, x: e.clientX, y: e.clientY, key }
     schedule()
@@ -121,10 +133,12 @@ export function mumuInput(canvas: HTMLCanvasElement, camera: T.Camera, model: Re
     if (down?.key.cap === dial && down.id === e.pointerId) {
       const x = e.clientX - down.x,
         y = down.y - e.clientY
-      const steps = Math.trunc((Math.abs(x) > Math.abs(y) ? x : y) / 26)
-      if (steps !== dragSteps) {
-        turn(steps - dragSteps)
-        dragSteps = steps
+      const delta = Math.abs(x) > Math.abs(y) ? x : y
+      if (Math.abs(delta) >= (turned ? 48 : 10)) {
+        turn(Math.sign(delta))
+        turned = true
+        down.x = e.clientX
+        down.y = e.clientY
       }
       return
     }
@@ -138,7 +152,7 @@ export function mumuInput(canvas: HTMLCanvasElement, camera: T.Camera, model: Re
   }
   function up(e: PointerEvent) {
     if (down?.id !== e.pointerId) return
-    if (Math.hypot(e.clientX - down.x, e.clientY - down.y) <= 6) activate(down.key)
+    if (!(down.key === knob && turned) && Math.hypot(e.clientX - down.x, e.clientY - down.y) <= 6) activate(down.key)
     cancel()
   }
   function keyboard(e: KeyboardEvent) {
@@ -156,6 +170,7 @@ export function mumuInput(canvas: HTMLCanvasElement, camera: T.Camera, model: Re
   canvas.addEventListener('pointerup', up)
   canvas.addEventListener('pointercancel', cancel)
   return {
+    turn,
     refresh: schedule,
     choose: sound.choose,
     setAssistant(name: Assistant) {

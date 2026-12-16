@@ -1,0 +1,171 @@
+src/app/skills/[area]/page.tsx
+  s_8a3234faa6f762::t_e107d361d08e7b 11
+src/components/gallery/data.ts
+  s_8a3234faa6f762::t_3c9f9773059aea 23-29,127-131,138,151,156,163,168-171,173-178,180,194-196,198,201-203,205-206,208-210,212-213,215-217,219-220,222-226,228-243,250,262-264,271-272,285-287,289-290,292-294,296-297,299-301,303-304,306-307,312-313,320-328,335,342,347-348,364,377-378,385-386,399-400,406-407,422-423,425-427,429-430,432-434,436-441,443
+  s_8a3234faa6f762::t_e107d361d08e7b 22,139-149,166,181-182,187,251-252,254-259,261,270,277-278,308-309,311,314,334,341,343-344,346,349-352,358,372-373,375,379,382-384,387-388,390-395,397-398,401-402,404,408,414,449,464
+  s_8a3234faa6f762::t_e06dcf1195dc9d 132-133,413
+  s_8a3234faa6f762::t_de55d2955aecc7 150,152-154,157-161,164-165,167,172,179,184-186,193,199-200,207,214,221,227,265-269,273,275-276,291,298,305,329-330,332-333,336-337,339-340,353-357,359,361,363,370-371,376,380,405,409,411-412,421,428,435,442,444,446-448,462,466,470-471,473
+tests/fixtures/previews/clipboard.ko.txt
+  s_8a3234faa6f762::t_e786a27d751c10 14,26-27,30,42,44
+  s_8a3234faa6f762::t_136e8d9c951615 11,18-19,21-23,33-35,37-38,46
+src/lib/tv-embed.ts
+  s_8a3234faa6f762::t_e06dcf1195dc9d 29,40
+src/components/skills/holoItems.ts
+  s_8a3234faa6f762::t_e06dcf1195dc9d 1
+  s_8a3234faa6f762::t_aa9154dd0c0346 14-17
+src/components/skills/SkillArea.tsx
+  s_8a3234faa6f762::t_e107d361d08e7b 153
+  s_8a3234faa6f762::t_e06dcf1195dc9d 84,102
+  s_8a3234faa6f762::t_b459c52f3be7a3 8,106-108,132,139,143,146,149-151,155-158,170,174
+src/scenes/skill-lab/planning.ts
+  s_8a3234faa6f762::t_55d60fc6ae3295 15-16,35-38,45,62-65,67,69-72,74-75,77-79,100,105-106,111
+  s_8a3234faa6f762::t_ea35b0cc86c6d6 24-25,66,68,73,76,98-99,101-104
+src/components/desk/desk.css
+  s_8a3234faa6f762::t_d6e65a4b4d2e67 144
+  s_8a3234faa6f762::t_b225a4a8257d8e 187-188,333-334,337,350-351
+src/components/desk/DeskBar.tsx
+  s_8a3234faa6f762::t_d6e65a4b4d2e67 14,24,62
+src/lib/desk/copy.ts
+  s_8a3234faa6f762::t_d6e65a4b4d2e67 17-18
+scripts/skill-samples.py
+  s_8a3234faa6f762::t_0da53951f1be9c 1-46
+src/scenes/skill-lab/operations.ts
+  s_8a3234faa6f762::t_234e3d3b02b76a 1-9,13-17,20-21,24,28,30,33,36,38,44,49-52,56,59-67,86-88,113-114,118-120,124-125,128,132-133,135-139
+  s_8a3234faa6f762::t_fcb24550f0dcfd 10-12,18-19,22-23,25-27,29,31-32,34-35,37,39-43,45-48,53-55,57-58,68-85,89-112,115-117,121-123,126-127,129-131,134
+src/scenes/skill-lab/evidence.ts
+  s_8a3234faa6f762::t_311aeca7ab077d 1-35
+  s_8a3234faa6f762::t_587e2cae894c8d 36-39
+src/components/workspace/layout.ts
+  s_8a3234faa6f762::t_d6e65a4b4d2e67 66-71,73-74
+  s_8a3234faa6f762::t_853d83e1c8199b 62-65,72,75
+  s_8a3234faa6f762::t_98a02c89823938 3
+src/components/workspace/room/holo.ts
+  s_8a3234faa6f762::t_e06dcf1195dc9d 574,591,601,657
+src/lib/desk/assets.json
+  s_8a3234faa6f762::t_c220fff2cd434e 219-221
+  s_8a3234faa6f762::t_fa3bc2e351d563 74-76,79-81,84-86,99-101,103-106,109,114,118-122,124,129-131,134,138-142,144,148-157,159-171,174,179-181,184-186,189-191,194-201,204-211,224-226,229-231,244-246,274-277
+src/components/workspace/bgm.ts
+  s_8a3234faa6f762::t_d6e65a4b4d2e67 1,31-32,52-57,60,64,85-90,93-95,98,172,222-241
+src/components/skills/holoItems.test.ts
+  s_8a3234faa6f762::t_e06dcf1195dc9d 24
+  s_8a3234faa6f762::t_e655d582d8ab1e 8,21,23,28-56
+src/components/desk/BgmMute.tsx
+  s_8a3234faa6f762::t_d6e65a4b4d2e67 1-12,14-23
+  s_8a3234faa6f762::t_962d27374895a7 13
+src/scenes/skill-lab/applications.ts
+  s_8a3234faa6f762::t_377f3b41f8e05f 1-3,6,36-37,50-51,84,106,108-110,164,177,235-236,238,250,260,264,349-351
+  s_8a3234faa6f762::t_55d60fc6ae3295 4-5,7-35,38-42,46-49,52-83,85-105,111-133,135-163,165-176,178-186,188-196,199,201-227,233-234,237,239-249,253-259,265-266
+  s_8a3234faa6f762::t_579e7a0e44edec 43-45,107,134,187,197-198,200,228-232,251-252,261-263,267-348,352
+src/scenes/skill-lab/research.ts
+  s_8a3234faa6f762::t_311aeca7ab077d 1,6-7,71-73,105,116-117,135,154-155,183,198
+  s_8a3234faa6f762::t_55d60fc6ae3295 2-5,8-54,56-70,74-104,106-115,118-134,137-149,151-153,156-182,184-197,199
+  s_8a3234faa6f762::t_dc60a509bbbb25 55,136,150
+src/scenes/skill-lab/interfaces.ts
+  s_8a3234faa6f762::t_55d60fc6ae3295 1,3,6,24-37,78-86,119-124,193
+src/components/skills/SkillsIndex.tsx
+  s_8a3234faa6f762::t_e107d361d08e7b 65
+  s_8a3234faa6f762::t_e06dcf1195dc9d 85
+  s_8a3234faa6f762::t_05c2689444a983 30,68-69
+src/scenes/skill-lab/copy.ts
+  s_8a3234faa6f762::t_55d60fc6ae3295 4-6,8-20,22-66,80-83,88-91,140-141,144-149,156-165,176-180,188-193,195
+  s_8a3234faa6f762::t_1810e888f8d48e 7,21,194
+src/components/workspace/Workspace.tsx
+  s_8a3234faa6f762::t_853d83e1c8199b 26,875-879
+  s_8a3234faa6f762::t_d6e65a4b4d2e67 861-862
+  s_8a3234faa6f762::t_409bc63192c20c 11,120,565,852,873-874,880-883
+src/scenes/skill-lab/samples.json
+  s_8a3234faa6f762::t_0da53951f1be9c 1
+src/components/skills/SkillHolo.tsx
+  s_8a3234faa6f762::t_e06dcf1195dc9d 37,80,115,118
+  s_8a3234faa6f762::t_90cd7bded614ec 199-200,205
+src/components/workspace/layout.test.ts
+  s_8a3234faa6f762::t_853d83e1c8199b 1-14,16-19
+  s_8a3234faa6f762::t_d6e65a4b4d2e67 15
+src/components/skills/skills.module.css
+  s_8a3234faa6f762::t_e107d361d08e7b 298,319-321
+  s_8a3234faa6f762::t_e06dcf1195dc9d 173
+  s_8a3234faa6f762::t_d6e65a4b4d2e67 180,232-233,311-316,375-391,494
+  s_8a3234faa6f762::t_a028c1ae4cddd4 179,297,299,318,373-374
+.impeccable/config.json
+  s_8a3234faa6f762::t_145ba6290357f9 1-5,15-26
+scripts/lib/assets.ts
+  s_8a3234faa6f762::t_9558e0b345fb5a 48
+src/app/skills/page.tsx
+  s_8a3234faa6f762::t_0d8930473df15e 8
+src/components/skills/simulations.test.ts
+  s_8a3234faa6f762::t_423a5858347d07 2-3,5,27-59
+src/components/workspace/Workspace.module.css
+  s_8a3234faa6f762::t_58f068323fee9f 514-518,576-599
+src/components/workspace/bgm.test.ts
+  s_8a3234faa6f762::t_48da38d20f4462 36,40,56-61,63-64,73-81,93-95
+src/lib/desk/stills.ts
+  s_8a3234faa6f762::t_a833cc1c57c1fd 23,28-30
+src/scenes/_host/three/types.ts
+  s_8a3234faa6f762::t_ce62dadba17466 38-39
+src/scenes/_host/three/useThreeScene.ts
+  s_8a3234faa6f762::t_504bd42aa9cac1 268,345-348
+src/scenes/catalog.ts
+  s_8a3234faa6f762::t_b65f97f27906b9 64,70,77,82,85-94,97
+src/scenes/loaders.ts
+  s_8a3234faa6f762::t_e5768d43cfb617 18-26
+src/scenes/skill-lab/data.ts
+  s_8a3234faa6f762::t_6a0b1d626f62f2 18-26,34,36,41
+src/scenes/skill-lab/factory.ts
+  s_8a3234faa6f762::t_ee67358112e11c 138
+src/scenes/skill-lab/model.ts
+  s_8a3234faa6f762::t_aa2ad78dd5c4b9 19-29
+src/scenes/skill-lab/runtime.ts
+  s_8a3234faa6f762::t_12b60c6d385e21 10-12,19,47
+src/scenes/skill-lab/scene.module.css
+  s_8a3234faa6f762::t_62b53c9cee010d 104,151-194
+src/scenes/skill-lab/systems.ts
+  s_8a3234faa6f762::t_d2ce58e6330d4c 1,148-160,178,180-181,183,190
+src/scenes/x-db-model/Scene.tsx
+  s_8a3234faa6f762::t_ac4be7894e17ea 7,22
+src/scenes/x-devops/Scene.tsx
+  s_8a3234faa6f762::t_8fc731e9cca054 10,24
+src/scenes/x-devops/copy.ts
+  s_8a3234faa6f762::t_abc96d6bf0d6f2 8
+src/scenes/x-devops/runtime.ts
+  s_8a3234faa6f762::t_28017b2df4c9e6 39,65-66
+src/scenes/x-devops/scene.module.css
+  s_8a3234faa6f762::t_5e89c4cc230dae 612-618
+src/scenes/x-excel-to-db/Scene.tsx
+  s_8a3234faa6f762::t_27a5d5a92bb553 8,19
+src/scenes/x-mes-line/Scene.tsx
+  s_8a3234faa6f762::t_efc383d6f129d1 9,33,61
+src/scenes/x-mes-line/copy.ts
+  s_8a3234faa6f762::t_4220ffa531f7f5 7
+src/scenes/x-mes-line/scene.module.css
+  s_8a3234faa6f762::t_9079091131cca0 69,71-75,250-265
+src/scenes/x-mrp/Scene.tsx
+  s_8a3234faa6f762::t_8aa72749bc7fa0 7,22
+src/scenes/x-notion-os/Scene.tsx
+  s_8a3234faa6f762::t_f2993f2be63c92 8,18
+src/scenes/x-smart-factory/Scene.tsx
+  s_8a3234faa6f762::t_08622fc47d5e0a 8,19
+src/scenes/x-smart-factory/copy.ts
+  s_8a3234faa6f762::t_e67a826930e35f 7
+src/scenes/x-smart-factory/scene.module.css
+  s_8a3234faa6f762::t_af55dcf779f3eb 292-305
+tests/skill-scenes.spec.ts
+  s_8a3234faa6f762::t_b7c36103d87e83 17-19,35,54-95
+tests/fixtures/previews/clipboard.en.txt
+  s_8a3234faa6f762::t_ce4a884ca4732a 11,14,18-19,21-23,26-27,30,33-35,37-38,42,44,46
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.6.19",
+  "base_commit_sha": "3479de12b71fd53389751669ff5e35309ff64054",
+  "prompts": {},
+  "sessions": {
+    "s_8a3234faa6f762": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a27c49-b2a0-7d71-99be-e570e2423a30",
+        "model": "gpt-6.3-astra"
+      },
+      "human_author": "64etuor <64etuor@gmail.com>"
+    }
+  }
+}

@@ -1,0 +1,27 @@
+scripts/bench/skill-projection.mjs
+  s_8a3234faa6f762::t_aaeb65adcaaacf 1-21
+src/components/skills/SkillArea.tsx
+  s_8a3234faa6f762::t_aed13b141c37b1 4,8,78-80,173
+src/components/skills/SkillHolo.tsx
+  s_8a3234faa6f762::t_dba7e728b0e222 4,43,50-75,80,109,123-124,129-130,164-170,172,176,197,281-282
+src/components/skills/SkillsIndex.tsx
+  s_8a3234faa6f762::t_943a97fa923fb0 8,30,86
+tests/skill-scenes.spec.ts
+  s_8a3234faa6f762::t_441bc67cb11a29 18,97-109
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.6.19",
+  "base_commit_sha": "d93d6aed2bb888023a1ed3eb30b09a4a89eea034",
+  "prompts": {},
+  "sessions": {
+    "s_8a3234faa6f762": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a27c49-b2a0-7d71-99be-e570e2423a30",
+        "model": "gpt-6.3-astra"
+      },
+      "human_author": "64etuor <64etuor@gmail.com>"
+    }
+  }
+}

@@ -297,7 +297,40 @@ button.row {
   background: var(--ink);
 }
 
-/* 영역 장 — 작업 하나가 한 줄 */
+.examples {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 18px;
+  align-items: baseline;
+  padding: 14px 0;
+  font-size: var(--fs-sm);
+  border-bottom: 1px solid var(--line);
+}
+.examples a {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.practice {
+  padding: 18px 0;
+  border-bottom: 1px solid var(--line);
+}
+.practice h2,
+.practice p {
+  margin: 0;
+}
+.practice p {
+  margin-top: 8px;
+}
+
+/* 영역 장 — 역량 하나가 한 줄 */
+.inlineScene {
+  display: block;
+  width: 100%;
+  aspect-ratio: 16 / 10;
+  min-height: 260px;
+  border: 0;
+  margin-bottom: 16px;
+}
 .workMain {
   display: flex;
   flex-direction: column;
@@ -468,6 +501,9 @@ button.row {
   }
   .areaGrid {
     grid-template-columns: var(--sk-no-col) minmax(0, 1fr) auto var(--sk-check-col);
+  }
+  .areaGrid.row {
+    padding-block: 16px;
   }
   .areaWorks,
   .colWorks {

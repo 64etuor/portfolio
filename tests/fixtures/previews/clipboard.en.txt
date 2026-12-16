@@ -1,41 +1,49 @@
 Skip to content
 SK-01 · SKILLS
-Skills checklist
+Core skills
 DOC
 SK-01
 REV.
 2026.12
 AREAS
-05
-WORKS
-19
+07
+SKILLS
+34
 NO.
 AREA
 QTY
 CHECK
 01
-Mfg Ops
-Planning, cost, inventory
-03
-02
-Process Tech
-Welding, line, equipment, design, inspection, traceability
-06
-03
-Dev
-Infra, data analytics, software, DevOps
+Software development
+Architecture, web, desktop and interactive 3D
 05
+02
+Data engineering & analytics
+Collection, modeling, statistics and visualization
 04
-Ops
-Operating OS, decisions
-02
-05
-AI
-Agents, automation, RAG
 03
-Open an area to list its works and project their scenes.
+AI & automation
+AI agents, workflow automation and retrieval
+03
+04
+Infrastructure & DevOps
+Cloud architecture, provisioning, delivery and monitoring
+05
+05
+Mechanical & process engineering
+Fixtures, process validation, equipment and machine vision
+06
+06
+Production & quality management
+Planning, costing, inventory, traceability and quality assurance
+07
+07
+Product planning & project management
+Requirements, scheduling, resourcing and team operations
+04
+Select an area to explore skills and related examples.
 TOTAL
-19
+34
 
 --- images ---
 

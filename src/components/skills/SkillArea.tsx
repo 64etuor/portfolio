@@ -1,6 +1,7 @@
 'use client'
 
 import Link from 'next/link'
+import { useMediaQuery } from 'usehooks-ts'
 import { useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { SKILLS_FORM, SKILLS_HUB, SKILL_AREAS, type SkillAreaKey } from '@/components/gallery/data'
 import { useLocale } from '@/components/LocaleProvider'
@@ -8,7 +9,8 @@ import { CheckMark, Field, settleOnHandoff } from './marks'
 import { SkillHolo } from './SkillHolo'
 import { holoSlots } from './holoItems'
 import { useDustLinks } from './dustLinks'
-import { isInTv, TV_BACK, TV_CMD, type TvBack, type TvCommand } from '@/lib/tv-embed'
+import { DESK_COPY } from '@/lib/desk/copy'
+import { isInTv, TV_BACK, TV_CMD, TV_FRAME_NAME, type TvBack, type TvCommand } from '@/lib/tv-embed'
 import { EASE, reducedMotion } from '@/lib/motion'
 import '@fontsource/noto-serif-kr/600.css'
 import '@fontsource/reenie-beanie/latin-400.css'
@@ -73,10 +75,13 @@ export function SkillArea({ areaKey }: { areaKey: SkillAreaKey }) {
   const at = SKILL_AREAS.findIndex((item) => item.key === areaKey)
   const area = SKILL_AREAS[at]
   const [picked, setPicked] = useState<number | null>(null)
+  // 작업실 안에서는 좁은 iframe이어도 부모의 투영기가 장면을 재생한다.
+  const narrow = useMediaQuery('(width < 1180px)', { initializeWithValue: false })
+  const inline = narrow && !isInTv()
   const dustTo = useDustLinks(at)
   const { navRef, markRef } = useTabMark(areaKey)
   const backRef = useRef<HTMLAnchorElement>(null)
-  // 작업실(클립보드) 안 — 종이 속 「← 점검표」는 작게 비스듬히 보인다. 홈이 집게 왼쪽에 큰 단추를 달고, 누르면 이 링크를 대신 누른다(가루 전환 그대로)
+  // 작업실(클립보드) 안 — 종이 속 「← 이전」은 작게 비스듬히 보인다. 홈이 상단 막대에 큰 단추를 달고, 누르면 이 링크를 대신 누른다(가루 전환 그대로)
   useEffect(() => {
     if (!isInTv()) return
     const post = (on: boolean) => window.parent.postMessage({ type: TV_BACK, on } satisfies TvBack, window.location.origin)
@@ -94,6 +99,7 @@ export function SkillArea({ areaKey }: { areaKey: SkillAreaKey }) {
   }, [])
   if (!area) return null
   const holo = holoSlots(at, t)
+  const selected = holo.find((slot) => slot.own === picked && picked !== null)
 
   return (
     <main className={styles.page}>
@@ -101,7 +107,7 @@ export function SkillArea({ areaKey }: { areaKey: SkillAreaKey }) {
         <nav ref={navRef} className={styles.tabs} aria-label={t(SKILLS_HUB.areas)}>
           <span ref={markRef} className={styles.tabMark} aria-hidden />
           <Link ref={backRef} href="/skills" className={styles.back} onClick={dustTo(-1)} data-tv-hide>
-            <span aria-hidden>←</span> {t(SKILLS_HUB.allAreas)}
+            <span aria-hidden>←</span> {t(DESK_COPY.skillsBack)}
           </Link>
           <ul className={styles.tabList}>
             {SKILL_AREAS.map((item, k) => (
@@ -128,6 +134,15 @@ export function SkillArea({ areaKey }: { areaKey: SkillAreaKey }) {
           </dl>
         </header>
 
+        <div className={styles.examples}>
+          <span className={styles.workTag}>{t(SKILLS_HUB.examples)}</span>
+          {area.examples.map(({ href, title }) => (
+            <a key={href} href={href} target="_blank" rel="noopener noreferrer">
+              {t(title)} ↗
+            </a>
+          ))}
+        </div>
+
         <div className={`${styles.cols} ${styles.workGrid}`} aria-hidden>
           <span>{t(SKILLS_HUB.colNo)}</span>
           <span>{t(SKILLS_HUB.colItem)}</span>
@@ -152,20 +167,36 @@ export function SkillArea({ areaKey }: { areaKey: SkillAreaKey }) {
                   </span>
                   <CheckMark className={styles.check} i={i} />
                 </button>
+                {inline && on && selected && <iframe className={styles.inlineScene} name={TV_FRAME_NAME} title={selected.title} src={`/s/${selected.slug}?holo`} />}
               </li>
             )
           })}
         </ol>
 
+        {area.practice && (
+          <section className={styles.practice}>
+            <h2 className={styles.workTag}>{t(SKILLS_HUB.practice)}</h2>
+            <p className={styles.workDesc}>{t(area.practice)}</p>
+          </section>
+        )}
+
         <footer className={styles.foot}>
-          <p className={styles.note}>{t(SKILLS_HUB.note)}</p>
+          <p className={styles.note}>{t(inline ? SKILLS_HUB.inlineNote : SKILLS_HUB.note)}</p>
           <p className={styles.sum}>
             <span>{t(SKILLS_HUB.total)}</span>
             <span className={styles.pen}>{pad(area.cards.length)}</span>
           </p>
         </footer>
       </div>
-      <SkillHolo items={holo} focus={picked} setKey={area.key} label={t(SKILLS_HUB.scenes)} related={t(SKILLS_HUB.related)} idle={t(SKILLS_HUB.holoIdle)} locale={locale} />
+      <SkillHolo
+        items={holo}
+        focus={inline ? null : picked}
+        setKey={area.key}
+        label={t(SKILLS_HUB.scenes)}
+        related={t(SKILLS_HUB.related)}
+        idle={t(SKILLS_HUB.holoIdle)}
+        locale={locale}
+      />
     </main>
   )
 }

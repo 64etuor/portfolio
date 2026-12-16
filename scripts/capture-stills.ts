@@ -34,7 +34,9 @@ async function main() {
   if (!keys.length) return console.log('찍을 스틸이 없다 — 전부 최신')
   mkdirSync(STILLS_DIR, { recursive: true })
   const tmp = mkdtempSync(join(tmpdir(), 'pf-stills-'))
-  const browser = await chromium.launch()
+  const browser = await chromium.launch({
+    args: process.platform === 'darwin' ? ['--enable-gpu', '--use-angle=metal', '--ignore-gpu-blocklist'] : ['--use-angle=swiftshader', '--enable-unsafe-swiftshader'],
+  })
   const { w, h } = STILL_SIZE
   const manifest = readManifest()
   try {
@@ -52,8 +54,14 @@ async function main() {
       for (const key of keys) {
         const slug = catalogEntry(key)?.slug ?? key
         const freeze = STILL_FREEZE_T[key]
-        await openInTv(page, base, `/s/${slug}${freeze !== undefined ? `?t=${freeze}` : ''}`, w, h)
-        await page.waitForTimeout(STILL_SETTLE_MS[key] ?? STILL_SETTLE_MS.default)
+        const frame = await openInTv(page, base, `/s/${slug}${freeze !== undefined ? `?t=${freeze}` : ''}`, w, h)
+        if (key.startsWith('x-lab-')) {
+          // 실습 장면은 비교할 변화가 드러나는 두 번째 단계를 고정해 찍는다.
+          const step = frame.getByRole('figure').getByRole('button').nth(1)
+          await step.click()
+          await frame.waitForFunction(() => document.querySelectorAll('[role="figure"] button')[1]?.getAttribute('aria-pressed') === 'true')
+          await frame.evaluate(() => new Promise<void>((done) => requestAnimationFrame(() => requestAnimationFrame(() => done()))))
+        } else await page.waitForTimeout(STILL_SETTLE_MS[key] ?? STILL_SETTLE_MS.default)
         const png = join(tmp, `${key}.png`)
         const out = join(STILLS_DIR, stillFile(key, locale))
         await page.locator('iframe').screenshot({ path: png })

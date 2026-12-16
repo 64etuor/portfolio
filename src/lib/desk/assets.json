@@ -100,6 +100,81 @@
       "ko": "24c92370c5",
       "en": "5ab3e9879d"
     },
+    "x-lab-api-flow": {
+      "src": "bed884afef",
+      "ko": "82bf35bf98",
+      "en": "3594a03409"
+    },
+    "x-lab-av-sync": {
+      "src": "bed884afef",
+      "ko": "e94ab454ef",
+      "en": "362c806999"
+    },
+    "x-lab-capability": {
+      "src": "bed884afef",
+      "ko": "9d3ab159c8",
+      "en": "0850c1ae29"
+    },
+    "x-lab-cloud-layout": {
+      "src": "bed884afef",
+      "ko": "876dd0aed3",
+      "en": "e88f7f883c"
+    },
+    "x-lab-data-validation": {
+      "src": "bed884afef",
+      "ko": "612e7599aa",
+      "en": "ad56256258"
+    },
+    "x-lab-desktop-app": {
+      "src": "bed884afef",
+      "ko": "23e9fb6aae",
+      "en": "4a06b1a4e4"
+    },
+    "x-lab-failover": {
+      "src": "bed884afef",
+      "ko": "edd4a324f8",
+      "en": "bf38920203"
+    },
+    "x-lab-fixture": {
+      "src": "bed884afef",
+      "ko": "dbe1b0fb55",
+      "en": "988ac3682a"
+    },
+    "x-lab-infra-code": {
+      "src": "bed884afef",
+      "ko": "aeb621b570",
+      "en": "2bfd5a9208"
+    },
+    "x-lab-observability": {
+      "src": "bed884afef",
+      "ko": "baa8c30676",
+      "en": "2163d86d60"
+    },
+    "x-lab-process-risk": {
+      "src": "bed884afef",
+      "ko": "a652a7fd61",
+      "en": "31be80e9de"
+    },
+    "x-lab-quality-audit": {
+      "src": "bed884afef",
+      "ko": "dac9af9baa",
+      "en": "3f2eb71c76"
+    },
+    "x-lab-requirements": {
+      "src": "bed884afef",
+      "ko": "caddbaa03c",
+      "en": "96e52f49a9"
+    },
+    "x-lab-schedule": {
+      "src": "bed884afef",
+      "ko": "2cb0c24ec5",
+      "en": "b27f3475d0"
+    },
+    "x-lab-spatial-ui": {
+      "src": "bed884afef",
+      "ko": "8b665a1370",
+      "en": "d8df03ef57"
+    },
     "x-lob-balance": {
       "src": "84181024bb",
       "ko": "b1c0fe96d0",
@@ -161,10 +236,10 @@
     "board.dark.ko": "68abfadd90",
     "board.light.en": "73797a0537",
     "board.light.ko": "9dfcf9de64",
-    "clipboard.dark.en": "59807ceba4",
-    "clipboard.dark.ko": "11ee54a2c5",
-    "clipboard.light.en": "db17b992c3",
-    "clipboard.light.ko": "0a7d20a83f",
+    "clipboard.dark.en": "0d78e5ee05",
+    "clipboard.dark.ko": "1e43f4b760",
+    "clipboard.light.en": "a08d7f86ee",
+    "clipboard.light.ko": "1c866a1684",
     "computer.dark.en": "a16a3a31bf",
     "computer.dark.ko": "a16a3a31bf",
     "computer.light.en": "3d3ca564d6",

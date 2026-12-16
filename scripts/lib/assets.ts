@@ -37,7 +37,8 @@ function walk(dir: string): string[] {
 
 /** 장면 소스(src/scenes/<key>/ 전부) 해시 — 경로와 내용을 함께 */
 export function sceneSourceHash(key: string): string {
-  const dir = join(ROOT, 'src/scenes', key)
+  // 역량 시뮬레이션은 화면과 그리기 함수를 공유한다.
+  const dir = join(ROOT, 'src/scenes', key.startsWith('x-lab-') ? 'skill-lab' : key)
   const h = createHash('sha1')
   for (const f of walk(dir)) h.update(relative(dir, f)).update('\0').update(readFileSync(f)).update('\0')
   return short(h)

@@ -26,7 +26,7 @@ export interface TvPages {
   total: number
 }
 
-/** 페이지 → 홈. 이 장에 「목록으로」 돌아가는 길이 있는가(스킬 영역 장 → 점검표) — 홈이 클립보드 집게 왼쪽에 단추를 달고, 누르면 'back' 을 내려보낸다 */
+/** 페이지 → 홈. 이 장에 「목록으로」 돌아가는 길이 있는가(스킬 영역 장 → 점검표) — 홈이 클립보드 상단 막대에 단추를 달고, 누르면 'back' 을 내려보낸다 */
 export const TV_BACK = 'pf:tv-back'
 export interface TvBack {
   type: typeof TV_BACK

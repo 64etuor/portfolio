@@ -64,10 +64,6 @@ const fromFilmNow = () => typeof document !== 'undefined' && document.documentEl
  * 레이아웃 이펙트(첫 페인트 전)에서 고친다. 새로 고침의 revisit 은 그 사이를 부트 스크립트(html[data-desk-entry])가 가린다
  */
 const initialEntry = (): DeskEntry => (typeof window === 'undefined' || bootMarkPending() ? 'welcome' : deskEntry())
-/** 클립보드 「← 점검표」 단추의 높이(글자 · 아이콘만) · 위 막대 「← 작업실」 단추의 오른끝 · 아래끝(Workspace.module.css .bar · .barBtn) */
-const CLIP_BACK_H = 38
-const CLIP_ICON_H = 34
-const BAR_BACK = { right: 126, bottom: 57 }
 const reducedNow = () => window.matchMedia('(prefers-reduced-motion: reduce)').matches
 /** 물건 위 이름표(호버)의 말 — 지금 언어로(메뉴 단추 · 위 막대의 영어 이름과 따로) */
 const ZONE_TAG: Record<ZoneId, LocalizedString> = {
@@ -116,7 +112,7 @@ export function Workspace() {
   const [lit, setLit] = useState<ZoneId | null>(null)
   // 이력서 종이의 장 — 종이(iframe)가 알려 준다. 다가가 섰을 때 종이 옆 화살표로 넘긴다
   const [pages, setPages] = useState<{ at: number; total: number } | null>(null)
-  /** 클립보드의 장(스킬 영역)에 점검표로 돌아갈 길이 있다 — 집게 왼쪽에 단추 */
+  /** 클립보드의 장(스킬 영역)에 점검표로 돌아갈 길이 있다 — 상단 막대에 이전 단추 */
   const [canBack, setCanBack] = useState<Window | null>(null)
 
   const content = deskContent(locale, theme, Boolean(BLOG))
@@ -254,7 +250,7 @@ export function Workspace() {
   function openFull(override?: string) {
     const z = latest.current.zone
     const engine = engineRef.current
-    if (!z || !engine || leavingRef.current) return
+    if (!z || z === 'clipboard' || !engine || leavingRef.current) return
     leavingRef.current = true
     const path = override ?? engine.framePath(z)
     // 필름은 검은 화면으로 이어진다 — 방 색으로 덮였다가 검게 바뀌면 끊겨 보인다
@@ -557,7 +553,7 @@ export function Workspace() {
   // 막대의 제목 · 종이 옆 화살표 — 막대가 사라지는 동안(.bar opacity 0.35s)은 마지막 제목을, 화살표는 물러나는 동안(200ms) 남긴다
   const barTitle = usePresence(active?.label ?? null, 400).shown
   const pager = usePresence(atPaper && paperBox && pages && pages.total > 1 ? 'on' : null, 200)
-  const clipBackBtn = usePresence(atClip && clipBox && canBack && canBack === clipBox.win ? 'on' : null, 200)
+  const showClipBack = atClip && canBack && canBack === clipBox?.win
   // 연락 카드 — 열리면 카드에 초점, Esc · 카드 밖을 누르면 닫힌다(물건 앞으로 다가가면 onZone 이 닫는다)
   const contact = usePresence(contactOn ? 'on' : null, 200)
   const contactCard = useRef<HTMLDivElement>(null)
@@ -837,7 +833,7 @@ export function Workspace() {
           </button>
         </div>
 
-        {/* 다가가 섰을 때의 막대 — 돌아가기 · 지금 보는 것 · (필름) 재생 단추 · 크게 열기 */}
+        {/* 클립보드는 목록으로 돌아가고, 다른 물건은 크게 연다 */}
         <div className={styles.bar} aria-hidden={!zone}>
           <button type="button" className={styles.barBtn} onClick={back} tabIndex={zone ? 0 : -1}>
             <svg viewBox="0 0 16 16" width="14" height="14" aria-hidden>
@@ -845,76 +841,27 @@ export function Workspace() {
             </svg>
             {ko ? '작업실' : 'Desk'}
           </button>
-          {barTitle && (
-            <p className={styles.barTitle} data-hide={clipBackBtn.shown ? '' : undefined}>
-              {barTitle}
-            </p>
-          )}
+          {barTitle && zone !== 'clipboard' && <p className={styles.barTitle}>{barTitle}</p>}
           <div className={styles.barRight}>
-            <button type="button" className={styles.barBtn} onClick={() => openFull()} tabIndex={zone ? 0 : -1}>
-              {ko ? '크게 열기' : 'Open'}
-              <svg viewBox="0 0 16 16" width="13" height="13" aria-hidden>
-                <path d="M6.5 3.5h6v6M12.5 3.5 4 12" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" />
-              </svg>
-            </button>
+            {zone === 'clipboard' ? (
+              showClipBack && (
+                <button type="button" className={styles.barBtn} onClick={clipBack}>
+                  <svg viewBox="0 0 16 16" width="14" height="14" aria-hidden>
+                    <path d="M9 3.5 4.5 8 9 12.5M5 8h8" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" />
+                  </svg>
+                  {t(DESK_COPY.skillsBack)}
+                </button>
+              )
+            ) : (
+              <button type="button" className={styles.barBtn} onClick={() => openFull()} tabIndex={zone ? 0 : -1}>
+                {ko ? '크게 열기' : 'Open'}
+                <svg viewBox="0 0 16 16" width="13" height="13" aria-hidden>
+                  <path d="M6.5 3.5h6v6M12.5 3.5 4 12" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" />
+                </svg>
+              </button>
+            )}
           </div>
         </div>
-
-        {/* 클립보드 집게 왼쪽 — 스킬 영역 장에서 점검표(목록)로. 집게(폭 = 종이의 0.476배)는 종이 윗변 위 1.6cm(종이 높이의 0.045배)에 걸려 있다.
-            세로는 집게 가운데에 맞추되 종이 윗변보다 6px 위에서 그친다(종이를 가리지 않게). 집게 왼쪽이 위 막대의 「← 작업실」과 겹치면
-            글자를 접고 아이콘 단추만 남긴다. 그만한 틈도 없으면(좁은 화면) 집게 오른쪽에 선다 */}
-        {clipBackBtn.shown &&
-          clipBox &&
-          (() => {
-            const cx = (clipBox.left + clipBox.right) / 2
-            const half = (clipBox.right - clipBox.left) * 0.238
-            const clipL = cx - half - 10
-            const mid = clipBox.top - (clipBox.bottom - clipBox.top) * 0.045
-            // 단추(높이 h)를 세로 c 에 세우면 들어갈 수 있는 왼끝 — 위 막대 높이에 걸치면 「← 작업실」 오른끝 + 틈
-            const floor = (c: number, h: number) => (c - h / 2 < BAR_BACK.bottom + 6 ? BAR_BACK.right + 8 : 0)
-            const above = (h: number) => Math.min(mid, clipBox.top - 6 - h / 2)
-            const below = BAR_BACK.bottom + 6 + CLIP_ICON_H / 2
-            const fullW = ko ? 92 : 116
-            let mode: 'full' | 'icon' | 'right' = 'right'
-            let y = above(CLIP_BACK_H)
-            if (clipL - fullW >= floor(y, CLIP_BACK_H)) mode = 'full'
-            else if (clipL - CLIP_ICON_H >= floor((y = above(CLIP_ICON_H)), CLIP_ICON_H)) mode = 'icon'
-            else if (below + CLIP_ICON_H / 2 <= clipBox.top - 4) {
-              mode = 'icon'
-              y = below
-            } else y = above(CLIP_BACK_H)
-            const label = t(DESK_COPY.toChecklist)
-            return (
-              <button
-                type="button"
-                className={styles.clipBack}
-                data-state={clipBackBtn.state}
-                data-side={mode === 'right' ? 'right' : 'left'}
-                data-compact={mode === 'icon' ? '' : undefined}
-                aria-label={mode === 'icon' ? label : undefined}
-                title={mode === 'icon' ? label : undefined}
-                style={{
-                  ['--cb-x' as string]: `${mode === 'right' ? cx + half + 10 : clipL}px`,
-                  ['--cb-y' as string]: `${y}px`,
-                }}
-                onClick={clipBack}
-              >
-                {mode === 'icon' ? (
-                  // 점검표 — 체크 표시 셋 · 줄 셋(옆의 「← 작업실」 화살표와 헷갈리지 않게)
-                  <svg viewBox="0 0 24 24" aria-hidden>
-                    <path d="M10 6.5h10M10 12h10M10 17.5h10M3.5 6.5l1.5 1.5 2.5-2.5M3.5 12l1.5 1.5 2.5-2.5M3.5 17.5l1.5 1.5 2.5-2.5" />
-                  </svg>
-                ) : (
-                  <>
-                    <svg viewBox="0 0 24 24" aria-hidden>
-                      <path d="M19 12H5M11 6l-6 6 6 6" />
-                    </svg>
-                    {label}
-                  </>
-                )}
-              </button>
-            )
-          })()}
 
         {pager.shown && paperBox && pages && (
           <div

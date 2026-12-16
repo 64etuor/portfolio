@@ -6,9 +6,30 @@ import type { SceneProps } from './_host/types'
 
 type SceneLoader = () => Promise<{ default: ComponentType<SceneProps> }>
 
+// 같은 캔버스와 재생 컨트롤을 쓰는 역량 시뮬레이션은 한 청크에서 불러온다.
+const lab = (id: import('./skill-lab/copy').LabId): SceneLoader => async () => {
+  const { createLab } = await import('./skill-lab/Scene')
+  return { default: createLab(id) }
+}
+
 // import() 리터럴은 Next 코드스플릿을 위해 반드시 정적 문자열로 남는다(catalog 로 추출 금지).
 const SCENE_LOADERS = {
   '05-bios-boot': () => import('./05-bios-boot/Scene'),
+  'x-lab-api-flow': lab('api-flow'),
+  'x-lab-desktop-app': lab('desktop-app'),
+  'x-lab-spatial-ui': lab('spatial-ui'),
+  'x-lab-av-sync': lab('av-sync'),
+  'x-lab-data-validation': lab('data-validation'),
+  'x-lab-capability': lab('capability'),
+  'x-lab-cloud-layout': lab('cloud-layout'),
+  'x-lab-infra-code': lab('infra-code'),
+  'x-lab-failover': lab('failover'),
+  'x-lab-observability': lab('observability'),
+  'x-lab-fixture': lab('fixture'),
+  'x-lab-process-risk': lab('process-risk'),
+  'x-lab-quality-audit': lab('quality-audit'),
+  'x-lab-requirements': lab('requirements'),
+  'x-lab-schedule': lab('schedule'),
   // ── three.js 씬 ──
   'x-smart-factory': () => import('./x-smart-factory/Scene'),
   'x-mes-line': () => import('./x-mes-line/Scene'),

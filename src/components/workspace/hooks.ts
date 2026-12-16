@@ -51,7 +51,7 @@ export function useFrameBridge({ engineRef, latest, setPages, setCanBack, turnPa
 }
 
 /**
- * 다가간 물건의 페이지(CSS3D iframe)가 화면에서 차지하는 상자 · 그 창 — 둘레에 단추(넘김 화살표 · 「← 점검표」)를 단다. 그 앞에 섰을 때만 잰다.
+ * 다가간 물건의 페이지(CSS3D iframe)가 화면에서 차지하는 상자 · 그 창 — 둘레에 단추(넘김 화살표 · 「← 이전」)를 단다. 그 앞에 섰을 때만 잰다.
  * 창 크기가 바뀌면 두 프레임 뒤에 다시 잰다 — 엔진이 카메라 자세를 다시 잡고(ResizeObserver) CSS3D 변환을 새로 그린 뒤여야 맞는 자리다
  */
 export function useFrameBox(zone: ZoneId | null, engineRef: RefObject<WorkspaceEngine | null>) {

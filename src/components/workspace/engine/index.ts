@@ -156,7 +156,7 @@ export interface WorkspaceEngine {
   /** iframe 안의 지금 주소(같은 출처면 경로) */
   framePath(zone: ZoneId): string
   /** 페이지 속으로 파고든다(전체 화면으로 열기 직전) */
-  dive(zone: ZoneId): Promise<void>
+  dive(zone: Exclude<ZoneId, 'clipboard'>): Promise<void>
   /** 지금 화면을 그대로 떠 둔 2D 캔버스 — 페이지로 넘어가는 동안 위에 얹어 두고 페이지가 그 밑에서 떠오르면 걷는다.
    *  withoutPaper: 책상 위 종이를 숨기고 찍는다(그 페이지의 바탕으로 깔아 배경이 바뀌지 않게) */
   snapshot(opts?: { withoutPaper?: boolean }): HTMLCanvasElement

@@ -5,6 +5,7 @@ import { SceneHost } from '../_host/SceneHost'
 import { useThreeScene } from '../_host/three/useThreeScene'
 import type { SceneProps } from '../_host/types'
 import { useCopy } from '../_host/copy'
+import { T } from './data'
 import { COPY } from './copy'
 import { BG, setupScene } from './runtime'
 import s from './scene.module.css'
@@ -15,6 +16,7 @@ export default function Scene({ running = true, onReady, locale }: SceneProps) {
   const hudRef = useRef<HTMLDivElement | null>(null)
   const ref = useThreeScene((ctx) => setupScene(ctx, () => hudRef.current, t), {
     running,
+    holoStart: T.dash,
     onReady,
     background: BG,
     fov: 38,

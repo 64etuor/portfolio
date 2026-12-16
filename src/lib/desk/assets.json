@@ -71,24 +71,19 @@
       "en": "c53f8bd1ef"
     },
     "x-db-model": {
-      "src": "3cbd8e0dbc",
-      "ko": "56b3f824aa",
-      "en": "bc2da758fb"
-    },
-    "x-decision-os": {
-      "src": "4afb170327",
-      "ko": "73ff111d3a",
-      "en": "b63a12abb6"
+      "src": "f60b058bbd",
+      "ko": "f9fef4b855",
+      "en": "b6bd9c3eef"
     },
     "x-devops": {
-      "src": "5af9733733",
-      "ko": "77d131e929",
-      "en": "0e4980e156"
+      "src": "dd849c22cf",
+      "ko": "f117e01378",
+      "en": "509914dbde"
     },
     "x-excel-to-db": {
-      "src": "18b7cd992c",
-      "ko": "6275b23532",
-      "en": "7323013f89"
+      "src": "405f84d469",
+      "ko": "ffb0b6337e",
+      "en": "5f097d9660"
     },
     "x-hw-design": {
       "src": "0a4ef2dac8",
@@ -101,79 +96,119 @@
       "en": "5ab3e9879d"
     },
     "x-lab-api-flow": {
-      "src": "af81fa8d94",
-      "ko": "dabf9e2c24",
-      "en": "3afac3fb32"
+      "src": "4afa526b39",
+      "ko": "5c81e884f4",
+      "en": "d36e23f00a"
     },
-    "x-lab-av-sync": {
-      "src": "af81fa8d94",
-      "ko": "53168eecc7",
-      "en": "4a9679ba78"
+    "x-lab-architecture": {
+      "src": "4afa526b39",
+      "ko": "31a0864540",
+      "en": "3ca1729a75"
     },
     "x-lab-capability": {
-      "src": "af81fa8d94",
+      "src": "4afa526b39",
       "ko": "d09831f076",
       "en": "0ce4c74ff6"
     },
     "x-lab-cloud-layout": {
-      "src": "af81fa8d94",
+      "src": "4afa526b39",
       "ko": "fd4b1c3081",
       "en": "49a8f483fb"
     },
+    "x-lab-cohorts": {
+      "src": "4afa526b39",
+      "ko": "e321e7de23",
+      "en": "c7becf18e5"
+    },
     "x-lab-data-validation": {
-      "src": "af81fa8d94",
+      "src": "4afa526b39",
       "ko": "5c4b44a511",
       "en": "2f8e44d56f"
     },
     "x-lab-desktop-app": {
-      "src": "af81fa8d94",
-      "ko": "eccb17852f",
-      "en": "de3cbef24f"
+      "src": "4afa526b39",
+      "ko": "75fdbe6eda",
+      "en": "39fc3db80d"
     },
     "x-lab-failover": {
-      "src": "af81fa8d94",
+      "src": "4afa526b39",
       "ko": "5bd34ebed9",
       "en": "630bda6d14"
     },
+    "x-lab-field-app": {
+      "src": "4afa526b39",
+      "ko": "13297cd617",
+      "en": "65f6a60e3d"
+    },
     "x-lab-fixture": {
-      "src": "af81fa8d94",
+      "src": "4afa526b39",
       "ko": "c31c6f1d45",
       "en": "13c5a81b6e"
     },
+    "x-lab-frontend": {
+      "src": "4afa526b39",
+      "ko": "7ad045103e",
+      "en": "920a317122"
+    },
+    "x-lab-hypothesis-test": {
+      "src": "4afa526b39",
+      "ko": "65a31b9048",
+      "en": "8936c4d66f"
+    },
     "x-lab-infra-code": {
-      "src": "af81fa8d94",
-      "ko": "27806d3167",
-      "en": "b5b19a34c0"
+      "src": "4afa526b39",
+      "ko": "b88f996adb",
+      "en": "80f842734f"
+    },
+    "x-lab-machine-learning": {
+      "src": "4afa526b39",
+      "ko": "199ba97417",
+      "en": "fd18fa746a"
+    },
+    "x-lab-maintenance": {
+      "src": "4afa526b39",
+      "ko": "167e34faa0",
+      "en": "934a8a43f8"
     },
     "x-lab-observability": {
-      "src": "af81fa8d94",
+      "src": "4afa526b39",
       "ko": "964766cc70",
       "en": "1256cb92c3"
     },
     "x-lab-process-risk": {
-      "src": "af81fa8d94",
-      "ko": "2dbdf593f1",
-      "en": "77743bb1b0"
+      "src": "4afa526b39",
+      "ko": "7a092c5594",
+      "en": "a30025e841"
     },
     "x-lab-quality-audit": {
-      "src": "af81fa8d94",
-      "ko": "2a67724ee0",
-      "en": "49ba4628b5"
+      "src": "4afa526b39",
+      "ko": "14db469c83",
+      "en": "41edd45c2b"
     },
     "x-lab-requirements": {
-      "src": "af81fa8d94",
-      "ko": "fb1d34be62",
-      "en": "f7af2aefad"
+      "src": "4afa526b39",
+      "ko": "3e1a3ee59a",
+      "en": "6d65e1e9e6"
     },
     "x-lab-schedule": {
-      "src": "af81fa8d94",
-      "ko": "b70cfeef0f",
-      "en": "99a1de2f9a"
+      "src": "4afa526b39",
+      "ko": "d90906e12d",
+      "en": "ecd882122c"
+    },
+    "x-lab-search-ranking": {
+      "src": "4afa526b39",
+      "ko": "75539fd3dd",
+      "en": "a76fb9cf93"
     },
     "x-lab-spatial-ui": {
-      "src": "af81fa8d94",
-      "ko": "0f74c8f3b3",
-      "en": "f619e29672"
+      "src": "4afa526b39",
+      "ko": "3906e633c6",
+      "en": "2c0a9ed40e"
+    },
+    "x-lab-team-allocation": {
+      "src": "4afa526b39",
+      "ko": "626320bb57",
+      "en": "f7e45fa699"
     },
     "x-lob-balance": {
       "src": "84181024bb",
@@ -181,19 +216,19 @@
       "en": "d14be059e8"
     },
     "x-mes-line": {
-      "src": "d59541fa42",
-      "ko": "dda35a6876",
-      "en": "613140627c"
+      "src": "d9519e1966",
+      "ko": "b21c443d21",
+      "en": "18378562c5"
     },
     "x-mrp": {
-      "src": "7d5d382e1d",
-      "ko": "5f95a2cd5c",
-      "en": "8acd880dde"
+      "src": "6d72406a22",
+      "ko": "963095ac06",
+      "en": "9a21cc54d4"
     },
     "x-notion-os": {
-      "src": "ec7f44f8e6",
-      "ko": "f59dc3b4dc",
-      "en": "47c946288f"
+      "src": "a3f64cd405",
+      "ko": "10a6cd1177",
+      "en": "7c353fd209"
     },
     "x-robot-teach": {
       "src": "d3b2f30117",
@@ -206,9 +241,9 @@
       "en": "82dac710aa"
     },
     "x-smart-factory": {
-      "src": "bf3a03b849",
-      "ko": "6b2cc95b11",
-      "en": "06a08d42ea"
+      "src": "6e719a4f99",
+      "ko": "1cd69872e5",
+      "en": "fd231f4b7f"
     },
     "x-sn-trace": {
       "src": "66ccd83165",
@@ -236,10 +271,10 @@
     "board.dark.ko": "68abfadd90",
     "board.light.en": "73797a0537",
     "board.light.ko": "9dfcf9de64",
-    "clipboard.dark.en": "0d78e5ee05",
-    "clipboard.dark.ko": "1e43f4b760",
-    "clipboard.light.en": "a08d7f86ee",
-    "clipboard.light.ko": "1c866a1684",
+    "clipboard.dark.en": "84ad4bee9a",
+    "clipboard.dark.ko": "1e6e811de9",
+    "clipboard.light.en": "fdbcf0b389",
+    "clipboard.light.ko": "7916c7da61",
     "computer.dark.en": "a16a3a31bf",
     "computer.dark.ko": "a16a3a31bf",
     "computer.light.en": "3d3ca564d6",

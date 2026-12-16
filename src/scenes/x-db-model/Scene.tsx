@@ -4,6 +4,7 @@ import { SceneHost } from '../_host/SceneHost'
 import { useThreeScene } from '../_host/three/useThreeScene'
 import type { SceneProps } from '../_host/types'
 import { useCopy } from '../_host/copy'
+import { TIMELINE } from './timeline'
 import { COPY } from './copy'
 import { BG, DOMAINS } from './data'
 import { buildModel } from './model'
@@ -18,6 +19,7 @@ export default function Scene({ running = true, onReady, locale = 'ko' }: SceneP
   const c = useCopy(COPY, locale)
   const ref = useThreeScene((ctx) => setupDbModel(ctx, c), {
     running,
+    holoStart: TIMELINE.hero[0],
     onReady,
     background: BG,
     fov: 36,

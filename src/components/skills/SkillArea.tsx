@@ -5,7 +5,7 @@ import { useMediaQuery } from 'usehooks-ts'
 import { useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { SKILLS_FORM, SKILLS_HUB, SKILL_AREAS, type SkillAreaKey } from '@/components/gallery/data'
 import { useLocale } from '@/components/LocaleProvider'
-import { CheckMark, Field, settleOnHandoff } from './marks'
+import { Field, settleOnHandoff } from './marks'
 import { SkillHolo } from './SkillHolo'
 import { holoSlots } from './holoItems'
 import { useDustLinks } from './dustLinks'
@@ -81,7 +81,7 @@ export function SkillArea({ areaKey }: { areaKey: SkillAreaKey }) {
   const dustTo = useDustLinks(at)
   const { navRef, markRef } = useTabMark(areaKey)
   const backRef = useRef<HTMLAnchorElement>(null)
-  // 작업실(클립보드) 안 — 종이 속 「← 이전」은 작게 비스듬히 보인다. 홈이 상단 막대에 큰 단추를 달고, 누르면 이 링크를 대신 누른다(가루 전환 그대로)
+  // 작업실(클립보드) 안 — 종이 속 「← 이전」은 작게 비스듬히 보인다. 홈이 집게 왼쪽에 단추를 달고, 누르면 이 링크를 대신 누른다(가루 전환 그대로)
   useEffect(() => {
     if (!isInTv()) return
     const post = (on: boolean) => window.parent.postMessage({ type: TV_BACK, on } satisfies TvBack, window.location.origin)
@@ -99,16 +99,16 @@ export function SkillArea({ areaKey }: { areaKey: SkillAreaKey }) {
   }, [])
   if (!area) return null
   const holo = holoSlots(at, t)
-  const selected = holo.find((slot) => slot.own === picked && picked !== null)
+  const selected = picked === null ? undefined : holo[picked]
 
   return (
     <main className={styles.page}>
+      <Link ref={backRef} href="/skills" className={styles.back} onClick={dustTo(-1)} data-tv-hide>
+        <span aria-hidden>←</span> {t(DESK_COPY.skillsBack)}
+      </Link>
       <div className={styles.sheet} ref={settleOnHandoff} data-dust>
         <nav ref={navRef} className={styles.tabs} aria-label={t(SKILLS_HUB.areas)}>
           <span ref={markRef} className={styles.tabMark} aria-hidden />
-          <Link ref={backRef} href="/skills" className={styles.back} onClick={dustTo(-1)} data-tv-hide>
-            <span aria-hidden>←</span> {t(DESK_COPY.skillsBack)}
-          </Link>
           <ul className={styles.tabList}>
             {SKILL_AREAS.map((item, k) => (
               <li key={item.key}>
@@ -126,46 +126,36 @@ export function SkillArea({ areaKey }: { areaKey: SkillAreaKey }) {
               {SKILLS_FORM.doc} · {pad(at + 1)} / {pad(SKILL_AREAS.length)}
             </p>
             <h1 className={styles.title}>{t(area.label)}</h1>
-            <p className={styles.sub}>{t(area.blurb)}</p>
           </div>
           <dl className={`${styles.fields} ${styles.fieldsShort}`}>
             <Field className={styles.field} label={t(SKILLS_HUB.sheetNo)} value={`${SKILLS_FORM.doc}-${pad(at + 1)}`} />
-            <Field className={styles.field} label={t(SKILLS_HUB.colWorks)} value={pad(area.cards.length)} />
+            <Field className={styles.field} label={t(SKILLS_HUB.colWorks)} value={pad(area.skills.length)} />
           </dl>
         </header>
-
-        <div className={styles.examples}>
-          <span className={styles.workTag}>{t(SKILLS_HUB.examples)}</span>
-          {area.examples.map(({ href, title }) => (
-            <a key={href} href={href} target="_blank" rel="noopener noreferrer">
-              {t(title)} ↗
-            </a>
-          ))}
-        </div>
 
         <div className={`${styles.cols} ${styles.workGrid}`} aria-hidden>
           <span>{t(SKILLS_HUB.colNo)}</span>
           <span>{t(SKILLS_HUB.colItem)}</span>
-          <span className={styles.colCheck}>{t(SKILLS_HUB.colCheck)}</span>
+          <span className={styles.colCheck}>{t(SKILLS_HUB.demo)}</span>
         </div>
 
         <ol className={styles.list}>
-          {area.cards.map((card, i) => {
+          {area.skills.map((item, i) => {
             const on = picked === i
             return (
-              <li key={card.file}>
+              <li key={item.file}>
                 <button type="button" className={`${styles.row} ${styles.workGrid}`} aria-pressed={on} onClick={() => setPicked(on ? null : i)}>
                   <span className={styles.no}>{pad(i + 1)}</span>
-                  <span className={styles.workMain}>
-                    <span className={styles.workHead}>
-                      <h2 className={styles.workTitle}>
-                        <span className={styles.mark}>{t(card.title)}</span>
-                      </h2>
-                      <span className={styles.workTag}>{t(card.tag)}</span>
+                  <span className={styles.workHead}>
+                    <span className={styles.workTitle}>
+                      <span className={styles.mark}>{t(item.title)}</span>
                     </span>
-                    <span className={styles.workDesc}>{t(card.desc)}</span>
+                    <span className={styles.workTag}>{t(item.tag)}</span>
                   </span>
-                  <CheckMark className={styles.check} i={i} />
+                  <svg className={styles.play} viewBox="0 0 24 24" aria-hidden>
+                    <circle cx="12" cy="12" r="10" fill="none" stroke="currentColor" strokeWidth="1.4" />
+                    <path fill="currentColor" d={on ? 'M8 8h8v8H8z' : 'M9.5 7.5v9L17 12z'} />
+                  </svg>
                 </button>
                 {inline && on && selected && <iframe className={styles.inlineScene} name={TV_FRAME_NAME} title={selected.title} src={`/s/${selected.slug}?holo`} />}
               </li>
@@ -173,30 +163,15 @@ export function SkillArea({ areaKey }: { areaKey: SkillAreaKey }) {
           })}
         </ol>
 
-        {area.practice && (
-          <section className={styles.practice}>
-            <h2 className={styles.workTag}>{t(SKILLS_HUB.practice)}</h2>
-            <p className={styles.workDesc}>{t(area.practice)}</p>
-          </section>
-        )}
-
         <footer className={styles.foot}>
           <p className={styles.note}>{t(inline ? SKILLS_HUB.inlineNote : SKILLS_HUB.note)}</p>
           <p className={styles.sum}>
             <span>{t(SKILLS_HUB.total)}</span>
-            <span className={styles.pen}>{pad(area.cards.length)}</span>
+            <span className={styles.pen}>{pad(area.skills.length)}</span>
           </p>
         </footer>
       </div>
-      <SkillHolo
-        items={holo}
-        focus={inline ? null : picked}
-        setKey={area.key}
-        label={t(SKILLS_HUB.scenes)}
-        related={t(SKILLS_HUB.related)}
-        idle={t(SKILLS_HUB.holoIdle)}
-        locale={locale}
-      />
+      <SkillHolo items={holo} focus={inline ? null : picked} setKey={area.key} label={t(SKILLS_HUB.scenes)} idle={t(SKILLS_HUB.holoIdle)} locale={locale} />
     </main>
   )
 }

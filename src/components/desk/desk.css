@@ -141,6 +141,7 @@
 }
 /* 인쇄 · 낮 · 밤 단추는 어느 폭에서나 둥근 아이콘 단추 하나 */
 .desk-bar__action,
+.desk-bar__mute,
 .desk-bar__theme {
   width: 38px;
   padding: 0;
@@ -183,6 +184,8 @@
   box-shadow: 0 0 0 3px color-mix(in oklab, var(--zone-tone) 22%, transparent);
 }
 .desk-bar__title {
+  overflow: hidden;
+  text-overflow: ellipsis;
   font: 500 20px/1 var(--font-display);
   color: var(--desk-ink);
 }
@@ -327,9 +330,11 @@ html[data-theme='dark'] .desk-sunmoon__sun {
 .desk-object[data-surface='clipboard'] {
   --obj-w: 1240px;
   --board: clamp(8px, 1.4vw, 16px);
+  --clip-width: clamp(120px, 16vw, 180px);
+  --board-top: calc(var(--board) + clamp(24px, 3vw, 40px));
   margin-top: clamp(30px, 3.6vw, 44px);
   border: var(--board) solid var(--desk-board);
-  border-top-width: calc(var(--board) + clamp(24px, 3vw, 40px));
+  border-top-width: var(--board-top);
   border-radius: 18px;
   background: var(--desk-paper);
   background-clip: padding-box;
@@ -342,8 +347,8 @@ html[data-theme='dark'] .desk-sunmoon__sun {
   content: '';
   position: absolute;
   left: 50%;
-  top: calc(-1 * clamp(24px, 3vw, 40px) - var(--board) - 14px);
-  width: clamp(120px, 16vw, 180px);
+  top: calc(-1 * var(--board-top) - 14px);
+  width: var(--clip-width);
   height: clamp(36px, 4.4vw, 52px);
   translate: -50% 0;
   border-radius: 12px 12px 8px 8px;

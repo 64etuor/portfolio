@@ -36,7 +36,7 @@ import {
   type TaskSt,
   type World,
 } from './model'
-import { TASK, TIMELINE, intro, mixShot, shotAt, type Shot } from './timeline'
+import { DEPLOY, TASK, TIMELINE, intro, mixShot, shotAt, type Shot } from './timeline'
 
 type Look = { led: number; ledK: number; edge: number; edgeOp: number; emis: number; emisK: number }
 
@@ -62,7 +62,8 @@ export async function setupDevops(ctx: ThreeContext, c: Resolved<typeof COPY>): 
   buildLights(ctx)
 
   const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches
-  const state: { world: World; lastT: number; stillT: number } = { world: createWorld(), lastT: 0, stillT: TIMELINE.settle }
+  const stillT = new URLSearchParams(window.location.search).has('holo') ? TIMELINE.firstAct + DEPLOY.launch + 0.4 : TIMELINE.settle
+  const state: { world: World; lastT: number; stillT: number } = { world: createWorld(), lastT: 0, stillT }
   let hud: Hud | null = null
   const getHud = () => (hud ??= collectHud(ctx.container))
   // HUD 를 피한 구도 — 위 · 아래 HUD 사이 띠의 가운데로 화면을 옮긴다(setViewOffset). 크기가 바뀔 때만 잰다

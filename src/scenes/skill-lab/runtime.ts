@@ -7,13 +7,16 @@ import { studio, type Director } from './build'
 import { lenses } from './data'
 import { phase, TIMELINE } from './timeline'
 import type { LabId } from './copy'
+import { applications } from './applications'
+import { operations } from './operations'
+import { research } from './research'
 import { analytics } from './analytics'
 import { factory } from './factory'
 import { systems } from './systems'
 import { interfaces } from './interfaces'
 import { planning } from './planning'
 
-const directors: Record<LabId, Director> = { ...analytics, ...factory, ...systems, ...interfaces, ...planning }
+const directors: Record<LabId, Director> = { ...applications, ...operations, ...research, ...analytics, ...factory, ...systems, ...interfaces, ...planning }
 const sounds = ['beep', 'cut', 'chime'] as const
 export async function setup(ctx: ThreeContext, id: LabId, words: string[]): Promise<ThreeSetupResult> {
   const { scene, camera, container, size } = ctx
@@ -41,7 +44,7 @@ export async function setup(ctx: ThreeContext, id: LabId, words: string[]): Prom
     const close = id === 'spatial-ui' ? f.b : 0
     const yaw = (lens.yaw + 0.15 * f.turn) * (1 - close)
     const elevation = lens.pitch + 0.05 * f.pulse - 0.28 * close
-    const distance = (lens.distance - 0.68 * f.a + 0.28 * f.pulse - 6.5 * close) * Math.max(1, (1.22 * size.h) / size.w)
+    const distance = (lens.distance - 0.68 * f.a + 0.28 * f.pulse - 6.5 * close) * Math.max(1, (1.52 * size.h) / size.w)
     const y = (lens.height ?? 1.03) + 0.55 * close
     const radius = distance * Math.cos(elevation)
     camera.position.set(Math.sin(yaw) * radius, y + Math.sin(elevation) * distance, Math.cos(yaw) * radius)

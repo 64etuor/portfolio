@@ -8,42 +8,42 @@ REV.
 AREAS
 07
 SKILLS
-34
+41
 NO.
 AREA
-QTY
+SKILLS
 CHECK
 01
 Software development
-Architecture, web, desktop and interactive 3D
-05
+System design, web and desktop applications, equipment integration
+07
 02
-Data engineering & analytics
-Collection, modeling, statistics and visualization
-04
+Data analysis & machine learning
+Data engineering, statistical analysis, business intelligence and predictive modeling
+07
 03
 AI & automation
-AI agents, workflow automation and retrieval
-03
+Workflow automation, document retrieval and AI agents
+04
 04
 Infrastructure & DevOps
-Cloud architecture, provisioning, delivery and monitoring
+Cloud architecture, service operations, deployment and incident response
 05
 05
-Mechanical & process engineering
-Fixtures, process validation, equipment and machine vision
+Process & mechanical engineering
+Process optimization, line balancing, tooling and equipment maintenance
+07
 06
-06
-Production & quality management
-Planning, costing, inventory, traceability and quality assurance
+Production, cost & quality management
+Production planning, manufacturing cost analysis, supply chain management and quality assurance
 07
 07
 Product planning & project management
-Requirements, scheduling, resourcing and team operations
+Product planning, requirements, scheduling and team operations
 04
-Select an area to explore skills and related examples.
+Select an area to explore skills and related scenes.
 TOTAL
-34
+41
 
 --- images ---
 

@@ -69,13 +69,6 @@
   color: var(--ink-hi);
   text-wrap: balance;
 }
-.sub {
-  margin: 12px 0 0;
-  font-size: var(--fs-md);
-  line-height: var(--lh-snug);
-  color: var(--ink-2);
-}
-
 /* 칸 — 인쇄된 이름 + 펜으로 써 넣은 값. 칸끼리 괘선을 나눠 쓴다(겹친 테두리 없이) */
 .fields {
   display: grid;
@@ -177,13 +170,14 @@ button.row {
   border-radius: 2px;
 }
 .areaGrid {
-  grid-template-columns: var(--sk-no-col) minmax(0, 208px) minmax(0, 1fr) auto var(--sk-check-col);
+  grid-template-columns: var(--sk-no-col) minmax(0, 1fr) auto var(--sk-check-col);
 }
 .workGrid {
   grid-template-columns: var(--sk-no-col) minmax(0, 1fr) var(--sk-check-col);
 }
 .workGrid.row {
-  align-items: start;
+  align-items: center;
+  padding-block: 15px;
 }
 .no {
   font-family: var(--font-mono);
@@ -194,9 +188,6 @@ button.row {
 .areaGrid.row .no {
   align-self: start;
   padding-top: 8px;
-}
-.workGrid.row .no {
-  padding-top: 4px;
 }
 
 /* 확인 칸 — 종이가 놓이면 펜이 줄 순서대로 체크를 긋는다 */
@@ -238,7 +229,8 @@ button.row {
   -webkit-box-decoration-break: clone;
   transition: background-size var(--dur-slow) var(--ease-expo);
 }
-.row:hover .mark,
+button.row:hover .mark,
+a.row:hover .mark,
 .row:focus-visible .mark {
   background-size: 100% 0.42em;
 }
@@ -267,11 +259,6 @@ button.row {
   line-height: var(--lh-snug);
   color: var(--muted);
 }
-.areaWorks {
-  font-size: var(--fs-sm);
-  line-height: 1.7;
-  color: var(--ink-2);
-}
 .areaCount {
   display: flex;
   align-items: center;
@@ -297,31 +284,6 @@ button.row {
   background: var(--ink);
 }
 
-.examples {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 8px 18px;
-  align-items: baseline;
-  padding: 14px 0;
-  font-size: var(--fs-sm);
-  border-bottom: 1px solid var(--line);
-}
-.examples a {
-  text-decoration: underline;
-  text-underline-offset: 3px;
-}
-.practice {
-  padding: 18px 0;
-  border-bottom: 1px solid var(--line);
-}
-.practice h2,
-.practice p {
-  margin: 0;
-}
-.practice p {
-  margin-top: 8px;
-}
-
 /* 영역 장 — 역량 하나가 한 줄 */
 .inlineScene {
   display: block;
@@ -331,17 +293,10 @@ button.row {
   border: 0;
   margin-bottom: 16px;
 }
-.workMain {
-  display: flex;
-  flex-direction: column;
-  gap: 8px;
-  min-width: 0;
-}
 .workHead {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: baseline;
-  gap: 4px 12px;
+  display: grid;
+  gap: 5px;
+  min-width: 0;
 }
 .workTitle {
   margin: 0;
@@ -353,25 +308,22 @@ button.row {
   color: var(--ink-hi);
   text-wrap: balance;
 }
+.play {
+  width: 22px;
+  height: 22px;
+  justify-self: center;
+  color: var(--sk-pen);
+}
 .workTag {
-  font-family: var(--font-mono);
-  font-size: var(--fs-2xs);
-  letter-spacing: var(--track-label);
-  text-transform: uppercase;
-  color: var(--accent-cool);
+  font-size: var(--fs-sm);
+  font-weight: 400;
+  line-height: var(--lh-snug);
+  color: var(--muted);
 }
 .workTag:lang(ko),
 .kicker:lang(ko) {
   letter-spacing: var(--track-kr);
 }
-.workDesc {
-  max-width: 64ch;
-  font-size: var(--fs-base);
-  line-height: var(--lh-body);
-  color: var(--ink-2);
-  text-wrap: pretty;
-}
-
 /* ── 양식 끝 — 안내 한 줄 · 합계(두 줄 밑줄) ── */
 .foot {
   display: flex;
@@ -418,13 +370,25 @@ button.row {
   font-family: var(--font-mono);
   font-size: var(--fs-xs);
 }
-.back {
-  padding: 6px 0;
-  color: var(--muted);
-  transition: color var(--dur-fast) var(--ease-standard);
+.page .back {
+  position: absolute;
+  left: 0;
+  top: calc(-0.5 * var(--board-top));
+  translate: 0 -50%;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  width: clamp(60px, 10vw, 78px);
+  height: clamp(26px, calc(var(--board-top) - 8px), 34px);
+  background: var(--desk-paper);
+  color: var(--desk-ink);
+  border-radius: 999px;
+  box-shadow: 0 2px 5px #20110833;
+  font: 500 12px/1 var(--font-mono);
 }
-.back:hover {
-  color: var(--ink);
+.page .back:hover {
+  color: var(--accent);
 }
 .tabList {
   display: flex;
@@ -505,10 +469,6 @@ button.row {
   .areaGrid.row {
     padding-block: 16px;
   }
-  .areaWorks,
-  .colWorks {
-    display: none;
-  }
   .workGrid {
     grid-template-columns: minmax(0, 1fr) var(--sk-check-col);
   }
@@ -530,16 +490,8 @@ button.row {
     display: none;
   }
   .workGrid {
-    grid-template-columns: minmax(0, 1fr);
     gap: 4px 14px;
-    padding: 18px 0;
-  }
-  .workGrid .check,
-  .workGrid .colCheck {
-    display: none;
-  }
-  .workDesc {
-    font-size: var(--fs-sm);
+    padding-inline: 0;
   }
   .tabs {
     flex-direction: column;

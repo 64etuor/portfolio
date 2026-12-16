@@ -289,3 +289,17 @@
     transform: translate(-50%, calc(-100% - 26px)) scale(0.84);
   }
 }
+
+/* 생산현황 카드가 뜨는 동안에도 왼쪽 제목은 첫 패널보다 앞에서 줄을 바꾼다. */
+@container (min-width: 700px) {
+  .head {
+    left: 3cqw;
+    top: 4cqh;
+    max-width: 21cqw;
+    word-break: keep-all;
+    text-wrap: balance;
+  }
+  .title {
+    font-size: clamp(16px, 2.15cqw, 28px);
+  }
+}

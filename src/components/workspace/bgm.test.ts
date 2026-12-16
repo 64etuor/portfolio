@@ -33,10 +33,11 @@ describe('바늘과 음원 수명', () => {
       disconnect: vi.fn(),
       gain: { setValueAtTime: vi.fn(), linearRampToValueAtTime: vi.fn(), cancelScheduledValues: vi.fn(), setTargetAtTime: vi.fn() },
     })
+    const gains = vi.fn(gain)
     class Context {
       currentTime = 0
       sampleRate = 44100
-      createGain = gain
+      createGain = gains
       createBufferSource() {
         const source = { loopStart: 0, loopEnd: 0, connect: (node: unknown) => node, start: vi.fn(), stop: vi.fn() }
         sources.push(source)
@@ -52,7 +53,15 @@ describe('바늘과 음원 수명', () => {
     const player = getBgm()
     player.setWeather(weatherOverride('?weather=snow')!)
     expect(fetchTrack).not.toHaveBeenCalled()
+    const notify = vi.fn()
+    const unsubscribe = player.subscribe(notify)
+    player.toggleMute()
+    expect(player.muted).toBe(true)
+    expect(notify).toHaveBeenCalledOnce()
+    expect(fetchTrack).not.toHaveBeenCalled()
     player.prime()
+    const output = gains.mock.results[0].value.gain
+    expect(output).toHaveProperty('value', 0)
     await vi.advanceTimersByTimeAsync(0)
     expect(sources).toHaveLength(0)
     player.drop()
@@ -61,6 +70,15 @@ describe('바늘과 음원 수명', () => {
     expect(sources[0].loopStart).toBe(2.25)
     expect(sources[0].loopEnd).toBeCloseTo(27.45)
     expect(sources[1].start).toHaveBeenCalledWith(2.25, 0)
+    player.setLevel('route', 0)
+    player.toggleMute()
+    expect(output.linearRampToValueAtTime).toHaveBeenLastCalledWith(1, 0.025)
+    player.toggleMute()
+    expect(output.linearRampToValueAtTime).toHaveBeenLastCalledWith(0, 0.025)
+    player.setLevel('route', 1)
+    expect(player.playing).toBe(true)
+    expect(sources).toHaveLength(2)
+    expect(sources.every((s) => s.start.mock.calls.length === 1 && !s.stop.mock.calls.length)).toBe(true)
     player.setWeather(weatherOverride('?weather=rain')!)
     player.setWeather(weatherOverride('?weather=storm')!)
     await vi.advanceTimersByTimeAsync(0)
@@ -72,6 +90,9 @@ describe('바늘과 음원 수명', () => {
     await vi.advanceTimersByTimeAsync(4000)
     expect(sources).toHaveLength(3)
     expect(sources[2].stop).not.toHaveBeenCalled()
+    expect(player.muted).toBe(true)
+    player.toggleMute()
+    unsubscribe()
     player.lift()
     await vi.advanceTimersByTimeAsync(4000)
     expect(sources[0].stop).toHaveBeenCalledOnce()

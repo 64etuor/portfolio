@@ -11,6 +11,7 @@ import { freezePage } from '@/lib/desk/page-handoff'
 import { reducedMotion } from '@/lib/motion'
 import type { DeskZone } from '@/lib/desk/zones'
 import { BackGlyph, PrintGlyph } from './icons'
+import { BgmMute } from './BgmMute'
 import { ThemeToggle } from './ThemeToggle'
 import { getBgm } from '@/components/workspace/bgm'
 
@@ -20,7 +21,7 @@ import { getBgm } from '@/components/workspace/bgm'
  * 넘어와도 같은 손잡이가 같은 자리에 있다.
  *
  * 왼쪽: 작업실로 · 지금 든 물건(순번 · 이름 · 방 안의 이름)
- * 오른쪽: 이 페이지의 동작 · 낮/밤 · 언어 — 다른 물건으로 바로 가는 줄은 두지 않는다(작업실로 돌아가 고른다)
+ * 오른쪽: 이 페이지의 동작 · 음소거 · 낮/밤 · 언어 — 다른 물건으로 바로 가는 줄은 두지 않는다(작업실로 돌아가 고른다)
  */
 export function DeskBar({ zone, pathname }: { zone: DeskZone; pathname: string }) {
   const router = useRouter()
@@ -58,6 +59,7 @@ export function DeskBar({ zone, pathname }: { zone: DeskZone; pathname: string }
           </button>
         )}
         <MusicPill />
+        <BgmMute className="desk-pill desk-bar__mute" />
         <ThemeToggle className="desk-pill desk-bar__theme" />
         <LocaleSwitcher className="desk-bar__locale" />
       </div>

@@ -11,6 +11,15 @@
         ],
         "createdAt": "2026-12-16T04:15:54.943Z",
         "reason": "Codex review: MES right-positioned scene labels use a 1px object-facing line in place of the vertical tag connector disabled by the adjacent selector."
+      },
+      {
+        "rule": "border-accent-on-rounded",
+        "value": "*",
+        "files": [
+          "src/scenes/x-devops/scene.module.css"
+        ],
+        "createdAt": "2026-12-16T04:05:29.555Z",
+        "reason": "Codex: the deploy button's zero-size i with border-radius 0 uses two transparent 4px borders to form a triangular play glyph."
       }
     ]
   }

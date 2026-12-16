@@ -5,7 +5,7 @@ import { pageMetadata } from '../seo'
 export const metadata = pageMetadata({
   title: SITE.pages.skills.ko,
   description:
-    'Software development, data engineering and analytics, AI and automation, infrastructure and DevOps, mechanical and process engineering, production and quality management, and product planning and project management.',
+    'Software development, data engineering, analytics and machine learning, AI and automation, infrastructure and DevOps, mechanical and process engineering, production, cost and quality management, and product planning and project management.',
   path: '/skills',
 })
 

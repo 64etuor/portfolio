@@ -15,6 +15,15 @@ const lab = (id: import('./skill-lab/copy').LabId): SceneLoader => async () => {
 // import() 리터럴은 Next 코드스플릿을 위해 반드시 정적 문자열로 남는다(catalog 로 추출 금지).
 const SCENE_LOADERS = {
   '05-bios-boot': () => import('./05-bios-boot/Scene'),
+  'x-lab-architecture': lab('architecture'),
+  'x-lab-frontend': lab('frontend'),
+  'x-lab-field-app': lab('field-app'),
+  'x-lab-machine-learning': lab('machine-learning'),
+  'x-lab-hypothesis-test': lab('hypothesis-test'),
+  'x-lab-cohorts': lab('cohorts'),
+  'x-lab-search-ranking': lab('search-ranking'),
+  'x-lab-maintenance': lab('maintenance'),
+  'x-lab-team-allocation': lab('team-allocation'),
   'x-lab-api-flow': lab('api-flow'),
   'x-lab-desktop-app': lab('desktop-app'),
   'x-lab-spatial-ui': lab('spatial-ui'),

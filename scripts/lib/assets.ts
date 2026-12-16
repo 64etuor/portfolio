@@ -45,7 +45,7 @@ export function sceneSourceHash(key: string): string {
 }
 
 /** 스틸을 찍을 장면 — 장면 보드 + 스킬 영역 카드 전부(같은 장면은 한 번), 장면이 있는 것만 */
-export const STILL_KEYS: string[] = [...SCENES_GALLERY, ...SKILL_AREAS.flatMap((a) => a.cards)]
+export const STILL_KEYS: string[] = [...SCENES_GALLERY, ...SKILL_AREAS.flatMap((a) => a.skills)]
   .map((c) => c.file.replace(/\.html$/, ''))
   .filter((k, i, all) => all.indexOf(k) === i && loaderFor(k))
 

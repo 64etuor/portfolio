@@ -34,7 +34,7 @@ const ringRadius = (n: number) => Math.min(250, Math.max(168, (n * CARD_W * 1.15
 const nearest = (a: number, b: number) => b + 360 * Math.round((a - b) / 360)
 
 /**
- * 클립보드 옆 책상 위의 홀로그램 투영기 — 그 영역 작업의 장면 스틸이 고리로 떠서 돈다(장이 적으면 다른 영역 장면이 흐리게 채운다).
+ * 클립보드 옆 책상 위의 홀로그램 투영기 — 그 영역 작업의 장면 스틸이 고리로 떠서 돈다.
  * 점검표 줄을 고르면(focus = 그 영역의 줄 번호) 고리는 가라앉으며 사라지고, 그 장 하나가 위로 크게 펼쳐져 실제 장면이 재생된다
  * (스틸이 먼저 펼쳐지고, 장면 페이지가 그림을 앉히면 그 위로 스며든다). 다른 줄이면 접혔다가 다음 장이 펼쳐지고, 풀면 고리가 돌아와 다시 돈다.
  * 회전 · 장마다 앞을 보는 정도(--f)는 rAF 에서 직접 쓴다(리렌더 없이). 앞에 선 장이 바뀔 때만 이름표를 다시 그린다.
@@ -45,7 +45,6 @@ export function SkillHolo({
   focus,
   setKey,
   label,
-  related,
   idle,
   locale,
 }: {
@@ -53,7 +52,6 @@ export function SkillHolo({
   focus: number | null
   setKey: string
   label: string
-  related: string
   /** 비어 있을 때 투영기 아래 안내 */
   idle: string
   locale: StillLocale
@@ -72,7 +70,6 @@ export function SkillHolo({
   const playedAt = useRef(0)
 
   const n = items.length
-  const ownCount = items.filter((it) => it.own != null).length
   const step = 360 / Math.max(n, 1)
   const radius = ringRadius(n)
   // 한 장이 고리에서 차지하는 각과, 조각 하나의 각 · 폭(현의 길이 + 이음매가 비치지 않게 조금 겹친다)
@@ -80,9 +77,7 @@ export function SkillHolo({
   const sliceDeg = arcDeg / SLICES
   const sliceW = 2 * radius * Math.tan((sliceDeg * Math.PI) / 360) + 1.2
 
-  // 줄 번호 → 고리 위 자리(이 고리에 없는 줄이면 null)
-  const slot = focus == null ? -1 : items.findIndex((it) => it.own === focus)
-  const want = slot >= 0 ? slot : null
+  const want = focus !== null && focus >= 0 && focus < n ? focus : null
 
   // 고른 장면이 바뀌면 — 손을 뗀 때는 잠깐 그 자리에 머문 뒤 다시 돈다
   useEffect(() => {
@@ -117,10 +112,10 @@ export function SkillHolo({
   }, [big])
 
   // 작업실 안(iframe)에서는 페이지 옆 투영기가 숨는다 — 대신 작업실의 클립보드 앞 투영기가 같은 장면을 띄우게 알린다
-  const files = items.map((it) => `${it.file}:${it.own == null ? 0 : 1}`).join(',')
+  const files = items.map((it) => it.file).join(',')
   useEffect(() => {
     if (!isInTv()) return
-    const msg: TvHolo = { type: TV_HOLO, items: items.map((it) => ({ file: it.file, slug: it.slug, own: it.own != null })), focus: want }
+    const msg: TvHolo = { type: TV_HOLO, items: items.map((it) => ({ file: it.file, slug: it.slug })), focus: want }
     window.parent.postMessage(msg, window.location.origin)
     // items 는 매 렌더 새 배열 — 내용(files)이 바뀔 때만 보낸다
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -201,16 +196,13 @@ export function SkillHolo({
     }
   }, [n, step, radius, setKey])
 
-  const cur = items[Math.min(front, n - 1)]
+  const currentIndex = want ?? Math.min(front, n - 1)
+  const cur = items[currentIndex]
   const bigItem = big != null ? items[big] : null
   const bigState = big === want ? 'in' : 'out'
   // 이름표 — 앞에 선 장면(없으면 기다리는 말)이 바뀌면 앞 글과 겹쳐 200ms 에 바뀐다
   const pad2 = (v: number) => String(v).padStart(2, '0')
-  const readout: Readout | null = !n
-    ? { idx: null, title: idle }
-    : cur
-      ? { idx: `${cur.own != null ? `${pad2(cur.own + 1)} / ${pad2(ownCount)}` : related} · ${cur.tag}`, title: cur.title }
-      : null
+  const readout: Readout | null = !n ? { idx: null, title: idle } : cur ? { idx: `${pad2(currentIndex + 1)} / ${pad2(n)} · ${cur.tag}`, title: cur.title } : null
   const readoutSwap = useSwap(readout, readout && `${readout.idx}|${readout.title}`, 200)
 
   return (
@@ -234,7 +226,6 @@ export function SkillHolo({
                   }}
                   className={styles.card}
                   data-front={i === front ? '' : undefined}
-                  data-borrowed={it.own == null ? '' : undefined}
                   style={{ transform: `rotateY(${i * step}deg)` }}
                   tabIndex={i === front ? 0 : -1}
                   aria-label={it.title}

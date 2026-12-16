@@ -4,7 +4,7 @@
 import { l } from '../_host/copy'
 
 export const COPY = {
-  title: l('스마트 팩토리', 'Smart factory'),
+  title: l('생산관리 시스템 · ERP 연동', 'Production reporting · ERP integration'),
   // SYSTEMS 와 같은 순서 — 도입 상태
   systems: [l('Ecount ERP', 'Ecount ERP'), l('바코드 · ERP 연계', 'Barcode · ERP-linked'), l('태블릿 생산현황', 'Tablet production status')],
   // LINES 와 같은 순서

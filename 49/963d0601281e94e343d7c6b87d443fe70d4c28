@@ -1,0 +1,23 @@
+src/components/workspace/catalog/mumuExterior.ts
+  s_92487aa7fae4f6::t_b3938871767661 1-10,13-95
+  s_92487aa7fae4f6::t_dbe01c3e6c309b 11-12
+src/components/workspace/catalog/Mumu.tsx
+  s_92487aa7fae4f6::t_dbe01c3e6c309b 10,20,25
+  s_92487aa7fae4f6::t_b3938871767661 4-5,12-19,21-24,26-33,35,45,67-69
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.6.19",
+  "base_commit_sha": "49963d0601281e94e343d7c6b87d443fe70d4c28",
+  "prompts": {},
+  "sessions": {
+    "s_92487aa7fae4f6": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a27eba-01e3-7420-9047-42af39f98356",
+        "model": "gpt-6.3-astra"
+      },
+      "human_author": "64etuor <64etuor@gmail.com>"
+    }
+  }
+}

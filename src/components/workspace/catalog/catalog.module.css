@@ -493,3 +493,9 @@
     font-size: 9px;
   }
 }
+
+.book .switcher {
+  color: var(--gold);
+  padding: 8px 0;
+  font-size: 13px;
+}

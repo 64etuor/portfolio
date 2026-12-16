@@ -1,3 +1,4 @@
+import { buildMumu } from './mumu'
 // 작업실 세트 — 단위는 cm. y 위, 뒷벽은 z = 0 평면(앞 = +z), 책상 윗면은 y = 74.
 //
 // 책상 위: 왼쪽 벽에 기댄 클립보드(스킬), 옛 올인원 컴퓨터(포트폴리오 필름), 키보드 · 마우스, 탁상시계,
@@ -132,6 +133,7 @@ export function buildRoom(): Room {
   // 물건을 짓는 순서는 그대로 둔다(같은 순서로 만들어야 재질 · 물체 번호와 그리는 차례가 예전과 같다)
   const { wallMap } = buildShell(kit)
   const computer = buildComputer(kit)
+  buildMumu(kit)
   const paper = buildPaper(kit, computer)
   const clipboard = buildClipboard(kit)
   const { lampHead, lampRig, lampTarget, bulbMat } = buildLamp(kit)

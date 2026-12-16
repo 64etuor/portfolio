@@ -78,6 +78,12 @@ const ZONE_TAG: Record<ZoneId, LocalizedString> = {
   paper: DESK_COPY.tagPaper,
 }
 
+// 터치 브라우저는 손을 뗀 뒤에야 :active를 적용하기도 한다.
+function touchTip(event: React.PointerEvent<HTMLElement>) {
+  if (event.pointerType === 'mouse' || !(event.target instanceof Element)) return
+  event.target.closest('[data-tip]')?.toggleAttribute('data-pressed', event.type === 'pointerdown')
+}
+
 export function Workspace() {
   const router = useRouter()
   const { locale, setLocale, t } = useLocale()
@@ -664,6 +670,9 @@ export function Workspace() {
 
   return (
     <main
+      onPointerDownCapture={touchTip}
+      onPointerUpCapture={touchTip}
+      onPointerCancelCapture={touchTip}
       className={styles.root}
       data-theme={theme}
       data-ready={mode === '3d' ? '1' : mode === 'load' ? 'load' : '0'}
@@ -783,11 +792,10 @@ export function Workspace() {
                 {copied ? t(DESK_COPY.contactCopied) : t(DESK_COPY.contactCopy)}
               </button>
             </div>
-            <button type="button" className={styles.contactClose} onClick={() => setPopup(null)} aria-label={t(DESK_COPY.contactClose)}>
+            <button type="button" className={styles.contactClose} data-tip="left" onClick={() => setPopup(null)} aria-label={t(DESK_COPY.contactClose)}>
               <svg viewBox="0 0 16 16" aria-hidden>
                 <path d="M4 4l8 8M12 4l-8 8" />
               </svg>
-              {t(DESK_COPY.contactClose)}
             </button>
           </div>
         )}
@@ -798,11 +806,10 @@ export function Workspace() {
         {namecard.shown && (
           <div ref={namecardCard} className={styles.namecardCard} data-state={namecard.state} role="dialog" aria-label={t(DESK_COPY.cardLabel)} tabIndex={-1}>
             <BusinessCard ko={ko} />
-            <button type="button" className={styles.namecardClose} title={t(DESK_COPY.contactClose)} onClick={() => setPopup(null)} aria-label={t(DESK_COPY.contactClose)}>
+            <button type="button" className={styles.namecardClose} data-tip="left" onClick={() => setPopup(null)} aria-label={t(DESK_COPY.contactClose)}>
               <svg viewBox="0 0 16 16" aria-hidden>
                 <path d="M4 4l8 8M12 4l-8 8" />
               </svg>
-              {t(DESK_COPY.contactClose)}
             </button>
           </div>
         )}

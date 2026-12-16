@@ -105,9 +105,10 @@
   border: 1px solid var(--catalog-line);
   display: inline-flex;
   align-items: center;
-  gap: 5px;
-  padding: 0 11px;
-  height: 32px;
+  justify-content: center;
+  width: 36px;
+  height: 36px;
+  padding: 0;
   border-radius: 50%;
   font-size: 12px;
 }
@@ -248,8 +249,12 @@
   padding: 7px;
   font-size: 12px;
 }
+.tools button[data-tip] {
+  width: 36px;
+  height: 36px;
+}
 .tools button[aria-label] span {
-  font-size: 16px;
+  font-size: 19px;
 }
 .sheet footer {
   left: var(--edge);
@@ -274,7 +279,8 @@
     height: 8%;
   }
   .sheet .circle {
-    height: 30px;
+    width: 32px;
+    height: 32px;
   }
   .title {
     top: 10%;
@@ -446,7 +452,7 @@
   height: 11%;
   bottom: auto;
   left: auto;
-  right: 115px;
+  right: 80px;
   display: flex;
   flex-direction: row;
   align-items: center;
@@ -739,4 +745,12 @@
     padding: 4px;
     font-size: 11px;
   }
+}
+
+.sheet :is(.circle, .spec a, .tools button[data-tip], .dialNav button) {
+  position: relative;
+}
+.sheet header:has([data-tip]:is(:hover, :focus-visible)),
+.dialNav:has([data-tip]:is(:hover, :focus-visible)) {
+  z-index: 3;
 }

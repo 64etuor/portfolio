@@ -135,7 +135,7 @@ export default function Mumu({ ko, surface }: { ko: boolean; surface: Surface })
         <button onClick={() => viewer.current?.view(true)}>{ko ? '측면' : 'Side'}</button>
       </div>
       <div className={css.dialNav}>
-        <button aria-label={ko ? '이전 키 페이지' : 'Previous key page'} onClick={() => viewer.current?.turn(-1)}>
+        <button data-tip="start" aria-label={ko ? '이전 키 페이지' : 'Previous key page'} onClick={() => viewer.current?.turn(-1)}>
           ‹
         </button>
         <div>
@@ -144,19 +144,21 @@ export default function Mumu({ ko, surface }: { ko: boolean; surface: Surface })
           </strong>
           <span>{ko ? '노브를 누른 채 좌우로 드래그하세요' : 'Hold the dial and drag left or right'}</span>
         </div>
-        <button aria-label={ko ? '다음 키 페이지' : 'Next key page'} onClick={() => viewer.current?.turn(1)}>
+        <button data-tip="top" aria-label={ko ? '다음 키 페이지' : 'Next key page'} onClick={() => viewer.current?.turn(1)}>
           ›
         </button>
       </div>
       <div className={css.tools}>
         <MumuOptions setAssistant={setAssistant} paint={paint} ko={ko} choose={choose} />
         <button
+          data-tip="top"
+          aria-label={ko ? '시점 초기화' : 'Reset view'}
           onClick={() => {
             viewer.current?.view(false)
             setAngle(60)
           }}
         >
-          {ko ? '↺ 시점 초기화' : '↺ Reset view'}
+          <span aria-hidden>↺</span>
         </button>
       </div>
       <footer>

@@ -14,9 +14,8 @@ function Downloads({ part, ko }: { part: number; ko: boolean }) {
     <div className={css.spec}>
       <small>{dims.join(' × ')} mm</small>
       <div>
-        <span>{ko ? '다운로드' : 'Download'}</span>
         {(part === 0 ? ['STEP'] : ['STEP', 'STL']).map((format) => (
-          <a key={format} download href={drawingRoot + file + '.' + format.toLowerCase()} aria-label={ko ? format + ' 다운로드' : 'Download ' + format}>
+          <a data-tip="bottom" key={format} download href={drawingRoot + file + '.' + format.toLowerCase()} aria-label={ko ? format + ' 다운로드' : 'Download ' + format}>
             {format}
             <DownloadIcon />
           </a>
@@ -133,8 +132,8 @@ function CatalogDialog({ ko, close, initial, surface }: CatalogProps & { surface
   const header = (
     <header>
       <strong>{title}</strong>
-      <button className={css.circle} aria-label={label('닫기', 'Close')} onClick={dismiss}>
-        <span aria-hidden>×</span> {label('닫기', 'Close')}
+      <button className={css.circle} data-tip="left" aria-label={label('닫기', 'Close')} onClick={dismiss}>
+        <span aria-hidden>×</span>
       </button>
     </header>
   )
@@ -194,7 +193,7 @@ function Organizer({ ko, header, surface }: { surface: Surface; ko: boolean; hea
         {status !== 'error' && <ProductCanvas surface={surface} label={names[part]} />}
         <div ref={pins} className={css.pins} hidden={!view.exploded || status !== 'ready'}>
           {names.slice(1).map((n, i) => (
-            <button key={i} title={n} aria-label={ko ? `0${i + 1} ${n} 선택` : `0${i + 1} Select ${n}`} onClick={() => select('model', i + 1)}>
+            <button key={i} data-tip="center" aria-label={ko ? `0${i + 1} ${n} 선택` : `0${i + 1} Select ${n}`} onClick={() => select('model', i + 1)}>
               0{i + 1}
             </button>
           ))}
@@ -235,8 +234,8 @@ function Organizer({ ko, header, surface }: { surface: Surface; ko: boolean; hea
             <button disabled={status !== 'ready'} onClick={() => set({ ...view, playing: !playing })}>
               {playing ? label('Ⅱ　일시정지', 'Ⅱ　Pause') : label('▷　자동 회전', '▷　Rotate')}
             </button>
-            <button aria-label={label('시점 초기화', 'Reset view')} onClick={() => set({ ...view, exploded: false, reset: view.reset + 1, playing: false })}>
-              <span aria-hidden>↺</span> {label('시점 초기화', 'Reset view')}
+            <button data-tip="top" aria-label={label('시점 초기화', 'Reset view')} onClick={() => set({ ...view, exploded: false, reset: view.reset + 1, playing: false })}>
+              <span aria-hidden>↺</span>
             </button>
           </>
         )}

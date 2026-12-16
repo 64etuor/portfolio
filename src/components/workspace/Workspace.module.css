@@ -1329,13 +1329,11 @@
   position: absolute;
   top: 10px;
   right: 10px;
-  display: inline-flex;
-  align-items: center;
-  gap: 5px;
-  font: 500 11px/1.2 var(--font-mono);
-  white-space: nowrap;
+  display: grid;
+  place-items: center;
+  width: 28px;
   height: 28px;
-  padding: 0 9px;
+  padding: 0;
   border: 0;
   border-radius: 999px;
   background: transparent;
@@ -1501,11 +1499,9 @@
   position: absolute;
   right: 15px;
   bottom: 12px;
-  display: inline-flex;
-  align-items: center;
-  gap: 5px;
-  font: 500 11px/1.2 var(--font-mono);
-  white-space: nowrap;
+  display: grid;
+  place-items: center;
+  width: 40px;
   height: 40px;
   border: none;
   background: none;
@@ -1517,7 +1513,7 @@
   bottom: auto;
 }
 .save {
-  bottom: 52px;
+  right: 54px;
 }
 .back {
   transform: rotateY(180deg);
@@ -1578,13 +1574,11 @@
   position: absolute;
   top: -12px;
   right: -12px;
-  display: inline-flex;
-  align-items: center;
-  gap: 5px;
-  font: 500 11px/1.2 var(--font-mono);
-  white-space: nowrap;
+  display: grid;
+  place-items: center;
+  width: 26px;
   height: 26px;
-  padding: 0 9px;
+  padding: 0;
   border: 1px solid color-mix(in oklab, var(--ws-ink) 12%, transparent);
   border-radius: 999px;
   background: color-mix(in oklab, var(--ws-paper) 88%, transparent);
@@ -1701,4 +1695,52 @@
 .printerShortcut:not(:focus-visible) {
   clip-path: inset(50%);
   pointer-events: none;
+}
+
+/* 아이콘의 접근 가능한 이름을 팝업에서도 그대로 사용한다. */
+.root [data-tip]::after {
+  content: attr(aria-label);
+  position: absolute;
+  z-index: 5;
+  right: 0;
+  bottom: calc(100% + 5px);
+  width: max-content;
+  padding: 6px 10px;
+  border: 1px solid #ffffff26;
+  border-radius: 7px;
+  background: #1b1c20;
+  color: #fff5e5;
+  box-shadow: 0 3px 12px #0003;
+  font:
+    500 12px/1.4 system-ui,
+    sans-serif;
+  letter-spacing: normal;
+  white-space: nowrap;
+  pointer-events: none;
+  visibility: hidden;
+}
+.root [data-tip='bottom']::after {
+  top: calc(100% + 5px);
+  bottom: auto;
+}
+.root [data-tip='left']::after {
+  right: calc(100% + 6px);
+  bottom: 50%;
+  transform: translateY(50%);
+}
+.root [data-tip='start']::after {
+  left: 0;
+  right: auto;
+}
+.root [data-tip='center']::after {
+  right: 50%;
+  transform: translateX(50%);
+}
+.root [data-tip]:is(:focus-visible, :active, [data-pressed])::after {
+  visibility: visible;
+}
+@media (hover: hover) {
+  .root [data-tip]:hover::after {
+    visibility: visible;
+  }
 }

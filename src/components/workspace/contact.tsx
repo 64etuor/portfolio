@@ -71,7 +71,7 @@ export function BusinessCard({ ko }: { ko: boolean }) {
       ref={reverse ? backButton : frontButton}
       className={styles.flip}
       aria-label={(reverse ? DESK_COPY.cardFront : DESK_COPY.cardBack)[locale]}
-      title={(reverse ? DESK_COPY.cardFront : DESK_COPY.cardBack)[locale]}
+      data-tip={reverse ? 'top' : 'bottom'}
       onClick={() => {
         setBack(!reverse)
         requestAnimationFrame(() => (reverse ? frontButton : backButton).current?.focus({ preventScroll: true }))
@@ -80,7 +80,6 @@ export function BusinessCard({ ko }: { ko: boolean }) {
       <svg viewBox="0 0 20 20" aria-hidden>
         <path d="M3 11V4h14v7M5 14c2 3 10 3 12-1M5 18v-4h4" />
       </svg>
-      {(reverse ? DESK_COPY.cardFront : DESK_COPY.cardBack)[locale]}
     </button>
   )
   return (
@@ -115,9 +114,8 @@ export function BusinessCard({ ko }: { ko: boolean }) {
             </li>
           ))}
         </ul>
-        <button type="button" className={styles.save} aria-label={DESK_COPY.cardSave[locale]} title={DESK_COPY.cardSave[locale]} onClick={() => saveVcard(ko)}>
+        <button type="button" className={styles.save} aria-label={DESK_COPY.cardSave[locale]} data-tip="top" onClick={() => saveVcard(ko)}>
           <DownloadIcon />
-          {ko ? '다운로드' : 'Download'}
         </button>
         {flip(true)}
       </div>

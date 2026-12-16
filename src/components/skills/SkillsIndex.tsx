@@ -2,7 +2,7 @@
 
 import Link from 'next/link'
 import { useEffect } from 'react'
-import { AREA_META, SKILLS_FORM, SKILLS_HUB, SKILL_AREAS } from '@/components/gallery/data'
+import { SKILLS_FORM, SKILLS_HUB, SKILL_AREAS } from '@/components/gallery/data'
 import { useLocale } from '@/components/LocaleProvider'
 import { CheckMark, Field, Tally, settleOnHandoff } from './marks'
 import { SkillHolo } from './SkillHolo'
@@ -22,7 +22,7 @@ const pad = (n: number) => String(n).padStart(2, '0')
  * 옆 홀로그램은 비어 있다 — 영역을 눌러 그 장으로 가면 그 영역의 장면들이 떠오른다.
  */
 export function SkillsIndex() {
-  // 목록 장엔 돌아갈 곳이 없다 — 작업실 클립보드의 「← 점검표」 단추를 걷게 알린다(iframe 이 새로 열려 이 장에서 시작해도 맞도록)
+  // 목록 장엔 돌아갈 곳이 없다 — 작업실 클립보드의 「← 이전」 단추를 걷게 알린다(iframe 이 새로 열려 이 장에서 시작해도 맞도록)
   useEffect(() => {
     if (isInTv()) window.parent.postMessage({ type: TV_BACK, on: false } satisfies TvBack, window.location.origin)
   }, [])
@@ -49,7 +49,7 @@ export function SkillsIndex() {
         <div className={`${styles.cols} ${styles.areaGrid}`} aria-hidden>
           <span>{t(SKILLS_HUB.colNo)}</span>
           <span>{t(SKILLS_HUB.colArea)}</span>
-          <span className={styles.colWorks}>{t(SKILLS_HUB.colWorks)}</span>
+          <span className={styles.colWorks}>{t(SKILLS_HUB.colTools)}</span>
           <span className={styles.colCount}>{t(SKILLS_HUB.colCount)}</span>
           <span className={styles.colCheck}>{t(SKILLS_HUB.colCheck)}</span>
         </div>
@@ -65,7 +65,7 @@ export function SkillsIndex() {
                   </h2>
                   <span className={styles.areaBlurb}>{t(area.blurb)}</span>
                 </span>
-                <span className={styles.areaWorks}>{t(AREA_META[area.key].labelLine)}</span>
+                <span className={styles.areaWorks}>{area.tools}</span>
                 <span className={styles.areaCount}>
                   <span className={styles.countNum}>{pad(area.cards.length)}</span>
                   <Tally n={area.cards.length} className={styles.tally} />

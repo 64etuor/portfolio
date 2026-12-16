@@ -10,8 +10,8 @@ export const DESK_COPY = {
   /** 칩 위에 둥둥 떠 있는 두 줄 — 잔이 차는 동안의 인사 */
   welcomeDrink: { ko: '웰컴 드링크를 준비해 드릴게요', en: 'Let me make you a welcome drink' },
   welcomeWait: { ko: '잠시만 기다려 주세요', en: 'Just a moment, please' },
-  /** 클립보드 집게 왼쪽 단추 — 스킬 영역 장에서 점검표(목록)로 */
-  toChecklist: { ko: '점검표', en: 'Checklist' },
+  /** 스킬 상세에서 핵심 역량 목록으로 */
+  skillsBack: { ko: '이전', en: 'Back' },
   /** 다른 페이지 위 막대 — 작업실 턴테이블에서 튼 음악이 흐르는 동안 */
   musicStop: { ko: '음악 끄기', en: 'Stop music' },
   /** 다른 물건으로 바로 가기 */

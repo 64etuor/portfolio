@@ -88,7 +88,9 @@ export function BusinessCard({ ko }: { ko: boolean }) {
           <span lang="en">{cardNameEn}</span>
           <span lang="ko">{identity.name}</span>
         </p>
-        <p className={styles.poem} lang="en">Like a poem.</p>
+        <p className={styles.poem} lang="en">
+          Like a poem.
+        </p>
         {contact.url && (
           <a className={styles.frontSite} href={contact.url} target="_blank" rel="noopener noreferrer">
             {contact.url.replace(/^https?:\/\//, '')}

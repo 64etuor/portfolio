@@ -16,7 +16,7 @@ export const SITE = {
   },
   pages: {
     scenes: copy('Scenes · 필름 서사 — Lab', 'Scenes · Film Narrative — Lab'),
-    skills: copy('Skills · 영역별 작업 — Lab', 'Skills · Work by Area — Lab'),
+    skills: copy('핵심 역량', 'Core skills'),
     resume: copy('박양하 · Résumé', 'Yangha Park · Résumé'),
     projects: copy('Projects · 박양하', 'Projects · Yangha Park'),
   },

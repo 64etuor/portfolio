@@ -96,13 +96,13 @@ const nextConfig: NextConfig = {
       { source: '/candidates', destination: '/scenes', permanent: true },
       // 관점 묶음(/c/…)은 걷어냈다 — 장면 보드로
       { source: '/c/:comp*', destination: '/scenes', permanent: true },
-      // 스킬 영역 재편 — 인프라 · PKM 은 「AI · 지식」 한 영역으로 합쳤다
-      { source: '/skills/:area(infra|pkm)', destination: '/skills/ai', permanent: true },
-      // 영역 재편 — 제조 시스템 · 스마트팩토리 · 데이터 → 개발, PM → 조직 운영, 공정품질 → 공정기술
-      { source: '/skills/:area(systems|smart-factory|data)', destination: '/skills/dev', permanent: true },
+      // 이전 스킬 링크를 현재 해당 역량이 있는 영역으로 연결한다.
+      { source: '/skills/pkm', destination: '/skills/ai', permanent: true },
+      { source: '/skills/systems', destination: '/skills/dev', permanent: true },
+      { source: '/skills/design', destination: '/skills/process', permanent: true },
+      { source: '/skills/quality', destination: '/skills/manufacturing', permanent: true },
       { source: '/skills/pm', destination: '/skills/ops', permanent: true },
-      { source: '/skills/planning', destination: '/skills/manufacturing', permanent: true },
-      { source: '/skills/quality', destination: '/skills/process', permanent: true },
+      { source: '/skills/:area(planning|smart-factory)', destination: '/skills/manufacturing', permanent: true },
     ]
   },
 

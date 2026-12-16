@@ -82,6 +82,21 @@ export const SCENE_CATALOG = [
   { key: 'x-decision-os', file: f('x-decision-os'), slug: 'decision-os', title: l('Decision OS', 'Decision OS'), bg: '#05070a', id: '33', domain: l('의사결정', 'Decision-making'), gallery: true },
   { key: 'x-boule', file: f('x-boule'), slug: 'boule', title: l('Boule · 에이전트 거버넌스', 'Boule · Agent Governance'), bg: '#04070a', id: '36', domain: l('AI·거버넌스', 'AI · Governance'), gallery: true },
   { key: 'x-kip-evidence', file: f('x-kip-evidence'), slug: 'kip-evidence', title: l('KIP · 출처를 붙이는 RAG', 'KIP · RAG That Cites Its Sources'), bg: '#05060a', id: '26', domain: l('지식·RAG', 'Knowledge · RAG'), gallery: true },
+  { key: 'x-lab-api-flow', file: f('x-lab-api-flow'), slug: 'api-flow', title: l('설비 데이터와 API', 'Equipment data API'), bg: '#08131e', gallery: true },
+  { key: 'x-lab-desktop-app', file: f('x-lab-desktop-app'), slug: 'desktop-app', title: l('웹과 데스크톱의 상태 동기화', 'Web and desktop state'), bg: '#08131e', gallery: true },
+  { key: 'x-lab-spatial-ui', file: f('x-lab-spatial-ui'), slug: 'spatial-ui', title: l('3D 작업실과 카메라 이동', '3D workspace navigation'), bg: '#08131e', gallery: true },
+  { key: 'x-lab-av-sync', file: f('x-lab-av-sync'), slug: 'av-sync', title: l('화면과 소리의 동기화', 'Animation and audio cues'), bg: '#08131e', gallery: true },
+  { key: 'x-lab-data-validation', file: f('x-lab-data-validation'), slug: 'data-validation', title: l('생산 데이터 검증', 'Production data validation'), bg: '#08131e', gallery: true },
+  { key: 'x-lab-capability', file: f('x-lab-capability'), slug: 'capability', title: l('공정능력과 규격 한계', 'Process capability'), bg: '#08131e', gallery: true },
+  { key: 'x-lab-cloud-layout', file: f('x-lab-cloud-layout'), slug: 'cloud-layout', title: l('클라우드 서비스 구성', 'Cloud architecture'), bg: '#08131e', gallery: true },
+  { key: 'x-lab-infra-code', file: f('x-lab-infra-code'), slug: 'infra-code', title: l('코드로 관리하는 인프라', 'Infrastructure as code'), bg: '#08131e', gallery: true },
+  { key: 'x-lab-failover', file: f('x-lab-failover'), slug: 'failover', title: l('가용 영역 장애와 복구', 'Multi-zone failover'), bg: '#08131e', gallery: true },
+  { key: 'x-lab-observability', file: f('x-lab-observability'), slug: 'observability', title: l('오류 추적과 비용 관제', 'Errors and cloud spend'), bg: '#08131e', gallery: true },
+  { key: 'x-lab-fixture', file: f('x-lab-fixture'), slug: 'fixture', title: l('검사 지그의 위치 결정', 'Inspection fixture'), bg: '#08131e', gallery: true },
+  { key: 'x-lab-process-risk', file: f('x-lab-process-risk'), slug: 'process-risk', title: l('공정 위험과 관리계획', 'Process risk and controls'), bg: '#08131e', gallery: true },
+  { key: 'x-lab-quality-audit', file: f('x-lab-quality-audit'), slug: 'quality-audit', title: l('품질 심사와 시정조치', 'Quality audit trail'), bg: '#08131e', gallery: true },
+  { key: 'x-lab-requirements', file: f('x-lab-requirements'), slug: 'requirements', title: l('제품 요구사항과 인수 조건', 'Product requirements'), bg: '#08131e', gallery: true },
+  { key: 'x-lab-schedule', file: f('x-lab-schedule'), slug: 'schedule', title: l('프로젝트 일정과 의존 관계', 'Project dependencies'), bg: '#08131e', gallery: true },
 ] as const satisfies readonly SceneEntry[]
 
 /** 한 언어로 푼 씬 — 화면 · 메타데이터가 쓰는 모양 */

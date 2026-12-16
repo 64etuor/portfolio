@@ -1,0 +1,17 @@
+{
+  "detector": {
+    "ignoreRules": [],
+    "ignoreFiles": [],
+    "ignoreValues": [
+      {
+        "rule": "side-tab",
+        "value": "*",
+        "files": [
+          "src/scenes/x-mes-line/scene.module.css"
+        ],
+        "createdAt": "2026-12-16T04:15:54.943Z",
+        "reason": "Codex review: MES right-positioned scene labels use a 1px object-facing line in place of the vertical tag connector disabled by the adjacent selector."
+      }
+    ]
+  }
+}

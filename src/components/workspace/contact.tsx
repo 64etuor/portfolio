@@ -1,9 +1,13 @@
 // 명함(연락 카드) — 연락 길 · 아이콘 · vCard 저장
+import { useRef, useState } from 'react'
+import styles from './Workspace.module.css'
 import { PROFILE } from '@content/index'
 import { DESK_COPY } from '@/lib/desk/copy'
 
+const cardNameEn = 'David Park'
+
 /** 명함의 연락 길 — 링크드인은 주소가 있을 때만 */
-export const CARD_LINKS: { id: 'email' | 'github' | 'blog' | 'linkedin'; href: string; text: string }[] = [
+const CARD_LINKS: { id: 'email' | 'github' | 'blog' | 'linkedin'; href: string; text: string }[] = [
   { id: 'email' as const, href: `mailto:${PROFILE.contact.email}`, text: PROFILE.contact.email },
   { id: 'github' as const, href: PROFILE.contact.github, text: PROFILE.contact.github.replace(/^https?:\/\//, '') },
   ...(PROFILE.contact.blog ? [{ id: 'blog' as const, href: PROFILE.contact.blog, text: PROFILE.contact.blog.replace(/^https?:\/\//, '') }] : []),
@@ -13,14 +17,14 @@ export const CARD_LINKS: { id: 'email' | 'github' | 'blog' | 'linkedin'; href: s
 ]
 
 /** 연락처 저장 — vCard(.vcf) 한 장을 내려받는다(휴대폰 · 메일 앱이 바로 연락처로 넣는다) */
-export function saveVcard(ko: boolean) {
+function saveVcard(ko: boolean) {
   const { identity: id, contact: c } = PROFILE
   const esc = (v: string) => v.replace(/[\\,;]/g, (m) => `\\${m}`)
   const lines = [
     'BEGIN:VCARD',
     'VERSION:3.0',
-    `FN:${esc(ko ? id.name : id.nameEn)}`,
-    `N:${esc(id.nameEn.split(' ').slice(1).join(' '))};${esc(id.nameEn.split(' ')[0])};;;`,
+    `FN:${esc(ko ? id.name : cardNameEn)}`,
+    `N:${esc(cardNameEn.split(' ').slice(1).join(' '))};${esc(cardNameEn.split(' ')[0])};;;`,
     `TITLE:${esc(DESK_COPY.cardRole[ko ? 'ko' : 'en'])}`,
     `EMAIL;TYPE=INTERNET:${c.email}`,
     ...(c.url ? [`URL:${c.url}`] : []),
@@ -32,10 +36,12 @@ export function saveVcard(ko: boolean) {
   const url = URL.createObjectURL(new Blob([lines.join('\r\n')], { type: 'text/vcard;charset=utf-8' }))
   const a = document.createElement('a')
   a.href = url
-  a.download = 'yangha-park.vcf'
+  a.download = 'david-park.vcf'
   a.click()
   window.setTimeout(() => URL.revokeObjectURL(url), 1000)
 }
+
+const channels = { email: 'Email', github: 'GitHub', blog: 'Blog', linkedin: 'LinkedIn' }
 
 const CARD_ICON: Record<(typeof CARD_LINKS)[number]['id'], string> = {
   email: 'M2.5 4.5h11v7h-11zM2.8 4.8 8 9l5.2-4.2',
@@ -44,10 +50,74 @@ const CARD_ICON: Record<(typeof CARD_LINKS)[number]['id'], string> = {
   blog: 'M3 13l1-3.5L10.5 3l2.5 2.5L6.5 12zM9 4.5l2.5 2.5',
   linkedin: 'M3.5 6.5v6M3.5 3.6v.1M6.5 12.5v-6M6.5 9a2.5 2.5 0 0 1 5 0v3.5',
 }
-export function CardIcon({ id }: { id: keyof typeof CARD_ICON }) {
+function CardIcon({ id }: { id: keyof typeof CARD_ICON }) {
   return (
     <svg viewBox="0 0 16 16" aria-hidden>
       <path d={CARD_ICON[id]} />
     </svg>
+  )
+}
+
+export function BusinessCard({ ko }: { ko: boolean }) {
+  const [back, setBack] = useState(false)
+  const locale = ko ? 'ko' : 'en'
+  const { identity, contact } = PROFILE
+  const frontButton = useRef<HTMLButtonElement>(null)
+  const backButton = useRef<HTMLButtonElement>(null)
+  const flip = (reverse: boolean) => (
+    <button
+      type="button"
+      ref={reverse ? backButton : frontButton}
+      className={styles.flip}
+      aria-label={(reverse ? DESK_COPY.cardFront : DESK_COPY.cardBack)[locale]}
+      title={(reverse ? DESK_COPY.cardFront : DESK_COPY.cardBack)[locale]}
+      onClick={() => {
+        setBack(!reverse)
+        requestAnimationFrame(() => (reverse ? frontButton : backButton).current?.focus({ preventScroll: true }))
+      }}
+    >
+      <svg viewBox="0 0 20 20" aria-hidden>
+        <path d="M3 11V4h14v7M5 14c2 3 10 3 12-1M5 18v-4h4" />
+      </svg>
+    </button>
+  )
+  return (
+    <div className={styles.sheet} data-back={back}>
+      <div className={styles.face} inert={back}>
+        <p className={styles.cardName}>
+          <span lang="en">{cardNameEn}</span>
+          <span lang="ko">{identity.name}</span>
+        </p>
+        <p className={styles.poem} lang="en">Like a poem.</p>
+        {contact.url && (
+          <a className={styles.frontSite} href={contact.url} target="_blank" rel="noopener noreferrer">
+            {contact.url.replace(/^https?:\/\//, '')}
+          </a>
+        )}
+        {flip(false)}
+      </div>
+      <div className={`${styles.face} ${styles.back}`} inert={!back}>
+        <div className={styles.byline}>
+          <span>{ko ? identity.name : cardNameEn}</span>
+          {DESK_COPY.cardMotifs[locale]}
+        </div>
+        <ul className={styles.links}>
+          {CARD_LINKS.map(({ id, href, text }) => (
+            <li key={id}>
+              <a href={href} aria-label={`${channels[id]} ${text}`} title={channels[id]} target={id === 'email' ? undefined : '_blank'} rel="noopener noreferrer">
+                <CardIcon id={id} />
+                {text}
+              </a>
+            </li>
+          ))}
+        </ul>
+        <button type="button" className={styles.save} aria-label={DESK_COPY.cardSave[locale]} title={DESK_COPY.cardSave[locale]} onClick={() => saveVcard(ko)}>
+          <svg viewBox="0 0 16 16" aria-hidden>
+            <path d="M8 2.5v7.5M4.8 6.8 8 10l3.2-3.2M3.5 13h9" />
+          </svg>
+        </button>
+        {flip(true)}
+      </div>
+    </div>
   )
 }

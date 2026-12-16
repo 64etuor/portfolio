@@ -1420,19 +1420,30 @@
 .namecardCard {
   --nc-paper: #f8f6f0;
   --nc-ink: #1c1b19;
-  --nc-muted: #77726a;
-  --nc-accent: #c2553a;
+  --nc-accent: #47443e;
   position: absolute;
   left: 6px;
   bottom: 4px;
   box-sizing: border-box;
-  display: flex;
-  flex-direction: column;
-  justify-content: space-between;
   /* 90 × 50mm */
   width: 396px;
   height: 220px;
-  padding: 26px 28px 22px;
+  perspective: 1000px;
+}
+.sheet {
+  position: absolute;
+  inset: 0;
+  transform-style: preserve-3d;
+  transition: transform 450ms var(--ease-out);
+}
+.sheet[data-back='true'] {
+  transform: rotateY(180deg);
+}
+.face {
+  position: absolute;
+  inset: 0;
+  padding: 24px 28px;
+  backface-visibility: hidden;
   border-radius: 3px;
   /* 무광 두꺼운 종이 — 아주 옅은 결(잡음)과 왼쪽 위에서 드는 빛 */
   background:
@@ -1447,6 +1458,8 @@
     0 1px 1px rgba(40, 25, 10, 0.18),
     0 4px 10px -4px rgba(40, 25, 10, 0.2),
     0 26px 50px -24px rgba(40, 25, 10, 0.5);
+}
+.namecardCard {
   transform: rotate(-1.2deg);
   transform-origin: 0% 100%;
   outline: none;
@@ -1454,6 +1467,8 @@
 }
 :global(html[data-theme='dark']) .namecardCard {
   --nc-paper: #ebe6da;
+}
+:global(html[data-theme='dark']) .face {
   box-shadow:
     0 1px 1px rgba(0, 0, 0, 0.35),
     0 4px 10px -4px rgba(0, 0, 0, 0.4),
@@ -1478,131 +1493,127 @@
     transform: translateY(14px) rotate(-3deg) scale(0.68);
   }
 }
-.namecardTop {
-  min-width: 0;
+@media (prefers-reduced-motion: reduce) {
+  .sheet { transition: none; }
 }
-.namecardName {
+.cardName {
   display: flex;
   align-items: baseline;
   gap: 12px;
-  margin: 0;
-  font:
-    600 25px/1.05 'Playfair Display',
-    var(--font-serif, serif);
-  letter-spacing: 0.02em;
+  margin: 4px 0 0;
+  font: 500 15px/20px var(--font-mono);
+  letter-spacing: -0.045em;
 }
-.namecardName:lang(ko) {
-  font-family: var(--font-sans);
-  font-weight: 700;
-  font-size: 23px;
-  letter-spacing: 0.12em;
+.cardName span:lang(ko) {
+  font: 400 13px var(--font-mono);
+  letter-spacing: 0.06em;
 }
-.namecardNameEn {
-  font: 500 10px/1 var(--font-mono);
-  letter-spacing: 0.24em;
-  color: var(--nc-muted);
+.poem {
+  margin: 2px 0 0;
+  font: 400 12px/18px var(--font-mono);
+  color: #595850;
 }
-.namecardRole {
-  position: relative;
-  margin: 11px 0 0;
-  padding-left: 14px;
-  font: 500 10.5px/1.4 var(--font-mono);
-  letter-spacing: 0.02em;
-  color: var(--nc-muted);
-}
-.namecardRole::before {
-  content: '';
+.frontSite {
   position: absolute;
-  left: 0;
-  top: 50%;
-  width: 8px;
-  height: 1.5px;
-  background: var(--nc-accent);
-}
-.namecardBottom {
+  right: 20px;
+  bottom: 18px;
   display: flex;
   align-items: flex-end;
-  justify-content: space-between;
-  gap: 12px;
-}
-.namecardLinks {
-  display: grid;
-  gap: 3px;
-  margin: 0;
-  padding: 0;
-  list-style: none;
-}
-.namecardLinks a {
-  display: inline-flex;
-  white-space: nowrap;
-  align-items: center;
-  gap: 8px;
-  color: var(--nc-ink);
-  font: 500 11px/1.35 var(--font-mono);
-  letter-spacing: 0.01em;
+  gap: 5px;
+  color: inherit;
   text-decoration: none;
-  transition: color 0.2s ease;
+  font: 400 11px/30px var(--font-mono);
+  letter-spacing: -0.025em;
 }
-.namecardLinks a:hover {
-  color: var(--nc-accent);
+.frontSite::after {
+  content: '';
+  width: 66px;
+  height: 66px;
+  background: url('/brand/yanghapark.svg') center/contain no-repeat;
 }
-.namecardLinks svg {
-  flex: none;
-  width: 11px;
-  height: 11px;
+.flip,
+.save {
+  position: absolute;
+  right: 15px;
+  bottom: 12px;
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  border: none;
+  background: none;
+  color: #625f58;
+  cursor: pointer;
+}
+.face:first-child .flip {
+  top: 16px;
+  bottom: auto;
+}
+.save {
+  right: 54px;
+}
+.back {
+  transform: rotateY(180deg);
+}
+.byline {
+  margin-top: 4px;
+  font: 400 11px/18px var(--font-mono);
+  color: #595850;
+}
+.byline:lang(en) {
+  font-size: 10px;
+  letter-spacing: -0.04em;
+}
+.byline span {
+  display: block;
+  font: 500 14px/20px var(--font-mono);
+  letter-spacing: -0.03em;
+  color: var(--nc-ink);
+  margin-bottom: 2px;
+}
+.byline::after {
+  content: '';
+  position: absolute;
+  right: 24px;
+  top: 23px;
+  width: 23px;
+  height: 23px;
+  background: url('/brand/logo-mark.svg') center/contain no-repeat;
+}
+.links {
+  list-style: none;
+  margin: 39px 0 0;
+  padding: 0;
+}
+.links a {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  height: 22px;
+  width: fit-content;
+  color: inherit;
+  text-decoration: none;
+  font: 400 11px/1 var(--font-mono);
+}
+.sheet .links a svg {
+  width: 14px;
+  height: 14px;
+  color: #68665e;
+}
+.sheet a:hover {
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+.sheet :is(a, button) svg {
+  width: 18px;
+  height: 18px;
   fill: none;
-  stroke: var(--nc-muted);
+  stroke: currentColor;
   stroke-width: 1.5;
   stroke-linecap: round;
   stroke-linejoin: round;
-  transition: stroke 0.2s ease;
 }
-.namecardLinks a:hover svg {
-  stroke: currentColor;
-}
-.namecardSite {
-  margin: 0 0 1px;
-  padding-right: 22px;
-  font: 600 10px/1 var(--font-mono);
-  letter-spacing: 0.16em;
-  text-transform: uppercase;
-  color: var(--nc-accent);
-}
-/* 연락처 저장 — 오른쪽 아래 귀퉁이의 작은 내려받기 표시 하나 */
-.namecardSave {
-  position: absolute;
-  right: 10px;
-  bottom: 10px;
-  display: grid;
-  place-items: center;
-  width: 22px;
-  height: 22px;
-  padding: 0;
-  border: 0;
-  border-radius: 999px;
-  background: transparent;
-  color: var(--nc-muted);
-  opacity: 0.75;
-  cursor: pointer;
-  transition:
-    opacity 0.2s ease,
-    color 0.2s ease,
-    background-color 0.2s ease;
-}
-.namecardSave:hover {
-  opacity: 1;
-  color: var(--nc-accent);
-  background: rgba(0, 0, 0, 0.05);
-}
-.namecardSave svg {
-  width: 13px;
-  height: 13px;
-  fill: none;
-  stroke: currentColor;
-  stroke-width: 1.6;
-  stroke-linecap: round;
-  stroke-linejoin: round;
-}
+
 /* 닫기 — 명함 밖 오른쪽 위에 걸린 작은 유리 알(종이 위엔 인쇄된 것만) */
 .namecardClose {
   position: absolute;
@@ -1635,8 +1646,7 @@
   stroke-width: 1.6;
   stroke-linecap: round;
 }
-.namecardLinks a:focus-visible,
-.namecardSave:focus-visible,
+.sheet :is(a, button):focus-visible,
 .namecardClose:focus-visible {
   outline: 2px solid var(--nc-accent);
   outline-offset: 2px;

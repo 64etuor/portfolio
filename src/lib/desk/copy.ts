@@ -36,7 +36,13 @@ export const DESK_COPY = {
   /** 수납장 위 명함 꽂이 — 이름표 · 명함 */
   cardTag: { ko: '명함 받기', en: 'Take a card' },
   cardLabel: { ko: '명함', en: 'Business card' },
+  cardBack: { ko: '뒷면 보기', en: 'Show back' },
+  cardFront: { ko: '앞면 보기', en: 'Show front' },
   cardRole: { ko: '생산운영 PM · 공정기술 · 데이터/AI 시스템', en: 'Operations PM · Process Eng. · Data & AI' },
+  cardMotifs: {
+    ko: '생산 · 공정기술 · 데이터 & AI · 디자인 · 예술',
+    en: 'Production · Process Engineering · Data & AI · Design · Art',
+  },
   cardSave: { ko: '연락처 저장', en: 'Save contact' },
   /** 게양대 이름표 — 누르면 바뀔 언어를 지금 화면의 말로 */
   flagTo: { ko: '영어로 보기', en: 'View in Korean' },

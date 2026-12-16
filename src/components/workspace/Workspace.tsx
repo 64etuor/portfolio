@@ -23,7 +23,7 @@ import { OPENING_GEOMETRY } from '@/lib/desk/opening-geometry'
 import { BUCKETS, bootMarkPending, createPour, leanOpeningDom, pctRect, prepourVars, steamTimeAt, takeBootMark, themed, unleanOpeningVideos, type Pour } from './opening'
 import { deckRects, insets, pageRect } from './layout'
 import { Eq, MARK_IDS, MarkIcon, NOTE_KINDS, Note } from './icons'
-import { CARD_LINKS, CardIcon, saveVcard } from './contact'
+import { BusinessCard } from './contact'
 import { loadKoMono, printText } from './print-fonts'
 import { installBootDebug } from './bootDebug'
 import styles from './Workspace.module.css'
@@ -739,33 +739,8 @@ export function Workspace() {
       <div ref={namecardRef} className={styles.namecard}>
         {namecard.shown && (
           <div ref={namecardCard} className={styles.namecardCard} data-state={namecard.state} role="dialog" aria-label={t(DESK_COPY.cardLabel)} tabIndex={-1}>
-            {/* 실제 명함처럼 — 90 × 50mm 비율의 종이 한 장. 위: 이름(한국어 화면은 한글 이름 + 영문 이름) · 직함, 아래: 연락처 · 사이트 주소 */}
-            <div className={styles.namecardTop}>
-              <p className={styles.namecardName}>
-                {ko ? PROFILE.identity.name : PROFILE.identity.nameEn}
-                {ko && <span className={styles.namecardNameEn}>{PROFILE.identity.nameEn.toUpperCase()}</span>}
-              </p>
-              <p className={styles.namecardRole}>{t(DESK_COPY.cardRole)}</p>
-            </div>
-            <div className={styles.namecardBottom}>
-              <ul className={styles.namecardLinks}>
-                {CARD_LINKS.map((l) => (
-                  <li key={l.id}>
-                    <a href={l.href} target={l.id === 'email' ? undefined : '_blank'} rel={l.id === 'email' ? undefined : 'noopener noreferrer'}>
-                      <CardIcon id={l.id} />
-                      <span>{l.text}</span>
-                    </a>
-                  </li>
-                ))}
-              </ul>
-              <p className={styles.namecardSite}>{(PROFILE.contact.url ?? '').replace(/^https?:\/\//, '')}</p>
-            </div>
-            <button type="button" className={styles.namecardSave} onClick={() => saveVcard(ko)} aria-label={t(DESK_COPY.cardSave)} title={t(DESK_COPY.cardSave)}>
-              <svg viewBox="0 0 16 16" aria-hidden>
-                <path d="M8 2.5v7.5M4.8 6.8 8 10l3.2-3.2M3.5 13h9" />
-              </svg>
-            </button>
-            <button type="button" className={styles.namecardClose} onClick={() => setPopup(null)} aria-label={t(DESK_COPY.contactClose)}>
+            <BusinessCard ko={ko} />
+            <button type="button" className={styles.namecardClose} title={t(DESK_COPY.contactClose)} onClick={() => setPopup(null)} aria-label={t(DESK_COPY.contactClose)}>
               <svg viewBox="0 0 16 16" aria-hidden>
                 <path d="M4 4l8 8M12 4l-8 8" />
               </svg>

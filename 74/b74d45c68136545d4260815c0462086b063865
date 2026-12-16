@@ -1,0 +1,19 @@
+.impeccable/config.json
+  s_a485ea9cc85715::t_f1e5725fb7d87e 1-17
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.6.19",
+  "base_commit_sha": "74b74d45c68136545d4260815c0462086b063865",
+  "prompts": {},
+  "sessions": {
+    "s_a485ea9cc85715": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a27cdd-54b2-7592-b8f5-ace1cd269f35",
+        "model": "gpt-6.3-astra"
+      },
+      "human_author": "64etuor <64etuor@gmail.com>"
+    }
+  }
+}

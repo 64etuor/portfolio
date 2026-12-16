@@ -1,0 +1,41 @@
+src/lib/desk/assets.json
+  s_92487aa7fae4f6::t_cfcf681fd770d6 296,302-303,307-308,312-313,317-318,322-323,327-328
+src/components/workspace/catalog/Mumu.tsx
+  s_92487aa7fae4f6::t_497b5fcf91ce73 1-117
+tests/drawing-catalog.spec.ts
+  s_92487aa7fae4f6::t_f55429b0327ad5 27,30-33,35-36
+src/components/workspace/Workspace.tsx
+  s_92487aa7fae4f6::t_acc1b8a5ca774c 106,352,535,645,649
+src/components/workspace/catalog/DrawingCatalog.tsx
+  s_92487aa7fae4f6::t_b75251b8758201 1,55,59,95-105,109
+src/components/workspace/catalog/catalog.module.css
+  s_92487aa7fae4f6::t_264ffdb6317c94 497-532,534-563
+src/components/workspace/engine/index.ts
+  s_92487aa7fae4f6::t_48deb34787f21d 46,93
+src/components/workspace/engine/input.ts
+  s_92487aa7fae4f6::t_8d527b1a384a00 27,51,145-146
+src/components/workspace/engine/lamp.ts
+  s_92487aa7fae4f6::t_3ecdfa0d0d2a83 64
+src/components/workspace/engine/tag.ts
+  s_92487aa7fae4f6::t_c5f65b52a02ff8 29
+src/components/workspace/room/index.ts
+  s_92487aa7fae4f6::t_a232a7d5d49758 84,137,171,217
+src/components/workspace/room/mumu.ts
+  s_92487aa7fae4f6::t_683f1ac8496593 3,9-21,38,40,44,58-66
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.6.19",
+  "base_commit_sha": "6b31334f56c4ba0294c4928f7984fc29fac127d2",
+  "prompts": {},
+  "sessions": {
+    "s_92487aa7fae4f6": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a27eba-01e3-7420-9047-42af39f98356",
+        "model": "gpt-6.3-astra"
+      },
+      "human_author": "64etuor <64etuor@gmail.com>"
+    }
+  }
+}

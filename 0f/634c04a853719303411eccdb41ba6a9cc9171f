@@ -1,0 +1,25 @@
+public/audio/LICENSES.md
+  s_92487aa7fae4f6::t_db8779ab76d847 75-81
+src/components/workspace/catalog/mumuSwitch.ts
+  s_92487aa7fae4f6::t_db8779ab76d847 1,4-25,27-28,30-37,39,49
+src/components/workspace/catalog/mumuInput.ts
+  s_92487aa7fae4f6::t_db8779ab76d847 57
+tests/drawing-catalog.spec.ts
+  s_92487aa7fae4f6::t_7341d208a19a51 87,91,108,111-113,122
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.6.19",
+  "base_commit_sha": "0f634c04a853719303411eccdb41ba6a9cc9171f",
+  "prompts": {},
+  "sessions": {
+    "s_92487aa7fae4f6": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a27eba-01e3-7420-9047-42af39f98356",
+        "model": "gpt-6.3-astra"
+      },
+      "human_author": "64etuor <64etuor@gmail.com>"
+    }
+  }
+}

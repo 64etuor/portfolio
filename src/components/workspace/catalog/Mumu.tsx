@@ -1,19 +1,38 @@
 import { useEffect, useRef, useState } from 'react'
 import * as T from 'three'
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js'
-import { makeMumu } from '../room/mumu'
+import { mumuExterior } from './mumuExterior'
+import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js'
 import css from './catalog.module.css'
 
 function createMumuViewer(canvas: HTMLCanvasElement) {
   const renderer = new T.WebGLRenderer({ canvas, antialias: true, alpha: true })
-  renderer.setPixelRatio(Math.min(devicePixelRatio, 2))
+  renderer.setPixelRatio(2)
   const scene = new T.Scene()
-  const { body, texture, tilt } = makeMumu()
-  const key = new T.DirectionalLight(0xfff3dd, 3)
-  key.position.set(4, 10, 6)
-  const rim = new T.DirectionalLight(0xd6ebff, 5)
+  let disposed = false
+  const { body, texture, tilt } = mumuExterior(() => {
+    if (!disposed) draw()
+  })
+  const pmrem = new T.PMREMGenerator(renderer)
+  const room = new RoomEnvironment()
+  const env = pmrem.fromScene(room, 0.045)
+  scene.environment = env.texture
+  scene.environmentIntensity = 0.42
+  room.dispose()
+  pmrem.dispose()
+  renderer.shadowMap.enabled = true
+  renderer.shadowMap.type = T.PCFSoftShadowMap
+  const key = new T.DirectionalLight(0xfff3dd, 1.55)
+  key.position.set(-8, 18, 8)
+  key.castShadow = true
+  key.shadow.mapSize.set(2048, 2048)
+  Object.assign(key.shadow.camera, { left: -11, right: 11, top: 11, bottom: -11, far: 48 })
+  key.shadow.camera.updateProjectionMatrix()
+  key.shadow.normalBias = 0.012
+  key.shadow.bias = -0.00012
+  const rim = new T.DirectionalLight(0xd6ebff, 2.6)
   rim.position.set(-6, 4, -6)
-  scene.add(body, key, rim, new T.HemisphereLight(0xffffff, 0xb9ac9a, 1.6))
+  scene.add(body, key, rim, new T.HemisphereLight(0xffffff, 0xb9ac9a, 0.42))
   const camera = new T.PerspectiveCamera(34, 1, 0.1, 100)
   const controls = new OrbitControls(camera, canvas)
   controls.enablePan = false
@@ -23,7 +42,7 @@ function createMumuViewer(canvas: HTMLCanvasElement) {
   const draw = () => renderer.render(scene, camera)
   function view(side: boolean) {
     if (side) camera.position.set(30, 6, 0)
-    else camera.position.set(13, 22, 18)
+    else camera.position.set(10, 23, 19)
     controls.update()
     draw()
   }
@@ -45,6 +64,9 @@ function createMumuViewer(canvas: HTMLCanvasElement) {
       draw()
     },
     dispose() {
+      disposed = true
+      env.dispose()
+      key.shadow.dispose()
       observer.disconnect()
       controls.removeEventListener('change', draw)
       controls.dispose()

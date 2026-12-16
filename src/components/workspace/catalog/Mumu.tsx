@@ -1,3 +1,4 @@
+import { DESK_COPY } from '@/lib/desk/copy'
 import { mumuInput } from './mumuInput'
 import { useEffect, useRef, useState } from 'react'
 import * as T from 'three'
@@ -91,6 +92,7 @@ function createMumuViewer(canvas: HTMLCanvasElement) {
 }
 
 export default function Mumu({ ko }: { ko: boolean }) {
+  const name = DESK_COPY.mumu[ko ? 'ko' : 'en']
   const canvas = useRef<HTMLCanvasElement>(null)
   const viewer = useRef<ReturnType<typeof createMumuViewer> | null>(null)
   const [angle, setAngle] = useState(60)
@@ -106,11 +108,13 @@ export default function Mumu({ ko }: { ko: boolean }) {
   return (
     <>
       <div className={css.viewport}>
-        <canvas tabIndex={0} ref={canvas} aria-label={ko ? '무무 3D 모델' : 'MUMU 3D model'} />
+        <canvas tabIndex={0} ref={canvas} aria-label={name + (ko ? ' 3D 모델' : ' 3D model')} />
       </div>
       <div className={css.title}>
         <small>OBJECT　02</small>
-        <h2>{ko ? '무무' : 'MUMU'}</h2>
+        <h2 className={css.mumuHeading} lang={ko ? 'ko' : 'en'}>
+          {name}
+        </h2>
         <p>
           {ko
             ? '버튼을 눌러 OLED를 바꿔보세요. 드래그로 돌리고 휠이나 두 손가락으로 확대할 수 있어요.'

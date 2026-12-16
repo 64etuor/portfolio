@@ -100,7 +100,7 @@ export default function DrawingCatalog({ ko, close, initial }: { initial: 'mumu'
         </button>
         <button aria-pressed={mumu} onClick={() => setMumu(true)}>
           <small aria-hidden="true">02</small>
-          {label('무무', 'MUMU')}
+          <span className={css.mumuName}>{DESK_COPY.mumu[locale]}</span>
         </button>
       </nav>
       {mumu ? (

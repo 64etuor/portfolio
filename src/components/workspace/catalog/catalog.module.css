@@ -577,3 +577,27 @@
     font-size: 11px;
   }
 }
+.mumuName {
+  white-space: normal;
+  text-wrap: balance;
+  line-height: 1.25;
+}
+.title .mumuHeading:lang(en) {
+  max-width: 220px;
+  font-size: 30px;
+  text-wrap: balance;
+}
+@media (max-width: 730px) and (orientation: portrait) {
+  .title .mumuHeading:lang(ko),
+  .title .mumuHeading:lang(en) {
+    font-size: clamp(16px, 5vw, 21px);
+    max-width: 42vw;
+  }
+  .development {
+    top: 10%;
+    max-width: 39vw;
+    text-align: right;
+    word-break: keep-all;
+    line-height: 1.3;
+  }
+}

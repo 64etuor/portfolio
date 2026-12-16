@@ -532,7 +532,7 @@ export function Workspace() {
   const tagExtra: Partial<Record<string, string>> = {
     window: windowLabel,
     p1s: t(DESK_COPY.printing),
-    mumu: ko ? '무무' : 'MUMU',
+    mumu: t(DESK_COPY.mumu),
     organizer: t(DESK_COPY.organizer),
     shelf: ko ? '블로그 ↗' : 'Blog ↗',
     flag: t(DESK_COPY.flagTo),

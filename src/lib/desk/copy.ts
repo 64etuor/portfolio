@@ -22,6 +22,7 @@ export const DESK_COPY = {
   toDark: { ko: '밤으로', en: 'Night' },
   toLight: { ko: '낮으로', en: 'Day' },
   /** 3D 프린터와 도면 카탈로그 */
+  mumu: { ko: '무무 덱(가제)', en: 'MUMU Deck (working title)' },
   organizer: { ko: '데스크 정리대', en: 'Desk Organizer' },
   catalog: { ko: '도면 카탈로그', en: 'Drawing catalog' },
   printing: { ko: '3D 프린팅', en: '3D Printing' },

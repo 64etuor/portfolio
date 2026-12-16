@@ -103,7 +103,7 @@ export function Workspace() {
   const [zone, setZone] = useState<ZoneId | null>(null)
   const [arrived, setArrived] = useState(false)
   const [hover, setHover] = useState<HoverTarget | null>(null)
-  const [catalog, setCatalog] = useState(false)
+  const [catalog, setCatalog] = useState<'mumu' | 'organizer' | null>(null)
   /** 책장 위 턴테이블이 돌고 있다(이름표의 말) */
   const [musicOn, setMusicOn] = useState(false)
   // 전화기 옆 연락 카드 — 전화기를 누르면 열린다
@@ -349,7 +349,7 @@ export function Workspace() {
           onHover: (z) => setHover(z),
           onSelect: (z) => select(z),
           onDayNight: toggleTheme,
-          onCatalog: () => setCatalog(true),
+          onCatalog: setCatalog,
           onShelf: () => openBlog(),
           locale: cur.locale,
           onMusic: setMusicOn,
@@ -532,6 +532,7 @@ export function Workspace() {
   const tagExtra: Partial<Record<string, string>> = {
     window: windowLabel,
     p1s: t(DESK_COPY.printing),
+    mumu: ko ? '무무' : 'MUMU',
     organizer: t(DESK_COPY.organizer),
     shelf: ko ? '블로그 ↗' : 'Blog ↗',
     flag: t(DESK_COPY.flagTo),
@@ -641,11 +642,11 @@ export function Workspace() {
         }}
       />
       {live && opening === 'off' && !zone && mode === '3d' && (
-        <button type="button" className={styles.printerShortcut} onClick={() => setCatalog(true)}>
+        <button type="button" className={styles.printerShortcut} onClick={() => setCatalog('organizer')}>
           {tagExtra.p1s}
         </button>
       )}
-      {catalog && <DrawingCatalog ko={ko} close={() => setCatalog(false)} />}
+      {catalog && <DrawingCatalog ko={ko} initial={catalog} close={() => setCatalog(null)} />}
       <canvas ref={canvasRef} className={styles.canvas} aria-hidden />
       {/* 첫 화면 — 방의 그 머그 클로즈업(엔진에서 찍은 층: scripts/capture-coffee-opening.ts). 커피가 실제 로딩만큼 차오르고,
           가득 차면 같은 구도의 3D 캔버스(이 층 아래)로 스민다. 칸(화면 비율)마다 층이 있고 CSS 컨테이너 질의가 하나만 보인다 */}

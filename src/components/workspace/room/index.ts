@@ -81,6 +81,7 @@ export interface Room {
   setBlind(k: number): void
   windowPick: THREE.Object3D[]
   /** 책장(블로그) — 누를 것들 · 뽑히는 책 · 이름표 자리(세계 좌표) */
+  mumu: ReturnType<typeof buildMumu>
   organizer: ReturnType<typeof buildOrganizer>
   catalog: ReturnType<typeof buildPrinter3d>
   shelf: { pick: THREE.Object3D[]; book: THREE.Object3D; tagAt: THREE.Vector3 }
@@ -133,7 +134,7 @@ export function buildRoom(): Room {
   // 물건을 짓는 순서는 그대로 둔다(같은 순서로 만들어야 재질 · 물체 번호와 그리는 차례가 예전과 같다)
   const { wallMap } = buildShell(kit)
   const computer = buildComputer(kit)
-  buildMumu(kit)
+  const mumu = buildMumu(kit)
   const paper = buildPaper(kit, computer)
   const clipboard = buildClipboard(kit)
   const { lampHead, lampRig, lampTarget, bulbMat } = buildLamp(kit)
@@ -167,6 +168,7 @@ export function buildRoom(): Room {
     root,
     [
       lampRig.root, // 스탠드 — 팔 전체가 겨냥점을 따라 움직인다
+      mumu.hit,
       organizer.hit,
       ...catalog.pick,
       ...catalog.moving,
@@ -212,6 +214,7 @@ export function buildRoom(): Room {
     windowPick: winPick,
     stack: paper.stack,
     shelf,
+    mumu,
     organizer,
     catalog,
     flag,

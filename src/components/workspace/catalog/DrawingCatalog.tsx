@@ -1,3 +1,4 @@
+import Mumu from './Mumu'
 import { useEffect, useRef, useState } from 'react'
 import { DESK_COPY } from '@/lib/desk/copy'
 import { DownloadIcon } from '../icons'
@@ -51,14 +52,11 @@ function useCatalogViewer(view: View, set: React.Dispatch<React.SetStateAction<V
   return { pins, canvas, status }
 }
 
-export default function DrawingCatalog({ ko, close }: { ko: boolean; close: () => void }) {
+export default function DrawingCatalog({ ko, close, initial }: { initial: 'mumu' | 'organizer'; ko: boolean; close: () => void }) {
   const label = (kr: string, en: string) => (ko ? kr : en)
   const locale = ko ? 'ko' : 'en'
   const dialog = useRef<HTMLDialogElement>(null)
-  const [mumu, setMumu] = useState(false)
-  const [pose, setPose] = useState(0)
-  const poses = ['open', 'flat', 'profile', 'poses']
-  const labels = ko ? ['세움', '매립', '측면', '각도 비교'] : ['Raised', 'Flush', 'Side', 'Angles']
+  const [mumu, setMumu] = useState(initial === 'mumu')
   useEffect(() => {
     const el = dialog.current!
     el.showModal()
@@ -76,9 +74,6 @@ export default function DrawingCatalog({ ko, close }: { ko: boolean; close: () =
   const header = (
     <header>
       <strong>{title}</strong>
-      <button className={css.switcher} onClick={() => setMumu(!mumu)}>
-        {mumu ? label('← 정리대', '← R3') : label('무무 →', 'MUMU →')}
-      </button>
       <button className={css.circle} aria-label={label('닫기', 'Close')} onClick={dismiss}>
         ×
       </button>
@@ -97,24 +92,21 @@ export default function DrawingCatalog({ ko, close }: { ko: boolean; close: () =
         if (e.target === e.currentTarget) void dismiss()
       }}
     >
+      <nav className={css.products} aria-label={label('제품 목록', 'Products')}>
+        <small>{label('제품 목록', 'PRODUCTS')}</small>
+        <button aria-pressed={!mumu} onClick={() => setMumu(false)}>
+          <small aria-hidden="true">01</small>
+          {DESK_COPY.organizer[locale]}
+        </button>
+        <button aria-pressed={mumu} onClick={() => setMumu(true)}>
+          <small aria-hidden="true">02</small>
+          {label('무무', 'MUMU')}
+        </button>
+      </nav>
       {mumu ? (
         <div className={css.sheet}>
           {header}
-          <div className={css.title}>
-            <h2 lang={locale}>{label('무무', 'MUMU')}</h2>
-          </div>
-          <div className={css.spec}>{label('도면 · 파일 비공개', 'Private files')}</div>
-          <div className={css.viewport}>
-            <div role="img" aria-label={labels[pose]} className={css.preview} style={{ backgroundImage: `url(/mumu/${poses[pose]}.webp)` }} />
-          </div>
-          <div className={css.list}>
-            {labels.map((name, i) => (
-              <button key={name} aria-pressed={pose === i} onClick={() => setPose(i)}>
-                <small aria-hidden="true">0{i + 1}</small>
-                {name}
-              </button>
-            ))}
-          </div>
+          <Mumu ko={ko} />
         </div>
       ) : (
         <Organizer ko={ko} header={header} />

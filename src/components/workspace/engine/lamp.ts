@@ -61,6 +61,7 @@ export function createLamp(ctx: Ctx, lights: Lights) {
   room.lampHead.getWorldPosition(lamp.position)
   function aimPoint(t: HoverTarget, out: THREE.Vector3) {
     if (t === 'window') return out.copy(ctx.windowTop).setY(ctx.windowTop.y - 40)
+    if (t === 'mumu') return out.copy(room.mumu.tagAt)
     if (t === 'organizer') return out.copy(room.organizer.tagAt)
     if (t === 'p1s') return out.copy(room.catalog.printerAt).setY(92)
     if (t === 'shelf') return book.getWorldPosition(out)

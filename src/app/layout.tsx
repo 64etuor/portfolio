@@ -40,14 +40,14 @@ export const metadata: Metadata = {
   },
   icons: {
     icon: [
-      { url: '/favicon.ico?v=dp1', sizes: 'any' },
-      { url: '/favicon.svg?v=dp1', type: 'image/svg+xml' },
-      { url: '/favicon-32x32.png?v=dp1', sizes: '32x32', type: 'image/png' },
-      { url: '/favicon-16x16.png?v=dp1', sizes: '16x16', type: 'image/png' },
+      { url: '/favicon.ico', sizes: 'any' },
+      { url: '/favicon.svg', type: 'image/svg+xml' },
+      { url: '/favicon-32x32.png', sizes: '32x32', type: 'image/png' },
+      { url: '/favicon-16x16.png', sizes: '16x16', type: 'image/png' },
     ],
-    apple: [{ url: '/apple-touch-icon.png?v=dp1', sizes: '180x180', type: 'image/png' }],
+    apple: [{ url: '/apple-touch-icon.png', sizes: '180x180', type: 'image/png' }],
   },
-  manifest: '/site.webmanifest?v=dp1',
+  manifest: '/site.webmanifest',
 }
 
 const ON_VERCEL = Boolean(process.env.VERCEL)

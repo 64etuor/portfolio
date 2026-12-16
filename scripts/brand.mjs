@@ -1,4 +1,4 @@
-// node scripts/brand.mjs — 로고 원본에서 탭, 홈 화면, 인쇄용 파일을 만든다.
+// node scripts/brand.mjs — dp 로고와 견본만 생성한다. 사이트 아이콘은 별도로 관리한다.
 import { readFile, writeFile } from 'node:fs/promises'
 import sharp from 'sharp'
 
@@ -10,36 +10,9 @@ const svg = (color, inset = 0, radius = 0) =>
 const png = (source, size) => sharp(Buffer.from(source), { density: 768 }).resize(size, size).png().toBuffer()
 const save = (name, data) => writeFile(`public/${name}`, data)
 const tab = svg(paper, 5, 20)
-await save('favicon.svg', tab)
 const icons = new Map()
 for (const size of [16, 32, 48, 96]) {
-  const data = await png(tab, size)
-  await save(`favicon-${size}x${size}.png`, data)
-  icons.set(size, data)
-}
-
-// ICO 각 항목은 같은 크기의 PNG를 가리킨다.
-const header = Buffer.alloc(6 + 16 * icons.size)
-header.writeUInt16LE(1, 2)
-header.writeUInt16LE(icons.size, 4)
-let offset = header.length
-let entry = 6
-for (const [size, data] of icons) {
-  header[entry] = header[entry + 1] = size
-  header.writeUInt16LE(1, entry + 4)
-  header.writeUInt16LE(32, entry + 6)
-  header.writeUInt32LE(data.length, entry + 8)
-  header.writeUInt32LE(offset, entry + 12)
-  offset += data.length
-  entry += 16
-}
-await save('favicon.ico', Buffer.concat([header, ...icons.values()]))
-
-for (const size of [180, 192, 512]) {
-  const file = size === 180 ? 'apple-touch-icon.png' : `icon-${size}.png`
-  const data = await png(svg(paper, 14), size)
-  await save(file, data)
-  await save('brand/' + file, data)
+  icons.set(size, await png(tab, size))
 }
 for (const [suffix, color] of [
   ['', ink],

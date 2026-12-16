@@ -1519,6 +1519,7 @@
   transform: rotateY(180deg);
 }
 .byline {
+  letter-spacing: -0.025em;
   margin-top: 4px;
   font: 400 11px/18px var(--font-mono);
   color: #595850;
@@ -1533,15 +1534,6 @@
   letter-spacing: -0.03em;
   color: var(--nc-ink);
   margin-bottom: 2px;
-}
-.byline::after {
-  content: '';
-  position: absolute;
-  right: 24px;
-  top: 23px;
-  width: 23px;
-  height: 23px;
-  background: url('/brand/logo-mark.svg') center/contain no-repeat;
 }
 .links {
   list-style: none;

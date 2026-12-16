@@ -46,8 +46,8 @@ export const DESK_COPY = {
   cardFront: { ko: '앞면 보기', en: 'Show front' },
   cardRole: { ko: '생산운영 PM · 공정기술 · 데이터/AI 시스템', en: 'Operations PM · Process Eng. · Data & AI' },
   cardMotifs: {
-    ko: '생산 · 공정기술 · 데이터 & AI · 디자인 · 예술',
-    en: 'Production · Process Engineering · Data & AI · Design · Art',
+    ko: '생산관리 · 공정기술 · 소프트웨어 개발 · 데이터 · AI 자동화',
+    en: 'Production · Process Eng. · Software · Data · AI Automation',
   },
   cardSave: { ko: '연락처 저장', en: 'Save contact' },
   /** 게양대 이름표 — 누르면 바뀔 언어를 지금 화면의 말로 */

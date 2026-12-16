@@ -1,0 +1,21 @@
+src/components/workspace/catalog/mumuInput.ts
+  s_92487aa7fae4f6::t_5967591cd7eee5 1,9,54,100
+src/components/workspace/catalog/mumuSwitch.ts
+  s_92487aa7fae4f6::t_5967591cd7eee5 1-86
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.6.19",
+  "base_commit_sha": "786ea2f6a217c81cd793b1f164254fb1b0cc9b90",
+  "prompts": {},
+  "sessions": {
+    "s_92487aa7fae4f6": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a27eba-01e3-7420-9047-42af39f98356",
+        "model": "gpt-6.3-astra"
+      },
+      "human_author": "64etuor <64etuor@gmail.com>"
+    }
+  }
+}

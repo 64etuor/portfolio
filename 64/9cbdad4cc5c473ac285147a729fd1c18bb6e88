@@ -1,0 +1,30 @@
+src/components/workspace/room/mumu.ts
+  s_92487aa7fae4f6::t_075dd0fc21c003 11
+  s_92487aa7fae4f6::t_c2c581ebdfceb3 1-10,12-48
+src/components/workspace/catalog/DrawingCatalog.tsx
+  s_92487aa7fae4f6::t_38862113834ccd 58-61,76-86,100-114,119-124,126-147,151-170,172,174-204
+src/components/workspace/catalog/catalog.module.css
+  s_92487aa7fae4f6::t_33be660042d3fa 496-501
+src/components/workspace/room/index.ts
+  s_92487aa7fae4f6::t_2c194181047c96 1,136
+src/lib/desk/assets.json
+  s_92487aa7fae4f6::t_2b7380e2cef77c 296,302-303,307-308,312-313,317-318,322-323,327-328
+tests/drawing-catalog.spec.ts
+  s_92487aa7fae4f6::t_4713058e3e96f7 27-32
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.6.19",
+  "base_commit_sha": "649cbdad4cc5c473ac285147a729fd1c18bb6e88",
+  "prompts": {},
+  "sessions": {
+    "s_92487aa7fae4f6": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a27eba-01e3-7420-9047-42af39f98356",
+        "model": "gpt-6.3-astra"
+      },
+      "human_author": "64etuor <64etuor@gmail.com>"
+    }
+  }
+}

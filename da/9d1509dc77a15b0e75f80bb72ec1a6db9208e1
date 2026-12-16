@@ -1,0 +1,31 @@
+public/site.webmanifest
+  s_3f170c3c8d2921::t_a0994f9f35cd9b 2-3
+src/lib/google-analytics.ts
+  s_3f170c3c8d2921::t_c73a92c7faf070 1-15
+src/lib/google-analytics.test.ts
+  s_3f170c3c8d2921::t_c73a92c7faf070 1-32
+src/app/layout.tsx
+  s_3f170c3c8d2921::t_c73a92c7faf070 1-2,112-114
+next.config.ts
+  s_3f170c3c8d2921::t_c73a92c7faf070 151,154,156
+README.md
+  s_3f170c3c8d2921::t_c73a92c7faf070 19
+content/site.ts
+  s_3f170c3c8d2921::t_a0994f9f35cd9b 12-13,16,25
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.6.19",
+  "base_commit_sha": "da9d1509dc77a15b0e75f80bb72ec1a6db9208e1",
+  "prompts": {},
+  "sessions": {
+    "s_3f170c3c8d2921": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a27d1f-6478-7830-a3b0-a5e67cbf702c",
+        "model": "gpt-6.3-astra"
+      },
+      "human_author": "64etuor <64etuor@gmail.com>"
+    }
+  }
+}

@@ -1,0 +1,24 @@
+docs/experiments/2026-12-16-skill-projection.md
+  s_8a3234faa6f762::t_b4c746a805acd4 1-47
+  s_8a3234faa6f762::t_ce510553e8d7af 48-64
+docs/experiments/README.md
+  s_8a3234faa6f762::t_b4c746a805acd4 83
+next.config.ts
+  s_8a3234faa6f762::t_8518d3abaac838 42-55
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.6.19",
+  "base_commit_sha": "f46db05e8a85d927dfdb1d21df1bc640adb30a38",
+  "prompts": {},
+  "sessions": {
+    "s_8a3234faa6f762": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a27c49-b2a0-7d71-99be-e570e2423a30",
+        "model": "gpt-6.3-astra"
+      },
+      "human_author": "64etuor <64etuor@gmail.com>"
+    }
+  }
+}

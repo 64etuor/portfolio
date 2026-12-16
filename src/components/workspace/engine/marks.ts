@@ -12,6 +12,7 @@ export function createMarks(ctx: Ctx) {
     // 창 — 몰딩 바로 위가 아니라 한 뼘 위(몰딩에 걸쳐 보이지 않게)
     window: ctx.windowTop.clone().add(new THREE.Vector3(0, 9, 0)),
     flag: room.flag.tagAt,
+    p1s: room.catalog.printerAt,
     phone: room.phone.tagAt,
     card: room.card.tagAt,
   }

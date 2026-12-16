@@ -1,6 +1,7 @@
 // 명함(연락 카드) — 연락 길 · 아이콘 · vCard 저장
 import { useRef, useState } from 'react'
 import styles from './Workspace.module.css'
+import { DownloadIcon } from './icons'
 import { PROFILE } from '@content/index'
 import { DESK_COPY } from '@/lib/desk/copy'
 
@@ -114,9 +115,7 @@ export function BusinessCard({ ko }: { ko: boolean }) {
           ))}
         </ul>
         <button type="button" className={styles.save} aria-label={DESK_COPY.cardSave[locale]} title={DESK_COPY.cardSave[locale]} onClick={() => saveVcard(ko)}>
-          <svg viewBox="0 0 16 16" aria-hidden>
-            <path d="M8 2.5v7.5M4.8 6.8 8 10l3.2-3.2M3.5 13h9" />
-          </svg>
+          <DownloadIcon />
         </button>
         {flip(true)}
       </div>

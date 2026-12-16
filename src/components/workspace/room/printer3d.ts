@@ -1,11 +1,12 @@
 // 책장 오른쪽 — 단단한 보조 테이블 위의 3D 프린터(밤부랩 P1S, 실물 치수 38.9 × 38.9 × 45.8cm) · 그 위의 AMS(스풀 넷).
-// 어두운 몸통 · 앞 유리문 · 윗 유리 뚜껑 너머로 코어XY 갠트리와 출력 중인 주황 꽃병이 보인다. 테이블 아래 칸엔 필라멘트 스풀.
-// 움직이지 않는다 — 방 짓기의 batchStatic 이 재질별로 합친다.
+// 헤드와 갠트리는 XY, 베드와 출력물은 Z 방향으로 움직인다. 바인더는 별도 클릭 대상이다.
 import * as THREE from 'three'
 import { RoundedBoxGeometry } from 'three/examples/jsm/geometries/RoundedBoxGeometry.js'
+import { DESK_COPY } from '@/lib/desk/copy'
 import { canvas, FONT_MONO } from '@/lib/desk/canvas'
 import { drawWood, tex } from '../textures'
 import { SHELF_AT } from './shelf'
+import { sleeveGeometry } from './organizer'
 import { blob, mesh, std, type Kit } from './kit'
 
 /** 보조 테이블 — 책장(폭 66) 오른쪽으로 한 뼘 띄워 벽에 붙인다 */
@@ -104,6 +105,7 @@ export function buildPrinter3d(kit: Kit) {
     spool.position.set(x, 16.5 + 10, 1 - i * 1.5)
     table.add(spool)
   })
+  const pick: THREE.Object3D[] = []
   // 스풀 오른쪽 — 두꺼운 도면 카탈로그(A4 링 바인더, 책등이 앞). 책등엔 꽂아 둔 이름표
   {
     const BT = 8.5
@@ -131,7 +133,7 @@ export function buildPrinter3d(kit: Kit) {
     g.font = `700 22px ${FONT_MONO}`
     g.fillText('DRAWINGS', 0, -10)
     g.font = `500 13px ${FONT_MONO}`
-    g.fillText('도면 카탈로그 · VOL.1', 0, 14)
+    g.fillText(DESK_COPY.catalog.ko + ' · VOL.1', 0, 14)
     g.restore()
     // 손가락 구멍
     g.fillStyle = '#121b25'
@@ -143,6 +145,8 @@ export function buildPrinter3d(kit: Kit) {
     const binder = mesh(new THREE.BoxGeometry(BT, BH, BD), [cover, cover, std('#e9e4d8', 0.8), cover, spine, cover])
     binder.position.set(12, 16.5 + BH / 2, 0.5)
     binder.rotation.y = -0.04
+    binder.userData.action = 'catalog'
+    pick.push(binder)
     table.add(binder)
   }
   table.add(at(blob(blobTex, TW + 14, TD + 14, 0.5), 0, 0.06, 1))
@@ -151,7 +155,7 @@ export function buildPrinter3d(kit: Kit) {
   const printer = new THREE.Group()
   const body = std('#2b2d30', 0.48, 0.05)
   const trim = std('#1b1c1f', 0.38, 0.1)
-  const glass = std('#1a1d21', 0.04, 0, { transparent: true, opacity: 0.38, depthWrite: false })
+  const glass = std('#1a1d21', 0.04, 0, { transparent: true, opacity: 0.23, depthWrite: false })
   const W = P.w
   const D = P.d
   const H = P.h
@@ -211,23 +215,31 @@ export function buildPrinter3d(kit: Kit) {
   lid.renderOrder = 3
   printer.add(lid)
 
+  let display: (n: number) => void
   // 앞 위 띠의 작은 화면(진행률 · 온도) · 아래 띠의 이름
   {
     const c = canvas(256, 128)
     const g = c.getContext('2d')!
-    g.fillStyle = '#0d0f12'
-    g.fillRect(0, 0, 256, 128)
-    g.fillStyle = '#8fd16a'
-    g.font = `600 40px ${FONT_MONO}`
-    g.textBaseline = 'middle'
-    g.fillText('62%', 18, 48)
-    g.fillStyle = '#2a2e33'
-    g.fillRect(18, 84, 220, 10)
-    g.fillStyle = '#8fd16a'
-    g.fillRect(18, 84, 220 * 0.62, 10)
-    g.fillStyle = '#9aa0a6'
-    g.font = `500 20px ${FONT_MONO}`
-    g.fillText('220°  55°', 130, 48)
+    const screenMap = keep(tex(c))
+    let last = -1
+    display = (n) => {
+      if (n === last) return
+      last = n
+      g.fillStyle = '#0d0f12'
+      g.fillRect(0, 0, 256, 128)
+      g.fillStyle = '#8fd16a'
+      g.font = `600 40px ${FONT_MONO}`
+      g.textBaseline = 'middle'
+      g.fillText(n + '%', 18, 48)
+      g.fillStyle = '#2a2e33'
+      g.fillRect(18, 84, 220, 10)
+      g.fillStyle = '#8fd16a'
+      g.fillRect(18, 84, (220 * n) / 100, 10)
+      g.fillStyle = '#9aa0a6'
+      g.font = `500 20px ${FONT_MONO}`
+      g.fillText('220°  55°', 130, 48)
+      screenMap.needsUpdate = true
+    }
     // 컴퓨터 화면과 같은 재질 구성(같은 셰이더) — 밤에도 스스로 빛난다
     const screenMat = new THREE.MeshPhysicalMaterial({
       color: '#0b0c0c',
@@ -236,7 +248,7 @@ export function buildPrinter3d(kit: Kit) {
       clearcoat: 1,
       clearcoatRoughness: 0.06,
       emissive: '#ffffff',
-      emissiveMap: keep(tex(c)),
+      emissiveMap: screenMap,
       emissiveIntensity: 0.9,
       transparent: true,
     })
@@ -257,7 +269,7 @@ export function buildPrinter3d(kit: Kit) {
     printer.add(name)
   }
 
-  // ── 안 — 코어XY 갠트리 · 툴헤드 · 히트베드 · 출력 중인 꽃병 ─────────────────
+  // ── 안 — 코어XY 갠트리 · 툴헤드 · 히트베드 · 출력 중인 정리대 ─────────────────
   const inner = std('#202226', 0.7)
   const rod = std('#c3c6ca', 0.28, 0.9)
   const carbon = std('#141416', 0.32, 0.2)
@@ -267,13 +279,12 @@ export function buildPrinter3d(kit: Kit) {
   floor.rotation.x = -Math.PI / 2
   floor.position.set(0, BASE + 0.01, 0.4)
   printer.add(floor)
-  // 갠트리 높이 · 툴헤드 자리 · 꽃병
+  // 갠트리 높이 · 툴헤드 자리 · 정리대
   const GY = H - 6.5
   const TX = -2.5
   const TZ = 1.5
-  const PART_H = 6.8
   const HEAD_DROP = 9.2 // 캐리지 축에서 노즐 끝까지
-  const PLATE_Y = GY - HEAD_DROP - PART_H
+  const rails: THREE.Object3D[] = []
   // 옆 Y 레일 · X 카본 봉
   for (const s of [-1, 1]) {
     const y = mesh(new THREE.CylinderGeometry(0.45, 0.45, ID - 2, 12), rod)
@@ -282,11 +293,13 @@ export function buildPrinter3d(kit: Kit) {
     printer.add(y)
     const block = mesh(new THREE.BoxGeometry(2.6, 2.4, 3.4), trim)
     block.position.set(s * (IW / 2 - 1.6), GY, TZ)
+    rails.push(block)
     printer.add(block)
   }
   const xRod = mesh(new THREE.CylinderGeometry(0.5, 0.5, IW - 3.2, 12), carbon)
   xRod.rotation.z = Math.PI / 2
   xRod.position.set(0, GY, TZ)
+  rails.push(xRod)
   printer.add(xRod)
   // 툴헤드 — 어두운 몸통 · 밝은 앞 덮개 · 노즐
   const head = new THREE.Group()
@@ -309,31 +322,66 @@ export function buildPrinter3d(kit: Kit) {
   }
   // 히트베드 · 텍스처 PEI 판(금빛)
   const bed = mesh(new THREE.BoxGeometry(27.5, 1.4, 27.5), std('#3a3d42', 0.4, 0.6))
-  bed.position.set(0, PLATE_Y - 0.9, 0.4)
+  bed.position.z = 0.4
   printer.add(bed)
   const plate = mesh(new THREE.BoxGeometry(25.6, 0.25, 25.6), std('#a8814a', 0.55, 0.4))
-  plate.position.set(0, PLATE_Y - 0.12, 0.4)
+  plate.position.z = 0.4
   printer.add(plate)
-  // 출력 중인 꽃병 — 비틀린 육각 기둥(3D 프린트다운 꼴), 아래 절반만 올라왔다. 면은 각지게(평면 음영)
-  const vaseGeo = new THREE.CylinderGeometry(3.4, 2.9, PART_H, 6, 6).toNonIndexed()
-  {
-    const pos = vaseGeo.attributes.position
-    const v = new THREE.Vector3()
-    for (let i = 0; i < pos.count; i++) {
-      v.fromBufferAttribute(pos, i)
-      const k = (v.y + PART_H / 2) / PART_H
-      v.applyAxisAngle(new THREE.Vector3(0, 1, 0), k * 0.7)
-      pos.setXYZ(i, v.x, v.y + PART_H / 2, v.z)
-    }
-    vaseGeo.computeVertexNormals()
-  }
-  const part = mesh(vaseGeo, std('#e2622b', 0.38, 0, { clearcoat: 0.4, clearcoatRoughness: 0.3 }))
-  part.position.set(TX, PLATE_Y, TZ)
+  // 방에서 보이는 크기에 맞춘 R3 슬리브 단면. 정밀 STL은 바인더를 열 때만 읽는다.
+  const part = mesh(sleeveGeometry(1), std('#17191c', 0.4, 0.1, { emissive: '#24262a', emissiveIntensity: 0.5 }), false, false)
+  part.position.z = 0.4
   printer.add(part)
-  // 챔버 불빛 — 앞 위 띠 안쪽의 LED 띠
-  const led = mesh(new THREE.BoxGeometry(IW - 6, 0.3, 0.5), std('#fff4e0', 0.5, 0, { emissive: '#fff1d6', emissiveIntensity: 1.4 }), false, false)
-  led.position.set(0, H - CAP - 0.6, D / 2 - 3.2)
-  printer.add(led)
+  const moving = [head, ...rails, bed, plate, part]
+  for (const obj of moving)
+    obj.traverse((o) => {
+      o.castShadow = false
+    })
+  // 앞 유리 안쪽 LED와 빌드 플레이트를 향하는 챔버 조명.
+  const ledMaterial = std('#44484b', 0.5, 0, { emissive: '#eef7ff' })
+  const led = mesh(new THREE.BoxGeometry(IW - 6, 0.55, 0.7), ledMaterial, false, false)
+  led.position.set(0, H - CAP - 1.75, D / 2 - 2.7)
+  const chamber = new THREE.SpotLight(0xeff7ff, 0, 39, Math.PI * 0.33, 0.78, 2)
+  chamber.position.set(0, 39, 15)
+  chamber.target.position.set(0, 23, -2)
+  // 챔버 후면의 확산 반사. 상단은 밝고 바닥 쪽으로 갈수록 어두워진다.
+  const wash = canvas(8, 128)
+  const paint = wash.getContext('2d')!
+  const falloff = paint.createLinearGradient(0, 0, 0, 128)
+  falloff.addColorStop(0, '#b5d3f4')
+  falloff.addColorStop(0.53, '#51657a')
+  falloff.addColorStop(1, '#17191d')
+  paint.fillStyle = falloff
+  paint.fillRect(0, 0, 8, 128)
+  const reflector = std('#24262b', 0.8, 0, { emissive: '#ffffff', emissiveMap: keep(tex(wash)) })
+  const lining = mesh(new THREE.PlaneGeometry(IW, DOOR_H), reflector, false, false)
+  lining.position.set(0, BASE + DOOR_H / 2, -D / 2 + 1.23)
+  printer.add(led, chamber, chamber.target, lining)
+  // 24초 타임랩스 뒤 주차. 베드가 내려간 만큼만 벽이 자라 노즐 높이는 고정된다.
+  let time = 12
+  function pose() {
+    const t = Math.min(1, time / 24)
+    const h = 9 * t
+    const y = GY - HEAD_DROP - h
+    plate.position.y = y - 0.125
+    bed.position.y = y - 0.95
+    part.position.y = y
+    part.scale.y = Math.max(0.001, h)
+    const angle = time * Math.PI * 1.25
+    const park = THREE.MathUtils.smoothstep(time, 23.8, 24.5)
+    const light = THREE.MathUtils.smoothstep(time, 0, 0.36) * (1 - THREE.MathUtils.smoothstep(time, 24.5, 25.3))
+    ledMaterial.emissiveIntensity = light * 3
+    chamber.intensity = light * 3300
+    reflector.emissiveIntensity = light * 0.65
+    head.position.x = THREE.MathUtils.lerp(5.81 * Math.tanh(5 * Math.cos(angle)) + 1.9 * Math.cos(angle), 12, park)
+    head.position.z = THREE.MathUtils.lerp(0.4 + 1.9 * Math.sin(angle), -8, park)
+    for (const rail of rails) rail.position.z = head.position.z
+    display(Math.floor(t * 100))
+  }
+  pose()
+  function step(dt: number) {
+    time = (time + dt) % 27
+    pose()
+  }
   // ── AMS — 프린터 위에 얹은 자동 필라멘트 장치(약 36.5 × 28 × 23cm) ─────────────────
   // 어두운 아래 몸통(앞에 공급구 넷 · 불빛) 위로 연기 빛 투명 뚜껑, 그 안에 스풀 넷이 반쯤 잠겨 나란히 선다
   {
@@ -397,8 +445,22 @@ export function buildPrinter3d(kit: Kit) {
 
   printer.position.set(0, TH + 0.8, TD / 2 - D / 2 - 3.5)
   table.add(printer)
+  // 본체, AMS와 바로 위 아이콘까지 같은 클릭 대상으로 잡는다.
+  const printerAt = new THREE.Vector3(TABLE.x, TH + 80, TABLE.z)
+  const targetMaterial = new THREE.MeshBasicMaterial({ visible: false })
+  for (const [width, height, depth, y] of [
+    [W, H, D, H / 2],
+    [36, 23, 28, H + 11.5],
+    [20, 20, 12, 79],
+  ]) {
+    const target = at(mesh(new THREE.BoxGeometry(width, height, depth), targetMaterial, false, false), 0, y, 0)
+    target.userData.action = 'p1s'
+    printer.add(target)
+    pick.push(target)
+  }
   table.position.set(TABLE.x, 0, TABLE.z)
   group.add(table)
   root.add(group)
-  return { group }
+  const bounds = new THREE.Box3().setFromCenterAndSize(new THREE.Vector3(TABLE.x, TH + 24, TABLE.z), new THREE.Vector3(41, 48, 42))
+  return { pick, printerAt, moving, step, bounds, tagAt: new THREE.Vector3(TABLE.x + 12, 53, TABLE.z + 15) }
 }

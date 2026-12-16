@@ -22,7 +22,16 @@ export function createInput(ctx: Ctx, cam: Cam, pullBook: () => void, toggleMusi
   room.root.traverse((o) => {
     if ((o as THREE.Mesh).isMesh && o.userData.zone) pickables.push(o)
   })
-  for (const o of [...room.windowPick, ...room.shelf.pick, ...room.flag.pick, ...room.turntable.pick, ...room.phone.pick, ...room.card.pick])
+  for (const o of [
+    ...room.windowPick,
+    room.organizer.hit,
+    ...room.catalog.pick,
+    ...room.shelf.pick,
+    ...room.flag.pick,
+    ...room.turntable.pick,
+    ...room.phone.pick,
+    ...room.card.pick,
+  ])
     o.traverse((x) => (x as THREE.Mesh).isMesh && pickables.push(x))
   /** 포인터 아래 유리 키(판 위, 따로) */
   let deckHover: string | null = null
@@ -38,6 +47,9 @@ export function createInput(ctx: Ctx, cam: Cam, pullBook: () => void, toggleMusi
     const hit = raycaster.intersectObjects(pickables, false).find((h) => shown(h.object))
     if (!hit) return null
     if (hit.object.userData.action === 'daynight') return 'window'
+    if (hit.object.userData.action === 'organizer') return 'organizer'
+    if (hit.object.userData.action === 'p1s') return 'p1s'
+    if (hit.object.userData.action === 'catalog') return 'catalog'
     if (hit.object.userData.action === 'shelf') return 'shelf'
     if (hit.object.userData.action === 'flag') return 'flag'
     if (hit.object.userData.action === 'music') return 'music'
@@ -129,6 +141,7 @@ export function createInput(ctx: Ctx, cam: Cam, pullBook: () => void, toggleMusi
     if (Math.hypot(e.clientX - d.x, e.clientY - d.y) > 8) return
     if (pick() !== d.hit) return
     if (d.hit === 'window') opts.onDayNight?.()
+    else if (d.hit === 'p1s' || d.hit === 'catalog' || d.hit === 'organizer') opts.onCatalog?.()
     else if (d.hit === 'shelf') {
       opts.onShelf?.()
       pullBook()

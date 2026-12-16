@@ -1,6 +1,7 @@
 'use client'
 
 import { useEffect, useLayoutEffect, useRef, useState } from 'react'
+import dynamic from 'next/dynamic'
 import { useRouter } from 'next/navigation'
 import { SITE } from '@content/site'
 import { PROFILE } from '@content/index'
@@ -57,6 +58,8 @@ const OUT_DONE_MS = 650
 /** 링크로 왔을 때 첫 화면 그림이 풀리길 기다리는 최대 시간(ms) — 넘기면 바탕 색 위에 잔이 늦게라도 뜬다 */
 const FADE_MAX_MS = 1500
 
+const DrawingCatalog = dynamic(() => import('./catalog/DrawingCatalog'), { ssr: false })
+
 /** 필름 끝에서 넘어오는 중인가(html[data-from-film] — takeReturn 이 읽고 지운다) */
 const fromFilmNow = () => typeof document !== 'undefined' && document.documentElement.dataset.fromFilm === '1'
 /**
@@ -99,6 +102,7 @@ export function Workspace() {
   const [zone, setZone] = useState<ZoneId | null>(null)
   const [arrived, setArrived] = useState(false)
   const [hover, setHover] = useState<HoverTarget | null>(null)
+  const [catalog, setCatalog] = useState(false)
   /** 책장 위 턴테이블이 돌고 있다(이름표의 말) */
   const [musicOn, setMusicOn] = useState(false)
   // 전화기 옆 연락 카드 — 전화기를 누르면 열린다
@@ -338,6 +342,7 @@ export function Workspace() {
           onHover: (z) => setHover(z),
           onSelect: (z) => select(z),
           onDayNight: toggleTheme,
+          onCatalog: () => setCatalog(true),
           onShelf: () => openBlog(),
           locale: cur.locale,
           onMusic: setMusicOn,
@@ -519,6 +524,9 @@ export function Workspace() {
   const stopMusic = ko ? '음악 끄기' : 'Stop music'
   const tagExtra: Partial<Record<string, string>> = {
     window: windowLabel,
+    p1s: t(DESK_COPY.printing),
+    organizer: t(DESK_COPY.organizer),
+    catalog: t(DESK_COPY.catalog),
     shelf: ko ? '블로그 ↗' : 'Blog ↗',
     flag: t(DESK_COPY.flagTo),
     music: musicOn ? stopMusic : ko ? '음악 틀기' : 'Play music',
@@ -626,6 +634,12 @@ export function Workspace() {
           if (e.target === e.currentTarget && zone && arrived) back()
         }}
       />
+      {live && opening === 'off' && !zone && mode === '3d' && (
+        <button type="button" className={styles.catalogShortcut} onClick={() => setCatalog(true)}>
+          ▥　{tagExtra.catalog}
+        </button>
+      )}
+      {catalog && <DrawingCatalog ko={ko} close={() => setCatalog(false)} />}
       <canvas ref={canvasRef} className={styles.canvas} aria-hidden />
       {/* 첫 화면 — 방의 그 머그 클로즈업(엔진에서 찍은 층: scripts/capture-coffee-opening.ts). 커피가 실제 로딩만큼 차오르고,
           가득 차면 같은 구도의 3D 캔버스(이 층 아래)로 스민다. 칸(화면 비율)마다 층이 있고 CSS 컨테이너 질의가 하나만 보인다 */}

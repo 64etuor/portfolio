@@ -18,6 +18,10 @@ export const DESK_COPY = {
   /** 테마 단추 — 누르면 갈 쪽을 보인다(지금이 낮이면 「밤으로」). 한국어 화면엔 한국어로만, 영어 화면엔 영어로만 */
   toDark: { ko: '밤으로', en: 'Night' },
   toLight: { ko: '낮으로', en: 'Day' },
+  /** 3D 프린터와 도면 카탈로그 */
+  organizer: { ko: '데스크 정리대', en: 'Desk Organizer' },
+  catalog: { ko: '도면 카탈로그', en: 'Drawing catalog' },
+  printing: { ko: '3D 프린팅', en: '3D Printing' },
   /** 수납장 위 전화기 — 이름표 · 연락 카드 */
   phoneTag: { ko: '메일 보내기', en: 'Send an email' },
   contactTitle: { ko: '편하게 연락 주세요', en: 'Get in touch' },

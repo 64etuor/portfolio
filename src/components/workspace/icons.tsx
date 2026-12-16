@@ -32,7 +32,7 @@ export function Eq() {
 }
 
 /** 아이콘을 띄울 물건 — 창(낮 ⇄ 밤) · 게양대(언어) · 전화기(메일) · 명함 꽂이(블로그는 메뉴 키가 있다) */
-export const MARK_IDS = ['window', 'flag', 'phone', 'card'] as const
+export const MARK_IDS = ['window', 'flag', 'phone', 'card', 'p1s'] as const
 /**
  * 떠 있는 아이콘 — 한 색의 굵고 둥근 선(끝 · 모서리 모두 둥글게), 모양은 최소로.
  * 창: 누르면 갈 쪽(낮이면 초승달, 밤이면 해) · 게양대: 지구 · 전화기: 편지 · 명함 꽂이: 명함
@@ -51,6 +51,8 @@ export function MarkIcon({ id, dark }: { id: (typeof MARK_IDS)[number]; dark: bo
         <circle cx="12" cy="12" r="8" />
         <path d="M4.4 9.5h15.2M4.4 14.5h15.2M12 4c-2.2 2.3-3.2 5-3.2 8s1 5.7 3.2 8c2.2-2.3 3.2-5 3.2-8s-1-5.7-3.2-8Z" />
       </>
+    ) : id === 'p1s' ? (
+      <path d="m12 2 9 5v10l-9 5-9-5V7l9-5Zm-9 5 9 5 9-5m-9 5v10M7.5 4.5l9 5" />
     ) : id === 'phone' ? (
       <>
         <rect x="3.6" y="6" width="16.8" height="12" rx="3.4" />
@@ -64,4 +66,13 @@ export function MarkIcon({ id, dark }: { id: (typeof MARK_IDS)[number]; dark: bo
       </>
     )
   return <svg viewBox="0 0 24 24">{shape}</svg>
+}
+
+/** 명함과 도면 파일에 공통으로 쓰는 다운로드 표시. 이름은 버튼이나 링크가 제공한다. */
+export function DownloadIcon() {
+  return (
+    <svg viewBox="0 0 16 16" width="16" height="16" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
+      <path d="M8 2.5v7.5M4.8 6.8 8 10l3.2-3.2M3.5 13h9" />
+    </svg>
+  )
 }

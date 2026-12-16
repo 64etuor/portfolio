@@ -24,6 +24,7 @@ import { buildWindow } from './window'
 import { batchStatic } from './batch'
 import { buildClock, type DeskClock } from './clock'
 import { buildTurntable, type Turntable } from './turntable'
+import { buildOrganizer } from './organizer'
 import { buildPrinter3d } from './printer3d'
 import { buildCabinet, type NameCard, type Phone } from './cabinet'
 
@@ -79,6 +80,8 @@ export interface Room {
   setBlind(k: number): void
   windowPick: THREE.Object3D[]
   /** 책장(블로그) — 누를 것들 · 뽑히는 책 · 이름표 자리(세계 좌표) */
+  organizer: ReturnType<typeof buildOrganizer>
+  catalog: ReturnType<typeof buildPrinter3d>
   shelf: { pick: THREE.Object3D[]; book: THREE.Object3D; tagAt: THREE.Vector3 }
   /** 프린터 옆에 이미 뽑혀 있는 전체 이력서 더미 — 윗장 인쇄면 캔버스 · 이름표 자리 */
   stack: { pick: THREE.Object3D[]; top: THREE.Object3D; canvas: HTMLCanvasElement; tex: THREE.Texture; topMat: THREE.MeshStandardMaterial; tagAt: THREE.Vector3 }
@@ -143,7 +146,8 @@ export function buildRoom(): Room {
   root.add(turntable.root)
   turntable.tagAt.set(SHELF_AT.x - 9, SHELF_TOP + 24, SHELF_AT.z)
   // 책장 오른쪽 — 보조 테이블 위 3D 프린터(맨 끝에 짓는다: 앞의 물건들 번호 · 그리는 차례가 그대로)
-  buildPrinter3d(kit)
+  const organizer = buildOrganizer(kit)
+  const catalog = buildPrinter3d(kit)
   // 책상 왼쪽 — 세로형 수납장 · 그 위 전화기(역시 맨 끝에)
   const { phone, card } = buildCabinet(kit)
 
@@ -161,6 +165,9 @@ export function buildRoom(): Room {
     root,
     [
       lampRig.root, // 스탠드 — 팔 전체가 겨냥점을 따라 움직인다
+      organizer.hit,
+      ...catalog.pick,
+      ...catalog.moving,
       shelf.book, // 블로그 책 — 호버 · 누르면 빠져나온다
       flag.root, // 국기 — 천이 펄럭이고 기를 바꿔 단다
       blind, // 블라인드 — 낮밤 · 호버에 천 길이가 바뀐다
@@ -203,6 +210,8 @@ export function buildRoom(): Room {
     windowPick: winPick,
     stack: paper.stack,
     shelf,
+    organizer,
+    catalog,
     flag,
     steam,
     mug: { coffee, group: mug, rim },

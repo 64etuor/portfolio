@@ -43,7 +43,7 @@ export type { DeckKeySpec, DeckRect } from '../deck'
  *  photos = 실사 재질이 다 들어옴 · compiled = 데우기의 셰이더 짓기 끝 · ready = 다 데워 그리기 시작 */
 export type EngineStage = 'built' | 'photos' | 'compiled' | 'ready'
 /** 포인터가 올라간 것 — 물건(영역) · 창 · 유리 키 */
-export type HoverTarget = ZoneId | 'window' | 'shelf' | 'flag' | 'music' | 'phone' | 'card'
+export type HoverTarget = ZoneId | 'window' | 'catalog' | 'p1s' | 'organizer' | 'shelf' | 'flag' | 'music' | 'phone' | 'card'
 /** 방 안에서 따로 펼쳐 보이는 카드 — 전화기 옆 연락 카드 · 꽂이에서 뽑은 명함 */
 export type Popup = 'phone' | 'card'
 
@@ -89,6 +89,8 @@ export interface WorkspaceOptions {
   onDayNight?: () => void
   /** 책장(블로그 책)을 눌렀다 — 사용자 동작 안에서 새 탭을 연다 */
   onShelf?: () => void
+  /** P1S 아래 바인더 */
+  onCatalog?: () => void
   /** 책장 위 턴테이블을 켰다 · 껐다(음악은 엔진이 낸다) */
   onMusic?: (on: boolean) => void
   /** 지금 언어 — 게양대에 걸린 기 */
@@ -431,7 +433,9 @@ export async function createWorkspace(canvas: HTMLCanvasElement, cssHost: HTMLEl
   // ── 부분 다시 그리기 — 방은 그대로이고 김 · 홀로그램만 움직일 때 ─────────
   // 그 물건들이 화면에서 차지하는 네모만 비우고 그린다. 카메라를 그 네모의 부분 시야(setViewOffset)로 좁혀
   // 네모 밖 물건은 시야 절두체에서 걸러진다 — 그리는 호출 수 · 칠하는 화소 수가 함께 준다.
-  /** 투영기 범위 — 첫 전체 그림 뒤(세계 행렬이 맞춰진 뒤) 한 번 잰다 */
+  const frustum = new THREE.Frustum()
+  const projection = new THREE.Matrix4()
+  /** 투영기 범위 — 첫 전체 그림 뒤 한 번 잰다 */
   const holoBox = new THREE.Box3()
   const box = new THREE.Box3()
   const corner = new THREE.Vector3()
@@ -512,6 +516,11 @@ export async function createWorkspace(canvas: HTMLCanvasElement, cssHost: HTMLEl
     if (!ambientHeld && !ctx.zone && !opts.reducedMotion) {
       steamAcc += dt
       if (steamAcc >= STEAM_DT) {
+        frustum.setFromProjectionMatrix(projection.multiplyMatrices(camera.projectionMatrix, camera.matrixWorldInverse))
+        if (frustum.intersectsBox(room.catalog.bounds)) {
+          room.catalog.step(steamAcc)
+          parts.push(room.catalog.bounds)
+        }
         room.steam.step(steamAcc, camera)
         steamAcc = 0
         parts.push(box.setFromObject(room.steam.mesh))

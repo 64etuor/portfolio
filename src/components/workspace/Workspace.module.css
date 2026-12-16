@@ -1635,3 +1635,22 @@
     animation: none;
   }
 }
+
+.catalogShortcut {
+  position: absolute;
+  right: 16px;
+  bottom: calc(100px + env(safe-area-inset-bottom));
+  z-index: 5;
+  padding: 11px 15px;
+  background: #20374b;
+  color: white;
+  border-radius: 22px;
+  font-size: 13px;
+  box-shadow: 0 4px 14px #18273133;
+}
+@media (min-width: 781px) and (pointer: fine) {
+  .catalogShortcut:not(:focus-visible) {
+    clip-path: inset(50%);
+    pointer-events: none;
+  }
+}

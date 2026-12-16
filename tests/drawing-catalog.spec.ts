@@ -1,0 +1,48 @@
+import { test, expect } from '@playwright/test'
+import AxeBuilder from '@axe-core/playwright'
+
+test.use({
+  viewport: { width: 390, height: 844 },
+  launchOptions: {
+    args: process.platform === 'darwin' ? ['--enable-gpu', '--use-angle=metal', '--ignore-gpu-blocklist'] : ['--use-angle=swiftshader', '--enable-unsafe-swiftshader'],
+  },
+  contextOptions: { reducedMotion: 'reduce' },
+})
+test('작업실 도면 카탈로그 · R3 분해와 도면 전환', async ({ page }) => {
+  test.setTimeout(120000)
+  await page.addInitScript(() => {
+    sessionStorage.setItem('pf-welcomed', '1')
+    localStorage.setItem('pf-locale', 'ko')
+  })
+  await page.goto('/')
+  await expect(page.locator('nav')).not.toContainText('도면 카탈로그')
+  const open = page.getByRole('button', { name: /▥.*도면 카탈로그/ })
+  await open.click({ timeout: 90000 })
+  const dialog = page.getByRole('dialog', { name: '도면 카탈로그' })
+  const press = (name: string) => dialog.getByRole('button', { name, exact: true }).click()
+  await expect(dialog.getByRole('button', { name: /자동 회전/ })).toBeEnabled({ timeout: 15000 })
+  await expect(dialog.getByRole('heading', { name: '데스크 정리대' })).toBeVisible()
+  await press('분해도')
+  const { violations } = await new AxeBuilder({ page }).include('dialog').withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa', 'best-practice']).analyze()
+  expect(violations.map((v) => v.id)).toEqual([])
+  await press('03 USB 받침대 선택')
+  await expect(dialog.locator('a[download] svg')).toHaveCount(2)
+  for (const format of ['STEP', 'STL']) {
+    const downloaded = page.waitForEvent('download')
+    await dialog.getByRole('link', { name: format + ' 다운로드' }).click()
+    expect((await downloaded).suggestedFilename()).toBe('03_usb_wedge.' + format.toLowerCase())
+  }
+  await expect(dialog.locator('a[download]').last()).toHaveAttribute('href', '/drawings/r3/03_usb_wedge.stl')
+  await press('도면')
+  await expect(dialog.locator('svg image')).toHaveCount(4)
+  await press('우측면')
+  await expect(dialog.getByRole('button', { name: '우측면' })).toHaveAttribute('aria-pressed', 'true')
+  await expect(dialog.getByText(/35.4 mm.*51.76 mm/)).toBeVisible()
+  await dialog.getByRole('button', { name: /전체 조립도/ }).click()
+  await press('단면 A–A')
+  await expect(dialog.getByRole('img', { name: 'A–A' })).toBeVisible()
+  await press('360°')
+  await expect(dialog.locator('canvas')).toBeVisible()
+  await page.keyboard.press('Escape')
+  await expect(dialog).toHaveCount(0)
+})

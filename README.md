@@ -16,7 +16,7 @@
 | 사운드 | Web Audio 효과음 엔진(`src/lib/sfx`) + 필름 큐 시트(`soundCues.ts`) |
 | 3D 히어로 | Spline (`@splinetool/react-spline`, 랜딩에서 지연 로드) |
 | 폰트 | Fontsource 셀프호스팅 (`src/app/fonts.ts`) — 제목 세리프는 Playfair Display + Noto Serif KR 하나 |
-| 계측 · 배포 | Vercel Analytics · Speed Insights · Vercel → `yanghapark.com` |
+| 계측 · 배포 | GA4 (운영 도메인의 최상위 창) · Vercel Analytics · Speed Insights · Vercel → `yanghapark.com` |
 
 ## 실행
 

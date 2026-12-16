@@ -1,6 +1,6 @@
 {
-  "name": "박양하 Portfolio",
-  "short_name": "박양하",
+  "name": "yanghapark.com",
+  "short_name": "yanghapark.com",
   "icons": [
     { "src": "/icon-192.png?v=dp1", "sizes": "192x192", "type": "image/png" },
     { "src": "/icon-512.png?v=dp1", "sizes": "512x512", "type": "image/png" }

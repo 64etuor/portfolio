@@ -9,9 +9,11 @@ type LocalizedNavItem = {
  * Site-wide interface copy. Content modules own factual portfolio data; this
  * catalog owns shared labels and routes so copy never drifts between pages.
  */
+const domain = 'yanghapark.com'
+
 export const SITE = {
   metadata: {
-    title: copy('박양하 · Portfolio', 'Yangha Park · Portfolio'),
+    title: copy(domain, domain),
     description: copy('공정 엔지니어링, 데이터 시스템, 로컬-퍼스트 AI 워크플로우.', 'Process engineering, data systems, local-first AI workflows.'),
   },
   pages: {
@@ -20,7 +22,7 @@ export const SITE = {
     resume: copy('박양하 · Résumé', 'Yangha Park · Résumé'),
     projects: copy('Projects · 박양하', 'Projects · Yangha Park'),
   },
-  domain: 'yanghapark.com',
+  domain,
   locale: {
     label: copy('언어 선택', 'Choose language'),
     korean: copy('한국어', 'Korean'),

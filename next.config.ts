@@ -148,12 +148,12 @@ const nextConfig: NextConfig = {
       "default-src 'self'",
       // 'unsafe-eval'(dev 전용): Next dev 의 Fast Refresh(react-refresh)가 eval 을 써서, 없으면 dev 페이지가 통째로 깨진다.
       //   프로덕션 빌드는 eval 을 쓰지 않으므로 prod CSP 에서는 제외(엄격 유지).
-      `script-src 'self' 'unsafe-inline'${isDev ? " 'unsafe-eval'" : ''} https://esm.sh https://cdn.jsdelivr.net https://*.vercel-insights.com https://va.vercel-scripts.com`,
+      `script-src 'self' 'unsafe-inline'${isDev ? " 'unsafe-eval'" : ''} https://esm.sh https://cdn.jsdelivr.net https://*.vercel-insights.com https://va.vercel-scripts.com https://www.googletagmanager.com`,
       "style-src 'self' 'unsafe-inline'",
       "font-src 'self' data: https://cdn.jsdelivr.net",
-      "img-src 'self' data: blob:",
+      "img-src 'self' data: blob: https://*.google-analytics.com https://*.googletagmanager.com",
       "media-src 'self' data: blob:", // 일부 씬이 data:video/mp4 를 인라인 임베드
-      "connect-src 'self' https://*.vercel-insights.com",
+      "connect-src 'self' https://*.vercel-insights.com https://*.google-analytics.com https://*.analytics.google.com https://*.googletagmanager.com",
       "frame-ancestors 'self'",
       "worker-src 'self' blob:",
     ].join('; ')

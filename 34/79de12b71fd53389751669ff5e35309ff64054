@@ -88,6 +88,7 @@ src/components/skills/skills.module.css
   s_8a3234faa6f762::t_a028c1ae4cddd4 179,297,299,318,373-374
 .impeccable/config.json
   s_8a3234faa6f762::t_145ba6290357f9 1-5,15-26
+  s_8a3234faa6f762::t_c93f2414817c84 14
 scripts/lib/assets.ts
   s_8a3234faa6f762::t_9558e0b345fb5a 48
 src/app/skills/page.tsx

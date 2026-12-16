@@ -1,0 +1,30 @@
+tests/drawing-catalog.spec.ts
+  s_92487aa7fae4f6::t_d4bc03833fa28d 30-37
+src/components/workspace/catalog/mumuInput.ts
+  s_92487aa7fae4f6::t_de881cff9dae0c 1-102
+  s_92487aa7fae4f6::t_7065c7b086fd0b 103-104
+src/components/workspace/catalog/mumuExterior.ts
+  s_92487aa7fae4f6::t_d4bc03833fa28d 14
+  s_92487aa7fae4f6::t_de881cff9dae0c 40,64,69-75,80-83,90,92-93,95-96,99,103
+src/components/workspace/catalog/mumuOled.ts
+  s_92487aa7fae4f6::t_de881cff9dae0c 1-75
+src/components/workspace/catalog/Mumu.tsx
+  s_92487aa7fae4f6::t_de881cff9dae0c 1,14,17,26-27,53-56,70,73,109,114-115
+  s_92487aa7fae4f6::t_65571e2e0e4dc5 116-118,141,143
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.6.19",
+  "base_commit_sha": "b1cb6867e0bfec237948d0e0fe7c1f84f43d264c",
+  "prompts": {},
+  "sessions": {
+    "s_92487aa7fae4f6": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a27eba-01e3-7420-9047-42af39f98356",
+        "model": "gpt-6.3-astra"
+      },
+      "human_author": "64etuor <64etuor@gmail.com>"
+    }
+  }
+}

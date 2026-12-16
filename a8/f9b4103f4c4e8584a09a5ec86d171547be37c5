@@ -1,0 +1,73 @@
+src/lib/desk/opening-geometry.ts
+  s_6c965907d1a935::t_01fa69135f48cc 6-11,13-16,20-23,26,28-29,34-39,41-44,48-51,54,56-57,62-67,69-72,76-79,84-85
+src/lib/desk/opening.ts
+  s_6c965907d1a935::t_f7c05923a0972d 43,46,48
+  s_6c965907d1a935::t_c96d6ed5e2a791 44-45
+src/components/workspace/room/constants.ts
+  s_6c965907d1a935::t_c96d6ed5e2a791 11
+src/components/workspace/room/paper.ts
+  s_6c965907d1a935::t_f146220ca22dfd 250
+  s_6c965907d1a935::t_f7c05923a0972d 86-87
+docs/experiments/2026-12-16-mug-framing.md
+  s_6c965907d1a935::t_a98b74e0741b1f 1-21
+tests/scene-navigation.spec.ts
+  s_6c965907d1a935::t_a41ddfbfb03b3c 1-29
+docs/experiments/README.md
+  s_6c965907d1a935::t_a98b74e0741b1f 83
+src/lib/desk/assets.json
+  s_6c965907d1a935::t_01fa69135f48cc 296,298-328
+  s_6c965907d1a935::t_a39026b022d9cc 54-56
+src/components/workspace/room/index.ts
+  s_6c965907d1a935::t_f146220ca22dfd 87,188
+src/components/workspace/room/organizer.ts
+  s_6c965907d1a935::t_c96d6ed5e2a791 19-44
+  s_6c965907d1a935::t_a6fbb4eebbefcc 12-18,45-48,66-71,96-97
+src/components/desk/DeskBar.tsx
+  s_6c965907d1a935::t_acb6437c2e632f 31,35,46,48
+src/components/workspace/Workspace.module.css
+  s_6c965907d1a935::t_ed36011d1a76c1 1649-1655,1683,1695-1697
+src/components/workspace/Workspace.tsx
+  s_6c965907d1a935::t_3637966dc88982 147-150,270-271,644-645
+src/components/workspace/engine/index.ts
+  s_6c965907d1a935::t_e06cc033e8ae24 46,520
+src/components/workspace/engine/input.ts
+  s_6c965907d1a935::t_76e576ecb3c02f 143
+src/components/workspace/engine/lamp.ts
+  s_6c965907d1a935::t_64baf4483824b7 64
+src/components/workspace/engine/tag.ts
+  s_6c965907d1a935::t_22a2decf4b434f 29
+src/components/workspace/hooks.ts
+  s_6c965907d1a935::t_58b7bc31ba3d59 3,21,23-25
+src/components/workspace/room/printer3d.ts
+  s_6c965907d1a935::t_6c27b94af522db 358,370,381-382,384,466
+src/lib/desk/copy.ts
+  s_6c965907d1a935::t_2db886e9be0f1f 7
+src/lib/tv-embed.ts
+  s_6c965907d1a935::t_0e21e843b1a6e5 6-7,66-85
+src/scenes/41-perspectives/constants.ts
+  s_6c965907d1a935::t_86d131a9b4f409 15,17-18,21-25
+src/scenes/41-perspectives/copy.ts
+  s_6c965907d1a935::t_aebbceebdea0a2 38-48
+src/scenes/gantt-cpm/Scene.tsx
+  s_6c965907d1a935::t_14d09d822db50d 23,30,36,61-69,71,110,113-114,118
+tests/drawing-catalog.spec.ts
+  s_6c965907d1a935::t_3bb7707a7b0e79 19-22
+tests/project-pin.spec.ts
+  s_6c965907d1a935::t_b17e826fc0d2af 1-28
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.6.19",
+  "base_commit_sha": "a8f9b4103f4c4e8584a09a5ec86d171547be37c5",
+  "prompts": {},
+  "sessions": {
+    "s_6c965907d1a935": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a27a8d-943c-7e00-bf58-23eec5e3ba1f",
+        "model": "gpt-6.3-astra"
+      },
+      "human_author": "64etuor <64etuor@gmail.com>"
+    }
+  }
+}

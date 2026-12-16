@@ -1,0 +1,67 @@
+src/components/workspace/catalog/mumuKeys.ts
+  s_92487aa7fae4f6::t_d3aa6c397bfc0d 3,16
+src/components/workspace/catalog/mumuSwitch.ts
+  s_92487aa7fae4f6::t_d3aa6c397bfc0d 40
+  s_92487aa7fae4f6::t_3d5fd7f50725a4 3-12,17-37,41,43-45,61,63,66
+  s_92487aa7fae4f6::t_76f200b54bc2a4 15,59-60,62
+src/components/workspace/catalog/Mumu.tsx
+  s_92487aa7fae4f6::t_76f200b54bc2a4 1,97-98,100,138
+  s_92487aa7fae4f6::t_3d5fd7f50725a4 65,139
+  s_92487aa7fae4f6::t_d3aa6c397bfc0d 2,66,86,96
+  s_92487aa7fae4f6::t_aef50588513ead 3,6,67-70
+tests/drawing-catalog.spec.ts
+  s_92487aa7fae4f6::t_76f200b54bc2a4 262,310,335-336
+  s_92487aa7fae4f6::t_951115dc6b0e7c 315-316
+  s_92487aa7fae4f6::t_6a5a5719c9f5b7 176-193,205-206,210-219,230,284
+  s_92487aa7fae4f6::t_4e215f32bccdff 261,263-283,285-309,311-314,317-334,337
+public/audio/LICENSES.md
+  s_92487aa7fae4f6::t_3d5fd7f50725a4 82-93
+src/components/workspace/catalog/catalog.module.css
+  s_92487aa7fae4f6::t_76f200b54bc2a4 638-640
+  s_92487aa7fae4f6::t_3d5fd7f50725a4 626,637,641-689,694,707
+  s_92487aa7fae4f6::t_d3aa6c397bfc0d 691,696,703,708-717
+  s_92487aa7fae4f6::t_a5ef203a9dfd9c 627-628,690,692-693,695,697-702,704-706
+src/components/workspace/catalog/mumuInput.ts
+  s_92487aa7fae4f6::t_3d5fd7f50725a4 160
+  s_92487aa7fae4f6::t_d3aa6c397bfc0d 1,14,79,136,161-166,177
+src/components/workspace/catalog/mumuExterior.ts
+  s_92487aa7fae4f6::t_d3aa6c397bfc0d 1,9-18,103-107,120
+src/components/workspace/catalog/mumuAssistant.ts
+  s_92487aa7fae4f6::t_d3aa6c397bfc0d 1-49
+src/components/workspace/catalog/mumuOled.ts
+  s_92487aa7fae4f6::t_d3aa6c397bfc0d 1,53,65,166,189,201
+next.config.ts
+  s_92487aa7fae4f6::t_6a5a5719c9f5b7 46,55-60
+  s_92487aa7fae4f6::t_f56508e20aa277 61-63
+src/components/workspace/catalog/MumuOptions.tsx
+  s_92487aa7fae4f6::t_76f200b54bc2a4 3,10,19-21,25,27,37,46,52
+  s_92487aa7fae4f6::t_951115dc6b0e7c 7,85,114-127,135,138,140-141,145-146
+  s_92487aa7fae4f6::t_d3aa6c397bfc0d 1,11-18,22-24,26,28-36,38-45,47-51,53,65,71,77,83,87-111,128-129,132,147-148
+  s_92487aa7fae4f6::t_b4e4fec1d2cbb4 2,4-6,8-9,54-64,66-70,72-76,78-82,84,86,112-113,130-131,133-134,136-137,139,142-144,149-151
+.github/workflows/ci.yml
+  s_92487aa7fae4f6::t_ca7fac23e22747 67
+docs/experiments/2026-12-16-catalog-context.md
+  s_92487aa7fae4f6::t_cd2a8b178e0c6f 33-39
+eslint.config.mjs
+  s_92487aa7fae4f6::t_3a0494ccc2ef79 28-44
+src/components/workspace/catalog/DrawingCatalog.tsx
+  s_92487aa7fae4f6::t_1fc27200895d3f 66
+src/components/workspace/catalog/surface.tsx
+  s_92487aa7fae4f6::t_5a6479497c35bc 5-7,10,15-17,19-24,28-33,53,55
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.6.19",
+  "base_commit_sha": "3500c006eccb988148d65393d1a29b20f8428cd4",
+  "prompts": {},
+  "sessions": {
+    "s_92487aa7fae4f6": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a27eba-01e3-7420-9047-42af39f98356",
+        "model": "gpt-6.3-astra"
+      },
+      "human_author": "64etuor <64etuor@gmail.com>"
+    }
+  }
+}

@@ -37,7 +37,17 @@ const nextConfig: NextConfig = {
 
   // webpack 빌드 캐시(.next/cache — Vercel 은 배포 사이에 되살린다)는 postcss.config.mjs 를 보지 않는다.
   // 그대로면 PostCSS 설정을 바꿔도 손대지 않은 CSS 는 옛 처리 결과로 나간다 — 의존 파일로 걸어 둔다.
-  webpack(config) {
+  webpack(config, { dev, isServer }) {
+    // 장면마다 복제되던 환경맵 캐시를 해당 장면들이 공유하는 비동기 청크로 분리한다.
+    if (!dev && !isServer) {
+      config.optimization.splitChunks.cacheGroups.sceneEnvironment = {
+        test: /[\\/]src[\\/]scenes[\\/]_host[\\/]three[\\/]env\.ts$/,
+        chunks: 'async',
+        minChunks: 2,
+        enforce: true,
+        reuseExistingChunk: true,
+      }
+    }
     if (config.cache && typeof config.cache === 'object') {
       config.cache.buildDependencies = { ...config.cache.buildDependencies, postcss: [resolve('postcss.config.mjs')] }
     }

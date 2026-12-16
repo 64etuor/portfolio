@@ -562,3 +562,18 @@
     grid-template-rows: 48px minmax(540px, 1fr);
   }
 }
+.development {
+  font-size: 12px;
+  color: #ded4c7;
+  gap: 2px;
+  pointer-events: none;
+}
+.development strong {
+  color: var(--gold);
+  font-size: 14px;
+}
+@media (max-width: 730px) {
+  .development {
+    font-size: 11px;
+  }
+}

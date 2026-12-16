@@ -117,7 +117,10 @@ export default function Mumu({ ko }: { ko: boolean }) {
             : 'Press a key to change the OLED. Drag to rotate. Scroll or pinch to zoom.'}
         </p>
       </div>
-      <div className={css.spec}>{ko ? '도면 · 파일 비공개' : 'Drawings & files private'}</div>
+      <div className={`${css.spec} ${css.development}`}>
+        <strong>{ko ? '개발 중' : 'In development'}</strong>
+        <span>{ko ? '도면과 파일은 아직 공개하지 않았습니다.' : 'Drawings and files are not yet public.'}</span>
+      </div>
       <div className={css.list}>
         {[60, 33, 6].map((value, i) => (
           <button key={value} aria-pressed={angle === value} onClick={() => setAngle(value)}>

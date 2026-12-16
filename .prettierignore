@@ -3,6 +3,7 @@
 src/scenes/
 # 스크립트가 만드는 파일 — 손으로(포맷으로도) 고치지 않는다
 src/components/workspace/flagDrape.ts
+src/lib/desk/opening-geometry.ts
 # 빌드 · 산출물
 .next/
 .next-verify/

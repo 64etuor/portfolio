@@ -11,3 +11,10 @@
    - 캔버스 화면은 실제 GPU 인자(`--enable-gpu --use-angle=metal --ignore-gpu-blocklist`)나 SwiftShader 로 찍는다. GPU 인자 없는 헤드리스 스크린숏은 빈 프레임이다.
    - e2e 는 이미 뜬 서버를 가리킨다 — `PW_BASE_URL=http://localhost:3000 npm run test:e2e`(없으면 기본 설정이 `:3000` 에 dev 서버를 새로 띄운다).
 5. 커밋 메시지는 `git log` 의 한국어 스타일을 따른다.
+
+## 작업실 3D 변경 체크리스트
+
+- [ ] 책상에 보이는 물건은 `room/index.ts`에서 방과 함께 만든다. 비동기 재질은 Kit의 대기·실패·늦은 도착 처리를 거치고, 첫 프레임은 엔진의 준비·워밍업·reveal 경로를 따른다.
+- [ ] 고정 메시에는 `batchStatic`을 적용한다. 움직임·클릭 판정·개별 숨김 등 분리가 필요한 부분만 제외하고, 선택 목록과 자원 해제를 확인한다.
+- [ ] 방·재질·조명·카메라·심도 변경 뒤에는 최신 코드로 서버를 띄우고 macOS Metal과 ffmpeg 환경에서 `PREVIEW_BASE=http://localhost:3000 npm run gen:coffee-opening`을 실행한다. 실제 포트에 맞춘다. 생성 파일과 장부를 함께 반영한다. 새 렌더링 입력은 `scripts/lib/assets.ts`의 `openingSourceHash`에도 포함한다.
+- [ ] `npm run check:assets`와 `npm test`를 실행한다. 새 탭의 첫 방문에서 낮·밤, wide·hd·tall의 머그 주변과 물러나는 첫 프레임을 비교한다. 재방문은 오프닝을 건너뛴다.

@@ -15,7 +15,7 @@ import { STILL_FREEZE_T, STILL_SETTLE_MS, stillFile } from '../src/lib/desk/stil
 import { previewFile } from '../src/lib/desk/previews'
 import { OPENING_BUCKETS, openingFile, type OpeningBucket } from '../src/lib/desk/opening'
 import { OPENING_GEOMETRY } from '../src/lib/desk/opening-geometry'
-import { PREVIEWS_DIR, PREVIEW_TARGETS, PREVIEW_TEXT_DIR, STILLS_DIR, STILL_KEYS, fileHash, previewTextPath, readManifest, sceneSourceHash } from './lib/assets'
+import { PREVIEWS_DIR, PREVIEW_TARGETS, PREVIEW_TEXT_DIR, STILLS_DIR, STILL_KEYS, fileHash, openingSourceHash, previewTextPath, readManifest, sceneSourceHash } from './lib/assets'
 
 const errors: string[] = []
 const m = readManifest()
@@ -66,15 +66,21 @@ for (const f of readdirSync(PREVIEWS_DIR)) if (!f.startsWith('.') && !expected.h
 if (existsSync(PREVIEW_TEXT_DIR)) for (const f of readdirSync(PREVIEW_TEXT_DIR)) if (!expected.has(f)) errors.push(`주인 없는 지문: tests/fixtures/previews/${f}`)
 
 // 4. 첫 화면
+if (m.opening?.src !== openingSourceHash()) errors.push('첫 화면 촬영 이후 작업실 소스가 바뀌었거나 촬영 기록이 없음 → npm run gen:coffee-opening')
+function checkOpeningFile(path: string, name: string) {
+  if (!existsSync(path)) errors.push(`첫 화면 파일 없음: ${name} → npm run gen:coffee-opening`)
+  else if (fileHash(path) !== m.opening?.files[name]) errors.push(`첫 화면 파일이 장부와 다름: ${name} → npm run gen:coffee-opening`)
+}
+checkOpeningFile('src/lib/desk/opening-geometry.ts', 'opening-geometry.ts')
 const PUBLIC_DIR = join(process.cwd(), 'public')
 const openingWant = new Set<string>()
 for (const b of Object.keys(OPENING_BUCKETS) as OpeningBucket[]) {
   if (!(b in OPENING_GEOMETRY)) errors.push(`첫 화면 자리 없음: ${b} → npm run gen:coffee-opening`)
   for (const theme of ['light', 'dark'] as const)
     for (const layer of ['plate', 'liquid', 'lip', 'steam.webm', 'steam.mov'] as const) {
-      const f = openingFile(theme, b, layer)
+      const f = openingFile(theme, b, layer).split('?')[0]
       openingWant.add(f.split('/').pop()!)
-      if (!existsSync(join(PUBLIC_DIR, f))) errors.push(`첫 화면 파일 없음: public${f} → npm run gen:coffee-opening`)
+      checkOpeningFile(join(PUBLIC_DIR, f), f.split('/').pop()!)
     }
 }
 const openingDir = join(PUBLIC_DIR, 'room', 'opening')

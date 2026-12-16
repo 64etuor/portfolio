@@ -291,5 +291,41 @@
     "stack.dark.ko": "5125bbb9dd",
     "stack.light.en": "01c9387e7d",
     "stack.light.ko": "9c05fe7e63"
+  },
+  "opening": {
+    "src": "369fd409ac",
+    "files": {
+      "opening-geometry.ts": "8602eb7d5f",
+      "dark.hd.lip.webp": "b8dcb941fe",
+      "dark.hd.liquid.webp": "0e1f365b52",
+      "dark.hd.plate.webp": "e6b09c9260",
+      "dark.hd.steam.mov": "eaac8464b6",
+      "dark.hd.steam.webm": "d71279cd5e",
+      "dark.tall.lip.webp": "234aec6c03",
+      "dark.tall.liquid.webp": "6c9c26b16d",
+      "dark.tall.plate.webp": "597f4de28d",
+      "dark.tall.steam.mov": "eed8a33251",
+      "dark.tall.steam.webm": "7d6eb6ce13",
+      "dark.wide.lip.webp": "872ccb499e",
+      "dark.wide.liquid.webp": "d137a08cd7",
+      "dark.wide.plate.webp": "8321d74b6a",
+      "dark.wide.steam.mov": "53e1691560",
+      "dark.wide.steam.webm": "bf2b6619a9",
+      "light.hd.lip.webp": "64245c48da",
+      "light.hd.liquid.webp": "5b1100865d",
+      "light.hd.plate.webp": "ba9c3f6f48",
+      "light.hd.steam.mov": "2016489e77",
+      "light.hd.steam.webm": "4b8091807c",
+      "light.tall.lip.webp": "952e6802de",
+      "light.tall.liquid.webp": "d3290a9d5b",
+      "light.tall.plate.webp": "c7e04d74eb",
+      "light.tall.steam.mov": "4b7124eb0a",
+      "light.tall.steam.webm": "5ab6506c2c",
+      "light.wide.lip.webp": "96ab0d29d1",
+      "light.wide.liquid.webp": "5f5d61d8f4",
+      "light.wide.plate.webp": "2729295814",
+      "light.wide.steam.mov": "8d8e39b5e3",
+      "light.wide.steam.webm": "cbc55f1359"
+    }
   }
 }

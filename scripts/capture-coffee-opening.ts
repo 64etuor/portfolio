@@ -19,6 +19,7 @@ import { execFileSync } from 'node:child_process'
 import { mkdirSync, mkdtempSync, readdirSync, rmSync, statSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
+import { fileHash, openingSourceHash, readManifest, writeManifest } from './lib/assets'
 import sharp from 'sharp'
 import { chromium, type Page } from '@playwright/test'
 import { THEME_PERIOD_KEY, THEME_STORAGE_KEY, seoulPhase, type ThemeId } from '../src/lib/desk/theme-boot'
@@ -83,6 +84,7 @@ interface BucketGeo {
 }
 
 async function main() {
+  const src = openingSourceHash()
   mkdirSync(OUT, { recursive: true })
   const tmp = mkdtempSync(join(tmpdir(), 'pf-opening-'))
   const browser = await chromium.launch({ args: ['--enable-gpu', '--use-angle=metal', '--ignore-gpu-blocklist'] })
@@ -329,12 +331,16 @@ export const OPENING_GEOMETRY = ${JSON.stringify(geometry, null, 2)} as const
 export const OPENING_STEAM = ${JSON.stringify({ t0: STEAM.t0, loop: STEAM.loop, blend: STEAM.blend })} as const
 `,
   )
+  if (src !== openingSourceHash()) throw new Error('촬영 중 작업실 소스가 바뀌었습니다. 다시 촬영하세요.')
+  const files: Record<string, string> = { 'opening-geometry.ts': fileHash(GEO) }
   let total = 0
   for (const f of readdirSync(OUT).sort()) {
+    files[f] = fileHash(join(OUT, f))
     const size = statSync(join(OUT, f)).size
     total += size
     console.log(`  ${f.padEnd(28)} ${(size / 1024).toFixed(1)} KB`)
   }
+  writeManifest({ ...readManifest(), opening: { src, files } })
   console.log(`→ ${OUT} (${(total / 1024).toFixed(0)} KB 전체)`)
 }
 

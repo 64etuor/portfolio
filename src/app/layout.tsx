@@ -1,4 +1,3 @@
-import Script from 'next/script'
 import { GOOGLE_ANALYTICS_SCRIPT } from '@/lib/google-analytics'
 import type { Metadata } from 'next'
 // Self-hosted web fonts — single source of truth in ./fonts (must load before globals).
@@ -109,9 +108,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
           {ON_VERCEL && <SpeedInsights />}
           {ON_VERCEL && <Analytics />}
         </LocaleProvider>
-        <Script id="google-analytics" strategy="afterInteractive">
-          {GOOGLE_ANALYTICS_SCRIPT}
-        </Script>
+        <script id="google-analytics" dangerouslySetInnerHTML={{ __html: GOOGLE_ANALYTICS_SCRIPT }} />
       </body>
     </html>
   )

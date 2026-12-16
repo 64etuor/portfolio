@@ -5,6 +5,8 @@
 // 화면 비율 칸(wide · hd · tall)마다 클로즈업 구도가 하나씩 있고, 칸의 기준 비율과 다른 화면은 object-fit: cover 처럼 가운데를 잘라 본다
 // — 엔진은 같은 자세에 cover 만큼의 확대(zoom)를 걸어 미리 찍은 사진과 한 화소도 어긋나지 않게 선다.
 
+import { openingVersion } from './assets'
+
 export type OpeningBucket = 'wide' | 'hd' | 'tall'
 
 /** 칸의 기준 화면(px · 찍을 때의 DPR) — 사진 · 영상은 이 비율로 찍는다 */
@@ -62,7 +64,7 @@ export const OPENING_DOF = {
 /** 첫 화면 층의 파일 — public/room/opening/<theme>.<bucket>.<layer> */
 export const openingBase = (theme: 'light' | 'dark', bucket: OpeningBucket) => `/room/opening/${theme}.${bucket}.`
 export const openingFile = (theme: 'light' | 'dark', bucket: OpeningBucket, layer: 'plate' | 'liquid' | 'lip' | 'steam.webm' | 'steam.mov') =>
-  `${openingBase(theme, bucket)}${layer}${layer.startsWith('steam') ? '' : '.webp'}`
+  `${openingBase(theme, bucket)}${layer}${layer.startsWith('steam') ? '' : '.webp'}${layer === 'plate' ? '?v=' + openingVersion(theme, bucket) : ''}`
 
 /** 첫 화면 층을 찍는 스크립트의 손잡이(?opening-capture) — 이 기기(로컬)에서만. 방문자 주소에 붙어 와도 첫 화면 · 프레임이 멈추지 않게 */
 export const isOpeningCapture = () => /^(localhost|127\.0\.0\.1|\[::1\])$/.test(window.location.hostname) && new URLSearchParams(window.location.search).has('opening-capture')
@@ -89,7 +91,7 @@ export function attachOpeningSteam(v: HTMLVideoElement, base: string) {
  * 김 영상은 그 <video> 가 파싱되는 즉시 건다(JS 번들을 기다리지 않는다). 페이지에서 돌아오는 길(클라이언트 이동)엔 이 스크립트가 돌지 않는다.
  * 함수 본문이 글(toString)로 실려 가 모듈을 못 부르므로 경로는 openingBase 를 손으로 따라 쓴다
  */
-function openingBoot(bucketOf: typeof openingBucket, steam: typeof attachOpeningSteam) {
+function openingBoot(bucketOf: typeof openingBucket, steam: typeof attachOpeningSteam, plates: Record<string, string>) {
   const d = document.documentElement
   // 하드 로드 표시 — 잔 채우기(opening.ts)가 전체 로딩 시간을 문서를 연 때부터 잰다
   ;(window as unknown as { __deskBoot?: number }).__deskBoot = 1
@@ -110,7 +112,7 @@ function openingBoot(bucketOf: typeof openingBucket, steam: typeof attachOpening
     const l = document.createElement('link')
     l.rel = 'preload'
     l.as = 'image'
-    l.href = base + k + '.webp'
+    l.href = k === 'plate' ? plates[base] : base + k + '.webp'
     l.setAttribute('fetchpriority', 'high')
     document.head.appendChild(l)
   }
@@ -127,4 +129,7 @@ function openingBoot(bucketOf: typeof openingBucket, steam: typeof attachOpening
 }
 
 // 부트 스크립트가 실패해도 페이지는 선다(그림은 평소대로 받고, 김은 Workspace 가 건다)
-export const OPENING_BOOT_SCRIPT = `try{(${openingBoot.toString()})(${openingBucket.toString()},${attachOpeningSteam.toString()})}catch(e){}`
+const plates: Record<string, string> = {}
+for (const theme of ['light', 'dark'] as const)
+  for (const bucket of Object.keys(OPENING_BUCKETS) as OpeningBucket[]) plates[openingBase(theme, bucket)] = openingFile(theme, bucket, 'plate')
+export const OPENING_BOOT_SCRIPT = `try{(${openingBoot.toString()})(${openingBucket.toString()},${attachOpeningSteam.toString()},${JSON.stringify(plates)})}catch(e){}`

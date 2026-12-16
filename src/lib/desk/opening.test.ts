@@ -118,7 +118,7 @@ describe('OPENING_BOOT_SCRIPT (serialized boot, as page.tsx injects it)', () => 
     if (theme) html().dataset.theme = theme
     runBootUnguarded()
     const base = openingBase(theme ?? 'light', bucket)
-    expect(preloads()).toEqual([base + 'plate.webp', base + 'lip.webp', base + 'liquid.webp'])
+    expect(preloads()).toEqual([openingFile(theme ?? 'light', bucket, 'plate'), base + 'lip.webp', base + 'liquid.webp'])
   })
 
   it('attaches steam to an already-parsed <video> of its bucket', () => {
@@ -224,7 +224,7 @@ describe('openingBucket / openingZoom', () => {
 
 describe('openingFile', () => {
   it('images get .webp, steam videos keep their own extension', () => {
-    expect(openingFile('dark', 'hd', 'plate')).toBe('/room/opening/dark.hd.plate.webp')
+    expect(openingFile('dark', 'hd', 'plate')).toMatch(/^\/room\/opening\/dark\.hd\.plate\.webp\?v=[a-f0-9]{10}$/)
     expect(openingFile('light', 'tall', 'steam.webm')).toBe('/room/opening/light.tall.steam.webm')
     expect(openingFile('light', 'tall', 'steam.mov')).toBe('/room/opening/light.tall.steam.mov')
   })

@@ -63,7 +63,23 @@ export function readManifest(): AssetManifest {
 /** 키 순서를 고정해 쓴다(diff 가 찍은 것만 보이게) */
 export function writeManifest(m: AssetManifest) {
   const sort = <T>(o: Record<string, T>) => Object.fromEntries(Object.entries(o).sort(([a], [b]) => a.localeCompare(b)))
-  writeFileSync(MANIFEST_PATH, JSON.stringify({ stills: sort(m.stills), previews: sort(m.previews) }, null, 2) + '\n')
+  writeFileSync(MANIFEST_PATH, JSON.stringify({ stills: sort(m.stills), previews: sort(m.previews), opening: m.opening }, null, 2) + '\n')
 }
 
 export const previewTextPath = (id: ShotId, locale: string) => join(PREVIEW_TEXT_DIR, `${id}.${locale}.txt`)
+
+// 방을 짓는 코드와 재질, 오프닝 카메라·조명·심도. 런타임 UI와 생성된 좌표는 입력에서 뺀다.
+export function openingSourceHash(): string {
+  const workspace = join(ROOT, 'src/components/workspace')
+  const inputs = [
+    ...walk(join(workspace, 'room')).filter((f) => f.endsWith('.ts') && !f.endsWith('.test.ts')),
+    ...walk(join(ROOT, 'public/textures')),
+    ...['camera', 'capture', 'constants', 'dof', 'index', 'lighting'].map((name) => join(workspace, 'engine', name + '.ts')),
+    join(workspace, 'theme.ts'),
+    join(ROOT, 'src/lib/desk/opening.ts'),
+    join(ROOT, 'scripts/capture-coffee-opening.ts'),
+  ]
+  const h = createHash('sha1')
+  for (const f of inputs) h.update(relative(ROOT, f).replaceAll('\\', '/')).update('\0').update(readFileSync(f)).update('\0')
+  return short(h)
+}

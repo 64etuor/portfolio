@@ -1,0 +1,49 @@
+docs/experiments/2026-12-16-organizer-opening.md
+  s_3f170c3c8d2921::t_50331189182071 1-2,4-16
+  s_3f170c3c8d2921::t_48abc12e8f1564 3,17-25
+  s_3f170c3c8d2921::t_ba2bd12dc9fc56 26
+src/lib/desk/assets.json
+  s_3f170c3c8d2921::t_df79ea63544d07 296,302-303,307-308,312-313,317-318,322-323,327-328
+  s_3f170c3c8d2921::t_a411d379b42147 294-295,297-301,304-306,309-311,314-316,319-321,324-326,329
+scripts/check-assets.ts
+  s_3f170c3c8d2921::t_db897372e98d2a 18,69-74,81,83
+.prettierignore
+  s_3f170c3c8d2921::t_bfe4b8225bf7b3 6
+AGENTS.md
+  s_3f170c3c8d2921::t_92106aa760fc9c 14-20
+src/lib/desk/opening.test.ts
+  s_3f170c3c8d2921::t_df79ea63544d07 121,227
+docs/experiments/README.md
+  s_3f170c3c8d2921::t_48abc12e8f1564 83
+src/lib/desk/opening-geometry.ts
+  s_3f170c3c8d2921::t_a411d379b42147 4-17,19-23,25-30,32-45,47-51,53-58,60-73,75-79,81-87,91
+src/lib/desk/opening.ts
+  s_3f170c3c8d2921::t_df79ea63544d07 94,115,132-135
+  s_3f170c3c8d2921::t_f8d55c9b51c97e 8-9,67
+scripts/capture-coffee-opening.ts
+  s_3f170c3c8d2921::t_1501ea160eb17b 22,87,334-335,338,343
+scripts/lib/assets.ts
+  s_3f170c3c8d2921::t_573c5eb53c9b60 66,70-85
+src/app/layout.tsx
+  s_3f170c3c8d2921::t_e9ddc090df3be0 111
+src/components/workspace/Workspace.module.css
+  s_3f170c3c8d2921::t_06dfc3799a3d94 480-495
+src/lib/desk/assets.ts
+  s_3f170c3c8d2921::t_09f1fff37c6532 7,19
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.6.19",
+  "base_commit_sha": "4351f5e45177e6710b7227387da16895a983f6e6",
+  "prompts": {},
+  "sessions": {
+    "s_3f170c3c8d2921": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a27d1f-6478-7830-a3b0-a5e67cbf702c",
+        "model": "gpt-6.3-astra"
+      },
+      "human_author": "64etuor <64etuor@gmail.com>"
+    }
+  }
+}

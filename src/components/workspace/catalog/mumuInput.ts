@@ -1,3 +1,4 @@
+import { createSwitchSound } from './mumuSwitch'
 import * as T from 'three'
 import type { mumuExterior } from './mumuExterior'
 import { createOled } from './mumuOled'
@@ -5,6 +6,7 @@ import { createOled } from './mumuOled'
 export function mumuInput(canvas: HTMLCanvasElement, camera: T.Camera, model: ReturnType<typeof mumuExterior>, draw: (geometryChanged: boolean) => void) {
   const { body, keys, tilt, welcome } = model
   const oled = createOled(welcome)
+  const sound = createSwitchSound()
   const motion = matchMedia('(prefers-reduced-motion: reduce)')
   const ray = new T.Raycaster()
   const point = new T.Vector2()
@@ -49,6 +51,7 @@ export function mumuInput(canvas: HTMLCanvasElement, camera: T.Camera, model: Re
     if (moving || live) schedule()
   }
   function activate(i: number) {
+    sound.play()
     release[i] = performance.now() + 100
     canvas.dataset.display = oled.activate(i)
     schedule()
@@ -94,6 +97,7 @@ export function mumuInput(canvas: HTMLCanvasElement, camera: T.Camera, model: Re
     dispose() {
       cancelAnimationFrame(frame)
       oled.texture.dispose()
+      sound.dispose()
       canvas.removeEventListener('keydown', keyboard)
       canvas.removeEventListener('pointerdown', press)
       canvas.removeEventListener('pointermove', move)

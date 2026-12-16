@@ -14,6 +14,8 @@ export const DESK_COPY = {
   skillsBack: { ko: '이전', en: 'Back' },
   /** 다른 페이지 위 막대 — 작업실 턴테이블에서 튼 음악이 흐르는 동안 */
   musicStop: { ko: '음악 끄기', en: 'Stop music' },
+  muteBgm: { ko: '배경음악 음소거', en: 'Mute background music' },
+  unmuteBgm: { ko: '배경음악 음소거 해제', en: 'Unmute background music' },
   /** 다른 물건으로 바로 가기 */
   /** 테마 단추 — 누르면 갈 쪽을 보인다(지금이 낮이면 「밤으로」). 한국어 화면엔 한국어로만, 영어 화면엔 영어로만 */
   toDark: { ko: '밤으로', en: 'Night' },

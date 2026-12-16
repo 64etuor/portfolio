@@ -5,7 +5,7 @@ import { useEffect } from 'react'
 import { SKILLS_FORM, SKILLS_HUB, SKILL_AREAS } from '@/components/gallery/data'
 import { useLocale } from '@/components/LocaleProvider'
 import { CheckMark, Field, Tally, settleOnHandoff } from './marks'
-import { SkillHolo } from './SkillHolo'
+import { SkillHolo, useHoloMode } from './SkillHolo'
 import { useDustLinks } from './dustLinks'
 import { isInTv, TV_BACK, type TvBack } from '@/lib/tv-embed'
 // 제목용 한글 세리프 — /projects 제목과 같은 서체. unicode-range 서브셋이라 쓰인 글자 조각만 받는다.
@@ -27,7 +27,8 @@ export function SkillsIndex() {
     if (isInTv()) window.parent.postMessage({ type: TV_BACK, on: false } satisfies TvBack, window.location.origin)
   }, [])
   const { locale, t } = useLocale()
-  const total = SKILL_AREAS.reduce((sum, area) => sum + area.cards.length, 0)
+  const mode = useHoloMode()
+  const total = SKILL_AREAS.reduce((sum, area) => sum + area.skills.length, 0)
   const dustTo = useDustLinks(-1)
 
   return (
@@ -49,7 +50,6 @@ export function SkillsIndex() {
         <div className={`${styles.cols} ${styles.areaGrid}`} aria-hidden>
           <span>{t(SKILLS_HUB.colNo)}</span>
           <span>{t(SKILLS_HUB.colArea)}</span>
-          <span className={styles.colWorks}>{t(SKILLS_HUB.colTools)}</span>
           <span className={styles.colCount}>{t(SKILLS_HUB.colCount)}</span>
           <span className={styles.colCheck}>{t(SKILLS_HUB.colCheck)}</span>
         </div>
@@ -63,12 +63,11 @@ export function SkillsIndex() {
                   <h2 className={styles.areaName}>
                     <span className={styles.mark}>{t(area.label)}</span>
                   </h2>
-                  <span className={styles.areaBlurb}>{t(area.blurb)}</span>
+                  <span className={styles.areaBlurb}>{t(area.summary)}</span>
                 </span>
-                <span className={styles.areaWorks}>{area.tools}</span>
                 <span className={styles.areaCount}>
-                  <span className={styles.countNum}>{pad(area.cards.length)}</span>
-                  <Tally n={area.cards.length} className={styles.tally} />
+                  <span className={styles.countNum}>{pad(area.skills.length)}</span>
+                  <Tally n={area.skills.length} className={styles.tally} />
                 </span>
                 <CheckMark className={styles.check} i={i} />
               </Link>
@@ -84,7 +83,7 @@ export function SkillsIndex() {
           </p>
         </footer>
       </div>
-      <SkillHolo items={[]} focus={null} setKey="hub" label={t(SKILLS_HUB.scenes)} related={t(SKILLS_HUB.related)} idle={t(SKILLS_HUB.holoIdle)} locale={locale} />
+      <SkillHolo mode={mode} items={[]} focus={null} setKey="hub" label={t(SKILLS_HUB.scenes)} idle={t(SKILLS_HUB.holoIdle)} locale={locale} />
     </main>
   )
 }

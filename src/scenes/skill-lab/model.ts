@@ -16,3 +16,14 @@ export function schedule(step: number) {
     return task
   })
 }
+
+// 예약 요청을 순서대로 처리한다. 임의 단계로 바로 이동해도 같은 응답과 저장 결과를 쓴다.
+export function bookingTrace(times: readonly string[]) {
+  const bookings = new Set<string>()
+  return times.map((time) => {
+    const valid = /^([01]\d|2[0-3]):[0-5]\d$/.test(time)
+    const status = !valid ? 422 : bookings.has(time) ? 409 : 201
+    if (status === 201) bookings.add(time)
+    return { time, status, count: bookings.size } as const
+  })
+}

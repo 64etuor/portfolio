@@ -37,10 +37,6 @@ let learnedLevel = 0
  * DPR 1 · MSAA 2(품질 2단)에서 시작한다(옆의 작업실 · 페이지와 같은 메인 스레드를 나눠 쓴다).
  */
 const HOLO_LEVEL = 2
-function hintedLevel(): number {
-  if (typeof window === 'undefined') return 0
-  return new URLSearchParams(window.location.search).has('holo') ? HOLO_LEVEL : 0
-}
 
 /** 성능 측정용 — 씬별 update/render JS 시간 누적(?perf 없이도 상시, 비용은 now() 3회). */
 interface Stats {
@@ -269,7 +265,7 @@ export function useThreeScene(setup: ThreeSetup, opts: ThreeSceneOptions = {}) {
   })
 
   // 옵션은 마운트 시 1회만 읽는다(렌더러 재생성 방지).
-  const initOptsRef = useRef({ bloom, fov, near, far, exposure, background })
+  const initOptsRef = useRef({ bloom, fov, near, far, exposure, background, holoStart: opts.holoStart ?? 0 })
 
   const ref = useCallback((node: HTMLDivElement | null) => setContainer(node), [])
 
@@ -346,7 +342,10 @@ export function useThreeScene(setup: ThreeSetup, opts: ThreeSceneOptions = {}) {
       const w = Math.max(1, container.clientWidth)
       const h = Math.max(1, container.clientHeight)
       const deviceDpr = window.devicePixelRatio || 1
-      const startLevel = Math.max(learnedLevel, hintedLevel())
+      const hologram = new URLSearchParams(window.location.search).has('holo')
+      const startLevel = Math.max(learnedLevel, hologram ? HOLO_LEVEL : 0)
+      // 실제 재생 시계를 한 번만 옮긴다. 재개·컨텍스트 복구 때 다시 더하지 않는다.
+      if (hologram && !clockRef.current && elapsedRef.current === 0 && frozenTime() === null) elapsedRef.current = o.holoStart
       const dprFor = (lv: number) => Math.min(deviceDpr, lv >= 2 ? DPR_LOW : DPR_CAP)
       const samplesFor = (lv: number) => (lv >= 3 ? 0 : lv >= 1 ? 2 : MSAA_SAMPLES)
       const dpr = dprFor(startLevel)

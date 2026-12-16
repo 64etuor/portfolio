@@ -101,7 +101,7 @@
   height: 100%;
   box-shadow: 0 0 7px #5beac3;
 }
-@container (aspect-ratio<1) {
+@container (aspect-ratio < 1) {
   .lab header {
     max-width: 95%;
     top: 5cqh;
@@ -146,5 +146,49 @@
   }
   .steps button {
     padding-block: 1px;
+  }
+}
+
+/* 세로 화면과 작은 인라인 시연은 단계 버튼, 무대, 설명을 분리한다. */
+@container (width < 550px) and (aspect-ratio < 1.45) {
+  .stage {
+    inset: 24% 0 26%;
+  }
+  .lab header {
+    top: 3cqh;
+    max-width: 94%;
+  }
+  .lab h2 {
+    font-size: clamp(13px, 4.4cqw, 20px);
+  }
+  .lab header span {
+    display: none;
+  }
+  .steps {
+    top: max(10cqh, 28px);
+    left: 3cqw;
+    right: 3cqw;
+    display: flex;
+    flex-wrap: nowrap;
+    border: 0;
+    gap: 3px;
+  }
+  .steps button {
+    flex: auto;
+    border-left: 0;
+    border-bottom: 2px solid transparent;
+    padding: 2px;
+    min-height: 25px;
+    font-size: clamp(10px, 3cqw, 13px);
+  }
+  .steps button b {
+    display: none;
+  }
+  .lab output {
+    font-size: clamp(12px, 4cqw, 18px);
+  }
+  .lab p {
+    font-size: clamp(10px, 3cqw, 14px);
+    margin-bottom: 3px;
   }
 }

@@ -1,4 +1,4 @@
-// 인프라와 설비 통신. 실제 전송 경로를 따라 패킷이 이동하며 상태 변화가 랙과 경로에 반영된다.
+// 클라우드 인프라와 서비스 배포. 실제 전송 경로를 따라 패킷이 이동하며 상태 변화가 랙과 경로에 반영된다.
 import type { Object3D } from 'three'
 import type { Director, Studio } from './build'
 import { amber, blue, ink, mint, red, steel, type Point } from './data'
@@ -145,7 +145,19 @@ const terraform: Director = (k, w) => {
     layer.rotation.y = Math.PI / 4
     box(stack, [0, 0.34 + i * 0.55, 0], [1.39, 0.035, 1.39], 0xaf8dff, 2).rotation.y = Math.PI / 4
   }
-  tag(stack, [0, 2.37, 0], 'module.ecs', 0xcdaaff)
+  tag(stack, [0, 1.99, 0.55], 'module.ecs', 0xcdaaff)
+  const changes = k.panel(root, [-2.62, 2.98, 0.47], 2.62, 1.36, (c) => {
+    c.fillStyle = '#131528'
+    c.fillRect(0, 0, 768, 480)
+    c.fillStyle = '#cfb8ff'
+    c.font = 'bold 60px monospace'
+    c.fillText('service.tf', 36, 90)
+    c.fillStyle = '#bfe8f8'
+    c.font = '48px monospace'
+    c.fillText('module "ecs" {', 36, 195)
+    c.fillText('  count = var.n', 36, 290)
+    c.fillText('}', 36, 398)
+  })
   const groups = [1, 3].map((n, i) => {
     const z = i ? -1.12 : 1.1
     const deck = group(root, [1.31, 0.48, z])
@@ -163,47 +175,16 @@ const terraform: Director = (k, w) => {
     )
     return instances
   })
+  const instances = groups.flat()
   return ({ a, b, step, turn }) => {
+    changes.rotation.y = 0.2 + 0.1 * turn
+    changes.position.y = 3.06 - 0.16 * b
     stack.rotation.y = turn * 0.38
-    groups.flat().forEach((g, i) => {
+    instances.forEach((g, i) => {
       g.scale.y = 0.02 + 0.4 * a + 0.58 * b
       g.position.y = (1 - b) * a * (0.4 + i * 0.24)
     })
     return ['main.tf', 'plan   +4   ~0   –0', 'apply   4 / 4'][step]
   }
 }
-const api: Director = (k, w) => {
-  const { group, plate, cylinder, ring, tag, cable, box, orb } = k
-  const root = group()
-  plate(root, 9.4, 4.3)
-  const sensor = group(root, [-3.27, 0, 0])
-  for (let i = 0; i < 9; i++) cylinder(sensor, [0, 0.15 + i * 0.125, 0], i % 2 ? 0.49 : 0.64, 0.12, steel)
-  cylinder(sensor, [0, 1.34, 0], 0.79, 0.46, amber, 0, 8)
-  cylinder(sensor, [0, 2, 0], 0.26, 0.94, steel)
-  const led = orb(sensor, [0, 2.53, 0], 0.14, mint)
-  const gates = Array.from({ length: 4 }, (_, i) => {
-    const gate = ring(root, [-1.06 + 0.65 * i, 1.17, 0], 0.88, blue, 0.037)
-    gate.rotation.set(0, Math.PI / 2, 0)
-    box(root, [gate.position.x, 0.14, 0], [0.18, 0.28, 1.32], steel)
-    return gate
-  })
-  store(k, root, [3.25, 0, 0])
-  cable(
-    root,
-    [
-      [-3.22, 2.55, 0],
-      [-2.07, 1.34, 0],
-      [0, 1.17, 0],
-      [1.95, 1.32, 0],
-      [3.26, 1.89, 0],
-    ],
-    mint,
-  )
-  ;[-3.27, 0, 3.25].forEach((x, i) => tag(root, [x, i === 0 ? 3.01 : 2.69, 0], w[i], i === 2 ? amber : mint))
-  return ({ t, step }) => {
-    led.scale.setScalar(0.95 + 0.23 * Math.sin(Math.PI * t * 2))
-    gates.forEach((g, i) => g.scale.setScalar(1 + 0.11 * Math.sin(Math.PI * t - i)))
-    return ['OPC UA   /   23.6 °C', 'POST   /readings', '201   /   SN–041'][step]
-  }
-}
-export const systems = { 'api-flow': api, 'cloud-layout': cloud, 'infra-code': terraform, failover }
+export const systems = { 'cloud-layout': cloud, 'infra-code': terraform, failover }

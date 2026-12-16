@@ -4,7 +4,7 @@
 import { l } from '../_host/copy'
 
 export const COPY = {
-  title: l('글라스울 파우치 라인 · MES', 'Glass-wool pouch line · MES'),
+  title: l('설비 연동 · OPC UA / TCP/IP', 'Equipment integration · OPC UA / TCP/IP'),
   // STATIONS 와 같은 순서
   stations: [
     { label: l('비전 정렬 · 재단', 'Vision align · cut'), sub: l('01 · 롤 파우치', '01 · roll pouch') },

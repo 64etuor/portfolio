@@ -1,9 +1,9 @@
-// 데스크톱 화면, 다중 클라이언트, 시청각 타임라인과 중복 입력 검증.
+// 데스크톱 화면, 다중 클라이언트, 시청각 타임라인.
 import type { Object3D } from 'three'
-import { mint, amber, blue, red, ink, steel, type Point } from './data'
+import { mint, amber, blue, ink, steel, type Point } from './data'
 import type { Director, Studio } from './build'
 
-function display(k: Studio, parent: Object3D, pos: Point, title: string, color: string, status: string[]) {
+function display(k: Studio, parent: Object3D, pos: Point, title: string, color: string, status: string[], viewport = false) {
   const { group, box, panel, cylinder } = k
   k.contact(parent, pos[0], pos[2], 3.7, 1.7, 0.04)
   const unit = group(parent, pos)
@@ -21,6 +21,20 @@ function display(k: Studio, parent: Object3D, pos: Point, title: string, color: 
       c.fillText(title, 42, 63)
       c.fillStyle = '#152f42'
       c.fillRect(40, 91, 688, 2)
+      if (viewport) {
+        c.font = '23px monospace'
+        for (let step = 0; step < 3; step++) {
+          c.fillStyle = step === idx ? color : '#59778b'
+          c.fillText(status[step], 42, 163 + step * 59)
+        }
+        for (let j = 0; j < 9; j++) {
+          c.fillStyle = j === idx ? '#50dcc6' : '#29495d'
+          c.fillRect(38, 342 + j * 9, 55 + (j % 4) * 30, 4)
+        }
+        c.strokeStyle = '#1c4351'
+        for (let i = 0; i < 8; i++) c.strokeRect(338 + i * 17, 122 + i * 16, 362 - i * 34, 295 - i * 32)
+        return
+      }
       c.fillStyle = '#e0f2ff'
       c.font = '600 51px sans-serif'
       c.fillText(state, 42, 169, 674)
@@ -61,7 +75,15 @@ const workspace: Director = (k, w) => {
   box(desk, [0, -0.15, 0], [8.6, 0.34, 4.3], 0x885a3b, 0, 0.12)
   for (let i = 0; i < 9; i++) box(desk, [0, 0.021, -1.96 + i * 0.48], [8.45, 0.008, 0.013], 0x532e22)
   for (const x of [-3.55, 3.55]) box(desk, [x, -0.52, 0], [0.31, 0.64, 3.8], ink)
-  const monitor = display(k, desk, [0, 0.04, -0.78], 'WORKSPACE / 03', '#53edd4', ['Portfolio', 'Focus · Monitor', 'Scene loaded'])
+  const monitor = display(k, desk, [0, 0.04, -0.78], 'WORKSPACE / 03', '#53edd4', ['01  SELECT', '02  ORBIT', '03  MESH'], true)
+  // 화면 밖으로 떠오르는 실제 매듭 메시. 조명과 시점에 따라 표면과 와이어가 따로 보인다.
+  const object = group(monitor.unit, [0.61, 1.53, 0.69])
+  const geometry = new k.T.TorusKnotGeometry(0.47, 0.145, 132, 12, 2, 3)
+  const surface = new k.T.Mesh(geometry, k.material(0x197688))
+  const wire = new k.T.LineSegments(new k.T.WireframeGeometry(geometry), new k.T.LineBasicMaterial({ color: mint, transparent: true, opacity: 0.32 }))
+  object.add(surface, wire)
+  const orbit = ring(object, [0, 0, 0], 0.98, blue, 0.006, 1.5)
+  orbit.rotation.x = 0.36
   keyboard(k, desk, 1.07)
   box(desk, [1.91, 0.135, 1.12], [0.45, 0.22, 0.69], steel, 0, 0.1)
   k.contact(desk, 2.89, 0.27, 1.5, 1.37, 0.034)
@@ -94,7 +116,12 @@ const workspace: Director = (k, w) => {
   circle.rotation.x = 0
   const callout = tag(desk, [0, 3.27, -0.58], w[1], mint)
   return ({ step, a, b, t }) => {
-    hit.position.set(1.7 - a * 1.48, 0.7 + 0.86 * a, -0.61)
+    object.rotation.set(0.22 * Math.sin((t * Math.PI) / 3), (t * Math.PI) / 6, (t * Math.PI) / 6)
+    object.scale.setScalar(0.54 + 0.36 * a - 0.17 * b)
+    object.position.z = 0.61 + 0.52 * a - 0.41 * b
+    surface.visible = step !== 0
+    wire.material.opacity = 0.5 - 0.34 * b
+    hit.position.set(1.7 - a * 1.48, 0.7 + 0.86 * a, 0.88)
     hit.visible = circle.visible = callout.visible = step === 1
     circle.position.copy(hit.position)
     circle.scale.setScalar(0.6 + (t % 1))
@@ -163,33 +190,4 @@ const sync: Director = (k, w) => {
     return '00:' + String(Math.floor(t)).padStart(2, '0') + ':' + String(Math.floor((t % 1) * 24)).padStart(2, '0') + '   /   24 FPS'
   }
 }
-const requirements: Director = (k, w) => {
-  const { group, plate, box, tag, ring } = k
-  const root = group()
-  plate(root, 9, 4.5)
-  const gate = group(root)
-  for (const z of [-0.86, 0.86]) box(gate, [0, 1.25, z], [0.34, 2.5, 0.24], steel)
-  box(gate, [0, 2.55, 0], [0.45, 0.29, 2.1], ink)
-  const wall = box(gate, [0, 1.31, 0], [0.04, 2.32, 1.58], red, 1, 0, 0.28)
-  tag(root, [0, 3.1, 0], 'UNIQUE', amber)
-  const cards = [-1, 1].map((d) => {
-    const card = group(root)
-    box(card, [0, 1, 0], [2.27, 1.4, 0.14], 0x31465e)
-    for (let i = 0; i < 29; i++) box(card, [-0.94 + i * 0.065, 0.77, 0.082], [i % 3 ? 0.027 : 0.051, 0.51, 0.015], 0xcef3f8, 1, 0)
-    tag(card, [0, 1.42, 0.12], 'SN–0041', mint)
-    ring(card, [0, 0.06, 0], 0.87, d < 0 ? red : mint)
-    for (const x of [-0.98, 0.98]) box(card, [x, 0.18, 0], [0.08, 0.3, 0.08], steel)
-    tag(card, [0, 2.12, 0], d < 0 ? 'POST /units' : '201 Created', d < 0 ? amber : mint)
-
-    return card
-  })
-  const scanner = box(root, [0, 0.99, 0.19], [0.017, 1.47, 0.024], amber, 2.6, 0)
-  return ({ a, b, step, t }) => {
-    cards[0].position.x = -3.09 + 1.53 * a - 1.24 * b
-    cards[1].position.x = 1.41 + 1.42 * a
-    scanner.position.x = cards[0].position.x + Math.sin(t * Math.PI)
-    wall.visible = step > 0
-    return [w[0], w[1], '409   /   ' + w[2]][step]
-  }
-}
-export const interfaces = { 'spatial-ui': workspace, 'desktop-app': clients, 'av-sync': sync, requirements }
+export const interfaces = { 'spatial-ui': workspace, 'desktop-app': clients, 'av-sync': sync }

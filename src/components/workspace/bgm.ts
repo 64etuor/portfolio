@@ -1,4 +1,4 @@
-// 창 하나에 턴테이블 하나. 곡별 이득 → 바늘(표면음도 여기서 합류) → 자리(필름 · 컴퓨터 앞) → 출력.
+// 창 하나에 턴테이블 하나. 곡별 이득 → 바늘(표면음도 여기서 합류) → 자리(필름 · 컴퓨터 앞) → 음소거 → 출력.
 // 누를 때만 오디오를 깨우고 한 곡을 받는다. 날씨가 바뀌면 다음 곡이 준비될 때까지 이전 곡을 계속 튼다.
 import type { Weather } from './weather'
 
@@ -28,6 +28,8 @@ export interface Bgm {
   lift(): void
   setWeather(w: Weather): void
   setLevel(by: 'zone' | 'route', k: number): void
+  readonly muted: boolean
+  toggleMute(): void
   readonly playing: boolean
   subscribe(f: () => void): () => void
 }
@@ -47,14 +49,19 @@ function leadIn(b: AudioBuffer, duration: number) {
   return i / b.sampleRate
 }
 
-function audioGraph(ac: AudioContext, volume: number) {
+const MUTE_KEY = 'pf-bgm-muted'
+
+function audioGraph(ac: AudioContext, volume: number, muted: boolean) {
+  const output = ac.createGain()
+  output.gain.value = muted ? 0 : 1
+  output.connect(ac.destination)
   const level = ac.createGain()
   level.gain.value = volume
-  level.connect(ac.destination)
+  level.connect(output)
   const needle = ac.createGain()
   needle.gain.value = 0
   needle.connect(level)
-  return { ac, needle, level }
+  return { ac, needle, level, output }
 }
 
 async function decode(ac: AudioContext, name: Track | 'vinyl', signal?: AbortSignal) {
@@ -75,11 +82,20 @@ function createBgm(): Bgm {
   let musicAt = 0
   let stopTimer = 0
   let down = false
+  let muted = false
+  try {
+    muted = window.sessionStorage.getItem(MUTE_KEY) === '1'
+  } catch {
+    // 저장소를 쓸 수 없어도 페이지 이동 간에는 같은 플레이어를 쓴다.
+  }
   const levels = { zone: 1, route: 1 }
   const listeners = new Set<() => void>()
+  function notify() {
+    for (const f of listeners) f()
+  }
   function setDown(value: boolean) {
     down = value
-    for (const f of listeners) f()
+    notify()
   }
 
   function playReady() {
@@ -153,7 +169,7 @@ function createBgm(): Bgm {
       if (!graph) {
         const Ctor = window.AudioContext ?? (window as unknown as { webkitAudioContext?: typeof AudioContext }).webkitAudioContext
         if (!Ctor) return
-        graph = audioGraph(new Ctor(), levels.zone * levels.route)
+        graph = audioGraph(new Ctor(), levels.zone * levels.route, muted)
         // 팔이 움직일 때 표면음과 곡을 함께 받는다. 날씨가 바뀌어도 표면음은 취소하지 않는다.
         void decode(graph.ac, 'vinyl')
           .catch(() => null)
@@ -202,6 +218,26 @@ function createBgm(): Bgm {
       if (levels[by] === k) return
       levels[by] = k
       if (graph) graph.level.gain.setTargetAtTime(levels.zone * levels.route, graph.ac.currentTime, 0.35)
+    },
+    get muted() {
+      return muted
+    },
+    toggleMute() {
+      muted = !muted
+      if (graph) {
+        const { ac, output } = graph
+        const t = ac.currentTime
+        const value = output.gain.value
+        output.gain.cancelScheduledValues(t)
+        output.gain.setValueAtTime(value, t)
+        output.gain.linearRampToValueAtTime(muted ? 0 : 1, t + 0.025)
+      }
+      try {
+        window.sessionStorage.setItem(MUTE_KEY, muted ? '1' : '0')
+      } catch {
+        // 저장 불가 시 현재 탭의 메모리 상태만 유지한다.
+      }
+      notify()
     },
     get playing() {
       return down

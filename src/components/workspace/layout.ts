@@ -1,6 +1,6 @@
 // 작업실 화면 배치(px) — 유리 키 판 · 페이지 종이 · 카메라 여백. 엔진(createWorkspace 옵션)이 창 크기가 바뀔 때마다 부른다
 
-/** 유리 키 판 자리(px) — 넓은 화면은 왼쪽 글자 칸 아래, 폰은 아래 띠. 작은 판(언어)은 오른쪽 위 */
+/** 유리 키 판 자리(px) — 넓은 화면은 왼쪽 글자 칸 아래, 폰은 아래 띠. 보조 키(테마·언어)는 오른쪽 위 */
 /** 데스크톱의 아래 여유 — 맥 독(자동 숨김 포함)이 창 아래 70px 남짓을 덮는다. 웹에선 독을 알 수 없으니 넓은 화면이면 늘 비워 둔다. */
 export function dockGap(w: number, h: number) {
   return w >= 760 && h >= 640 ? 78 : 26
@@ -58,4 +58,18 @@ export function insets() {
     overviewTop: 64,
     overviewBottom: dockGap(w, h) + 4,
   }
+}
+
+// 종이 폭 21, 집게 폭 10. 돌출된 집게의 원근과 모서리 여백을 감안해 왼쪽 23.5% 안에 둔다.
+export function clipBackLayout({ left, right, top }: { left: number; right: number; top: number }) {
+  const paper = right - left
+  // 왼쪽은 종이와 항상 일치시킨다. 집게와 작업실 버튼은 높이와 폭으로 피한다.
+  const available = paper * 0.235
+  const arrow = available >= 61
+  const width = !arrow ? 42 : available < 77 ? 56 : 72
+  const height = !arrow ? 26 : available < 77 ? 30 : 34
+  const above = available < width + 2
+  const y = above ? top - paper * 0.19 - height - 6 : top - paper * 0.08 - height / 2
+  const stacked = y < 65 && left < 100
+  return { stacked, arrow, style: { left, top: Math.max(stacked ? 42 : 5, y), width, height } }
 }

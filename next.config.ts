@@ -38,8 +38,21 @@ const nextConfig: NextConfig = {
   // webpack 빌드 캐시(.next/cache — Vercel 은 배포 사이에 되살린다)는 postcss.config.mjs 를 보지 않는다.
   // 그대로면 PostCSS 설정을 바꿔도 손대지 않은 CSS 는 옛 처리 결과로 나간다 — 의존 파일로 걸어 둔다.
   webpack(config, { dev, isServer }) {
-    // 장면마다 복제되던 환경맵 캐시를 해당 장면들이 공유하는 비동기 청크로 분리한다.
     if (!dev && !isServer) {
+      // 여러 경로에 중복되는 화면 코드와 문구만 공유한다. 함께 쓰는 경로별로 청크를 나눈다.
+      const uiModules = [
+        /[\\/]src[\\/](?:lib|components|i18n)[\\/]/,
+        /[\\/]content[\\/]coverLetter\.ts$/,
+        /[\\/]src[\\/]scenes[\\/](?:loaders|_host[\\/](?:fonts|raf|math|palette))\.ts$/,
+      ]
+      config.optimization.splitChunks.cacheGroups.sharedUi = {
+        test: ({ resource }: { resource?: string }) => !!resource && uiModules.some((pattern) => pattern.test(resource)),
+        chunks: 'all',
+        minChunks: 2,
+        enforce: true,
+        reuseExistingChunk: true,
+      }
+      // 장면마다 복제되던 환경맵 캐시를 해당 장면들이 공유하는 비동기 청크로 분리한다.
       config.optimization.splitChunks.cacheGroups.sceneEnvironment = {
         test: /[\\/]src[\\/]scenes[\\/]_host[\\/]three[\\/]env\.ts$/,
         chunks: 'async',

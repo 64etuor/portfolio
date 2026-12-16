@@ -609,6 +609,13 @@
   }
 }
 @container (max-width: 699px) {
+  .head {
+    max-width: 46cqw;
+    word-break: keep-all;
+  }
+  .title {
+    font-size: clamp(12px, 3cqw, 18px);
+  }
   .meta,
   .acts,
   .log {

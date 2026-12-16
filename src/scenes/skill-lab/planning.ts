@@ -12,7 +12,8 @@ const gantt: Director = ({ group, plate, box, tag, orb }, w) => {
     box(deck, [x(i), 0.02, 0], [0.012, 0.02, 4.54], steel, 1, 0)
     if (i < 12) tag(deck, [x(i + 0.5), 0.1, -2.49], String(i + 1).padStart(2, '0'), 0x94bed5, 0.244)
   }
-  const tasks = schedule(0).map(({ start, end }, i) => {
+  const plans = [schedule(0), schedule(1), schedule(2)]
+  const tasks = plans[0].map(({ start, end }, i) => {
     const z = -1.59 + i * 1.1
     const color = [blue, mint, amber, blue][i]
     tag(deck, [-4.24, 0.24, z], w[i], color, 0.28)
@@ -20,6 +21,8 @@ const gantt: Director = ({ group, plate, box, tag, orb }, w) => {
     box(task, [0, 0.14, 0], [0.65, 0.36, 0.62], color, 0.46)
     box(task, [0, 0.34, 0], [0.65, 0.035, 0.62], color, 0.96)
     box(deck, [x((start + end) / 2), 0.05, z], [0.68 * (end - start), 0.055, 0.84], 0x293844)
+    for (let j = 0; j < 5; j++) box(task, [(j - 2) * 0.094, 0.365, 0], [0.012, 0.012, 0.19], ink, 0, 0)
+    tag(deck, [4.25, 0.37, z], ['PM', 'DEV', 'QA', 'OPS'][i], color, 0.234)
     const link = box(deck, [x(end), 0.35, z + 0.56], [0.043, 0.044, 1.09], mint, 2)
     link.visible = i < 3
     const pin = orb(deck, [x(end), 0.36, z], 0.076, 0xffffff)
@@ -29,15 +32,17 @@ const gantt: Director = ({ group, plate, box, tag, orb }, w) => {
   const gate = box(deck, [0, 0.72, 0], [0.018, 1.4, 4.36], mint, 1, 0, 0.37)
   return ({ a, b, step, t }) => {
     tasks.forEach(({ start, end, task, link, pin }, i) => {
-      const s = start + (i > 1 ? 2 * b : 0),
-        e = end + (i === 1 ? 2 * a : i > 1 ? 2 * b : 0)
+      const delayed = plans[1][i],
+        revised = plans[2][i]
+      const s = start + (delayed.start - start) * a + (revised.start - delayed.start) * b
+      const e = end + (delayed.end - end) * a + (revised.end - delayed.end) * b
       task.scale.x = e - s
       task.position.x = x((s + e) / 2)
       link.position.x = pin.position.x = x(e)
     })
     late.visible = step === 1
     gate.position.x = x(t)
-    return step === 1 ? 'D07 – D08    +2d' : w[4] + '   D' + String(schedule(step)[3].end).padStart(2, '0')
+    return step === 1 ? 'D07 – D08    +2d' : w[4] + '   D' + String(plans[step][3].end).padStart(2, '0')
   }
 }
 const audit: Director = ({ group, box, plate, panel, tag, cylinder, ring }, w) => {
@@ -54,11 +59,24 @@ const audit: Director = ({ group, box, plate, panel, tag, cylinder, ring }, w) =
       c.font = 'bold 58px monospace'
       c.fillText('QMS / 0' + (i + 1), 52, 85)
       c.fillRect(52, 104, 664, 4)
-      for (let j = 0; j < 7; j++) {
-        c.fillStyle = '#3e5c69'
-        c.fillRect(58, 141 + j * 32, 45, 13)
-        c.fillStyle = '#77929f'
-        c.fillRect(126, 141 + j * 32, 397 + ((j * 57) % 165), 11)
+      c.font = '600 30px monospace'
+      c.fillText(['EQUIPMENT  /  M–07', 'CALIBRATION  /  C–12', 'TEST  /  SN–041'][i], 52, 152)
+      for (let j = 0; j < 4; j++) {
+        const y = 181 + j * 44
+        c.fillStyle = '#9fb6c0'
+        c.fillRect(52, y + 32, 657, 2)
+        c.fillStyle = '#36556c'
+        c.fillText(
+          [
+            '0' + (j + 1) + '   ' + ['FILTER', 'SENSOR', 'DRIVE', 'POWER'][j],
+            ['GAUGE   C–12', 'ZERO    0.00', 'SPAN    1.00', 'SIGN    —'][j],
+            ['VOLT    3.70', 'TEMP   23.6', 'SIZE   10.02', 'POLAR   OK'][j],
+          ][i],
+          56,
+          y + 23,
+        )
+        c.fillStyle = i === 1 && j === 3 ? '#b64322' : '#10765b'
+        c.fillText(i === 1 && j === 3 ? 'OPEN' : 'PASS', 552, y + 23)
       }
       c.fillStyle = '#125f62'
       c.font = 'bold 29px monospace'
@@ -77,11 +95,20 @@ const audit: Director = ({ group, box, plate, panel, tag, cylinder, ring }, w) =
   cylinder(stamp, [0, 0.093, 0], 0.441, 0.19, ink)
   cylinder(stamp, [0, 0.37, 0], 0.17, 0.48, steel)
   cylinder(stamp, [0, 0.72, 0], 0.39, 0.31, 0xb05b32)
+  const signature = panel(files[1].folder, [0, 0.213, 0.915], 2.16, 0.312, (c) => {
+    c.fillStyle = '#d0dce0'
+    c.fillRect(0, 0, 768, 480)
+    c.fillStyle = '#086944'
+    c.font = 'bold 38px monospace'
+    c.scale(1, 6)
+    c.fillText('SIGN   QA–02       PASS', 10, 52, 730)
+  })
+  signature.rotation.x = -Math.PI / 2
   const problem = tag(desk, [0.15, 1.28, 1.8], w[3], red, 0.37)
   return ({ a, b, step, t }) => {
     files[1].folder.position.y = 0.14 + 0.43 * (a - b)
     const press = easeInOutCubic(seg(t, 8.8, 9.48)) - easeInOutCubic(seg(t, 9.54, 10.25))
-    files[1].seal.visible = t >= 9.46
+    signature.visible = files[1].seal.visible = t >= 9.46
     stamp.position.set(0.66 + 3 * (1 - a) + 1.35 * easeInOutCubic(seg(t, 10, 11)) * b, 0.376 + 1.8 * (1 - press), 0.99)
     problem.visible = step === 1
     return ['QMS   /   02 of 03', 'R–02    /   ' + w[3], w[4] + '   03 / 03'][step]

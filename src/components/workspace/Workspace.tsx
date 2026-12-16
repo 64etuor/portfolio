@@ -8,6 +8,7 @@ import { PROFILE } from '@content/index'
 import { useLocale } from '../LocaleProvider'
 import { TV_CMD, type TvCommand } from '@/lib/tv-embed'
 import type { HoverTarget, Popup, WorkspaceEngine, ZoneId } from './engine'
+import { BgmMute } from '../desk/BgmMute'
 import { deskContent, FRAME_PATHS, syncPrint } from './desk-content'
 import { fetchWeather, weatherOverride } from './weather'
 import { DESK_ZONES, isZoneId } from '@/lib/desk/zones'
@@ -22,7 +23,7 @@ import { usePresence, useSwap } from '@/lib/motion'
 import { attachOpeningSteam, isOpeningCapture, openingBase, openingBucket, openingFile } from '@/lib/desk/opening'
 import { OPENING_GEOMETRY } from '@/lib/desk/opening-geometry'
 import { BUCKETS, bootMarkPending, createPour, leanOpeningDom, pctRect, prepourVars, steamTimeAt, takeBootMark, themed, unleanOpeningVideos, type Pour } from './opening'
-import { deckRects, insets, pageRect } from './layout'
+import { clipBackLayout, deckRects, insets, pageRect } from './layout'
 import { Eq, MARK_IDS, MarkIcon, NOTE_KINDS, Note } from './icons'
 import { BusinessCard } from './contact'
 import { loadKoMono, printText } from './print-fonts'
@@ -116,7 +117,7 @@ export function Workspace() {
   const [lit, setLit] = useState<ZoneId | null>(null)
   // 이력서 종이의 장 — 종이(iframe)가 알려 준다. 다가가 섰을 때 종이 옆 화살표로 넘긴다
   const [pages, setPages] = useState<{ at: number; total: number } | null>(null)
-  /** 클립보드의 장(스킬 영역)에 점검표로 돌아갈 길이 있다 — 상단 막대에 이전 단추 */
+  /** 클립보드의 장(스킬 영역)에 점검표로 돌아갈 길이 있다 — 집게 왼쪽에 이전 단추 */
   const [canBack, setCanBack] = useState<Window | null>(null)
 
   const content = deskContent(locale, theme, Boolean(BLOG))
@@ -561,7 +562,7 @@ export function Workspace() {
   // 막대의 제목 · 종이 옆 화살표 — 막대가 사라지는 동안(.bar opacity 0.35s)은 마지막 제목을, 화살표는 물러나는 동안(200ms) 남긴다
   const barTitle = usePresence(active?.label ?? null, 400).shown
   const pager = usePresence(atPaper && paperBox && pages && pages.total > 1 ? 'on' : null, 200)
-  const showClipBack = atClip && canBack && canBack === clipBox?.win
+  const clipBackPosition = atClip && clipBox && canBack === clipBox.win ? clipBackLayout(clipBox) : null
   // 연락 카드 — 열리면 카드에 초점, Esc · 카드 밖을 누르면 닫힌다(물건 앞으로 다가가면 onZone 이 닫는다)
   const contact = usePresence(contactOn ? 'on' : null, 200)
   const contactCard = useRef<HTMLDivElement>(null)
@@ -848,7 +849,7 @@ export function Workspace() {
         </div>
 
         {/* 클립보드는 목록으로 돌아가고, 다른 물건은 크게 연다 */}
-        <div className={styles.bar} aria-hidden={!zone}>
+        <div className={styles.bar} data-stacked={clipBackPosition?.stacked || undefined} aria-hidden={!zone}>
           <button type="button" className={styles.barBtn} onClick={back} tabIndex={zone ? 0 : -1}>
             <svg viewBox="0 0 16 16" width="14" height="14" aria-hidden>
               <path d="M9 3.5 4.5 8 9 12.5M5 8h8" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" />
@@ -857,16 +858,8 @@ export function Workspace() {
           </button>
           {barTitle && zone !== 'clipboard' && <p className={styles.barTitle}>{barTitle}</p>}
           <div className={styles.barRight}>
-            {zone === 'clipboard' ? (
-              showClipBack && (
-                <button type="button" className={styles.barBtn} onClick={clipBack}>
-                  <svg viewBox="0 0 16 16" width="14" height="14" aria-hidden>
-                    <path d="M9 3.5 4.5 8 9 12.5M5 8h8" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" />
-                  </svg>
-                  {t(DESK_COPY.skillsBack)}
-                </button>
-              )
-            ) : (
+            {zone && zone !== 'computer' && <BgmMute className={styles.barBtn} />}
+            {zone !== 'clipboard' && (
               <button type="button" className={styles.barBtn} onClick={() => openFull()} tabIndex={zone ? 0 : -1}>
                 {ko ? '크게 열기' : 'Open'}
                 <svg viewBox="0 0 16 16" width="13" height="13" aria-hidden>
@@ -876,6 +869,17 @@ export function Workspace() {
             )}
           </div>
         </div>
+
+        {clipBackPosition && (
+          <button type="button" className={`${styles.barBtn} ${styles.clipBack}`} style={clipBackPosition.style} onClick={clipBack}>
+            {clipBackPosition.arrow && (
+              <svg viewBox="0 0 16 16" width="13" height="13" aria-hidden>
+                <path d="M9 3.5 4.5 8 9 12.5M5 8h8" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" />
+              </svg>
+            )}
+            {t(DESK_COPY.skillsBack)}
+          </button>
+        )}
 
         {pager.shown && paperBox && pages && (
           <div

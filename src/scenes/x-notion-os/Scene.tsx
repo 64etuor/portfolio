@@ -5,6 +5,7 @@ import { useThreeScene } from '../_host/three/useThreeScene'
 import type { SceneProps } from '../_host/types'
 import { useCopy } from '../_host/copy'
 import { COPY } from './copy'
+import { TIMELINE } from './timeline'
 import { BG, SUBSYSTEMS } from './data'
 import { setupNotionOs } from './runtime'
 import s from './scene.module.css'
@@ -14,6 +15,7 @@ export default function Scene({ running = true, onReady, locale = 'ko' }: SceneP
   const c = useCopy(COPY, locale)
   const ref = useThreeScene((ctx) => setupNotionOs(ctx, c), {
     running,
+    holoStart: TIMELINE.labels.start,
     onReady,
     background: BG,
     fov: 38,

@@ -5,7 +5,7 @@
 import { l } from '../_host/copy'
 
 export const COPY = {
-  title: l('인프라 · DevOps', 'Infrastructure · DevOps'),
+  title: l('배포 자동화 · 롤링 배포와 복구', 'Automated deployment and recovery'),
   aria: l(
     '작은 팀의 프로덕션 플랫폼 디오라마 — terraform 이 자원을 세우고, 롤링 배포 · AZ 장애와 DB 페일오버 · 결함 빌드의 자동 롤백을 사람 손 없이 견딘다',
     'A diorama of a small team’s production platform — terraform builds it, then it rides out a rolling deploy, an AZ outage with a database failover, and a bad build rolled back automatically, with no human in the loop',

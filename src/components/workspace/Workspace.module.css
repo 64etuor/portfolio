@@ -511,6 +511,11 @@
     color 0.25s ease,
     transform 0.2s ease;
 }
+.barBtn[data-bgm-muted] {
+  width: 38px;
+  justify-content: center;
+  padding: 0;
+}
 .utilBtn:hover,
 .barBtn:hover {
   border-color: color-mix(in oklab, var(--ws-ink) 40%, transparent);
@@ -566,6 +571,30 @@
   display: flex;
   align-items: center;
   gap: 14px;
+}
+
+.root[data-zone='clipboard'] .bar {
+  padding-left: 12px;
+}
+.root[data-zone='clipboard'] .barBtn:not([data-bgm-muted]) {
+  padding-inline: 10px;
+  gap: 4px;
+}
+.bar[data-stacked] {
+  height: 40px;
+}
+.bar[data-stacked] .barBtn {
+  height: 30px;
+}
+.root[data-zone='clipboard'] .clipBack {
+  position: absolute;
+  pointer-events: auto !important;
+  justify-content: center;
+  white-space: nowrap;
+  padding: 0;
+  letter-spacing: normal;
+  background: color-mix(in oklab, var(--ws-paper) 94%, transparent);
+  box-shadow: 0 2px 5px #20110833;
 }
 
 /* 물건 위 이름표 — 엔진이 transform 으로 자리를 옮긴다 */

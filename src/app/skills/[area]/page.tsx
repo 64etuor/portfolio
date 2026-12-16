@@ -8,7 +8,7 @@ export async function generateMetadata({ params }: { params: Promise<{ area: str
   const { area } = await params
   const found = SKILL_AREAS.find((a) => a.key === area)
   if (!found) return {}
-  return pageMetadata({ title: `${found.label.en} · Skills`, description: found.blurb.en, path: `/skills/${found.key}` })
+  return pageMetadata({ title: `${found.label.en} · Skills`, description: found.summary.en, path: `/skills/${found.key}` })
 }
 
 export function generateStaticParams() {

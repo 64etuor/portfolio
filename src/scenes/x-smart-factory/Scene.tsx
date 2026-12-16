@@ -5,7 +5,7 @@ import { useThreeScene } from '../_host/three/useThreeScene'
 import type { SceneProps } from '../_host/types'
 import { useCopy } from '../_host/copy'
 import { COPY } from './copy'
-import { COLORS } from './data'
+import { COLORS, T } from './data'
 import { Hud } from './Hud'
 import { createSetup } from './runtime'
 
@@ -16,6 +16,7 @@ export default function Scene({ running = true, onReady, locale = 'ko' }: SceneP
   const t = useCopy(COPY, locale)
   const ref = useThreeScene(setup, {
     running,
+    holoStart: T.panelErp,
     onReady,
     background: COLORS.bg,
     fov: 38,

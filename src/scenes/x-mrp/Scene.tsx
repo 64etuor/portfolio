@@ -4,6 +4,7 @@ import { SceneHost } from '../_host/SceneHost'
 import { useThreeScene } from '../_host/three/useThreeScene'
 import type { SceneProps } from '../_host/types'
 import { useCopy } from '../_host/copy'
+import { TIMELINE } from './timeline'
 import { COPY } from './copy'
 import { BG, ITEMS, LLC, PER_PACK, WEEKS } from './data'
 import { CALLOUTS } from './hero'
@@ -18,6 +19,7 @@ export default function Scene({ running = true, onReady, locale = 'ko' }: SceneP
   const c = useCopy(COPY, locale)
   const ref = useThreeScene((ctx) => setupMrp(ctx, c), {
     running,
+    holoStart: TIMELINE.mps[1],
     onReady,
     background: BG,
     fov: 30,

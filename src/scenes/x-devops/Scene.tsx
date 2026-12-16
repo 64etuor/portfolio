@@ -7,6 +7,7 @@ import { SceneHost } from '../_host/SceneHost'
 import { useThreeScene } from '../_host/three/useThreeScene'
 import type { SceneProps } from '../_host/types'
 import { useCopy } from '../_host/copy'
+import { TIMELINE } from './timeline'
 import { COPY } from './copy'
 import { BG, METRICS, TF } from './data'
 import { FLEET } from './fleet'
@@ -20,6 +21,7 @@ export default function Scene({ running = true, onReady, locale = 'ko' }: SceneP
   const c = useCopy(COPY, locale)
   const ref = useThreeScene((ctx) => setupDevops(ctx, c), {
     running,
+    holoStart: TIMELINE.firstAct,
     onReady,
     background: BG,
     fov: 36,

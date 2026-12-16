@@ -89,14 +89,11 @@ export interface HoloItem {
   file: string
   /** /s/<slug> — 큰 화면에서 재생할 장면 */
   slug: string
-  /** 고른 영역의 작업인가(아니면 고리를 채우려 빌려 온 다른 영역 장 — 흐리게) */
-  own: boolean
 }
 
 interface Card {
   file: string
   slug: string
-  own: boolean
   theta: number
   mesh: THREE.Mesh<THREE.CylinderGeometry, THREE.ShaderMaterial>
 }
@@ -574,7 +571,7 @@ export function buildHolo(kit: Kit, at: { x: number; z: number }) {
 
   /** 클립보드에서 고른 장면들 — 같은 묶음이면 고른 장만 바꾼다. 다른 묶음이면 지금 고리를 끄고 난 뒤 갈아 끼운다 */
   function setItems(items: HoloItem[], nextFocus: number | null) {
-    const same = items.length === cards.length && items.every((it, i) => it.file === cards[i].file && it.own === cards[i].own)
+    const same = items.length === cards.length && items.every((it, i) => it.file === cards[i].file)
     if (same) {
       queued = null
       focus = nextFocus != null && nextFocus < items.length ? nextFocus : null
@@ -591,7 +588,7 @@ export function buildHolo(kit: Kit, at: { x: number; z: number }) {
     focus = nextFocus != null && nextFocus < items.length ? nextFocus : null
     clear()
     const gap = (Math.PI * 2) / Math.max(items.length, 1)
-    const arc = gap * FILL
+    const arc = Math.min(gap * FILL, (CARD_H * 1.6) / R)
     cards = items.map((it, i) => {
       const geo = new THREE.CylinderGeometry(R, R, CARD_H, 24, 1, true, i * gap - arc / 2, arc)
       // 본보기와 같은 셰이더(이미 지어 둔 프로그램을 그대로 쓴다) — 장마다 값만 따로
@@ -601,7 +598,7 @@ export function buildHolo(kit: Kit, at: { x: number; z: number }) {
       const m = new THREE.Mesh(geo, mat)
       m.renderOrder = 3
       ring.add(m)
-      return { file: it.file, slug: it.slug, own: it.own, theta: i * gap, mesh: m }
+      return { file: it.file, slug: it.slug, theta: i * gap, mesh: m }
     })
     angle = 0
     shown = 0
@@ -650,7 +647,6 @@ export function buildHolo(kit: Kit, at: { x: number; z: number }) {
     const n = cards.length
     cards.forEach((c, i) => {
       const front = Math.max(0, Math.cos(c.theta + angle))
-      const dim = c.own ? 1 : 0.5
       const boost = c === src ? pick : 0
       // 장마다 — 앞(0번)에서 양옆으로 번져 간다: 빛 틀이 먼저 그어지고, 그림이 차오르며 한 번 깜빡인다
       const s0 = 0.34 + Math.min(i, n - i) * CARD_STAGGER
@@ -658,7 +654,7 @@ export function buildHolo(kit: Kit, at: { x: number; z: number }) {
       const fillIn = outCubic(seg(riseT, s0 + 0.1, s0 + 0.5)) * (1 - 0.55 * blip(riseT, s0 + 0.24, 0.035))
       const glow = 0.6 * Math.sin(Math.PI * seg(riseT, s0, s0 + 0.45))
       const u = c.mesh.material.uniforms
-      u.uFill.value = Math.min(1, (0.25 + 0.75 * front) * dim * ringK * fillIn + boost * 0.6)
+      u.uFill.value = Math.min(1, (0.25 + 0.75 * front) * ringK * fillIn + boost * 0.6)
       u.uEdge.value = edgeIn * ringK
       u.uGlow.value = Math.min(1, glow + boost) * ringK
       u.uTime.value = clock

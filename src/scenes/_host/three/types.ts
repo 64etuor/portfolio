@@ -35,6 +35,8 @@ export type ThreeSetup = (ctx: ThreeContext) => ThreeSetupResult | Promise<Three
 
 export interface ThreeSceneOptions {
   running?: boolean
+  /** 스킬에서 시연할 때 도입부를 건너뛰고 시작할 시점(초). 단독 페이지와 필름은 그대로 둔다. */
+  holoStart?: number
   /** 첫 프레임 페인트 후 1회. 필름 클럭 arming 용. */
   onReady?: () => void
   /** false 면 후처리 없음. 기본 strength .9 / radius .55 / threshold .2 */

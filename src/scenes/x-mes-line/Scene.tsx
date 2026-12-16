@@ -6,7 +6,7 @@ import { useThreeScene } from '../_host/three/useThreeScene'
 import type { SceneProps } from '../_host/types'
 import { useCopy } from '../_host/copy'
 import { COPY } from './copy'
-import { STATIONS, type LabelId } from './data'
+import { STATIONS, type LabelId, T } from './data'
 import { emptyHud, setupMesLine, type Hud } from './runtime'
 import s from './scene.module.css'
 
@@ -30,6 +30,7 @@ export default function Scene({ running = true, onReady, locale }: SceneProps) {
   const hudRef = useRef<Hud>(emptyHud())
   const ref = useThreeScene((ctx) => setupMesLine(ctx, hudRef), {
     running,
+    holoStart: T.ledgerOut[1],
     onReady,
     background: '#04070a',
     fov: 38,
@@ -57,7 +58,7 @@ export default function Scene({ running = true, onReady, locale }: SceneProps) {
       <div ref={ref} className={s.canvas} />
       <div className={s.hud} data-locale={locale === 'en' ? 'en' : 'ko'} aria-hidden>
         {labels.map((l) => (
-          <div key={l.id} ref={labelRef(l.id)} className={s.label} data-tone={l.tone} data-pos={POS[l.id]}>
+          <div key={l.id} ref={labelRef(l.id)} className={s.label} data-label={l.id} data-tone={l.tone} data-pos={POS[l.id]}>
             <div className={l.id.startsWith('p-') ? s.proto : s.tag}>
               <span className={s.tagMain}>{l.main}</span>
               {l.sub && <span className={s.tagSub}>{l.sub}</span>}

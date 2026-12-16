@@ -1,6 +1,69 @@
 // 역량별 시뮬레이션의 단계 이름과 설명.
 import { l } from '../_host/copy'
 export const LABS = {
+  architecture: {
+    tech: 'Client · API · Database',
+    steps: [l('화면 요청', 'Request'), l('업무 로직', 'Service'), l('데이터 조회', 'Query')],
+    caption: l('클라이언트가 예약 목록을 요청하면 서버가 권한을 확인하고 저장된 예약을 조회합니다.', 'The service authorizes the request and reads the bookings from storage.'),
+  },
+  frontend: {
+    tech: 'React · Next.js',
+    steps: [l('일정 조회', 'Calendar'), l('시간 선택', 'Select slot'), l('예약 확정', 'Confirm')],
+    caption: l('예약 시간을 선택하면 달력과 모바일 요약에 같은 선택 상태가 반영됩니다.', 'The calendar and mobile summary reflect the same selected appointment.'),
+  },
+  'field-app': {
+    tech: 'Power Apps · Power Automate',
+    steps: [l('제품 스캔', 'Scan'), l('검사 입력', 'Inspect'), l('성적서 발행', 'Report')],
+    caption: l('제품을 스캔해 측정값을 기록하면 해당 일련번호의 검사성적서가 생성됩니다.', 'A scan links the measurement to a serial number and generates an inspection report.'),
+  },
+  'machine-learning': {
+    tech: 'scikit-learn · XGBoost',
+    steps: [l('의사결정나무', 'Decision tree'), l('랜덤 포레스트', 'Random forest'), l('XGBoost', 'XGBoost')],
+    caption: l(
+      '같은 합성 데이터로 학습한 세 모델을 검증 표본 120개로 비교합니다. 붉은 고리는 오분류입니다.',
+      'Three models trained on the same synthetic data, evaluated on 120 held-out samples. Red rings mark errors.',
+    ),
+  },
+  'hypothesis-test': {
+    tech: 'EDA · Welch t-test',
+    steps: [l('분포 탐색', 'Distribution'), l('평균 비교', 'Means'), l('가설 검정', 'Test')],
+    caption: l(
+      '두 표본의 평균 차이를 양측 웰치 t-검정으로 평가합니다. 점 하나는 관측값 한 개입니다.',
+      'Compare two sample means using a two-sided Welch t-test. Each point represents one observation.',
+    ),
+  },
+  cohorts: {
+    tech: 'SQL · Cohort analysis',
+    steps: [l('가입 주차', 'Acquisition'), l('잔존율', 'Retention'), l('추세 비교', 'Trend')],
+    caption: l(
+      '행은 가입 집단, 열은 가입 후 경과 주입니다. 같은 집단의 첫 주와 6주 후 재방문율을 비교합니다.',
+      'Rows group users by signup week. Columns show elapsed weeks. Compare weeks 1 and 6 for cohort C2.',
+    ),
+  },
+  'search-ranking': {
+    tech: 'Recall@10 · MRR',
+    steps: [l('초기 순위', 'Baseline'), l('재정렬', 'Rerank'), l('평가', 'Score')],
+    caption: l(
+      '네 질의의 정답 문서가 상위 10개에 포함되는지, 몇 번째에 나타나는지 비교합니다.',
+      'Track each relevant document across four queries, measuring top-ten recall and reciprocal rank.',
+    ),
+  },
+  maintenance: {
+    tech: 'PM · BM',
+    steps: [l('정기 점검', 'Inspect'), l('원인 진단', 'Diagnose'), l('재검증', 'Verify')],
+    caption: l(
+      '모터 진동 이상을 확인하고 베어링을 점검한 뒤 정비 전후의 진동값을 비교합니다.',
+      'Inspect the bearing after a vibration alert, then compare readings before and after service.',
+    ),
+  },
+  'team-allocation': {
+    tech: 'Staffing · OJT',
+    steps: [l('인원 확인', 'Staffing'), l('현장 교육', 'Coaching'), l('배치 확정', 'Assign')],
+    caption: l(
+      '검사 공정의 부족 인원을 확인하고 작업자 02가 숙련자 03의 지도를 받아 검사를 담당합니다.',
+      'Operator 02 trains with operator 03 to cover a staffing gap at the inspection station.',
+    ),
+  },
   schedule: {
     tech: 'WBS · Gantt',
     steps: [l('계획', 'Plan'), l('지연 발생', 'Delay'), l('일정 재산정', 'Reschedule')],
@@ -14,12 +77,18 @@ export const LABS = {
   'quality-audit': {
     tech: 'QMS · Audit',
     steps: [l('증빙 확인', 'Evidence'), l('미비점 확인', 'Finding'), l('조치 검증', 'Verify')],
-    caption: l('점검 기록에서 누락된 항목을 찾아 시정조치와 재검증 결과를 남깁니다.', 'Trace a missing inspection record through corrective action and verification.'),
+    caption: l(
+      '품질 심사에서 교정 기록의 서명 누락을 발견하고 보완된 기록을 재검증합니다.',
+      'An audit uncovers an unsigned calibration log. The corrected record is verified before closure.',
+    ),
   },
   'process-risk': {
     tech: 'PFMEA · CP · SOP',
     steps: [l('고장 유형', 'Failure mode'), l('관리 항목', 'Control plan'), l('작업 표준', 'Work steps')],
-    caption: l('부품 역삽 위험을 검사 항목과 작업 순서에 연결합니다.', 'Translate a reversed part risk into an inspection and a work instruction.'),
+    caption: l(
+      'PFMEA에서 확인한 역삽 위험을 관리계획서의 검사 기준과 작업표준서의 체결 순서에 반영합니다.',
+      'A PFMEA finding defines the inspection criterion in the control plan and the assembly sequence in the work instruction.',
+    ),
   },
   fixture: {
     tech: 'CAD · Fixture',
@@ -68,20 +137,32 @@ export const LABS = {
   },
   'desktop-app': {
     tech: 'React · Electron',
-    steps: [l('주문 선택', 'Select job'), l('작업 시작', 'Start job'), l('상태 반영', 'Sync views')],
-    caption: l('작업자가 상태를 바꾸면 두 화면이 같은 작업 지시를 표시합니다.', 'An operator starts a job and both clients reflect the change.'),
+    steps: [l('작업 지시 선택', 'Select job'), l('작업 시작', 'Start job'), l('상태 반영', 'Sync views')],
+    caption: l('Electron 작업자 앱에서 작업을 시작하면 웹 현황판에 진행 상태가 반영됩니다.', 'Starting a work order in the Electron app updates the web dashboard.'),
   },
   'api-flow': {
-    tech: 'OPC UA · FastAPI',
-    steps: [l('센서 읽기', 'Read sensor'), l('요청 검증', 'Validate'), l('기록 저장', 'Commit')],
-    caption: l('설비에서 온 측정값을 검증한 뒤 이력에 저장합니다.', 'Validate each reading before writing it to the production log.'),
+    tech: 'Python · FastAPI · PostgreSQL',
+    steps: [l('입력 검증', 'Validation'), l('예약 생성', 'Create booking'), l('중복 요청', 'Conflict')],
+    caption: l(
+      '잘못된 시간은 저장하지 않습니다. 같은 시간에 예약을 두 번 요청해도 한 건만 저장됩니다.',
+      'Invalid times never reach the database. Two requests for the same slot create only one booking.',
+    ),
   },
 }
 export type LabId = keyof typeof LABS
 export const simulation = l('시뮬레이션', 'Simulation')
 export const autoplay = l('자동 재생', 'Auto play')
 export const labels = {
-  'api-flow': [l('온도 센서', 'Thermal sensor'), l('형식 검사', 'Schema check'), l('생산 이력', 'Production log')],
+  architecture: [l('클라이언트', 'Client'), l('서비스', 'Service'), l('저장소', 'Storage')],
+  frontend: [l('예약 일정', 'Bookings'), l('시간 선택', 'Select a slot'), l('예약 완료', 'Confirmed')],
+  'field-app': [l('출하 검사', 'Inspection'), l('제품 번호', 'Serial'), l('측정값', 'Reading'), l('판정', 'Result'), l('저장', 'Save'), l('발행 완료', 'Issued')],
+  'machine-learning': [l('변수 중요도', 'Importance'), l('정확도', 'Accuracy')],
+  'hypothesis-test': [l('표본 수', 'Samples'), l('평균 차이', 'Mean difference')],
+  cohorts: [l('가입 집단', 'Cohorts')],
+  'search-ranking': [l('Recall@10', 'Recall@10')],
+  maintenance: [l('예방보전', 'Inspection'), l('베어링 점검', 'Bearing check'), l('정비 후', 'After service')],
+  'team-allocation': [l('조립', 'Assembly'), l('검사', 'Inspection'), l('포장', 'Packing'), l('작업 지도', 'Coaching'), l('검사 배치', 'Qualified')],
+  'api-flow': [l('시간 형식 오류', 'Invalid time'), l('요청 거절', 'Invalid input'), l('예약 완료', 'Created'), l('예약 중복', 'Conflict')],
   'desktop-app': [l('작업 대기', 'Queued'), l('작업 중', 'Running')],
   'spatial-ui': [l('작업실', 'Workspace'), l('모니터', 'Monitor')],
   'av-sync': [l('화면', 'Picture'), l('효과음', 'Sound FX')],
@@ -92,7 +173,11 @@ export const labels = {
   failover: [l('정상', 'Healthy'), l('응답 없음', 'Offline'), l('복구', 'Restored')],
   observability: [l('오류율', 'Error rate'), l('월 예산', 'Monthly budget'), l('요청 로그', 'Request log')],
   fixture: [l('기준 핀', 'Datum pin'), l('검사점', 'Probe'), l('고정구', 'Clamp')],
-  'process-risk': [l('커넥터 역삽', 'Reversed plug'), l('방향 확인', 'Check orientation'), l('표시 정렬 후 체결', 'Align marks, then fit')],
+  'process-risk': [
+    l('고장 유형 · 커넥터 역삽', 'Failure · Reversed plug'),
+    l('전수검사 · 극성 표시 확인', 'Check polarity on every unit'),
+    l('표시 정렬 후 체결', 'Align marks, then fit'),
+  ],
   'quality-audit': [
     l('설비 점검표', 'Maintenance log'),
     l('교정 기록', 'Calibration log'),
@@ -100,6 +185,13 @@ export const labels = {
     l('서명 누락', 'Unsigned'),
     l('재검증 완료', 'Verified'),
   ],
-  requirements: [l('같은 번호로 두 번 등록', 'Serial entered twice'), l('일련번호 중복 금지', 'Unique serial required'), l('두 번째 요청 거부', 'Reject second request')],
+  requirements: [
+    l('같은 번호로 두 번 등록', 'Serial entered twice'),
+    l('일련번호 중복 금지', 'Unique serial required'),
+    l('두 번째 요청 거부', 'Reject second request'),
+    l('이미 등록된 일련번호', 'Serial exists'),
+    l('동일 번호 재입력', 'Resubmit serial'),
+    l('신규 저장 차단', 'Block duplicate'),
+  ],
   schedule: [l('기획', 'Plan'), l('개발', 'Build'), l('검증', 'Test'), l('배포', 'Ship'), l('완료 예정', 'Delivery')],
 } satisfies Record<LabId, ReturnType<typeof l>[]>

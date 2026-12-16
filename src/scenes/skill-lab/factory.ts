@@ -135,7 +135,7 @@ const risk: Director = ({ group, plate, box, cylinder, bolt, tag, ring }, w) => 
     signs.forEach((s, i) => (s.visible = i === step))
     target.visible = a > 0.8
     scan.position.x = 2.12 * Math.sin((t * Math.PI) / 2)
-    return ['PFMEA   /   180°', 'CP   /   0°', 'SOP   /   PASS'][step]
+    return ['PFMEA   /   F–04   180°', 'Control Plan   /   F–04   0°', 'SOP   /   F–04   PASS'][step]
   }
 }
 export const factory = { fixture, 'process-risk': risk }

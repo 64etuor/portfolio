@@ -32,7 +32,7 @@ export function DeskBar({ zone, pathname }: { zone: DeskZone; pathname: string }
 
   function back() {
     if (leaving) return
-    if (scene) return router.replace('/scenes')
+    if (scene) return router.replace('/#scenes', { scroll: false })
     // 돌아가면 카메라가 이 물건 앞에서 출발해 책상 전체로 물러난다. 작업실이 서는 동안은 이 페이지를 그대로 얹어 두었다가
     // 3D 가 다 서면 걷는다 — 빈 바탕이 끼지 않고 페이지가 곧장 물러나는 물건이 된다
     markReturn(zone.id)

@@ -1,0 +1,33 @@
+src/components/workspace/catalog/mumuApps.ts
+  s_92487aa7fae4f6::t_a01b3c3ee572d7 1-73
+src/components/workspace/catalog/Mumu.tsx
+  s_92487aa7fae4f6::t_a01b3c3ee572d7 108-109
+  s_92487aa7fae4f6::t_6e3514fe8dba6d 125
+src/components/workspace/catalog/mumuDisplays.ts
+  s_92487aa7fae4f6::t_a01b3c3ee572d7 1,41-42
+src/components/workspace/catalog/mumuInput.ts
+  s_92487aa7fae4f6::t_a01b3c3ee572d7 1-2,35-36,78,86-88
+  s_92487aa7fae4f6::t_8f2234f120a767 130-135,167
+src/components/workspace/catalog/mumuOled.ts
+  s_92487aa7fae4f6::t_a01b3c3ee572d7 1,3,137,140,166-167,180-183,189,191-200,215
+src/components/workspace/catalog/mumuKeys.ts
+  s_92487aa7fae4f6::t_a01b3c3ee572d7 6,9
+tests/drawing-catalog.spec.ts
+  s_92487aa7fae4f6::t_b69376ee52c550 99-132,156
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.6.19",
+  "base_commit_sha": "b058647ee096df2fea06a0370137777d0fa4c5af",
+  "prompts": {},
+  "sessions": {
+    "s_92487aa7fae4f6": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a27eba-01e3-7420-9047-42af39f98356",
+        "model": "gpt-6.3-astra"
+      },
+      "human_author": "64etuor <64etuor@gmail.com>"
+    }
+  }
+}

@@ -4,14 +4,14 @@ import type { mumuExterior } from './mumuExterior'
 import { createOled } from './mumuOled'
 
 export function mumuInput(canvas: HTMLCanvasElement, camera: T.Camera, model: ReturnType<typeof mumuExterior>, draw: (geometryChanged: boolean) => void) {
-  const { body, keys, tilt, welcome } = model
+  const { body, keys, tilt } = model
   type Key = (typeof keys)[number]
-  const oled = createOled(welcome)
+  const oled = createOled(model)
   const sound = createSwitchSound()
   const motion = matchMedia('(prefers-reduced-motion: reduce)')
   const ray = new T.Raycaster()
   const point = new T.Vector2()
-  function pick(e: PointerEvent) {
+  function pick(e: PointerEvent | WheelEvent) {
     const r = canvas.getBoundingClientRect()
     point.set((2 * (e.clientX - r.left)) / r.width - 1, 1 - (2 * (e.clientY - r.top)) / r.height)
     ray.setFromCamera(point, camera)
@@ -19,6 +19,21 @@ export function mumuInput(canvas: HTMLCanvasElement, camera: T.Camera, model: Re
     return keys.find((k) => k.cap === parent)
   }
   let down: { id: number; x: number; y: number; key: Key } | null = null
+  const dial = keys.find((k) => k.id === 'volume')!.cap
+  let rotation = 0
+  let dragSteps = 0
+  let timer = 0
+  let lastWheel = -Infinity
+  function sync() {
+    canvas.dataset.display = oled.display
+    canvas.dataset.page = oled.page
+    schedule()
+  }
+  function turn(direction: number) {
+    rotation -= (direction * Math.PI * 2) / 3
+    oled.turn(direction)
+    sync()
+  }
   let current = 60,
     target = 60,
     from = 60,
@@ -27,6 +42,7 @@ export function mumuInput(canvas: HTMLCanvasElement, camera: T.Camera, model: Re
     last = 0
   const release = new Map<Key, number>()
   function schedule() {
+    clearTimeout(timer)
     if (!frame) frame = requestAnimationFrame(tick)
   }
   function tick(now: number) {
@@ -39,6 +55,12 @@ export function mumuInput(canvas: HTMLCanvasElement, camera: T.Camera, model: Re
     let moving = current !== target
     const dt = Math.min(32, now - last)
     last = now
+    if (dial.rotation.z !== rotation) {
+      geometryChanged = true
+      const next = T.MathUtils.damp(dial.rotation.z, rotation, 18, dt / 1000)
+      dial.rotation.z = reduced || Math.abs(next - rotation) < 0.002 ? rotation : next
+      moving ||= dial.rotation.z !== rotation
+    }
     keys.forEach((key) => {
       const { cap, travel } = key
       const releasing = (release.get(key) ?? 0) > now
@@ -49,15 +71,16 @@ export function mumuInput(canvas: HTMLCanvasElement, camera: T.Camera, model: Re
       cap.position.z = Math.abs(z - end) < 0.002 ? end : z
       if (cap.position.z !== end || releasing) moving = true
     })
-    const live = oled.paint(now, reduced)
+    const delay = oled.paint(now, reduced)
     draw(geometryChanged)
-    if (moving || live) schedule()
+    if (moving) schedule()
+    else if (delay) timer = window.setTimeout(schedule, delay)
   }
   function activate(key: Key) {
     void sound.play(key.id)
     release.set(key, performance.now() + 100)
-    canvas.dataset.display = oled.activate(key.id)
-    schedule()
+    oled.activate(key.id)
+    sync()
   }
   function press(e: PointerEvent) {
     if (!e.isPrimary || e.button !== 0) {
@@ -66,6 +89,11 @@ export function mumuInput(canvas: HTMLCanvasElement, camera: T.Camera, model: Re
     }
     const key = pick(e)
     if (!key) return
+    if (key.id === 'volume') {
+      e.stopImmediatePropagation()
+      canvas.setPointerCapture(e.pointerId)
+      dragSteps = 0
+    }
     down = { id: e.pointerId, x: e.clientX, y: e.clientY, key }
     schedule()
   }
@@ -73,7 +101,25 @@ export function mumuInput(canvas: HTMLCanvasElement, camera: T.Camera, model: Re
     down = null
     schedule()
   }
+  function wheel(e: WheelEvent) {
+    if (!e.deltaY || pick(e)?.cap !== dial) return
+    e.preventDefault()
+    e.stopImmediatePropagation()
+    if (e.timeStamp - lastWheel < 140) return
+    lastWheel = e.timeStamp
+    turn(Math.sign(e.deltaY))
+  }
   function move(e: PointerEvent) {
+    if (down?.key.cap === dial && down.id === e.pointerId) {
+      const x = e.clientX - down.x,
+        y = down.y - e.clientY
+      const steps = Math.trunc((Math.abs(x) > Math.abs(y) ? x : y) / 26)
+      if (steps !== dragSteps) {
+        turn(steps - dragSteps)
+        dragSteps = steps
+      }
+      return
+    }
     if (down && Math.hypot(e.clientX - down.x, e.clientY - down.y) > 6) cancel()
     if (!e.buttons && e.pointerType === 'mouse') canvas.style.cursor = pick(e) ? 'pointer' : ''
   }
@@ -83,14 +129,21 @@ export function mumuInput(canvas: HTMLCanvasElement, camera: T.Camera, model: Re
     cancel()
   }
   function keyboard(e: KeyboardEvent) {
+    if (e.key === 'ArrowLeft' || e.key === 'ArrowRight') {
+      e.preventDefault()
+      turn(e.key === 'ArrowLeft' ? -1 : 1)
+    }
     if (!e.repeat && /^[1-9]$/.test(e.key)) activate(keys[Number(e.key) - 1])
   }
+  sync()
+  canvas.addEventListener('wheel', wheel, { capture: true, passive: false })
   canvas.addEventListener('keydown', keyboard)
-  canvas.addEventListener('pointerdown', press)
+  canvas.addEventListener('pointerdown', press, true)
   canvas.addEventListener('pointermove', move)
   canvas.addEventListener('pointerup', up)
   canvas.addEventListener('pointercancel', cancel)
   return {
+    refresh: schedule,
     angle(value: number) {
       from = current
       target = value
@@ -99,10 +152,12 @@ export function mumuInput(canvas: HTMLCanvasElement, camera: T.Camera, model: Re
     },
     dispose() {
       cancelAnimationFrame(frame)
-      oled.texture.dispose()
+      clearTimeout(timer)
+      oled.dispose()
+      canvas.removeEventListener('wheel', wheel, true)
       sound.dispose()
       canvas.removeEventListener('keydown', keyboard)
-      canvas.removeEventListener('pointerdown', press)
+      canvas.removeEventListener('pointerdown', press, true)
       canvas.removeEventListener('pointermove', move)
       canvas.removeEventListener('pointerup', up)
       canvas.removeEventListener('pointercancel', cancel)

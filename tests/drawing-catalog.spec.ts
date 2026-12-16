@@ -34,9 +34,9 @@ test('작업실 도면 카탈로그 · R3 분해와 도면 전환', async ({ pag
   await model.press('7')
   await expect(model).toHaveAttribute('data-display', 'LISTENING')
   await model.press('7')
-  await expect(model).toHaveAttribute('data-display', 'hello world')
+  await expect(model).toHaveAttribute('data-display', 'SYSTEM')
   await model.press('8')
-  await expect(model).toHaveAttribute('data-display', 'KEYBOARD')
+  await expect(model).toHaveAttribute('data-display', 'STT')
   const tilt = dialog.getByRole('slider')
   await expect(tilt).toHaveValue('60')
   await tilt.press('Home')
@@ -103,23 +103,41 @@ test('무무 · 아홉 키의 OLED와 누름·복귀음, 드래그 취소', asyn
     [831, 393, 'COPIED'],
     [871, 406, 'SENT'],
     [716, 458, 'LISTENING'],
-    [759, 477, 'KEYBOARD'],
+    [759, 477, 'STT'],
     [817, 487, 'VOLUME'],
   ] as const
   for (const [index, [x, y, display]] of keys.entries()) {
     await page.mouse.click(x, y)
     await expect(model).toHaveAttribute('data-display', display)
     await expect.poll(() => sounds.evaluate((events) => events.length)).toBe((index + 1) * 2)
-    const expected = display === 'LISTENING' || display === 'KEYBOARD' ? 0.09 : 0.06
+    const expected = display === 'LISTENING' || display === 'STT' ? 0.09 : 0.06
     for (const event of (await sounds.jsonValue()).slice(-2)) expect(event.duration).toBeCloseTo(expected, 3)
   }
+  await page.mouse.move(817, 487)
+  await page.mouse.down()
+  await page.mouse.move(852, 487, { steps: 6 })
+  await page.mouse.up()
+  await expect(model).toHaveAttribute('data-page', 'SYSTEM')
+  expect(await sounds.jsonValue()).toHaveLength(keys.length * 2)
+  for (const [i, metric] of ['CPU', 'RAM', 'DISK', 'GPU', 'TEMP', 'NET'].entries()) {
+    await page.mouse.click(keys[i][0], keys[i][1])
+    await expect(model).toHaveAttribute('data-display', metric)
+  }
+  await page.mouse.move(817, 487)
+  await page.mouse.wheel(0, 100)
+  await expect(model).toHaveAttribute('data-page', 'MEDIA')
+  await page.mouse.click(850, 365)
+  await expect(model).toHaveAttribute('data-display', 'PLAY')
+  await model.press('ArrowRight')
+  await expect(model).toHaveAttribute('data-page', 'WRITE')
+  await expect.poll(() => sounds.evaluate((events) => events.length)).toBe((keys.length + 7) * 2)
   await page.mouse.move(716, 458)
   await page.mouse.down()
   await page.mouse.move(786, 458, { steps: 5 })
   await page.mouse.up()
-  await expect(model).toHaveAttribute('data-display', 'VOLUME')
+  await expect(model).toHaveAttribute('data-display', 'SYSTEM')
   const times = await sounds.jsonValue()
-  expect(times).toHaveLength(keys.length * 2)
+  expect(times).toHaveLength((keys.length + 7) * 2)
   for (let i = 0; i < times.length; i += 2) expect(times[i + 1].start - times[i].start).toBeCloseTo(0.1, 3)
 })
 

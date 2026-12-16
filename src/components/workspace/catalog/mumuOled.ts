@@ -1,86 +1,221 @@
-import type { MumuKey } from './mumuKeys'
 import * as T from 'three'
+import { actions, pages, resolveKey, type MumuKey, type DeckAction } from './mumuKeys'
+import { accents, createKeyDisplays, displayTexture } from './mumuDisplays'
+import type { mumuExterior } from './mumuExterior'
 
-const labels: Record<MumuKey, string> = {
-  talk: 'TALK',
-  voice: 'VOICE',
-  notes: 'NOTES',
-  polish: 'POLISH',
-  copy: 'COPIED',
-  send: 'SENT',
-  chatgpt: 'LISTENING',
-  keyboard: 'KEYBOARD',
-  volume: 'VOLUME',
+type Context = CanvasRenderingContext2D
+function text(ctx: Context, label: string, x: number, y: number, size: number, color = '#f6fbff', align: CanvasTextAlign = 'left') {
+  ctx.font = 'bold ' + size + 'px monospace'
+  ctx.textAlign = align
+  ctx.fillStyle = color
+  ctx.fillText(label, x, y)
 }
-const symbols = { talk: '•••', notes: '≡', polish: '✦', copy: '✓', send: '➤', keyboard: '⌨' }
-export function createOled(welcome: T.Mesh) {
-  const canvas = document.createElement('canvas')
-  canvas.width = 512
-  canvas.height = 256
-  const ctx = canvas.getContext('2d')!
-  const texture = new T.CanvasTexture(canvas)
-  texture.colorSpace = T.SRGBColorSpace
-  texture.anisotropy = 8
-  const screen = new T.Mesh(new T.PlaneGeometry(5.52, 2.76), new T.MeshBasicMaterial({ map: texture, toneMapped: false }))
-  screen.position.copy(welcome.position)
-  screen.visible = false
-  welcome.parent!.add(screen)
-  let mode: MumuKey | null = null
-  let start = 0
-  let volume = 50
-  function activate(key: MumuKey) {
-    mode = mode === key && key !== 'volume' ? null : key
-    if (key === 'volume') volume = (volume + 10) % 110
+function bar(ctx: Context, x: number, y: number, w: number, h: number, color: string) {
+  ctx.fillStyle = color
+  ctx.beginPath()
+  ctx.roundRect(x, y, w, h, Math.min(w, h) / 2)
+  ctx.fill()
+}
+
+// 시연용 부하 곡선. 실제 기기 정보와 마이크는 읽지 않는다.
+function telemetry(ctx: Context, t: number, mode: DeckAction | null) {
+  const values = {
+    CPU: Math.round(36 + 13 * Math.sin(t * 1.5) + 8 * Math.cos(t * 3.7)),
+    RAM: Math.round(54 + 3 * Math.sin(t * 0.7)),
+    DISK: 68,
+    GPU: Math.round(42 + 18 * Math.cos(t * 1.9)) + '%',
+    TEMP: Math.round(52 + 5 * Math.sin(t * 0.5)) + '°C',
+    NET: Math.round(34 + 23 * Math.sin(t * 2)) + ' Mb/s',
+  }
+  const extra = mode === 'TEMP' || mode === 'NET' ? mode : 'GPU'
+  text(ctx, 'PC', 16, 39, 40, '#c9ebff')
+  if (mode === extra) {
+    ctx.fillStyle = accents[actions.SYSTEM.indexOf(extra)] + '33'
+    ctx.fillRect(240, 0, 272, 52)
+  }
+  text(ctx, extra + ' ' + values[extra], 494, 39, 36, accents[actions.SYSTEM.indexOf(extra)], 'right')
+  for (const [i, key] of (['CPU', 'RAM', 'DISK'] as const).entries()) {
+    const y = 96 + i * 67
+    if (mode === key) {
+      ctx.fillStyle = accents[i] + '33'
+      ctx.fillRect(0, y - 47, 512, 60)
+      bar(ctx, 0, y - 47, 6, 60, accents[i])
+    }
+    const value = values[key]
+    text(ctx, key, 16, y, 42, accents[i])
+    for (let b = 0; b < 15; b++) bar(ctx, 134 + b * 16, y - 34, 11, 34, b < Math.round(value * 0.15) ? accents[i] : '#243143')
+    text(ctx, value + '%', 494, y, 45, 'white', 'right')
+  }
+}
+
+function speech(ctx: Context, t: number, stt: boolean) {
+  if (stt) {
+    for (let i = 0; i < 43; i++) {
+      const phase = t * 13 - i * 0.44
+      const h = 8 + 114 * Math.abs(Math.sin(phase * 0.26) * Math.cos(phase * 0.87) * Math.sin((i * Math.PI) / 42))
+      bar(ctx, 16 + i * 11.3, 127 - h / 2, 7, h, i < 36 ? '#6affe1' : '#2f8079')
+    }
+    const phrase = 'Turn speech into text'
+    text(ctx, phrase.slice(0, Math.floor(t * 8) % 29) + '▏', 14, 237, 35)
+    return
+  }
+  const g = ctx.createLinearGradient(0, 0, 512, 0)
+  ;['#4961ff', '#37edff', '#edfbff', '#ad85ff', '#fc72cf'].forEach((c, i) => g.addColorStop(i / 4, c))
+  ctx.save()
+  ctx.globalCompositeOperation = 'lighter'
+  ctx.strokeStyle = g
+  for (let layer = 0; layer < 15; layer++) {
+    ctx.beginPath()
+    for (let x = 0; x <= 512; x += 3) {
+      const u = x / 512,
+        phase = layer * 0.18
+      const env = Math.sin(Math.PI * u) ** 1.35 * (0.78 + 0.22 * Math.sin(t * 4 + phase))
+      const wave = 64 * Math.sin(10 * u - t * 3 + phase) + 29 * Math.sin(19 * u + t * 4 - phase) + 14 * Math.cos(26 * u - 2 * t)
+      ctx.lineTo(x, 143 + env * wave)
+    }
+    ctx.globalAlpha = layer % 7 === 0 ? 0.85 : 0.19
+    ctx.lineWidth = layer % 7 === 0 ? 5 : 2
+    ctx.stroke()
+  }
+  ctx.restore()
+}
+
+const messages = { TALK: 'Hello, Mumu!', NOTES: 'New idea...', POLISH: 'Idea → Plan', COPIED: 'Copied', SENT: 'Sent' }
+function writing(ctx: Context, t: number, key: keyof typeof messages) {
+  const message = messages[key]
+  const count = Math.floor(t * 10)
+  if (key === 'SENT') {
+    const k = 1 - (1 - Math.min(t, 1)) ** 3
+    text(ctx, '➤', 28 + 365 * k, 212 - 90 * k * k, 86, accents[5])
+    bar(ctx, 20, 222, 400 * k + 1, 5, accents[5])
+  }
+  if (key === 'COPIED') {
+    ctx.strokeStyle = accents[4]
+    ctx.lineWidth = 6
+    ctx.strokeRect(42, 88, 86, 88)
+    ctx.strokeRect(68, 113, 86, 88)
+  }
+  const x = key === 'COPIED' ? 190 : 22
+  text(ctx, message.slice(0, count), x, 164, 57)
+  if (count <= message.length || t % 1 < 0.5) bar(ctx, x + Math.min(count, message.length) * 34.3, 117, 5, 56, '#8ff6ff')
+  if (key === 'NOTES' || key === 'POLISH')
+    for (let i = 0; i < 3; i++) bar(ctx, 20, 187 + i * 20, 1 + Math.min(1, Math.max(0, t - i * 0.23)) * [390, 305, 198][i], 6, accents[i + 2])
+}
+
+export function createOled(model: ReturnType<typeof mumuExterior>) {
+  const { ctx, texture, material } = displayTexture(512, 256)
+  const screen = new T.Mesh(new T.PlaneGeometry(5.52, 2.76), material)
+  screen.position.set(0, 2.25, 0.012)
+  model.panel.add(screen)
+  const faces = createKeyDisplays(model.displays, model.texture)
+  const previous = document.createElement('canvas')
+  previous.width = 512
+  previous.height = 256
+  let pageChangedAt = -Infinity
+  let pageIndex = 0,
+    mode: DeckAction | null = null
+  let start = performance.now(),
+    direction = 1,
+    transition = false
+  let volume = 50,
+    track = 0,
+    playing = false,
+    muted = false
+  function change(dir: number) {
+    previous.getContext('2d')!.drawImage(ctx.canvas, 0, 0)
+    direction = Math.sign(dir)
+    transition = true
     start = performance.now()
-    screen.visible = mode !== null
-    welcome.visible = !screen.visible
-    return mode ? labels[mode] : 'hello world'
+  }
+  function turn(dir: number) {
+    change(dir)
+    pageChangedAt = start
+    pageIndex = T.MathUtils.euclideanModulo(pageIndex + dir, pages.length)
+    mode = null
+  }
+  function activate(key: MumuKey) {
+    const action = resolveKey(pages[pageIndex], key)
+    if (pages[pageIndex] === 'SYSTEM' && actions.SYSTEM.some((k) => k === action) && (!mode || actions.SYSTEM.some((k) => k === mode))) transition = false
+    else change(1)
+    const repeatable = (pages[pageIndex] === 'MEDIA' && key !== 'chatgpt' && key !== 'keyboard') || key === 'volume'
+    mode = mode === action && !repeatable ? null : action
+    switch (mode) {
+      case 'PLAY':
+        playing = !playing
+        break
+      case 'NEXT':
+      case 'PREV':
+        track = T.MathUtils.euclideanModulo(track + (mode === 'NEXT' ? 1 : -1), 3)
+        playing = true
+        break
+      case 'UP':
+      case 'DOWN':
+        volume = T.MathUtils.clamp(volume + (mode === 'UP' ? 10 : -10), 0, 100)
+        muted = false
+        break
+      case 'VOLUME':
+        volume = (volume + 10) % 110
+        muted = false
+        break
+      case 'MUTE':
+        muted = !muted
+        break
+    }
   }
   function paint(now: number, reduced: boolean) {
-    if (!mode) return false
-    const t = reduced ? 0 : Math.max(0, now - start) / 1000
-    ctx.fillStyle = '#030509'
+    const t = reduced ? 4 : Math.max(0, (now - start) / 1000)
+    const page = pages[pageIndex]
+    const progress = transition ? Math.min(1, t / 0.32) : 1
+    const keysProgress = reduced ? 1 : T.MathUtils.clamp((now - pageChangedAt) / 320, 0, 1)
+    faces.paint(page, mode, playing, muted, keysProgress)
+    ctx.save()
+    ctx.fillStyle = '#030710'
     ctx.fillRect(0, 0, 512, 256)
-    ctx.fillStyle = '#fff'
-    ctx.textAlign = 'center'
-    ctx.font = 'bold 38px monospace'
-    ctx.fillText(labels[mode], 256, 234)
-    if (mode === 'chatgpt') {
-      // 음성 모드의 구름과 파동은 기기 시연용으로만 그린다.
-      ctx.save()
-      ctx.beginPath()
-      ctx.arc(256, 98, 82 + 5 * Math.sin(3 * t), 0, Math.PI * 2)
-      ctx.clip()
-      ctx.fillStyle = 'white'
-      ctx.fillRect(156, 0, 200, 200)
-      for (let i = 0; i < 3; i++) {
-        const y = 65 + 31 * i
-        const gradient = ctx.createLinearGradient(0, y - 22, 0, y + 70)
-        gradient.addColorStop(0, ['#cdf5ff', '#62c4ff', '#3586ff'][i])
-        gradient.addColorStop(1, ['#7bd8ff', '#288aff', '#1233ac'][i])
-        ctx.fillStyle = gradient
-        ctx.beginPath()
-        for (let x = 150; x <= 362; x += 2) ctx.lineTo(x, y + 18 * Math.sin(x * 0.032 + t * (2 + i * 0.6)) + 10 * Math.cos(x * 0.06 - t * 2))
-        ctx.lineTo(362, 200)
-        ctx.lineTo(150, 200)
-        ctx.fill()
-      }
-      ctx.restore()
+    if (progress < 1) {
+      const offset = direction * 512 * (1 - progress) ** 3
+      ctx.drawImage(previous, offset - direction * 512, 0)
+      ctx.translate(offset, 0)
+    } else transition = false
+    const dashboard = mode === null ? page !== 'MEDIA' : actions.SYSTEM.some((action) => mode === action)
+    const media = page === 'MEDIA' && mode !== 'LISTENING' && mode !== 'STT'
+    const heading = media ? ['Midnight', 'Daylight', 'Drift'][track] : (mode ?? page)
+    if (!dashboard) {
+      text(ctx, heading, 16, 39, 40, '#c9ebff')
+      text(ctx, mode === 'STT' || mode === 'LISTENING' ? 'DEMO' : '0' + (pageIndex + 1) + ' / 03', 496, 37, 30, mode === 'STT' ? '#75ffd5' : '#97bafc', 'right')
     }
-    if (mode === 'voice' || mode === 'chatgpt') {
-      for (let i = -8; i <= 8; i++) {
-        if (mode === 'chatgpt' && Math.abs(i) < 5) continue
-        const h = 16 + Math.abs(Math.sin(t * 5 + i * 1.7) * Math.cos(t * 3 - i * 0.35)) * 98
-        ctx.beginPath()
-        ctx.roundRect(249 + i * 27, 98 - h / 2, 14, h, 7)
-        ctx.fill()
+    if (mode === 'STT' || mode === 'LISTENING' || mode === 'VOICE') speech(ctx, t, mode !== 'LISTENING')
+    else if (mode === 'VOLUME' || media) {
+      const level = muted ? 0 : volume
+      for (let i = 0; i < 21; i++) {
+        const h = playing && media && level ? 16 + 94 * Math.abs(Math.sin(7 * t + i * 0.52) * Math.cos(i * 0.27 + t)) : 12
+        bar(ctx, 20 + i * 23, 170 - h, 16, h, accents[Math.floor(i / 4)])
       }
-    } else {
-      ctx.font = 'bold 128px system-ui'
-      ctx.fillText(mode === 'volume' ? volume + '%' : symbols[mode], 256, 143)
-    }
+      text(ctx, muted ? 'MUTE' : media ? (playing ? 'PLAY' : 'PAUSE') : 'VOL', 18, 236, 40)
+      bar(ctx, 166, 209, 197, 16, '#293448')
+      if (level) bar(ctx, 166, 209, (197 * level) / 100, 16, '#78e6ff')
+      text(ctx, level + '%', 498, 236, 42, 'white', 'right')
+    } else if (mode && mode in messages) writing(ctx, t, mode as keyof typeof messages)
+    else telemetry(ctx, reduced ? 0 : now / 1000, mode)
+    ctx.restore()
     texture.needsUpdate = true
-    return !reduced && (mode === 'voice' || mode === 'chatgpt')
+    if (reduced) return 0
+    if (keysProgress < 1 || transition || mode === 'LISTENING' || mode === 'STT' || mode === 'VOICE' || (media && playing && !muted)) return 33
+    if (mode && mode in messages) return t < 1.6 ? 40 : 500
+    return media || mode === 'VOLUME' ? 0 : 250
   }
-  return { activate, paint, texture }
+  return {
+    activate,
+    turn,
+    paint,
+    get page() {
+      return pages[pageIndex]
+    },
+    get display() {
+      return mode ?? (pages[pageIndex] === 'MEDIA' ? 'MEDIA' : 'SYSTEM')
+    },
+    dispose() {
+      texture.dispose()
+      faces.dispose()
+    },
+  }
 }

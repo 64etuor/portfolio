@@ -60,6 +60,7 @@ export function ProductCanvas({ surface, label, interactive = false }: { surface
       canvas.removeAttribute('tabindex')
       canvas.style.removeProperty('cursor')
       canvas.removeAttribute('data-display')
+      canvas.removeAttribute('data-page')
     }
   }, [surface, interactive])
   useLayoutEffect(() => {

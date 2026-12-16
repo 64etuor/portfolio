@@ -13,7 +13,7 @@ function createMumuViewer(surface: Surface) {
   const renderer = surface.configure('mumu', scene)
   let disposed = false
   const model = mumuExterior(() => {
-    if (!disposed) draw()
+    if (!disposed) input.refresh()
   })
   const { body, texture } = model
   scene.environmentIntensity = 0.42
@@ -105,8 +105,8 @@ export default function Mumu({ ko, surface }: { ko: boolean; surface: Surface })
         </h2>
         <p>
           {ko
-            ? '버튼을 눌러 OLED를 바꿔보세요. 드래그로 돌리고 휠이나 두 손가락으로 확대할 수 있어요.'
-            : 'Press a key to change the OLED. Drag to rotate. Scroll or pinch to zoom.'}
+            ? '노브를 드래그하거나 휠을 굴려 키 구성을 바꿔보세요. PC 사용률과 음성 입력은 시연용입니다.'
+            : 'Drag or scroll the dial to switch keys. PC stats and voice input are simulated.'}
         </p>
       </div>
       <div className={`${css.spec} ${css.development}`}>
@@ -122,6 +122,7 @@ export default function Mumu({ ko, surface }: { ko: boolean; surface: Surface })
         <button onClick={() => viewer.current?.view(true)}>{ko ? '측면' : 'Side'}</button>
       </div>
       <div className={css.tools}>
+        <span className={css.dialHint}>{ko ? '노브 드래그 · 모의 데이터' : 'Drag dial · Demo data'}</span>
         <button
           onClick={() => {
             viewer.current?.view(false)

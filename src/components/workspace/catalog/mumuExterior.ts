@@ -62,7 +62,7 @@ export function mumuExterior(redraw: () => void) {
   deck.add(panel)
   plate(panel, rounded(6.88, 4.4, 0.36), 0.88, trim, 0, 2.25, -1.02, 0.05)
   plate(panel, rounded(6.88, 4.4, 0.36), 0.145, lens, 0, 2.25, -0.14, 0.035)
-  const welcome = print(panel, 0, 2.25, 0.012, 5.52, 2.76, 1, 257, 510, 254)
+  const displays: T.Mesh[] = []
   const tilt = (degrees: number) => {
     panel.rotation.x = T.MathUtils.degToRad(degrees - 6)
   }
@@ -81,7 +81,7 @@ export function mumuExterior(redraw: () => void) {
     const cap = keycap(id, 0.19)
     plate(cap, rounded(1.55, 1.55, 0.23), 0.32, trim, x, y, 1.19, 0.105)
     plate(cap, rounded(1.47, 1.47, 0.22), 0.05, lens, x, y, 1.51, 0.02)
-    print(cap, x, y, 1.568, 1.36, 1.36, (i % 3) * 128 + 2, Math.floor(i / 3) * 128 + 2, 124, 124)
+    displays.push(add(cap, new T.PlaneGeometry(1.36, 1.36), graphics, x, y, 1.568))
   }
   for (const [i, id] of frontKeys.entries()) {
     const x = (i - 1) * 2.4,
@@ -93,13 +93,16 @@ export function mumuExterior(redraw: () => void) {
       plate(cap, rounded(1.53, 1.53, 0.765), 0.56, ceramic, x, y, 0.48, 0.09)
       print(cap, x, y, 1.05, 1.34, 1.34, 57 + i * 256, 548, 142, 142)
     } else {
-      plate(cap, rounded(1.58, 1.58, 0.79), 1.25, metal, x, y, 0.13, 0.07)
-      plate(cap, rounded(1.38, 1.38, 0.69), 0.025, trim, x, y, 1.38, 0.01)
+      cap.position.set(x, y, 0)
+      const marker = add(cap, new T.BoxGeometry(0.068, 0.28, 0.018), new T.MeshBasicMaterial({ color: 0xffdf98 }), 0, 0.46, 1.41)
+      marker.castShadow = false
+      plate(cap, rounded(1.58, 1.58, 0.79), 1.25, metal, 0, 0, 0.13, 0.07)
+      plate(cap, rounded(1.38, 1.38, 0.69), 0.025, trim, 0, 0, 1.38, 0.01)
       for (let j = 0; j < 72; j++) {
         const a = (j * Math.PI) / 36
-        add(cap, new T.CylinderGeometry(0.014, 0.014, 1.03, 5), metal, x + 0.86 * Math.cos(a), y + 0.86 * Math.sin(a), 0.75).rotation.x = Math.PI / 2
+        add(cap, new T.CylinderGeometry(0.014, 0.014, 1.03, 5), metal, 0.86 * Math.cos(a), 0.86 * Math.sin(a), 0.75).rotation.x = Math.PI / 2
       }
     }
   }
-  return { body, texture, tilt, keys, welcome }
+  return { body, texture, tilt, keys, panel, displays }
 }

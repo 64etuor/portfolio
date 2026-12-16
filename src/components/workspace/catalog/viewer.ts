@@ -2,7 +2,7 @@ import * as T from 'three'
 import { STLLoader } from 'three/addons/loaders/STLLoader.js'
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js'
 import { turntable } from './studio'
-import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js'
+import type { Surface } from './surface'
 import { drawBlob, tex } from '../textures'
 
 import { placeOnTable } from './placement'
@@ -21,23 +21,12 @@ export async function loadModels(signal: AbortSignal) {
   )
 }
 
-export function createViewer(canvas: HTMLCanvasElement, data: ArrayBuffer[], pins: HTMLElement, pause: () => void) {
-  const renderer = new T.WebGLRenderer({ canvas, antialias: true, alpha: true })
-  renderer.setPixelRatio(Math.min(devicePixelRatio, 2))
-
-  renderer.toneMapping = T.ACESFilmicToneMapping
-  renderer.toneMappingExposure = 0.86
-  renderer.shadowMap.enabled = true
-  renderer.shadowMap.type = T.PCFShadowMap
+export function createViewer(surface: Surface, data: ArrayBuffer[], pins: HTMLElement, pause: () => void) {
+  const { canvas } = surface
   const scene = new T.Scene()
+  const renderer = surface.configure('organizer', scene)
   const camera = new T.PerspectiveCamera(30, 1, 1, 1800)
   scene.environmentIntensity = 0.9
-  const pmrem = new T.PMREMGenerator(renderer)
-  const room = new RoomEnvironment()
-  const env = pmrem.fromScene(room, 0.04)
-  scene.environment = env.texture
-  room.dispose()
-  pmrem.dispose()
   const stage = turntable()
   scene.add(stage)
   const controls = new OrbitControls(camera, canvas)
@@ -72,7 +61,7 @@ export function createViewer(canvas: HTMLCanvasElement, data: ArrayBuffer[], pin
   const shadow = new T.Mesh(new T.PlaneGeometry(1, 1), new T.MeshBasicMaterial({ color: 0x050609, map: shadowMap, transparent: true, opacity: 0.86, depthWrite: false }))
   shadow.rotation.x = -Math.PI / 2
   scene.add(shadow)
-  const resources = new Set<{ dispose(): void }>([shadowMap, env, key.shadow])
+  const resources = new Set<{ dispose(): void }>([shadowMap, key.shadow])
   let view: View,
     frame = 0,
     last = 0,
@@ -191,7 +180,7 @@ export function createViewer(canvas: HTMLCanvasElement, data: ArrayBuffer[], pin
         }
       })
       for (const r of resources) r.dispose()
-      renderer.dispose()
+      surface.clear()
     },
   }
 }

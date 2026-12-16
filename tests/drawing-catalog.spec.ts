@@ -122,3 +122,72 @@ test('무무 · 아홉 키의 OLED와 누름·복귀음, 드래그 취소', asyn
   expect(times).toHaveLength(keys.length * 2)
   for (let i = 0; i < times.length; i += 2) expect(times[i + 1].start - times[i].start).toBeCloseTo(0.1, 3)
 })
+
+test('카탈로그 제품 전환과 재열기에서 캔버스를 재사용하고 GPU 손실 후 복구한다', async ({ page }) => {
+  test.setTimeout(150000)
+  const warnings: string[] = []
+  page.on('console', (entry) => {
+    if (/Too many active WebGL contexts|sigmaRadians|PCFSoftShadowMap|INVALID_OPERATION/.test(entry.text())) warnings.push(entry.text())
+  })
+  page.on('pageerror', (error) => warnings.push(error.message))
+  await page.addInitScript(() => {
+    sessionStorage.setItem('pf-welcomed', '1')
+    localStorage.setItem('pf-locale', 'ko')
+  })
+  await page.goto('/')
+  const button = (name: string) => page.getByRole('button', { name, exact: true })
+  const open = async () => button('3D 프린팅').press('Enter', { timeout: 90000 })
+  await open()
+  const room = page.locator('main > canvas').first()
+  const product = page.locator('dialog canvas')
+  await expect(product).toBeVisible()
+  const first = await product.elementHandle()
+  const lost = await page.evaluateHandle(() => {
+    const log: string[] = []
+    document.addEventListener('webglcontextlost', (e) => log.push((e.target as HTMLElement).className), true)
+    return log
+  })
+  for (let i = 0; i < 12; i++) {
+    await button('무무 덱(가제)').click()
+    await expect(product).toHaveAttribute('aria-label', /무무 덱/)
+    expect(await product.evaluate((canvas, first) => canvas === first, first)).toBe(true)
+    if (i % 3 === 2) {
+      await page.keyboard.press('Escape')
+      await expect(page.getByRole('dialog')).toHaveCount(0)
+      await open()
+    } else await button('데스크 정리대').click()
+    await expect(product).toHaveAttribute('aria-label', '전체 조립도')
+    expect(await product.evaluate((canvas, first) => canvas === first, first)).toBe(true)
+    await expect(page.getByRole('button', { name: /자동 회전/ })).toBeEnabled()
+  }
+  expect(await lost.jsonValue()).toEqual([])
+  await page.keyboard.press('Escape')
+  await expect(page.getByRole('dialog')).toHaveCount(0)
+  const roomVisible = () =>
+    room.evaluate((node) => {
+      const gl = (node as HTMLCanvasElement).getContext('webgl2')!
+      const pixel = new Uint8Array(4)
+      gl.readPixels(gl.drawingBufferWidth >> 1, gl.drawingBufferHeight >> 1, 1, 1, gl.RGBA, gl.UNSIGNED_BYTE, pixel)
+      return !gl.isContextLost() && pixel[3] > 0
+    })
+  await expect.poll(roomVisible).toBe(true)
+  // 별도 장애 주입. 복구 이벤트 뒤 기존 작업실 경로로 다시 진입할 수 있어야 한다.
+  for (const target of [room, product]) {
+    if (target === product) await open()
+    const extension = await target.evaluateHandle((node) => (node as HTMLCanvasElement).getContext('webgl2')!.getExtension('WEBGL_lose_context')!)
+    await extension.evaluate((ext) => ext.loseContext())
+    if (target === room) await expect(page.locator('main')).toHaveAttribute('data-ready', '0')
+    else await expect(page.getByText('3D 화면을 표시할 수 없습니다.')).toBeVisible()
+    await extension.evaluate((ext) => ext.restoreContext())
+    if (target === room) {
+      await expect(page.locator('main')).toHaveAttribute('data-ready', '1', { timeout: 60000 })
+      await expect.poll(roomVisible).toBe(true)
+    } else {
+      await expect(product).toBeVisible()
+      await button('무무 덱(가제)').click()
+      await product.press('7')
+      await expect(product).toHaveAttribute('data-display', 'LISTENING')
+    }
+  }
+  expect(warnings).toEqual([])
+})

@@ -4,29 +4,19 @@ import { useEffect, useRef, useState } from 'react'
 import * as T from 'three'
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js'
 import { mumuExterior } from './mumuExterior'
-import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js'
+import { ProductCanvas, type Surface } from './surface'
 import css from './catalog.module.css'
 
-function createMumuViewer(canvas: HTMLCanvasElement) {
-  const renderer = new T.WebGLRenderer({ canvas, antialias: true, alpha: true })
-  renderer.setPixelRatio(2)
+function createMumuViewer(surface: Surface) {
+  const { canvas } = surface
   const scene = new T.Scene()
+  const renderer = surface.configure('mumu', scene)
   let disposed = false
   const model = mumuExterior(() => {
     if (!disposed) draw()
   })
   const { body, texture } = model
-  const pmrem = new T.PMREMGenerator(renderer)
-  const room = new RoomEnvironment()
-  const env = pmrem.fromScene(room, 0.045)
-  scene.environment = env.texture
   scene.environmentIntensity = 0.42
-  room.dispose()
-  pmrem.dispose()
-  renderer.shadowMap.enabled = true
-  renderer.shadowMap.autoUpdate = false
-  renderer.shadowMap.needsUpdate = true
-  renderer.shadowMap.type = T.PCFSoftShadowMap
   const key = new T.DirectionalLight(0xfff3dd, 1.55)
   key.position.set(-8, 18, 8)
   key.castShadow = true
@@ -72,7 +62,6 @@ function createMumuViewer(canvas: HTMLCanvasElement) {
     dispose() {
       disposed = true
       input.dispose()
-      env.dispose()
       key.shadow.dispose()
       observer.disconnect()
       controls.removeEventListener('change', draw)
@@ -86,29 +75,28 @@ function createMumuViewer(canvas: HTMLCanvasElement) {
       })
       materials.forEach((m) => m.dispose())
       texture.dispose()
-      renderer.dispose()
+      surface.clear()
     },
   }
 }
 
-export default function Mumu({ ko }: { ko: boolean }) {
+export default function Mumu({ ko, surface }: { ko: boolean; surface: Surface }) {
   const name = DESK_COPY.mumu[ko ? 'ko' : 'en']
-  const canvas = useRef<HTMLCanvasElement>(null)
   const viewer = useRef<ReturnType<typeof createMumuViewer> | null>(null)
   const [angle, setAngle] = useState(60)
   useEffect(() => {
-    const model = createMumuViewer(canvas.current!)
+    const model = createMumuViewer(surface)
     viewer.current = model
     return () => {
       model.dispose()
       viewer.current = null
     }
-  }, [])
+  }, [surface])
   useEffect(() => viewer.current?.angle(angle), [angle])
   return (
     <>
       <div className={css.viewport}>
-        <canvas tabIndex={0} ref={canvas} aria-label={name + (ko ? ' 3D 모델' : ' 3D model')} />
+        <ProductCanvas interactive surface={surface} label={name + (ko ? ' 3D 모델' : ' 3D model')} />
       </div>
       <div className={css.title}>
         <small>OBJECT　02</small>

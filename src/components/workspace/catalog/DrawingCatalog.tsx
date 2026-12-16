@@ -1,3 +1,4 @@
+import { createSurface, ProductCanvas, type Surface } from './surface'
 import Mumu from './Mumu'
 import { useEffect, useRef, useState } from 'react'
 import { DESK_COPY } from '@/lib/desk/copy'
@@ -25,9 +26,8 @@ function Downloads({ part, ko }: { part: number; ko: boolean }) {
   )
 }
 
-function useCatalogViewer(view: View, set: React.Dispatch<React.SetStateAction<View>>) {
+function useCatalogViewer(surface: Surface, view: View, set: React.Dispatch<React.SetStateAction<View>>) {
   const pins = useRef<HTMLDivElement>(null)
-  const canvas = useRef<HTMLCanvasElement>(null)
   const viewer = useRef<ReturnType<typeof createViewer> | null>(null)
   const [status, setStatus] = useState<'loading' | 'ready' | 'error'>('loading')
 
@@ -36,7 +36,7 @@ function useCatalogViewer(view: View, set: React.Dispatch<React.SetStateAction<V
     loadModels(abort.signal)
       .then((data) => {
         if (abort.signal.aborted) return
-        viewer.current = createViewer(canvas.current!, data, pins.current!, () => set((v) => ({ ...v, playing: false })))
+        viewer.current = createViewer(surface, data, pins.current!, () => set((v) => ({ ...v, playing: false })))
         setStatus('ready')
       })
       .catch(() => {
@@ -46,14 +46,71 @@ function useCatalogViewer(view: View, set: React.Dispatch<React.SetStateAction<V
       abort.abort()
       viewer.current?.dispose()
     }
-  }, [set])
+  }, [set, surface])
   useEffect(() => {
     if (status === 'ready') viewer.current?.setView(view)
   }, [view, status])
-  return { pins, canvas, status }
+  return { pins, status }
 }
 
-export default function DrawingCatalog({ ko, close, initial }: { initial: 'mumu' | 'organizer'; ko: boolean; close: () => void }) {
+type CatalogProps = { ko: boolean; initial: 'mumu' | 'organizer' | null; close: () => void }
+
+// 최초 요청 때만 동적으로 마운트한다. 닫으면 제품만 해제하고 작업실을 떠날 때 캔버스를 반납한다.
+export default function DrawingCatalog({ ko, initial, close }: CatalogProps) {
+  const [surface, setSurface] = useState<Surface | null>(null)
+  const [failed, setFailed] = useState(false)
+  useEffect(() => {
+    const canvas = document.createElement('canvas')
+    let active: Surface | undefined
+    function initialize() {
+      try {
+        active = createSurface(canvas)
+        setSurface(active)
+        setFailed(false)
+      } catch {
+        setFailed(true)
+      }
+    }
+    function lost(event: Event) {
+      event.preventDefault()
+      // 복구된 컨텍스트에 이전 GPU 핸들을 넘기지 않도록 손실 시점에 폐기한다.
+      active?.dispose()
+      active = undefined
+      setSurface(null)
+      setFailed(true)
+    }
+
+    canvas.addEventListener('webglcontextlost', lost)
+    canvas.addEventListener('webglcontextrestored', initialize)
+    const frame = requestAnimationFrame(initialize)
+    return () => {
+      cancelAnimationFrame(frame)
+      canvas.removeEventListener('webglcontextlost', lost)
+      canvas.removeEventListener('webglcontextrestored', initialize)
+      active?.dispose(true)
+    }
+  }, [])
+  if (!initial) return null
+  if (failed) return <Unavailable ko={ko} close={close} />
+  return surface && <CatalogDialog ko={ko} initial={initial} close={close} surface={surface} />
+}
+
+function Unavailable({ ko, close }: Pick<CatalogProps, 'ko' | 'close'>) {
+  const ref = useRef<HTMLDialogElement>(null)
+  useEffect(() => {
+    const dialog = ref.current!
+    dialog.showModal()
+    return () => dialog.close()
+  }, [])
+  return (
+    <dialog ref={ref} onCancel={close}>
+      <p>{ko ? '3D 화면을 표시할 수 없습니다.' : '3D view unavailable.'}</p>
+      <button onClick={close}>{ko ? '닫기' : 'Close'}</button>
+    </dialog>
+  )
+}
+
+function CatalogDialog({ ko, close, initial, surface }: CatalogProps & { surface: Surface }) {
   const label = (kr: string, en: string) => (ko ? kr : en)
   const locale = ko ? 'ko' : 'en'
   const dialog = useRef<HTMLDialogElement>(null)
@@ -107,23 +164,23 @@ export default function DrawingCatalog({ ko, close, initial }: { initial: 'mumu'
       {mumu ? (
         <div className={css.sheet}>
           {header}
-          <Mumu ko={ko} />
+          <Mumu surface={surface} ko={ko} />
         </div>
       ) : (
-        <Organizer ko={ko} header={header} />
+        <Organizer surface={surface} ko={ko} header={header} />
       )}
     </dialog>
   )
 }
 
-function Organizer({ ko, header }: { ko: boolean; header: React.ReactNode }) {
+function Organizer({ ko, header, surface }: { surface: Surface; ko: boolean; header: React.ReactNode }) {
   const label = (kr: string, en: string) => (ko ? kr : en)
   const locale = ko ? 'ko' : 'en'
   const title = DESK_COPY.catalog[locale]
   const names = components.map(({ name }) => name[locale])
   const [desk, organizer] = DESK_COPY.organizer[locale].split(' ')
   const [view, set] = useState<View>(() => ({ exploded: false, mode: 'model', part: 0, side: 0, playing: !matchMedia('(prefers-reduced-motion: reduce)').matches, reset: 0 }))
-  const { pins, canvas, status } = useCatalogViewer(view, set)
+  const { pins, status } = useCatalogViewer(surface, view, set)
   const { mode, part, side, playing } = view
   const drawing = mode === 'drawing'
   function select(next: Mode, index: number) {
@@ -133,7 +190,7 @@ function Organizer({ ko, header }: { ko: boolean; header: React.ReactNode }) {
     <div className={css.sheet} data-mode={mode}>
       {drawing && <Blueprint ko={ko} part={part} side={side} />}
       <div className={css.viewport} hidden={drawing}>
-        <canvas ref={canvas} aria-label={names[part]} hidden={status === 'error'} />
+        {status !== 'error' && <ProductCanvas surface={surface} label={names[part]} />}
         <div ref={pins} className={css.pins} hidden={!view.exploded || status !== 'ready'}>
           {names.slice(1).map((n, i) => (
             <button key={i} title={n} aria-label={ko ? `0${i + 1} ${n} 선택` : `0${i + 1} Select ${n}`} onClick={() => select('model', i + 1)}>

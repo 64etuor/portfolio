@@ -103,7 +103,7 @@ export function Workspace() {
   const [zone, setZone] = useState<ZoneId | null>(null)
   const [arrived, setArrived] = useState(false)
   const [hover, setHover] = useState<HoverTarget | null>(null)
-  const [catalog, setCatalog] = useState<'mumu' | 'organizer' | null>(null)
+  const [catalog, setCatalog] = useState<'mumu' | 'organizer' | null>()
   /** 책장 위 턴테이블이 돌고 있다(이름표의 말) */
   const [musicOn, setMusicOn] = useState(false)
   // 전화기 옆 연락 카드 — 전화기를 누르면 열린다
@@ -304,8 +304,42 @@ export function Workspace() {
   // 실기 진단(?boot-debug) — 엔진보다 먼저 기록을 시작한다
   useEffect(() => installBootDebug() ?? undefined, [])
 
+  // 복구된 GPU에는 기존 환경 맵과 렌더 타깃의 내용이 없다. 같은 캔버스에서 방을 다시 준비한다.
+  const [contextLost, setContextLost] = useState(false)
+  useEffect(() => {
+    const canvas = canvasRef.current!
+    function lost(event: Event) {
+      event.preventDefault()
+      liveRef.current = false
+      setLive(false)
+      setContextLost(true)
+      setMode('html')
+      setOpening('off')
+      setCovered(false)
+      setVeil('off')
+      setZone(null)
+      setArrived(false)
+      setPopup(null)
+      setHover(null)
+      pourRef.current?.dispose()
+      pourRef.current = null
+      entryRef.current = 'revisit'
+      returnRef.current = null
+    }
+    function restored() {
+      setContextLost(false)
+    }
+    canvas.addEventListener('webglcontextlost', lost)
+    canvas.addEventListener('webglcontextrestored', restored)
+    return () => {
+      canvas.removeEventListener('webglcontextlost', lost)
+      canvas.removeEventListener('webglcontextrestored', restored)
+    }
+  }, [])
+
   // 엔진 — three.js 는 이 라우트에서만, 첫 페인트 뒤에 싣는다
   useEffect(() => {
+    if (contextLost) return
     let disposed = false
     let engine: WorkspaceEngine | null = null
     const canvas = canvasRef.current
@@ -400,7 +434,9 @@ export function Workspace() {
         // 첫 화면이 없는 길 — 돌아온 길이면 카메라가 그 물건 앞에서 물러나고(play 는 아무 일도 않는다), 돌아온 기록이 없으면
         // (뒤로 가기로 덮개만 남았거나 저장소가 막혔다) 클로즈업에서 물러난다 — 어느 쪽이든 클로즈업에 갇히지 않게 늘 play 한다
         if (held) {
-          requestAnimationFrame(() => setMode('3d'))
+          requestAnimationFrame(() => {
+            if (!disposed) setMode('3d')
+          })
           void settled.then(() => {
             if (disposed) return
             releaseHandoff()
@@ -409,7 +445,9 @@ export function Workspace() {
         } else if (!pourRef.current)
           void settled.then(() => {
             if (disposed) return
-            requestAnimationFrame(() => setMode('3d'))
+            requestAnimationFrame(() => {
+              if (!disposed) setMode('3d')
+            })
             goLive(eng)
           })
         else if (!isOpeningCapture())
@@ -457,7 +495,7 @@ export function Workspace() {
       engine?.dispose()
       engineRef.current = null
     }
-  }, [])
+  }, [contextLost])
 
   useFrameBridge({ engineRef, latest, setPages, setCanBack, turnPage })
 
@@ -468,8 +506,10 @@ export function Workspace() {
   const clipBox = useFrameBox(atClip ? 'clipboard' : null, engineRef)
 
   useEffect(() => {
-    DESK_ZONES.forEach((item) => router.prefetch(item.href))
-  }, [router])
+    // 메뉴 전체의 CSS를 미리 불러오지 않고 실제로 진입하는 구역만 준비한다.
+    const destination = DESK_ZONES.find((item) => item.id === zone)
+    if (destination) router.prefetch(destination.href)
+  }, [router, zone])
 
   // 테마(사이트 전체 값 — 저장 · html 속성은 desk/theme 이 맡는다) → 방의 빛
   useEffect(() => {
@@ -646,7 +686,7 @@ export function Workspace() {
           {tagExtra.p1s}
         </button>
       )}
-      {catalog && <DrawingCatalog ko={ko} initial={catalog} close={() => setCatalog(null)} />}
+      {catalog !== undefined && <DrawingCatalog ko={ko} initial={catalog} close={() => setCatalog(null)} />}
       <canvas ref={canvasRef} className={styles.canvas} aria-hidden />
       {/* 첫 화면 — 방의 그 머그 클로즈업(엔진에서 찍은 층: scripts/capture-coffee-opening.ts). 커피가 실제 로딩만큼 차오르고,
           가득 차면 같은 구도의 3D 캔버스(이 층 아래)로 스민다. 칸(화면 비율)마다 층이 있고 CSS 컨테이너 질의가 하나만 보인다 */}

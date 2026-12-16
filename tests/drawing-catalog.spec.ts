@@ -84,11 +84,11 @@ test('무무 · 아홉 키의 OLED와 누름·복귀음, 드래그 취소', asyn
   const model = dialog.getByLabel('무무 3D 모델')
   await expect(model).toBeVisible()
   const sounds = await page.evaluateHandle(() => {
-    const times: number[] = []
+    const times: { start: number; duration: number }[] = []
     const start = AudioBufferSourceNode.prototype.start
     AudioBufferSourceNode.prototype.start = function (...args) {
       const buffer = this.buffer
-      if (buffer && buffer.duration < 0.15 && buffer.getChannelData(0).some((sample) => Math.abs(sample) > 0.01)) times.push(args[0] ?? 0)
+      if (buffer && buffer.duration < 0.15 && buffer.getChannelData(0).some((sample) => Math.abs(sample) > 0.01)) times.push({ start: args[0] ?? 0, duration: buffer.duration })
       start.apply(this, args)
     }
     return times
@@ -105,9 +105,12 @@ test('무무 · 아홉 키의 OLED와 누름·복귀음, 드래그 취소', asyn
     [759, 477, 'KEYBOARD'],
     [817, 487, 'VOLUME'],
   ] as const
-  for (const [x, y, display] of keys) {
+  for (const [index, [x, y, display]] of keys.entries()) {
     await page.mouse.click(x, y)
     await expect(model).toHaveAttribute('data-display', display)
+    await expect.poll(() => sounds.evaluate((events) => events.length)).toBe((index + 1) * 2)
+    const expected = display === 'LISTENING' || display === 'KEYBOARD' ? 0.09 : 0.06
+    for (const event of (await sounds.jsonValue()).slice(-2)) expect(event.duration).toBeCloseTo(expected, 3)
   }
   await page.mouse.move(716, 458)
   await page.mouse.down()
@@ -116,5 +119,5 @@ test('무무 · 아홉 키의 OLED와 누름·복귀음, 드래그 취소', asyn
   await expect(model).toHaveAttribute('data-display', 'VOLUME')
   const times = await sounds.jsonValue()
   expect(times).toHaveLength(keys.length * 2)
-  for (let i = 0; i < times.length; i += 2) expect(times[i + 1] - times[i]).toBeCloseTo(0.1, 3)
+  for (let i = 0; i < times.length; i += 2) expect(times[i + 1].start - times[i].start).toBeCloseTo(0.1, 3)
 })

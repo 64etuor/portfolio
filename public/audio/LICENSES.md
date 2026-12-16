@@ -72,3 +72,10 @@ Both recordings have a low-mid boost around 155 Hz and softened treble. The need
 
 - [Record Player Needle is dropped & Vinyl crackling](https://freesound.org/people/Breviceps/sounds/556722/) by Breviceps
 - [vinyl record groove loop 2](https://freesound.org/people/jupiterr/sounds/721188/) by jupiterr
+
+## MUMU switch recordings
+
+Both recordings are [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/). Excerpts from the Freesound HQ previews were trimmed into press and release samples, faded and levelled.
+
+- [Mechanical Keyboard 'Cherry Blue Switches'](https://freesound.org/people/EricsSoundschmiede/sounds/382057/) by EricsSoundschmiede — `sfx/mx-blue-*.wav`, white front keys.
+- [remote.wav](https://freesound.org/people/planetcomedy/sounds/334137/) by planetcomedy — `sfx/deck-*.wav`, LCD keys and dial press. This is a remote-control button recording.

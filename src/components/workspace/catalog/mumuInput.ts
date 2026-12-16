@@ -54,7 +54,7 @@ export function mumuInput(canvas: HTMLCanvasElement, camera: T.Camera, model: Re
     if (moving || live) schedule()
   }
   function activate(key: Key) {
-    sound.play()
+    void sound.play(key.id)
     release.set(key, performance.now() + 100)
     canvas.dataset.display = oled.activate(key.id)
     schedule()

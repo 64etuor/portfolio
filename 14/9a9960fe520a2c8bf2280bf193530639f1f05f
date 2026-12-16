@@ -1,0 +1,41 @@
+src/components/workspace/catalog/mumuOled.ts
+  s_92487aa7fae4f6::t_98f266bafd3ecf 32-35,114,132,169-170,202,214
+  s_92487aa7fae4f6::t_00e6c6d730d86a 2-4,6-11,13-20,48-53,56-70,73-75,77-99,101,103-107,109-113,115-125,127,129-131,133-137,141-163,166-167,171-172,174-178,180,183,186-189,191,193-194,196-197,199,201,203-205
+  s_92487aa7fae4f6::t_4519b9767417cf 21-31,36-47,54-55,71-72,76,100,102,108,126,138-140,168,179,181-182,184,190,195,198,206-213,215-219
+src/components/workspace/catalog/mumuDisplays.ts
+  s_92487aa7fae4f6::t_bf389a09881270 1-16,18-34,36-49,51-55,58-66,68-69
+  s_92487aa7fae4f6::t_67a7645fbd7407 17,35,50,56-57,67
+src/components/workspace/catalog/mumuExterior.ts
+  s_92487aa7fae4f6::t_bf389a09881270 65,84,96,98-100,103,107
+  s_92487aa7fae4f6::t_ebfeee27fee0ce 97
+src/components/workspace/catalog/mumuKeys.ts
+  s_92487aa7fae4f6::t_bf389a09881270 5-6,8-9,11-12,14-19
+  s_92487aa7fae4f6::t_7670428866864c 7,10,13
+src/components/workspace/catalog/catalog.module.css
+  s_92487aa7fae4f6::t_98f266bafd3ecf 629
+  s_92487aa7fae4f6::t_5ebbe1208b25bd 625-628,630-633
+src/components/workspace/catalog/Mumu.tsx
+  s_92487aa7fae4f6::t_c974b2f04a6799 16,108-109,125
+src/components/workspace/catalog/mumuInput.ts
+  s_92487aa7fae4f6::t_6f570a7fe2d2f4 7,9,14,22-36,45,58-63,74,76-77,82-83,92-96,104-111,113-122,132-135,138-139,141,146,155-157,160
+src/components/workspace/catalog/surface.tsx
+  s_92487aa7fae4f6::t_316e97b1c10d5b 63
+tests/drawing-catalog.spec.ts
+  s_92487aa7fae4f6::t_b470d022dd5e9a 37,39,106,113,116-133,138,140
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.6.19",
+  "base_commit_sha": "149a9960fe520a2c8bf2280bf193530639f1f05f",
+  "prompts": {},
+  "sessions": {
+    "s_92487aa7fae4f6": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a27eba-01e3-7420-9047-42af39f98356",
+        "model": "gpt-6.3-astra"
+      },
+      "human_author": "64etuor <64etuor@gmail.com>"
+    }
+  }
+}

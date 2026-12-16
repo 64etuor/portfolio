@@ -1,0 +1,21 @@
+src/components/desk/DeskBar.tsx
+  s_6c965907d1a935::t_582f797a611c97 35
+tests/scene-navigation.spec.ts
+  s_6c965907d1a935::t_241c32290563cf 27-29
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.6.19",
+  "base_commit_sha": "4e6fd2b55263f060773a0a4aa1156cdb4be3e2e9",
+  "prompts": {},
+  "sessions": {
+    "s_6c965907d1a935": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a27a8d-943c-7e00-bf58-23eec5e3ba1f",
+        "model": "gpt-6.3-astra"
+      },
+      "human_author": "64etuor <64etuor@gmail.com>"
+    }
+  }
+}

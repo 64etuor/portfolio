@@ -1,0 +1,32 @@
+src/components/workspace/contact.tsx
+  s_92487aa7fae4f6::t_78e53ec34ca620 106
+  s_92487aa7fae4f6::t_605d7a2e1a553d 83,120
+src/lib/desk/copy.ts
+  s_92487aa7fae4f6::t_78e53ec34ca620 49
+  s_92487aa7fae4f6::t_6971640f101a33 50
+src/components/workspace/catalog/catalog.module.css
+  s_92487aa7fae4f6::t_ac740ba9c64204 286-292,335-341
+  s_92487aa7fae4f6::t_3c15c20955d9f7 106-110,112-115,214-216,251,277,449
+src/components/workspace/Workspace.module.css
+  s_92487aa7fae4f6::t_ed19a28134a9a4 1332-1336,1338,1504-1508,1520,1581-1585,1587
+src/components/workspace/Workspace.tsx
+  s_92487aa7fae4f6::t_3eb5a5dffc09af 750,765
+src/components/workspace/catalog/DrawingCatalog.tsx
+  s_92487aa7fae4f6::t_3faf24dfa72e93 16,79,181
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.6.19",
+  "base_commit_sha": "bd42718532b3870ec6eed93f8b90a5584a3c82a1",
+  "prompts": {},
+  "sessions": {
+    "s_92487aa7fae4f6": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a27eba-01e3-7420-9047-42af39f98356",
+        "model": "gpt-6.3-astra"
+      },
+      "human_author": "64etuor <64etuor@gmail.com>"
+    }
+  }
+}

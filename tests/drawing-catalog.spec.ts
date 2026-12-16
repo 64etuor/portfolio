@@ -67,3 +67,54 @@ test('작업실 도면 카탈로그 · R3 분해와 도면 전환', async ({ pag
   await page.keyboard.press('Escape')
   await expect(dialog).toHaveCount(0)
 })
+
+test('무무 · 아홉 키의 OLED와 누름·복귀음, 드래그 취소', async ({ page }) => {
+  test.setTimeout(120000)
+  await page.setViewportSize({ width: 1280, height: 800 })
+  await page.addInitScript(() => {
+    sessionStorage.setItem('pf-welcomed', '1')
+    localStorage.setItem('pf-locale', 'ko')
+  })
+  await page.goto('/')
+  const printer = page.getByRole('button', { name: '3D 프린팅' })
+  await printer.focus({ timeout: 90000 })
+  await printer.press('Enter')
+  const dialog = page.getByRole('dialog', { name: '도면 카탈로그' })
+  await dialog.getByRole('button', { name: '무무', exact: true }).click()
+  const model = dialog.getByLabel('무무 3D 모델')
+  await expect(model).toBeVisible()
+  const sounds = await page.evaluateHandle(() => {
+    const times: number[] = []
+    const start = AudioBufferSourceNode.prototype.start
+    AudioBufferSourceNode.prototype.start = function (...args) {
+      const buffer = this.buffer
+      if (buffer && buffer.duration < 0.15 && buffer.getChannelData(0).some((sample) => Math.abs(sample) > 0.01)) times.push(args[0] ?? 0)
+      start.apply(this, args)
+    }
+    return times
+  })
+  // 고정 뷰포트에서 실제 키캡 중심을 클릭해 인쇄와 동작 순서가 어긋나는 회귀도 잡는다.
+  const keys = [
+    [809, 354, 'TALK'],
+    [850, 365, 'VOICE'],
+    [894, 382, 'NOTES'],
+    [789, 376, 'POLISH'],
+    [831, 393, 'COPIED'],
+    [871, 406, 'SENT'],
+    [716, 458, 'LISTENING'],
+    [759, 477, 'KEYBOARD'],
+    [817, 487, 'VOLUME'],
+  ] as const
+  for (const [x, y, display] of keys) {
+    await page.mouse.click(x, y)
+    await expect(model).toHaveAttribute('data-display', display)
+  }
+  await page.mouse.move(716, 458)
+  await page.mouse.down()
+  await page.mouse.move(786, 458, { steps: 5 })
+  await page.mouse.up()
+  await expect(model).toHaveAttribute('data-display', 'VOLUME')
+  const times = await sounds.jsonValue()
+  expect(times).toHaveLength(keys.length * 2)
+  for (let i = 0; i < times.length; i += 2) expect(times[i + 1] - times[i]).toBeCloseTo(0.1, 3)
+})

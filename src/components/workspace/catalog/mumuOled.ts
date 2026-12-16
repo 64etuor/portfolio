@@ -1,6 +1,18 @@
+import type { MumuKey } from './mumuKeys'
 import * as T from 'three'
 
-const labels = ['TALK', 'VOICE', 'NOTES', 'POLISH', 'COPIED', 'SENT', 'LISTENING', 'KEYBOARD', 'VOLUME']
+const labels: Record<MumuKey, string> = {
+  talk: 'TALK',
+  voice: 'VOICE',
+  notes: 'NOTES',
+  polish: 'POLISH',
+  copy: 'COPIED',
+  send: 'SENT',
+  chatgpt: 'LISTENING',
+  keyboard: 'KEYBOARD',
+  volume: 'VOLUME',
+}
+const symbols = { talk: '•••', notes: '≡', polish: '✦', copy: '✓', send: '➤', keyboard: '⌨' }
 export function createOled(welcome: T.Mesh) {
   const canvas = document.createElement('canvas')
   canvas.width = 512
@@ -13,19 +25,19 @@ export function createOled(welcome: T.Mesh) {
   screen.position.copy(welcome.position)
   screen.visible = false
   welcome.parent!.add(screen)
-  let mode = -1
+  let mode: MumuKey | null = null
   let start = 0
   let volume = 50
-  function activate(index: number) {
-    mode = mode === index && index !== 8 ? -1 : index
-    if (index === 8) volume = (volume + 10) % 110
+  function activate(key: MumuKey) {
+    mode = mode === key && key !== 'volume' ? null : key
+    if (key === 'volume') volume = (volume + 10) % 110
     start = performance.now()
-    screen.visible = mode >= 0
+    screen.visible = mode !== null
     welcome.visible = !screen.visible
-    return labels[mode] ?? 'hello world'
+    return mode ? labels[mode] : 'hello world'
   }
   function paint(now: number, reduced: boolean) {
-    if (mode < 0) return false
+    if (!mode) return false
     const t = reduced ? 0 : Math.max(0, now - start) / 1000
     ctx.fillStyle = '#030509'
     ctx.fillRect(0, 0, 512, 256)
@@ -33,7 +45,7 @@ export function createOled(welcome: T.Mesh) {
     ctx.textAlign = 'center'
     ctx.font = 'bold 38px monospace'
     ctx.fillText(labels[mode], 256, 234)
-    if (mode === 6) {
+    if (mode === 'chatgpt') {
       // 음성 모드의 구름과 파동은 기기 시연용으로만 그린다.
       ctx.save()
       ctx.beginPath()
@@ -55,21 +67,20 @@ export function createOled(welcome: T.Mesh) {
       }
       ctx.restore()
     }
-    if (mode === 1 || mode === 6) {
+    if (mode === 'voice' || mode === 'chatgpt') {
       for (let i = -8; i <= 8; i++) {
-        if (mode === 6 && Math.abs(i) < 5) continue
+        if (mode === 'chatgpt' && Math.abs(i) < 5) continue
         const h = 16 + Math.abs(Math.sin(t * 5 + i * 1.7) * Math.cos(t * 3 - i * 0.35)) * 98
         ctx.beginPath()
         ctx.roundRect(249 + i * 27, 98 - h / 2, 14, h, 7)
         ctx.fill()
       }
     } else {
-      const symbols = ['•••', '', '≡', '✦', '✓', '➤', '', '⌨', volume + '%']
       ctx.font = 'bold 128px system-ui'
-      ctx.fillText(symbols[mode], 256, 143)
+      ctx.fillText(mode === 'volume' ? volume + '%' : symbols[mode], 256, 143)
     }
     texture.needsUpdate = true
-    return !reduced && (mode === 1 || mode === 6)
+    return !reduced && (mode === 'voice' || mode === 'chatgpt')
   }
   return { activate, paint, texture }
 }

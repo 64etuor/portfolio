@@ -1,3 +1,4 @@
+import { displayKeys, frontKeys, type MumuKey } from './mumuKeys'
 import * as T from 'three'
 import { rounded } from '../room/kit'
 
@@ -66,29 +67,29 @@ export function mumuExterior(redraw: () => void) {
     panel.rotation.x = T.MathUtils.degToRad(degrees - 6)
   }
   tilt(60)
-  const keys: T.Group[] = []
-  function keycap() {
+  const keys: { id: MumuKey; cap: T.Group; travel: number }[] = []
+  function keycap(id: MumuKey, travel: number) {
     const group = new T.Group()
     deck.add(group)
-    keys.push(group)
+    keys.push({ id, cap: group, travel })
     return group
   }
-  for (let i = 0; i < 6; i++) {
+  for (const [i, id] of displayKeys.entries()) {
     const x = ((i % 3) - 1) * 1.98,
       y = i < 3 ? 0.49 : -1.49
     plate(deck, rounded(1.84, 1.84, 0.32), 0.06, rubber, x, y, 1.15, 0.025)
-    const cap = keycap()
+    const cap = keycap(id, 0.19)
     plate(cap, rounded(1.55, 1.55, 0.23), 0.32, trim, x, y, 1.19, 0.105)
     plate(cap, rounded(1.47, 1.47, 0.22), 0.05, lens, x, y, 1.51, 0.02)
     print(cap, x, y, 1.568, 1.36, 1.36, (i % 3) * 128 + 2, Math.floor(i / 3) * 128 + 2, 124, 124)
   }
-  for (let i = 0; i < 3; i++) {
+  for (const [i, id] of frontKeys.entries()) {
     const x = (i - 1) * 2.4,
       y = -5.54
     plate(deck, rounded(1.83, 1.83, 0.18), 0.09, trim, x, y, 0)
     plate(deck, rounded(1.48, 1.48, 0.74), 0.45, rubber, x, y, 0.09)
-    const cap = keycap()
-    if (i < 2) {
+    const cap = keycap(id, 0.26)
+    if (id !== 'volume') {
       plate(cap, rounded(1.53, 1.53, 0.765), 0.56, ceramic, x, y, 0.48, 0.09)
       print(cap, x, y, 1.05, 1.34, 1.34, 57 + i * 256, 548, 142, 142)
     } else {

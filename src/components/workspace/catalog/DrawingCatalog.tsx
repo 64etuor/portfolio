@@ -63,6 +63,7 @@ export default function DrawingCatalog({ ko, initial, close }: CatalogProps) {
     const canvas = document.createElement('canvas')
     let active: Surface | undefined
     function initialize() {
+      if (active) return
       try {
         active = createSurface(canvas)
         setSurface(active)

@@ -1,3 +1,4 @@
+import { createAssistantKey, type Assistant } from './mumuAssistant'
 import { displayKeys, frontKeys, type MumuKey } from './mumuKeys'
 import * as T from 'three'
 import { rounded } from '../room/kit'
@@ -5,7 +6,16 @@ import { rounded } from '../room/kit'
 // 카탈로그 전용 외피. 제작 부품이나 내부 형상 없이 보이는 표면만 구성한다.
 export function mumuExterior(redraw: () => void) {
   const body = new T.Group()
-  const texture = new T.TextureLoader().load('/mumu/face.webp', redraw)
+  const ai = createAssistantKey()
+  let provider: Assistant = 'ChatGPT'
+  const texture = new T.TextureLoader().load('/mumu/face.webp', (loaded) => {
+    ai.paint(provider, loaded.image)
+    redraw()
+  })
+  function setAssistant(name: Assistant) {
+    provider = name
+    ai.paint(name, texture.image)
+  }
   texture.colorSpace = T.SRGBColorSpace
   texture.anisotropy = 8
   const finish = (color: number, roughness: number, metalness = 0) => new T.MeshStandardMaterial({ color, roughness, metalness })
@@ -90,8 +100,11 @@ export function mumuExterior(redraw: () => void) {
     plate(deck, rounded(1.48, 1.48, 0.74), 0.45, rubber, x, y, 0.09)
     const cap = keycap(id, 0.26)
     if (id !== 'volume') {
-      plate(cap, rounded(1.53, 1.53, 0.765), 0.56, ceramic, x, y, 0.48, 0.09)
-      print(cap, x, y, 1.05, 1.34, 1.34, 57 + i * 256, 548, 142, 142)
+      plate(cap, rounded(1.53, 1.53, 0.765), 0.56, id === 'assistant' ? ai.cap : ceramic, x, y, 0.48, 0.09)
+      if (id === 'assistant') {
+        const icon = add(cap, new T.PlaneGeometry(1.34, 1.34), ai.material, x, y, 1.05)
+        icon.castShadow = icon.receiveShadow = false
+      } else print(cap, x, y, 1.05, 1.34, 1.34, 57 + i * 256, 548, 142, 142)
     } else {
       cap.position.set(x, y, 0)
       const marker = add(cap, new T.BoxGeometry(0.068, 0.28, 0.018), new T.MeshBasicMaterial({ color: 0xffdf98 }), 0, 0.46, 1.41)
@@ -104,5 +117,5 @@ export function mumuExterior(redraw: () => void) {
       }
     }
   }
-  return { body, texture, tilt, keys, panel, displays }
+  return { body, shell, setAssistant, aiTexture: ai.texture, texture, tilt, keys, panel, displays }
 }

@@ -2,25 +2,35 @@ import { useLayoutEffect, useRef } from 'react'
 import * as T from 'three'
 import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js'
 
+// 다른 캔버스로 재진입해도 GPU를 추가로 할당하기 전에 막는다.
+let owner: HTMLCanvasElement | null = null
+
 // 작업실 한 곳당 카탈로그 전용 컨텍스트 하나. 제품은 장면과 입력만 소유한다.
 export function createSurface(canvas: HTMLCanvasElement) {
+  if (owner) throw new Error('Catalog renderer is already active')
   const renderer = new T.WebGLRenderer({ canvas, antialias: true, alpha: true })
   renderer.shadowMap.enabled = true
   renderer.shadowMap.type = T.PCFShadowMap
   let disposed = false
-  const pmrem = new T.PMREMGenerator(renderer)
-  const room = new RoomEnvironment()
-  const environment = (() => {
+  let environment: T.WebGLRenderTarget
+  try {
+    const pmrem = new T.PMREMGenerator(renderer)
     try {
-      return pmrem.fromScene(room, 0.04)
-    } catch (error) {
-      renderer.dispose()
-      throw error
+      const room = new RoomEnvironment()
+      try {
+        environment = pmrem.fromScene(room, 0.04)
+      } finally {
+        room.dispose()
+      }
     } finally {
-      room.dispose()
       pmrem.dispose()
     }
-  })()
+  } catch (error) {
+    renderer.dispose()
+    renderer.forceContextLoss()
+    throw error
+  }
+  owner = canvas
   return {
     canvas,
     configure(product: 'mumu' | 'organizer', scene: T.Scene) {
@@ -40,7 +50,9 @@ export function createSurface(canvas: HTMLCanvasElement) {
       renderer.clear()
     },
     dispose(releaseContext = false) {
+      if (disposed) return
       disposed = true
+      owner = null
       environment.dispose()
       renderer.dispose()
       if (releaseContext) renderer.forceContextLoss()

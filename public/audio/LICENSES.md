@@ -79,3 +79,15 @@ Both recordings are [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/
 
 - [Mechanical Keyboard 'Cherry Blue Switches'](https://freesound.org/people/EricsSoundschmiede/sounds/382057/) by EricsSoundschmiede — `sfx/mx-blue-*.wav`, white front keys.
 - [remote.wav](https://freesound.org/people/planetcomedy/sounds/334137/) by planetcomedy — `sfx/deck-*.wav`, LCD keys and dial press. This is a remote-control button recording.
+
+### MUMU switch selector
+
+These additional [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/) Freesound recordings were trimmed from HQ previews, converted to mono, faded and levelled. Only the two white keys use this selection.
+
+- [Cherry MX Brown](https://freesound.org/people/majod/sounds/400167/) by majod — `mx-brown`
+- [Cherry Red](https://freesound.org/people/handygaber/sounds/499773/) by handygaber — `mx-red`
+- [Cherry MX Black](https://freesound.org/people/ujonathan/sounds/628325/) by ujonathan — `mx-black`
+- [Gateron Red](https://freesound.org/people/IRF1010N/sounds/583085/) by IRF1010N — `gateron-red`
+- [Topre 45g](https://freesound.org/people/grcekh/sounds/546033/) by grcekh — `topre`
+
+The `salt-style` option is an interpretation made from the Gateron Red sample with lower pitch, filtering and EQ. It is not a Sea Salt recording.

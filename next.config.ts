@@ -43,12 +43,21 @@ const nextConfig: NextConfig = {
       const uiModules = [
         /[\\/]src[\\/](?:lib|components|i18n)[\\/]/,
         /[\\/]content[\\/]coverLetter\.ts$/,
-        /[\\/]src[\\/]scenes[\\/](?:loaders|_host[\\/](?:fonts|raf|math|palette))\.ts$/,
+        /[\\/]src[\\/]scenes[\\/](?:loaders|_host[\\/](?:fonts|raf|math|palette|random|color))\.ts$/,
       ]
       config.optimization.splitChunks.cacheGroups.sharedUi = {
         test: ({ resource }: { resource?: string }) => !!resource && uiModules.some((pattern) => pattern.test(resource)),
         chunks: 'all',
         minChunks: 2,
+        enforce: true,
+        reuseExistingChunk: true,
+      }
+      // 카탈로그와 장면에 중복된 Three.js 부가 모듈만 함께 사용하는 경로별로 공유한다.
+      config.optimization.splitChunks.cacheGroups.threeAddons = {
+        test: /[\\/]node_modules[\\/]three[\\/]examples[\\/]jsm[\\/]/,
+        chunks: 'async',
+        minChunks: 2,
+        priority: 30,
         enforce: true,
         reuseExistingChunk: true,
       }

@@ -1,3 +1,4 @@
+import { assistants, type Assistant } from './mumuAssistant'
 import { appIcon, isApp } from './mumuApps'
 import * as T from 'three'
 import { actions, pages, type DeckAction } from './mumuKeys'
@@ -49,7 +50,7 @@ function telemetry(ctx: Context, t: number, mode: DeckAction | null) {
   }
 }
 
-function speech(ctx: Context, t: number, stt: boolean) {
+function speech(ctx: Context, t: number, stt: boolean, assistant: Assistant) {
   if (stt) {
     for (let i = 0; i < 43; i++) {
       const phase = t * 13 - i * 0.44
@@ -61,7 +62,7 @@ function speech(ctx: Context, t: number, stt: boolean) {
     return
   }
   const g = ctx.createLinearGradient(0, 0, 512, 0)
-  ;['#4961ff', '#37edff', '#edfbff', '#ad85ff', '#fc72cf'].forEach((c, i) => g.addColorStop(i / 4, c))
+  assistants[assistant].wave.forEach((c, i) => g.addColorStop(i / 4, c))
   ctx.save()
   ctx.globalCompositeOperation = 'lighter'
   ctx.strokeStyle = g
@@ -162,7 +163,7 @@ export function createOled(model: ReturnType<typeof mumuExterior>) {
         break
     }
   }
-  function paint(now: number, reduced: boolean) {
+  function paint(now: number, reduced: boolean, assistant: Assistant) {
     const elapsed = Math.max(0, (now - start) / 1000)
     const t = reduced ? 4 : elapsed
     const page = pages[pageIndex]
@@ -185,7 +186,7 @@ export function createOled(model: ReturnType<typeof mumuExterior>) {
     const media = page === 'MEDIA' && mode !== 'LISTENING' && mode !== 'STT'
     const heading = media ? ['Midnight', 'Daylight', 'Drift'][track] : (mode ?? page)
     if (!dashboard) {
-      text(ctx, heading, 16, 39, 40, '#c9ebff')
+      text(ctx, mode === 'LISTENING' ? assistant : heading, 16, 39, 40, mode === 'LISTENING' ? assistants[assistant].accent : '#c9ebff')
       text(ctx, mode === 'STT' || mode === 'LISTENING' ? 'DEMO' : '0' + (pageIndex + 1) + ' / 0' + pages.length, 496, 37, 30, mode === 'STT' ? '#75ffd5' : '#97bafc', 'right')
     }
     if (isApp(mode)) {
@@ -197,7 +198,7 @@ export function createOled(model: ReturnType<typeof mumuExterior>) {
       ctx.restore()
       bar(ctx, 56, 229, 400, 8, '#243143')
       bar(ctx, 56, 229, 1 + 399 * Math.min(t, 1), 8, '#75ebff')
-    } else if (mode === 'STT' || mode === 'LISTENING' || mode === 'VOICE') speech(ctx, t, mode !== 'LISTENING')
+    } else if (mode === 'STT' || mode === 'LISTENING' || mode === 'VOICE') speech(ctx, t, mode !== 'LISTENING', assistant)
     else if (mode === 'VOLUME' || media) {
       const level = muted ? 0 : volume
       for (let i = 0; i < 21; i++) {

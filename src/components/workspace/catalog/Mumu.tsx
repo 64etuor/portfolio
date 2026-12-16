@@ -1,6 +1,9 @@
+import type { SwitchId } from './mumuSwitch'
+import type { Assistant } from './mumuAssistant'
+import MumuOptions from './MumuOptions'
 import { DESK_COPY } from '@/lib/desk/copy'
 import { mumuInput } from './mumuInput'
-import { useEffect, useRef, useState } from 'react'
+import { useCallback, useLayoutEffect, useEffect, useRef, useState } from 'react'
 import * as T from 'three'
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js'
 import { mumuExterior } from './mumuExterior'
@@ -59,6 +62,12 @@ function createMumuViewer(surface: Surface) {
   return {
     view,
     angle: input.angle,
+    choose: input.choose,
+    setAssistant: input.setAssistant,
+    paint(hex: string) {
+      model.shell.color.set(hex)
+      draw()
+    },
     dispose() {
       disposed = true
       input.dispose()
@@ -74,6 +83,7 @@ function createMumuViewer(surface: Surface) {
         }
       })
       materials.forEach((m) => m.dispose())
+      model.aiTexture.dispose()
       texture.dispose()
       surface.clear()
     },
@@ -83,8 +93,11 @@ function createMumuViewer(surface: Surface) {
 export default function Mumu({ ko, surface }: { ko: boolean; surface: Surface }) {
   const name = DESK_COPY.mumu[ko ? 'ko' : 'en']
   const viewer = useRef<ReturnType<typeof createMumuViewer> | null>(null)
+  const setAssistant = useCallback((name: Assistant) => viewer.current?.setAssistant(name), [])
+  const choose = useCallback((id: SwitchId, preview?: boolean) => viewer.current?.choose(id, preview), [])
+  const paint = useCallback((hex: string) => viewer.current?.paint(hex), [])
   const [angle, setAngle] = useState(60)
-  useEffect(() => {
+  useLayoutEffect(() => {
     const model = createMumuViewer(surface)
     viewer.current = model
     return () => {
@@ -122,7 +135,8 @@ export default function Mumu({ ko, surface }: { ko: boolean; surface: Surface })
         <button onClick={() => viewer.current?.view(true)}>{ko ? '측면' : 'Side'}</button>
       </div>
       <div className={css.tools}>
-        <span className={css.dialHint}>{ko ? '앱 새 탭 · 노브 드래그 · 시연용' : 'New tab · Drag dial · Demo'}</span>
+        <MumuOptions setAssistant={setAssistant} paint={paint} ko={ko} choose={choose} />
+        <span className={css.dialHint}>{ko ? '노브 드래그 · 시연용' : 'Drag dial · Demo'}</span>
         <button
           onClick={() => {
             viewer.current?.view(false)

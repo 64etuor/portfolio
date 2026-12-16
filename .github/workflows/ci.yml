@@ -64,7 +64,7 @@ jobs:
   e2e:
     name: playwright e2e
     runs-on: ubuntu-latest
-    needs: build
+    # 별도 프로덕션 빌드로 WebGL 회귀 검사까지 독립 실행한다.
     steps:
       - uses: actions/checkout@v4
 

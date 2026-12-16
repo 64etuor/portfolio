@@ -623,11 +623,95 @@
   }
 }
 .dialHint {
+  position: absolute;
+  bottom: 100%;
+  pointer-events: none;
   color: #ded4c7;
   font-size: 11px;
 }
 @media (min-width: 826px) and (min-height: 606px) {
   .dialHint {
     display: none;
+  }
+}
+.tools .switchTrigger {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  border: 1px solid var(--catalog-line);
+  border-radius: 20px;
+  padding: 6px 11px;
+  color: var(--gold);
+}
+.switchPanel {
+  position: absolute;
+  right: 0;
+  bottom: calc(100% + 8px);
+  width: min(268px, 80vw);
+  padding: 16px;
+  border: 1px solid #ffffff26;
+  border-radius: 14px;
+  background: #17191dfc;
+  box-shadow: 0 12px 40px #0007;
+  z-index: 3;
+}
+.switchPanel p {
+  margin: 3px 0 9px;
+  font-size: 12px;
+  color: #ccc6bc;
+}
+.switchPanel button {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  padding: 8px;
+  font-size: 13px;
+  border-radius: 6px;
+}
+.switchPanel button span {
+  font-size: 10px;
+  width: 12px;
+}
+.switchPanel button[aria-pressed='true'] {
+  background: #e0cfb01c;
+}
+.switchPanel small {
+  margin-left: auto;
+  letter-spacing: normal;
+}
+@media (max-width: 730px) and (orientation: portrait) {
+  .switchPanel {
+    right: 50%;
+    transform: translateX(50%);
+  }
+  .dialHint {
+    font-size: 10px;
+  }
+}
+
+.options {
+  display: flex;
+  gap: 6px;
+}
+.swatch {
+  display: block;
+  width: 13px;
+  height: 13px;
+  border-radius: 50%;
+  border: 1px solid #ffffff66;
+}
+@media (max-width: 420px) {
+  .options {
+    gap: 4px;
+  }
+  .tools .switchTrigger {
+    padding: 6px;
+    gap: 3px;
+    font-size: 11px;
+  }
+  .tools .options ~ button {
+    padding: 4px;
+    font-size: 11px;
   }
 }

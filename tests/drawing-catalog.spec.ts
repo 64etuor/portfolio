@@ -173,6 +173,24 @@ test('카탈로그 제품 전환과 재열기에서 캔버스를 재사용하고
   })
   page.on('pageerror', (error) => warnings.push(error.message))
   await page.addInitScript(() => {
+    // DOM에서 이미 분리된 임시 캔버스까지 센다. 검사 자체가 컨텍스트를 붙잡지 않도록 WeakSet을 쓴다.
+    const seen = new WeakSet<object>()
+    const stats = { created: 0, lost: 0 }
+    Object.defineProperty(window, 'catalogGLStats', { value: stats })
+    const get = HTMLCanvasElement.prototype.getContext
+    Object.defineProperty(HTMLCanvasElement.prototype, 'getContext', {
+      configurable: true,
+      writable: true,
+      value(this: HTMLCanvasElement, kind: string, ...args: unknown[]) {
+        const gl = Reflect.apply(get, this, [kind, ...args])
+        if (kind.includes('webgl') && gl && !seen.has(gl)) {
+          seen.add(gl)
+          stats.created++
+          this.addEventListener('webglcontextlost', () => stats.lost++)
+        }
+        return gl
+      },
+    })
     sessionStorage.setItem('pf-welcomed', '1')
     localStorage.setItem('pf-locale', 'ko')
   })
@@ -184,14 +202,21 @@ test('카탈로그 제품 전환과 재열기에서 캔버스를 재사용하고
   const product = page.locator('dialog canvas')
   await expect(product).toBeVisible()
   const first = await product.elementHandle()
-  const lost = await page.evaluateHandle(() => {
-    const log: string[] = []
-    document.addEventListener('webglcontextlost', (e) => log.push((e.target as HTMLElement).className), true)
-    return log
-  })
+  const stats = () => page.evaluate(() => Reflect.get(window, 'catalogGLStats'))
+  await expect.poll(stats).toEqual({ created: 2, lost: 0 })
   for (let i = 0; i < 12; i++) {
     await button('무무 덱(가제)').click()
     await expect(product).toHaveAttribute('aria-label', /무무 덱/)
+    if (i < 4) {
+      await button('AI').click()
+      await button(i % 2 ? 'Claude' : 'Gemini').click()
+      await button('하우징 색상').click()
+      await button(i % 2 ? '아이보리' : '블랙').click()
+      await button('축 선택').click()
+      await button(i % 2 ? '체리 MX 청축' : '체리 MX 갈축').click()
+      await page.keyboard.press('Escape')
+      await product.press('7')
+    }
     expect(await product.evaluate((canvas, first) => canvas === first, first)).toBe(true)
     if (i % 3 === 2) {
       await page.keyboard.press('Escape')
@@ -202,7 +227,7 @@ test('카탈로그 제품 전환과 재열기에서 캔버스를 재사용하고
     expect(await product.evaluate((canvas, first) => canvas === first, first)).toBe(true)
     await expect(page.getByRole('button', { name: /자동 회전/ })).toBeEnabled()
   }
-  expect(await lost.jsonValue()).toEqual([])
+  expect(await stats()).toEqual({ created: 2, lost: 0 })
   await page.keyboard.press('Escape')
   await expect(page.getByRole('dialog')).toHaveCount(0)
   const roomVisible = () =>
@@ -232,4 +257,81 @@ test('카탈로그 제품 전환과 재열기에서 캔버스를 재사용하고
     }
   }
   expect(warnings).toEqual([])
+})
+
+test('무무 설정 · AI와 키보드만 축 소리를 바꾸고 하우징과 AI 선택을 복원한다', async ({ page }) => {
+  test.setTimeout(120000)
+  await page.addInitScript(() => {
+    sessionStorage.setItem('pf-welcomed', '1')
+    localStorage.setItem('pf-locale', 'ko')
+  })
+  await page.goto('/')
+  const button = (name: string) => page.getByRole('button', { name, exact: true })
+  await button('3D 프린팅').press('Enter', { timeout: 90000 })
+  await button('무무 덱(가제)').click()
+  const model = page.getByLabel('무무 덱(가제) 3D 모델')
+  const sounds = await page.evaluateHandle(() => {
+    const events: number[] = []
+    const start = AudioBufferSourceNode.prototype.start
+    AudioBufferSourceNode.prototype.start = function (...args) {
+      if (this.buffer && this.buffer.duration < 0.15) {
+        const samples = this.buffer.getChannelData(0)
+        let hash = 0
+        for (const sample of samples) hash = (Math.imul(hash, 31) + Math.round(sample * 32767)) | 0
+        events.push(hash)
+      }
+      start.apply(this, args)
+    }
+    return events
+  })
+  async function hear(action: () => Promise<void>) {
+    const before = await sounds.evaluate((events) => events.length)
+    await action()
+    await expect.poll(() => sounds.evaluate((events) => events.length)).toBe(before + 2)
+    return sounds.evaluate((events) => events.slice(-2))
+  }
+  await model.press('ArrowRight')
+  const deck = await hear(() => model.press('1'))
+  await button('축 선택').click()
+  const panel = page.getByRole('group', { name: '축 선택' })
+  const options = panel.getByRole('button')
+  await expect(options).toHaveCount(7)
+  const unique = new Set<string>()
+  for (const option of await options.all()) {
+    const pair = await hear(() => option.click())
+    await expect(option).toHaveAttribute('aria-pressed', 'true')
+    unique.add(pair.join(','))
+    expect(await hear(() => model.press('7'))).toEqual(pair)
+    expect(await hear(() => model.press('8'))).toEqual(pair)
+    expect(await hear(() => model.press('2'))).toEqual(deck)
+    expect(await hear(() => model.press('9'))).toEqual(deck)
+  }
+  expect(unique.size).toBe(7)
+  await page.keyboard.press('Escape')
+  await expect(panel).toHaveCount(0)
+  await button('하우징 색상').click()
+  const housing = page.getByRole('group', { name: '하우징 색상' })
+  const canvas = await model.elementHandle()
+  await expect(housing.getByRole('button')).toHaveCount(2)
+  await expect(button('블랙')).toHaveAttribute('aria-pressed', 'true')
+  await housing.getByRole('button', { name: '아이보리' }).click()
+  await expect(housing).toHaveCount(0)
+  for (const name of ['ChatGPT', 'Gemini', 'Claude']) {
+    await button('AI').click()
+    await button(name).click()
+    await expect(model).toHaveAttribute('data-assistant', name)
+    await model.press('7')
+    await expect(model).toHaveAttribute('data-display', 'LISTENING')
+    await model.press('7')
+  }
+  expect(await model.evaluate((element, original) => element === original, canvas)).toBe(true)
+  await button('데스크 정리대').click()
+  await button('무무 덱(가제)').click()
+  await button('하우징 색상').click()
+  await expect(button('아이보리')).toHaveAttribute('aria-pressed', 'true')
+  await button('축 선택').click()
+  await expect(options.last()).toHaveAttribute('aria-pressed', 'true')
+  await expect(model).toHaveAttribute('data-assistant', 'Claude')
+  await page.keyboard.press('Escape')
+  expect((await hear(() => model.press('7'))).join(',')).toBe([...unique].at(-1))
 })

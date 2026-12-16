@@ -1,3 +1,4 @@
+import type { Assistant } from './mumuAssistant'
 import { apps, isApp } from './mumuApps'
 import { pages, resolveKey } from './mumuKeys'
 import { createSwitchSound } from './mumuSwitch'
@@ -10,6 +11,7 @@ export function mumuInput(canvas: HTMLCanvasElement, camera: T.Camera, model: Re
   type Key = (typeof keys)[number]
   const oled = createOled(model)
   const sound = createSwitchSound()
+  let assistant: Assistant = 'ChatGPT'
   const motion = matchMedia('(prefers-reduced-motion: reduce)')
   const ray = new T.Raycaster()
   const point = new T.Vector2()
@@ -74,7 +76,7 @@ export function mumuInput(canvas: HTMLCanvasElement, camera: T.Camera, model: Re
       cap.position.z = Math.abs(z - end) < 0.002 ? end : z
       if (cap.position.z !== end || releasing) moving = true
     })
-    const delay = oled.paint(now, reduced)
+    const delay = oled.paint(now, reduced, assistant)
     if (canvas.dataset.display !== oled.display) canvas.dataset.display = oled.display
     draw(geometryChanged)
     if (moving) schedule()
@@ -131,7 +133,7 @@ export function mumuInput(canvas: HTMLCanvasElement, camera: T.Camera, model: Re
       const key = pick(e)
       canvas.style.cursor = key?.cap === dial ? 'ew-resize' : key ? 'pointer' : ''
       const title = key ? resolveKey(oled.page, key.id) : ''
-      if (canvas.title !== title) canvas.title = title
+      canvas.title = title === 'LISTENING' ? assistant : title
     }
   }
   function up(e: PointerEvent) {
@@ -155,6 +157,13 @@ export function mumuInput(canvas: HTMLCanvasElement, camera: T.Camera, model: Re
   canvas.addEventListener('pointercancel', cancel)
   return {
     refresh: schedule,
+    choose: sound.choose,
+    setAssistant(name: Assistant) {
+      assistant = name
+      model.setAssistant(name)
+      canvas.dataset.assistant = name
+      schedule()
+    },
     angle(value: number) {
       from = current
       target = value
@@ -165,6 +174,7 @@ export function mumuInput(canvas: HTMLCanvasElement, camera: T.Camera, model: Re
       cancelAnimationFrame(frame)
       clearTimeout(timer)
       canvas.removeAttribute('title')
+      canvas.removeAttribute('data-assistant')
       oled.dispose()
       canvas.removeEventListener('wheel', wheel, true)
       sound.dispose()

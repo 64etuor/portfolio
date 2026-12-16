@@ -28,7 +28,7 @@ function telemetry(ctx: Context, t: number, mode: DeckAction | null) {
     NET: Math.round(34 + 23 * Math.sin(t * 2)) + ' Mb/s',
   }
   const extra = mode === 'TEMP' || mode === 'NET' ? mode : 'GPU'
-  text(ctx, 'PC', 16, 39, 40, '#c9ebff')
+  text(ctx, new Date().toTimeString().slice(0, 8), 16, 39, 40, '#c9ebff')
   if (mode === extra) {
     ctx.fillStyle = accents[actions.SYSTEM.indexOf(extra)] + '33'
     ctx.fillRect(240, 0, 272, 52)
@@ -198,7 +198,7 @@ export function createOled(model: ReturnType<typeof mumuExterior>) {
     else telemetry(ctx, reduced ? 0 : now / 1000, mode)
     ctx.restore()
     texture.needsUpdate = true
-    if (reduced) return 0
+    if (reduced) return dashboard ? 1000 - (Date.now() % 1000) : 0
     if (keysProgress < 1 || transition || mode === 'LISTENING' || mode === 'STT' || mode === 'VOICE' || (media && playing && !muted)) return 33
     if (mode && mode in messages) return t < 1.6 ? 40 : 500
     return media || mode === 'VOLUME' ? 0 : 250

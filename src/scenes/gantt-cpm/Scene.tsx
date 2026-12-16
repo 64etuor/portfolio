@@ -20,19 +20,20 @@ export default function Scene({ onReady, locale = 'ko' }: SceneProps) {
   const [selected, setSelected] = useState<string | null>(null)
   const [viaKeyboard, setViaKeyboard] = useState(false)
   const [drawerSlug, setDrawerSlug] = useState<string | null>(null)
-  // 마우스를 올린 줄 — 누른 줄(selected)보다 앞선다. 잠깐 스치는 것엔 열지 않고(의도 지연), 카드로 옮겨 가는 동안엔 닫지 않는다(유예)
+  // 고정된 줄이 없을 때만 호버로 미리 본다. 잠깐 스치는 것엔 열지 않고(의도 지연), 카드로 옮겨 가는 동안엔 닫지 않는다(유예)
   const [hovered, setHovered] = useState<string | null>(null)
   const hoverTimer = useRef(0)
   const HOVER_OPEN_MS = 90
   const HOVER_CLOSE_MS = 180
   const hoverRow = (id: string | null) => {
     window.clearTimeout(hoverTimer.current)
+    if (selected) return
     if (id) hoverTimer.current = window.setTimeout(() => setHovered(id), hovered ? 0 : HOVER_OPEN_MS)
     else hoverTimer.current = window.setTimeout(() => setHovered(null), HOVER_CLOSE_MS)
   }
   const hoverCard = (on: boolean) => {
     window.clearTimeout(hoverTimer.current)
-    if (!on) hoverTimer.current = window.setTimeout(() => setHovered(null), HOVER_CLOSE_MS)
+    if (!selected && !on) hoverTimer.current = window.setTimeout(() => setHovered(null), HOVER_CLOSE_MS)
   }
   useEffect(() => () => window.clearTimeout(hoverTimer.current), [])
   useSceneReady(onReady)
@@ -57,7 +58,17 @@ export default function Scene({ onReady, locale = 'ko' }: SceneProps) {
 
   const focusRow = (id: string) => rootRef.current?.querySelector<SVGGElement>(`[data-row="${id}"]`)?.focus()
 
+  const clearPreview = () => {
+    window.clearTimeout(hoverTimer.current)
+    setHovered(null)
+  }
+  const pin = (id: string, keyboard: boolean) => {
+    clearPreview()
+    setViaKeyboard(keyboard)
+    setSelected(id)
+  }
   const close = () => {
+    clearPreview()
     const id = selected
     const inCard = !!document.activeElement?.closest('[data-card]')
     setSelected(null)
@@ -96,18 +107,15 @@ export default function Scene({ onReady, locale = 'ko' }: SceneProps) {
         plotRef={plotRef}
         width={box.w}
         availH={box.h}
-        selected={hovered ?? selected}
+        selected={selected ?? hovered}
         onHoverRow={hoverRow}
         onHoverCard={hoverCard}
-        onPinCard={() => hovered && setSelected(hovered)}
-        onSelect={(id, kbd) => {
-          setViaKeyboard(kbd)
-          setSelected((cur) => (cur === id ? null : id))
-        }}
+        onPinCard={() => hovered && pin(hovered, false)}
+        onSelect={pin}
         onClose={close}
         onOpenDoc={(slug) => {
           setSelected(null)
-          setHovered(null)
+          clearPreview()
           setDrawerSlug(slug)
         }}
       />

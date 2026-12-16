@@ -144,6 +144,10 @@ export function Workspace() {
     eng.play()
     liveRef.current = true
     setLive(true)
+    if (window.location.hash === '#scenes') {
+      window.history.replaceState(null, '', window.location.pathname + window.location.search)
+      eng.focus('board')
+    }
   }
   useLayoutEffect(() => {
     // 길을 정한다 — 돌아온 물건 · 필름 표시를 지우기(takeReturn) 전에. 부트 스크립트의 표시(새로 고침의 revisit)는 덮개가 걷힐 때 지운다 —
@@ -263,6 +267,8 @@ export function Workspace() {
     Promise.race([engine.dive(z), new Promise((r) => window.setTimeout(r, DIVE_MS + 300))]).then(() => {
       // 필름은 검은 화면 그대로 이어진다. 나머지는 덮개를 body 로 옮겨 두고 넘어가 새 페이지 위에서 걷는다(덮개 → 바탕이 툭 바뀌지 않게)
       if (z !== 'computer') holdVeil()
+      // 브라우저 뒤로 가기로 돌아오면 사진을 골랐던 보드 앞에 선다.
+      if (z === 'board' && override) window.history.replaceState(null, '', '#scenes')
       router.push(path)
     })
   }
@@ -527,7 +533,6 @@ export function Workspace() {
     window: windowLabel,
     p1s: t(DESK_COPY.printing),
     organizer: t(DESK_COPY.organizer),
-    catalog: t(DESK_COPY.catalog),
     shelf: ko ? '블로그 ↗' : 'Blog ↗',
     flag: t(DESK_COPY.flagTo),
     music: musicOn ? stopMusic : ko ? '음악 틀기' : 'Play music',
@@ -636,8 +641,8 @@ export function Workspace() {
         }}
       />
       {live && opening === 'off' && !zone && mode === '3d' && (
-        <button type="button" className={styles.catalogShortcut} onClick={() => setCatalog(true)}>
-          ▥　{tagExtra.catalog}
+        <button type="button" className={styles.printerShortcut} onClick={() => setCatalog(true)}>
+          {tagExtra.p1s}
         </button>
       )}
       {catalog && <DrawingCatalog ko={ko} close={() => setCatalog(false)} />}

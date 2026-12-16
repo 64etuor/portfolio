@@ -8,7 +8,7 @@ export const DESK_R = 98
 /** 프린터 출구 축에서 전체 이력서 더미까지(x, 왼쪽이 −) — 한 장 이력서는 나와서 이 더미 위에 얹힌다 */
 export const STACK_DX = -24.5
 /** 머그 자리 — 프린터 옆의 전체 이력서 더미를 피해 앞쪽으로 */
-export const MUG = { x: 72, z: 37 }
+export const MUG = { x: 56, z: 60 }
 /** 뒷벽의 창(구멍) — 가운데 · 크기(cm) */
 export const WIN = { x: 148, y: 160, w: 54, h: 82 }
 

@@ -49,7 +49,6 @@ export function createInput(ctx: Ctx, cam: Cam, pullBook: () => void, toggleMusi
     if (hit.object.userData.action === 'daynight') return 'window'
     if (hit.object.userData.action === 'organizer') return 'organizer'
     if (hit.object.userData.action === 'p1s') return 'p1s'
-    if (hit.object.userData.action === 'catalog') return 'catalog'
     if (hit.object.userData.action === 'shelf') return 'shelf'
     if (hit.object.userData.action === 'flag') return 'flag'
     if (hit.object.userData.action === 'music') return 'music'
@@ -141,7 +140,7 @@ export function createInput(ctx: Ctx, cam: Cam, pullBook: () => void, toggleMusi
     if (Math.hypot(e.clientX - d.x, e.clientY - d.y) > 8) return
     if (pick() !== d.hit) return
     if (d.hit === 'window') opts.onDayNight?.()
-    else if (d.hit === 'p1s' || d.hit === 'catalog' || d.hit === 'organizer') opts.onCatalog?.()
+    else if (d.hit === 'p1s' || d.hit === 'organizer') opts.onCatalog?.()
     else if (d.hit === 'shelf') {
       opts.onShelf?.()
       pullBook()

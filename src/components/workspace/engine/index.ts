@@ -43,7 +43,7 @@ export type { DeckKeySpec, DeckRect } from '../deck'
  *  photos = 실사 재질이 다 들어옴 · compiled = 데우기의 셰이더 짓기 끝 · ready = 다 데워 그리기 시작 */
 export type EngineStage = 'built' | 'photos' | 'compiled' | 'ready'
 /** 포인터가 올라간 것 — 물건(영역) · 창 · 유리 키 */
-export type HoverTarget = ZoneId | 'window' | 'catalog' | 'p1s' | 'organizer' | 'shelf' | 'flag' | 'music' | 'phone' | 'card'
+export type HoverTarget = ZoneId | 'window' | 'p1s' | 'organizer' | 'shelf' | 'flag' | 'music' | 'phone' | 'card'
 /** 방 안에서 따로 펼쳐 보이는 카드 — 전화기 옆 연락 카드 · 꽂이에서 뽑은 명함 */
 export type Popup = 'phone' | 'card'
 
@@ -517,8 +517,7 @@ export async function createWorkspace(canvas: HTMLCanvasElement, cssHost: HTMLEl
       steamAcc += dt
       if (steamAcc >= STEAM_DT) {
         frustum.setFromProjectionMatrix(projection.multiplyMatrices(camera.projectionMatrix, camera.matrixWorldInverse))
-        if (frustum.intersectsBox(room.catalog.bounds)) {
-          room.catalog.step(steamAcc)
+        if (frustum.intersectsBox(room.catalog.bounds) && room.catalog.step(steamAcc)) {
           parts.push(room.catalog.bounds)
         }
         room.steam.step(steamAcc, camera)

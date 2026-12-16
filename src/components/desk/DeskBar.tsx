@@ -28,9 +28,11 @@ export function DeskBar({ zone, pathname }: { zone: DeskZone; pathname: string }
   const { t } = useLocale()
   const [leaving, setLeaving] = useState(false)
   const scrolled = useScrolled()
+  const scene = zone.id === 'board' && pathname.startsWith('/s/')
 
   function back() {
     if (leaving) return
+    if (scene) return router.replace('/scenes')
     // 돌아가면 카메라가 이 물건 앞에서 출발해 책상 전체로 물러난다. 작업실이 서는 동안은 이 페이지를 그대로 얹어 두었다가
     // 3D 가 다 서면 걷는다 — 빈 바탕이 끼지 않고 페이지가 곧장 물러나는 물건이 된다
     markReturn(zone.id)
@@ -41,9 +43,9 @@ export function DeskBar({ zone, pathname }: { zone: DeskZone; pathname: string }
 
   return (
     <header className="desk-bar" data-scrolled={scrolled ? '1' : undefined} data-tv-hide>
-      <button type="button" className="desk-pill desk-bar__back" onClick={back} aria-label={t(DESK_COPY.backLabel)}>
+      <button type="button" className="desk-pill desk-bar__back" onClick={back} aria-label={t(scene ? DESK_COPY.scenesBack : DESK_COPY.backLabel)}>
         <BackGlyph />
-        <span className="desk-pill__text">{t(DESK_COPY.back)}</span>
+        <span className="desk-pill__text">{t(scene ? DESK_COPY.scenesBack : DESK_COPY.back)}</span>
       </button>
 
       <p className="desk-bar__where" style={{ ['--zone-tone' as string]: zone.tone }}>

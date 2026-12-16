@@ -84,7 +84,7 @@ export interface Room {
   catalog: ReturnType<typeof buildPrinter3d>
   shelf: { pick: THREE.Object3D[]; book: THREE.Object3D; tagAt: THREE.Vector3 }
   /** 프린터 옆에 이미 뽑혀 있는 전체 이력서 더미 — 윗장 인쇄면 캔버스 · 이름표 자리 */
-  stack: { pick: THREE.Object3D[]; top: THREE.Object3D; canvas: HTMLCanvasElement; tex: THREE.Texture; topMat: THREE.MeshStandardMaterial; tagAt: THREE.Vector3 }
+  stack: { top: THREE.Object3D; canvas: HTMLCanvasElement; tex: THREE.Texture; topMat: THREE.MeshStandardMaterial; tagAt: THREE.Vector3 }
   /** 벽걸이 국기 꽂이(언어) — 창 오른쪽 벽 */
   flag: Flagpole
   /** 머그 위 김 */
@@ -185,7 +185,7 @@ export function buildRoom(): Room {
       ...Object.values(surfaces).map((s) => s.anchor), // 실제 페이지 자리(미리보기 · 구멍) — 엔진이 따로 켜고 끈다
     ],
     // 물건을 따로 쥔 목록 — 같은 목록끼리만 합치고 목록엔 합친 메시가 대신 든다(누르기 · 함께 숨기기가 그대로)
-    [winPick, shelf.pick, flag.pick, paper.stack.pick, turntable.pick, phone.pick, card.pick, ...Object.values(surfaces).flatMap((s) => [s.pickables, s.extras])],
+    [winPick, shelf.pick, flag.pick, turntable.pick, phone.pick, card.pick, ...Object.values(surfaces).flatMap((s) => [s.pickables, s.extras])],
   )
 
   const screenGlowAt = new THREE.Vector3()

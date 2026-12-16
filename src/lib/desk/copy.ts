@@ -4,6 +4,7 @@ import type { LocalizedString } from '@/i18n/content'
 export const DESK_COPY = {
   /** 막대 왼쪽 — 책상으로 돌아가기 */
   back: { ko: '작업실', en: 'Desk' },
+  scenesBack: { ko: '씬 목록', en: 'Scenes' },
   backLabel: { ko: '작업실 — 돌아가기', en: 'Desk — go back' },
   /** 첫 화면(커피 오프닝) — 잔이 차는 동안. 뒤의 점 셋은 따로 깜빡인다 */
   brewing: { ko: '커피 내리는 중', en: 'Brewing coffee' },

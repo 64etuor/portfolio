@@ -11,18 +11,18 @@ export const COLDD: RGB = [35, 70, 127]
 export const DIM: RGB = PALETTE_DIM
 
 export const FIELD: Screen[] = [
-  { file: 'x-weld-doe.html', tag: 'ULTRASONIC' },
   { file: 'x-lob-balance.html', tag: 'LOB' },
+  { file: 'x-lab-fixture.html', tag: 'JIG' },
   { file: 'x-robot-teach.html', tag: 'SPOT' },
-  { file: 'x-vision-reverse.html', tag: 'VISION' },
-  { file: 'x-cost.html', tag: 'COST' },
+  { file: 'x-weld-doe.html', tag: 'DOE' },
+  { file: 'x-lab-maintenance.html', tag: 'VIB' },
 ]
 export const DEV: Screen[] = [
-  { file: 'x-mes-line.html', tag: 'MES' },
-  { file: 'x-mrp.html', tag: 'MRP' },
-  { file: 'x-db-model.html', tag: 'SCHEMA' },
-  { file: 'x-devops.html', tag: 'DEVOPS' },
-  { file: 'x-boule.html', tag: 'GOVERN' },
+  { file: 'x-lab-frontend.html', tag: 'UI' },
+  { file: 'x-lab-api-flow.html', tag: 'REST' },
+  { file: 'x-lab-architecture.html', tag: 'ARCH' },
+  { file: 'x-lab-cloud-layout.html', tag: 'AWS' },
+  { file: 'x-lab-observability.html', tag: 'OPS' },
 ]
 
 export const SYSTOK = [

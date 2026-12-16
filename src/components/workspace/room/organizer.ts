@@ -9,7 +9,43 @@ export function sleeveGeometry(depth: number) {
   return new THREE.ExtrudeGeometry(outline, { depth, bevelEnabled: false }).rotateX(-Math.PI / 2)
 }
 
-// 작업실에서는 R3의 156 × 40 × 90 mm 외피와 20° USB 받침만 작은 단면으로 만든다.
+// 01_honeycomb_cup의 윗면 단면(cm). 가운데 육각형 3개, 옆줄은 속컵 내벽에서 잘린다.
+function honeycombGeometry() {
+  const cup = rounded(15.1, 3.5, 1.75)
+  function cell(x: number, sign: number, points: number[][]) {
+    cup.holes.push(new THREE.Path(points.map(([u, v]) => new THREE.Vector2(x + u, sign * v))))
+  }
+  for (const x of [-3.464, 0, 3.464]) {
+    cell(x, 1, [
+      [-1.068, 0],
+      [-0.534, 0.925],
+      [0.534, 0.925],
+      [1.068, 0],
+      [0.534, -0.925],
+      [-0.534, -0.925],
+    ])
+    for (const sign of [-1, 1])
+      cell(x, sign, [
+        [-0.534, 1.075],
+        [0.534, 1.075],
+        [0.837, 1.6],
+        [-0.837, 1.6],
+      ])
+  }
+  for (const x of [-5.196, -1.732, 1.732, 5.196]) {
+    for (const sign of [-1, 1])
+      cell(x, sign, [
+        [-1.068, 1],
+        [-0.534, 0.075],
+        [0.534, 0.075],
+        [1.068, 1],
+        [0.721, 1.6],
+        [-0.721, 1.6],
+      ])
+  }
+  return new THREE.ExtrudeGeometry(cup, { depth: 7.2, bevelEnabled: false }).rotateX(-Math.PI / 2)
+}
+
 export function buildOrganizer({ onDesk, blobTex }: Kit) {
   const x = 60,
     z = 23,
@@ -27,6 +63,12 @@ export function buildOrganizer({ onDesk, blobTex }: Kit) {
   for (let i = 0; i < pos.count; i++) pos.setY(i, Math.max(pos.getY(i), pos.getZ(i) - 0.34))
   sleeve.geometry.computeVertexNormals()
   body.add(sleeve)
+  const insert = mesh(honeycombGeometry(), std('#36373b', 0.55))
+  insert.position.y = 1.8
+  body.add(insert)
+  const floor = mesh(new THREE.ExtrudeGeometry(rounded(15.1, 3.5, 1.75), { depth: 0.2, bevelEnabled: false }).rotateX(-Math.PI / 2), black)
+  floor.position.y = 1.6
+  body.add(floor)
   const rib = new THREE.BoxGeometry(0.16, 7.3, 0.1)
   for (let i = -22; i <= 22; i++) {
     const strip = mesh(rib, black)
@@ -51,8 +93,8 @@ export function buildOrganizer({ onDesk, blobTex }: Kit) {
   }
   for (const [i, color] of ['#dad3c5', '#434a52', '#c9a46e'].entries()) {
     const pen = mesh(new THREE.CylinderGeometry(0.36, 0.36, 10, 8), std(color, 0.44))
-    pen.position.set(-5 + 1.65 * i, 9.8 + (i % 2) * 1.7, 0)
-    pen.rotation.z = 0.14 - i * 0.115
+    pen.position.set((i - 3) * 1.732, 9.8 + (i % 2) * 1.7, i === 1 ? 0 : -0.85)
+    pen.rotation.z = 0.08 - i * 0.07
     body.add(pen)
   }
   onDesk(blob(blobTex, 23, 14, 0.64), x, z, angle).position.y += 0.07

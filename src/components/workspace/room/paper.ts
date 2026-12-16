@@ -83,8 +83,8 @@ export function buildPaper(kit: Kit, { beige, beigeDark }: { beige: THREE.MeshSt
   const clip = mesh(new THREE.BoxGeometry(4, 0.12, 0.3), std('#c8c8c8', 0.25, 1))
   clip.position.set(-4, 0.5, 0)
   pen.add(clip)
-  // 펜은 프린터 출구 앞 오른쪽 책상에(종이 묶음 밖)
-  pen.position.set(52 - STACK.x, 0.62 - ON_STACK, 54 - STACK.z)
+  // 펜은 이력서 더미 오른쪽에
+  pen.position.set(26 - STACK.x, 0.62 - ON_STACK, 54 - STACK.z)
   pen.rotation.y = -1.9
   paperStack.add(pen)
   // 한 장은 출구에서 곧게 나온 뒤, 들려 왼쪽 전체 이력서 더미 위에 얹힌다 — 둘이 한 묶음이 된다
@@ -233,7 +233,6 @@ export function buildPaper(kit: Kit, { beige, beigeDark }: { beige: THREE.MeshSt
     fullStack.add(st)
   }
   onDesk(fullStack, STACK.x, STACK.z, STACK.ry)
-  for (const o of stackPick) o.userData.action = 'stack'
   const sBlob = blob(blobTex, PW + 8, PH + 8, 0.28)
   sBlob.position.set(STACK.x, DESK_Y + 0.04, STACK.z)
   sBlob.rotation.z = STACK.ry
@@ -248,14 +247,13 @@ export function buildPaper(kit: Kit, { beige, beigeDark }: { beige: THREE.MeshSt
     previewCanvas: paperCanvas,
     previewTex: paperTex,
     hole: paperHole,
-    pickables: [paperPreview, ...feed.children, pen, ...printerApi.pick],
+    pickables: [paperPreview, ...feed.children, pen, ...stackPick, ...printerApi.pick],
     // 펜은 종이 옆 책상에 놓여 있다 — 다가가도 그대로 보인다
     extras: [],
     tilt: 0.18,
     fill: true,
   }
   const stack: Room['stack'] = {
-    pick: stackPick,
     top: stackPick[4],
     canvas: stackCanvas,
     tex: stackTex,

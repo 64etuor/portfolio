@@ -1,6 +1,6 @@
 // 작업실(Workspace)의 바깥 연결 — 페이지(iframe)와 주고받는 말 · 키보드, 이력서 종이가 화면에서 차지하는 자리.
 import { useEffect, useState, type RefObject } from 'react'
-import { FILM_AFTER_BOOT, TV_BACK, TV_BOOTED, TV_HOLO, TV_MESSAGE, TV_PAGES, type TvBack, type TvExitReason, type TvHolo, type TvPages } from '@/lib/tv-embed'
+import { FILM_AFTER_BOOT, TV_BACK, TV_BOOTED, TV_HOLO, TV_MESSAGE, TV_PAGES, TV_SCENE, type TvBack, type TvExitReason, type TvHolo, type TvPages } from '@/lib/tv-embed'
 import type { WorkspaceEngine, ZoneId } from './engine'
 
 interface FrameBridge {
@@ -18,8 +18,11 @@ export function useFrameBridge({ engineRef, latest, setPages, setCanBack, turnPa
   useEffect(() => {
     function onMessage(e: MessageEvent) {
       if (e.origin !== window.location.origin) return
-      const data = e.data as { type?: string; reason?: TvExitReason } | null
+      const data = e.data as { type?: string; reason?: TvExitReason; path?: string } | null
       if (data?.type === TV_MESSAGE) engineRef.current?.overview()
+      else if (data?.type === TV_SCENE && latest.current.zone === 'board' && e.source === engineRef.current?.frameWindow('board')) {
+        if (typeof data.path === 'string' && /^\/s\/[a-z0-9-]+$/.test(data.path)) latest.current.openFull(data.path)
+      }
       // 필름의 부팅이 화면 속에서 끝났다 — 그대로 크게 보기로 파고들어 다음 장면부터 이어 튼다
       else if (data?.type === TV_BOOTED) {
         if (latest.current.zone === 'computer') latest.current.openFull(`/film?from=${FILM_AFTER_BOOT}`)

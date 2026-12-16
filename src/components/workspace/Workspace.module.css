@@ -1646,6 +1646,13 @@
   overflow: visible;
   animation: markFloat 3.6s ease-in-out var(--mk-d, 0s) infinite;
 }
+:global(html[data-theme='light']) .marks,
+:global(html[data-theme='light']) .notes {
+  color: #574f46;
+}
+:global(html[data-theme='light']) .mark svg {
+  stroke-width: 1.6;
+}
 /* 천천히 떠올랐다 내려온다 */
 @keyframes markFloat {
   0%,
@@ -1673,7 +1680,7 @@
   }
 }
 
-.catalogShortcut {
+.printerShortcut {
   position: absolute;
   right: 16px;
   bottom: calc(100px + env(safe-area-inset-bottom));
@@ -1685,9 +1692,7 @@
   font-size: 13px;
   box-shadow: 0 4px 14px #18273133;
 }
-@media (min-width: 781px) and (pointer: fine) {
-  .catalogShortcut:not(:focus-visible) {
-    clip-path: inset(50%);
-    pointer-events: none;
-  }
+.printerShortcut:not(:focus-visible) {
+  clip-path: inset(50%);
+  pointer-events: none;
 }

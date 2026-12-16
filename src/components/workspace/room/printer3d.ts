@@ -145,8 +145,6 @@ export function buildPrinter3d(kit: Kit) {
     const binder = mesh(new THREE.BoxGeometry(BT, BH, BD), [cover, cover, std('#e9e4d8', 0.8), cover, spine, cover])
     binder.position.set(12, 16.5 + BH / 2, 0.5)
     binder.rotation.y = -0.04
-    binder.userData.action = 'catalog'
-    pick.push(binder)
     table.add(binder)
   }
   table.add(at(blob(blobTex, TW + 14, TD + 14, 0.5), 0, 0.06, 1))
@@ -357,6 +355,7 @@ export function buildPrinter3d(kit: Kit) {
   lining.position.set(0, BASE + DOOR_H / 2, -D / 2 + 1.23)
   printer.add(led, chamber, chamber.target, lining)
   // 24초 타임랩스 뒤 주차. 베드가 내려간 만큼만 벽이 자라 노즐 높이는 고정된다.
+  const finish = 25.3 // 출력 후 헤드 주차와 챔버 소등까지
   let time = 12
   function pose() {
     const t = Math.min(1, time / 24)
@@ -368,7 +367,7 @@ export function buildPrinter3d(kit: Kit) {
     part.scale.y = Math.max(0.001, h)
     const angle = time * Math.PI * 1.25
     const park = THREE.MathUtils.smoothstep(time, 23.8, 24.5)
-    const light = THREE.MathUtils.smoothstep(time, 0, 0.36) * (1 - THREE.MathUtils.smoothstep(time, 24.5, 25.3))
+    const light = THREE.MathUtils.smoothstep(time, 0, 0.36) * (1 - THREE.MathUtils.smoothstep(time, 24.5, finish))
     ledMaterial.emissiveIntensity = light * 3
     chamber.intensity = light * 3300
     reflector.emissiveIntensity = light * 0.65
@@ -379,8 +378,10 @@ export function buildPrinter3d(kit: Kit) {
   }
   pose()
   function step(dt: number) {
-    time = (time + dt) % 27
+    if (time >= finish) return false
+    time = Math.min(time + dt, finish)
     pose()
+    return true
   }
   // ── AMS — 프린터 위에 얹은 자동 필라멘트 장치(약 36.5 × 28 × 23cm) ─────────────────
   // 어두운 아래 몸통(앞에 공급구 넷 · 불빛) 위로 연기 빛 투명 뚜껑, 그 안에 스풀 넷이 반쯤 잠겨 나란히 선다
@@ -462,5 +463,5 @@ export function buildPrinter3d(kit: Kit) {
   group.add(table)
   root.add(group)
   const bounds = new THREE.Box3().setFromCenterAndSize(new THREE.Vector3(TABLE.x, TH + 24, TABLE.z), new THREE.Vector3(41, 48, 42))
-  return { pick, printerAt, moving, step, bounds, tagAt: new THREE.Vector3(TABLE.x + 12, 53, TABLE.z + 15) }
+  return { pick, printerAt, moving, step, bounds }
 }

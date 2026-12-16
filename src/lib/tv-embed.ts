@@ -3,6 +3,8 @@
 // HOME 으로 나가려 하면 홈(부모)에 알려 판을 다시 앞면으로 뒤집게 한다.
 
 export const TV_FRAME_NAME = 'pf-tv'
+// 보드의 사진은 작은 iframe 안에서 재생하지 않고 부모의 장면 페이지로 연다.
+export const TV_SCENE = 'pf:tv-scene'
 export const TV_MESSAGE = 'pf:tv'
 
 export type TvExitReason = 'film-end' | 'home'
@@ -61,5 +63,23 @@ export function exitTv(reason: TvExitReason) {
   window.parent.postMessage({ type: TV_MESSAGE, reason }, window.location.origin)
 }
 
-/** 첫 페인트 전에 html[data-embed] 를 단다 — TV 안에서 사이트 바가 번쩍이지 않게. */
-export const TV_EMBED_BOOT_SCRIPT = `try{if(window.name==='${TV_FRAME_NAME}'&&window.parent!==window)document.documentElement.dataset.embed='tv'}catch(e){}`
+// 보드 링크는 React가 준비되기 전에도 클릭·Enter가 가능하므로 첫 페인트 전에 연결한다.
+function bootEmbed(frameName: string, sceneMessage: string) {
+  if (window.name !== frameName || window.parent === window) return
+  document.documentElement.dataset.embed = 'tv'
+  if (location.pathname !== '/scenes') return
+  document.addEventListener(
+    'click',
+    (event) => {
+      if (event.button !== 0 || event.metaKey || event.ctrlKey || event.altKey || event.shiftKey) return
+      if (!(event.target instanceof Element)) return
+      const link = event.target.closest<HTMLAnchorElement>('a[href^="/s/"]')
+      if (!link) return
+      event.preventDefault()
+      window.parent.postMessage({ type: sceneMessage, path: link.pathname }, location.origin)
+    },
+    true,
+  )
+}
+
+export const TV_EMBED_BOOT_SCRIPT = `(${bootEmbed.toString()})('${TV_FRAME_NAME}','${TV_SCENE}')`

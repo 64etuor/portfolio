@@ -1,0 +1,23 @@
+src/components/workspace/catalog/Mumu.tsx
+  s_92487aa7fae4f6::t_d403f405ccea53 120-123
+src/components/workspace/catalog/catalog.module.css
+  s_92487aa7fae4f6::t_d403f405ccea53 565-579
+tests/drawing-catalog.spec.ts
+  s_92487aa7fae4f6::t_d403f405ccea53 28-29
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.6.19",
+  "base_commit_sha": "a085f39ee1c0823e9a3d1dfa3347e3648e885b3c",
+  "prompts": {},
+  "sessions": {
+    "s_92487aa7fae4f6": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a27eba-01e3-7420-9047-42af39f98356",
+        "model": "gpt-6.3-astra"
+      },
+      "human_author": "64etuor <64etuor@gmail.com>"
+    }
+  }
+}

@@ -1,0 +1,34 @@
+src/components/workspace/catalog/DrawingCatalog.tsx
+  s_92487aa7fae4f6::t_b9bcedfb6cddd1 76-89
+  s_92487aa7fae4f6::t_e42dd0667f98f7 1,29,39,49,53,56-75,90-113,167,170,176,183,193
+docs/experiments/2026-12-16-catalog-context.md
+  s_92487aa7fae4f6::t_a870abe0028628 1-32
+docs/experiments/README.md
+  s_92487aa7fae4f6::t_a870abe0028628 83
+src/components/workspace/Workspace.tsx
+  s_92487aa7fae4f6::t_a1bd3d9fcce84f 106,307-339,342,437-439,448-450,498,509-512,689
+src/components/workspace/catalog/Mumu.tsx
+  s_92487aa7fae4f6::t_022c945141a429 7,10-11,13,78,83,88,94,99
+src/components/workspace/catalog/surface.tsx
+  s_92487aa7fae4f6::t_e019cb335f6410 1-69
+src/components/workspace/catalog/viewer.ts
+  s_92487aa7fae4f6::t_c7672b9825f604 5,24-25,27,64,183
+tests/drawing-catalog.spec.ts
+  s_92487aa7fae4f6::t_2335b9ad1cf7d1 125-193
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.6.19",
+  "base_commit_sha": "6d5e4a21d660bd682b256c252e2236412269207d",
+  "prompts": {},
+  "sessions": {
+    "s_92487aa7fae4f6": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a27eba-01e3-7420-9047-42af39f98356",
+        "model": "gpt-6.3-astra"
+      },
+      "human_author": "64etuor <64etuor@gmail.com>"
+    }
+  }
+}

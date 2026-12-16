@@ -1,0 +1,92 @@
+content/site.ts
+  s_8a3234faa6f762::t_6a23422209bbaf 19
+src/components/skills/simulations.test.ts
+  s_8a3234faa6f762::t_8df3c1baf2a88c 1-17
+scripts/lib/assets.ts
+  s_8a3234faa6f762::t_f42d6f819b500c 40-41
+src/components/skills/SkillArea.tsx
+  s_8a3234faa6f762::t_8df3c1baf2a88c 191-192,194-199
+  s_8a3234faa6f762::t_6a23422209bbaf 137-145,170,176-181
+  s_8a3234faa6f762::t_991630aa35701e 4,12-13,78-80,84,102,110,182,184,193
+src/scenes/catalog.ts
+  s_8a3234faa6f762::t_f42d6f819b500c 85-99
+src/scenes/skill-lab/draw.ts
+  s_8a3234faa6f762::t_8df3c1baf2a88c 191,478
+  s_8a3234faa6f762::t_b81097c11fd219 1-5,24,31,43,49,60,62,99,129,139,165,193,253,265,272,318,340,354,393-394,426,440
+  s_8a3234faa6f762::t_437ce731adef1c 6-23,25-30,32-42,44-48,50-59,61,63-98,100-128,130-138,140-164,166-190,192,194-252,254-264,266-271,273-317,319-339,341-353,355-392,395-425,427-439,441-477,479
+src/components/workspace/contact.tsx
+  s_8a3234faa6f762::t_66ecc4e6fe3cc9 91-93
+src/components/workspace/Workspace.module.css
+  s_8a3234faa6f762::t_f08ab0ad2cdda7 1413-1415
+src/scenes/skill-lab/Scene.tsx
+  s_8a3234faa6f762::t_95611873de4e9b 1-3,6-16,18,56-58,86
+  s_8a3234faa6f762::t_437ce731adef1c 17,19-20,30-40,42-45,47-49,51-55,85
+  s_8a3234faa6f762::t_8df3c1baf2a88c 4-5,21-29,41,46,50,59-84
+src/scenes/loaders.ts
+  s_8a3234faa6f762::t_f42d6f819b500c 9-14,18-32
+src/app/skills/page.tsx
+  s_8a3234faa6f762::t_6a23422209bbaf 7-8
+src/components/skills/holoItems.test.ts
+  s_8a3234faa6f762::t_8df3c1baf2a88c 1-26
+src/scenes/skill-lab/copy.ts
+  s_8a3234faa6f762::t_95611873de4e9b 83
+  s_8a3234faa6f762::t_f42d6f819b500c 1-3,79-80,82
+  s_8a3234faa6f762::t_437ce731adef1c 4-78,81,84-105
+src/components/skills/skills.module.css
+  s_8a3234faa6f762::t_6a23422209bbaf 300-333,505-506
+  s_8a3234faa6f762::t_8c57b1779f5308 507
+src/scenes/skill-lab/model.ts
+  s_8a3234faa6f762::t_437ce731adef1c 2-7,10-15
+  s_8a3234faa6f762::t_95611873de4e9b 1,8-9,16-18
+src/components/gallery/data.ts
+  s_8a3234faa6f762::t_f42d6f819b500c 147,156,165,174,199,217,283,292,301,319,349
+  s_8a3234faa6f762::t_6a23422209bbaf 1,17,23-25,127-135,138-144,148-153,157-164,166-173,175-180,185-196,200-205,208-214,218-223,226-232,234-245,247-253,256-271,276-280,282,284-291,293-300,302-308,311-316,320-325,327-338,340-346,350-355,358-391,396-403,406-412,415-441,443-450,452-459,461-466,471-478,482-487,491-496,499-514,520,522-524,528-529,534,538-539,541
+  s_8a3234faa6f762::t_8df3c1baf2a88c 124
+  s_8a3234faa6f762::t_8a55f60b43def0 442,451,460,481,490
+src/scenes/skill-lab/scene.module.css
+  s_8a3234faa6f762::t_437ce731adef1c 2-74,82-95
+  s_8a3234faa6f762::t_95611873de4e9b 1,75,96
+  s_8a3234faa6f762::t_8df3c1baf2a88c 76-81
+next.config.ts
+  s_8a3234faa6f762::t_6a23422209bbaf 99-103,105
+scripts/capture-stills.ts
+  s_8a3234faa6f762::t_341af5e2ac8e5f 37-39,57-64
+src/app/skills/[area]/page.tsx
+  s_8a3234faa6f762::t_311ec407a46232 4,11
+src/components/skills/SkillsIndex.tsx
+  s_8a3234faa6f762::t_3c88b8ab47fbcf 5,25,52,68
+src/components/workspace/Workspace.tsx
+  s_8a3234faa6f762::t_d005c12a42334f 115,253,556,836,844,846-850,852-860,862-864
+src/components/workspace/engine/index.ts
+  s_8a3234faa6f762::t_97d49b0a73d449 159
+src/components/workspace/hooks.ts
+  s_8a3234faa6f762::t_761c523dabb2b2 54
+src/lib/desk/assets.json
+  s_8a3234faa6f762::t_14e60895cd2552 103-177,239-242
+src/lib/desk/copy.ts
+  s_8a3234faa6f762::t_cef0bf238143bc 13-14
+src/lib/tv-embed.ts
+  s_8a3234faa6f762::t_88afcb3e0edb20 29
+tests/fixtures/previews/clipboard.en.txt
+  s_8a3234faa6f762::t_ee1f2db7ffa2a0 3,9-11,17-19,21-26,29-30,32-44,46
+tests/fixtures/previews/clipboard.ko.txt
+  s_8a3234faa6f762::t_1d2f82fa708d7d 3,9-11,17-19,21-26,29-30,32-44,46
+tests/skill-scenes.spec.ts
+  s_8a3234faa6f762::t_367980af8cb644 1-37
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.6.19",
+  "base_commit_sha": "2556a14a0ffd87e2b5df9f633b9d4654fb47b5e1",
+  "prompts": {},
+  "sessions": {
+    "s_8a3234faa6f762": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a27c49-b2a0-7d71-99be-e570e2423a30",
+        "model": "gpt-6.3-astra"
+      },
+      "human_author": "64etuor <64etuor@gmail.com>"
+    }
+  }
+}

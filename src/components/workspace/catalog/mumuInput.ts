@@ -1,3 +1,5 @@
+import { apps, isApp } from './mumuApps'
+import { pages, resolveKey } from './mumuKeys'
 import { createSwitchSound } from './mumuSwitch'
 import * as T from 'three'
 import type { mumuExterior } from './mumuExterior'
@@ -30,7 +32,8 @@ export function mumuInput(canvas: HTMLCanvasElement, camera: T.Camera, model: Re
     schedule()
   }
   function turn(direction: number) {
-    rotation -= (direction * Math.PI * 2) / 3
+    rotation -= (direction * Math.PI * 2) / pages.length
+    canvas.removeAttribute('title')
     oled.turn(direction)
     sync()
   }
@@ -72,6 +75,7 @@ export function mumuInput(canvas: HTMLCanvasElement, camera: T.Camera, model: Re
       if (cap.position.z !== end || releasing) moving = true
     })
     const delay = oled.paint(now, reduced)
+    if (canvas.dataset.display !== oled.display) canvas.dataset.display = oled.display
     draw(geometryChanged)
     if (moving) schedule()
     else if (delay) timer = window.setTimeout(schedule, delay)
@@ -79,7 +83,9 @@ export function mumuInput(canvas: HTMLCanvasElement, camera: T.Camera, model: Re
   function activate(key: Key) {
     void sound.play(key.id)
     release.set(key, performance.now() + 100)
-    oled.activate(key.id)
+    const action = resolveKey(oled.page, key.id)
+    oled.activate(action)
+    if (isApp(action)) window.open(apps[action], '_blank', 'noopener,noreferrer')
     sync()
   }
   function press(e: PointerEvent) {
@@ -121,7 +127,12 @@ export function mumuInput(canvas: HTMLCanvasElement, camera: T.Camera, model: Re
       return
     }
     if (down && Math.hypot(e.clientX - down.x, e.clientY - down.y) > 6) cancel()
-    if (!e.buttons && e.pointerType === 'mouse') canvas.style.cursor = pick(e) ? 'pointer' : ''
+    if (!e.buttons && e.pointerType === 'mouse') {
+      const key = pick(e)
+      canvas.style.cursor = key?.cap === dial ? 'ew-resize' : key ? 'pointer' : ''
+      const title = key ? resolveKey(oled.page, key.id) : ''
+      if (canvas.title !== title) canvas.title = title
+    }
   }
   function up(e: PointerEvent) {
     if (down?.id !== e.pointerId) return
@@ -153,6 +164,7 @@ export function mumuInput(canvas: HTMLCanvasElement, camera: T.Camera, model: Re
     dispose() {
       cancelAnimationFrame(frame)
       clearTimeout(timer)
+      canvas.removeAttribute('title')
       oled.dispose()
       canvas.removeEventListener('wheel', wheel, true)
       sound.dispose()

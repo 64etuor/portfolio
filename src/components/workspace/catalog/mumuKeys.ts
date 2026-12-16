@@ -3,9 +3,10 @@ export const displayKeys = ['talk', 'voice', 'notes', 'polish', 'copy', 'send'] 
 export const frontKeys = ['chatgpt', 'keyboard', 'volume'] as const
 export type MumuKey = (typeof displayKeys)[number] | (typeof frontKeys)[number]
 
-export const pages = ['WRITE', 'SYSTEM', 'MEDIA'] as const
+export const pages = ['APPS', 'WRITE', 'SYSTEM', 'MEDIA'] as const
 export type DeckPage = (typeof pages)[number]
 export const actions = {
+  APPS: ['GitHub', 'Gmail', 'Calendar', 'Notion', 'Figma', 'YouTube'],
   WRITE: ['TALK', 'VOICE', 'NOTES', 'POLISH', 'COPIED', 'SENT'],
   SYSTEM: ['CPU', 'RAM', 'DISK', 'GPU', 'TEMP', 'NET'],
   MEDIA: ['PREV', 'PLAY', 'NEXT', 'DOWN', 'MUTE', 'UP'],

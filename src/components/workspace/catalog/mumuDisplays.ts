@@ -1,3 +1,4 @@
+import { appIcon, isApp } from './mumuApps'
 import * as T from 'three'
 import { actions, type DeckPage, type DeckAction } from './mumuKeys'
 
@@ -37,7 +38,8 @@ export function createKeyDisplays(displays: T.Mesh[], artwork: T.Texture) {
       ctx.fillStyle = color
       ctx.textAlign = 'center'
       ctx.textBaseline = 'middle'
-      if (page === 'WRITE' && image) {
+      if (isApp(action)) appIcon(ctx, action)
+      else if (page === 'WRITE' && image) {
         ctx.drawImage(image, (i % 3) * 128 + 2, Math.floor(i / 3) * 128 + 2, 124, 124, -62, -62, 124, 124)
       } else if (page === 'MEDIA') {
         const glyph = ['◀', playing ? 'Ⅱ' : '▶', '▶', '−', muted ? '×' : '♪', '+'][i]

@@ -1,5 +1,6 @@
+import { appIcon, isApp } from './mumuApps'
 import * as T from 'three'
-import { actions, pages, resolveKey, type MumuKey, type DeckAction } from './mumuKeys'
+import { actions, pages, type DeckAction } from './mumuKeys'
 import { accents, createKeyDisplays, displayTexture } from './mumuDisplays'
 import type { mumuExterior } from './mumuExterior'
 
@@ -133,11 +134,10 @@ export function createOled(model: ReturnType<typeof mumuExterior>) {
     pageIndex = T.MathUtils.euclideanModulo(pageIndex + dir, pages.length)
     mode = null
   }
-  function activate(key: MumuKey) {
-    const action = resolveKey(pages[pageIndex], key)
+  function activate(action: DeckAction) {
     if (pages[pageIndex] === 'SYSTEM' && actions.SYSTEM.some((k) => k === action) && (!mode || actions.SYSTEM.some((k) => k === mode))) transition = false
     else change(1)
-    const repeatable = (pages[pageIndex] === 'MEDIA' && key !== 'chatgpt' && key !== 'keyboard') || key === 'volume'
+    const repeatable = isApp(action) || actions.MEDIA.some((k) => k === action) || action === 'VOLUME'
     mode = mode === action && !repeatable ? null : action
     switch (mode) {
       case 'PLAY':
@@ -163,7 +163,8 @@ export function createOled(model: ReturnType<typeof mumuExterior>) {
     }
   }
   function paint(now: number, reduced: boolean) {
-    const t = reduced ? 4 : Math.max(0, (now - start) / 1000)
+    const elapsed = Math.max(0, (now - start) / 1000)
+    const t = reduced ? 4 : elapsed
     const page = pages[pageIndex]
     const progress = transition ? Math.min(1, t / 0.32) : 1
     const keysProgress = reduced ? 1 : T.MathUtils.clamp((now - pageChangedAt) / 320, 0, 1)
@@ -176,14 +177,27 @@ export function createOled(model: ReturnType<typeof mumuExterior>) {
       ctx.drawImage(previous, offset - direction * 512, 0)
       ctx.translate(offset, 0)
     } else transition = false
+    if (isApp(mode) && elapsed >= 1.8) {
+      mode = null
+      faces.paint(page, null, playing, muted, 1)
+    }
     const dashboard = mode === null ? page !== 'MEDIA' : actions.SYSTEM.some((action) => mode === action)
     const media = page === 'MEDIA' && mode !== 'LISTENING' && mode !== 'STT'
     const heading = media ? ['Midnight', 'Daylight', 'Drift'][track] : (mode ?? page)
     if (!dashboard) {
       text(ctx, heading, 16, 39, 40, '#c9ebff')
-      text(ctx, mode === 'STT' || mode === 'LISTENING' ? 'DEMO' : '0' + (pageIndex + 1) + ' / 03', 496, 37, 30, mode === 'STT' ? '#75ffd5' : '#97bafc', 'right')
+      text(ctx, mode === 'STT' || mode === 'LISTENING' ? 'DEMO' : '0' + (pageIndex + 1) + ' / 0' + pages.length, 496, 37, 30, mode === 'STT' ? '#75ffd5' : '#97bafc', 'right')
     }
-    if (mode === 'STT' || mode === 'LISTENING' || mode === 'VOICE') speech(ctx, t, mode !== 'LISTENING')
+    if (isApp(mode)) {
+      ctx.save()
+      ctx.translate(256, 145)
+      const scale = 1 + 0.15 * Math.sin(Math.min(1, t * 1.8) * Math.PI)
+      ctx.scale(scale, scale)
+      appIcon(ctx, mode)
+      ctx.restore()
+      bar(ctx, 56, 229, 400, 8, '#243143')
+      bar(ctx, 56, 229, 1 + 399 * Math.min(t, 1), 8, '#75ebff')
+    } else if (mode === 'STT' || mode === 'LISTENING' || mode === 'VOICE') speech(ctx, t, mode !== 'LISTENING')
     else if (mode === 'VOLUME' || media) {
       const level = muted ? 0 : volume
       for (let i = 0; i < 21; i++) {
@@ -198,6 +212,7 @@ export function createOled(model: ReturnType<typeof mumuExterior>) {
     else telemetry(ctx, reduced ? 0 : now / 1000, mode)
     ctx.restore()
     texture.needsUpdate = true
+    if (isApp(mode)) return reduced ? 1800 : 33
     if (reduced) return dashboard ? 1000 - (Date.now() % 1000) : 0
     if (keysProgress < 1 || transition || mode === 'LISTENING' || mode === 'STT' || mode === 'VOICE' || (media && playing && !muted)) return 33
     if (mode && mode in messages) return t < 1.6 ? 40 : 500

@@ -105,8 +105,8 @@ export default function Mumu({ ko, surface }: { ko: boolean; surface: Surface })
         </h2>
         <p>
           {ko
-            ? '노브를 드래그하거나 휠을 굴려 키 구성을 바꿔보세요. PC 사용률과 음성 입력은 시연용입니다.'
-            : 'Drag or scroll the dial to switch keys. PC stats and voice input are simulated.'}
+            ? '앱을 누르면 새 탭에서 열립니다. 노브를 드래그해 키를 바꿔보세요. 사용률과 음성은 시연용입니다.'
+            : 'Apps open in new tabs. Drag the dial to switch keys. Stats and voice are simulated.'}
         </p>
       </div>
       <div className={`${css.spec} ${css.development}`}>
@@ -122,7 +122,7 @@ export default function Mumu({ ko, surface }: { ko: boolean; surface: Surface })
         <button onClick={() => viewer.current?.view(true)}>{ko ? '측면' : 'Side'}</button>
       </div>
       <div className={css.tools}>
-        <span className={css.dialHint}>{ko ? '노브 드래그 · 모의 데이터' : 'Drag dial · Demo data'}</span>
+        <span className={css.dialHint}>{ko ? '앱 새 탭 · 노브 드래그 · 시연용' : 'New tab · Drag dial · Demo'}</span>
         <button
           onClick={() => {
             viewer.current?.view(false)

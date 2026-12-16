@@ -84,16 +84,6 @@ test('무무 · 아홉 키의 OLED와 누름·복귀음, 드래그 취소', asyn
   await dialog.getByRole('button', { name: '무무 덱(가제)', exact: true }).click()
   const model = dialog.getByLabel('무무 덱(가제) 3D 모델')
   await expect(model).toBeVisible()
-  const sounds = await page.evaluateHandle(() => {
-    const times: { start: number; duration: number }[] = []
-    const start = AudioBufferSourceNode.prototype.start
-    AudioBufferSourceNode.prototype.start = function (...args) {
-      const buffer = this.buffer
-      if (buffer && buffer.duration < 0.15 && buffer.getChannelData(0).some((sample) => Math.abs(sample) > 0.01)) times.push({ start: args[0] ?? 0, duration: buffer.duration })
-      start.apply(this, args)
-    }
-    return times
-  })
   // 고정 뷰포트에서 실제 키캡 중심을 클릭해 인쇄와 동작 순서가 어긋나는 회귀도 잡는다.
   const keys = [
     [809, 354, 'TALK'],
@@ -106,6 +96,40 @@ test('무무 · 아홉 키의 OLED와 누름·복귀음, 드래그 취소', asyn
     [759, 477, 'STT'],
     [817, 487, 'VOLUME'],
   ] as const
+  await expect(model).toHaveAttribute('data-page', 'APPS')
+  const shortcuts = [
+    ['GitHub', 'github.com'],
+    ['Gmail', 'mail.google.com'],
+    ['Calendar', 'calendar.google.com'],
+    ['Notion', 'www.notion.so'],
+    ['Figma', 'www.figma.com'],
+    ['YouTube', 'www.youtube.com'],
+  ] as const
+  // 외부 서비스에 실제 요청을 보내지 않고 새 탭과 목적지를 검증한다.
+  await page.context().route(
+    (url) => shortcuts.some(([, host]) => url.hostname === host),
+    (route) => route.fulfill({ contentType: 'text/html', body: 'App' }),
+  )
+  for (const [index, [app, host]] of shortcuts.entries()) {
+    const popup = page.waitForEvent('popup', { timeout: 5000 })
+    await page.mouse.click(keys[index][0], keys[index][1])
+    const tab = await popup
+    await expect(tab).toHaveURL('https://' + host + '/')
+    await tab.close()
+    await expect(model).toHaveAttribute('data-display', app)
+  }
+  await model.press('ArrowRight')
+  await expect(model).toHaveAttribute('data-page', 'WRITE')
+  const sounds = await page.evaluateHandle(() => {
+    const times: { start: number; duration: number }[] = []
+    const start = AudioBufferSourceNode.prototype.start
+    AudioBufferSourceNode.prototype.start = function (...args) {
+      const buffer = this.buffer
+      if (buffer && buffer.duration < 0.15 && buffer.getChannelData(0).some((sample) => Math.abs(sample) > 0.01)) times.push({ start: args[0] ?? 0, duration: buffer.duration })
+      start.apply(this, args)
+    }
+    return times
+  })
   for (const [index, [x, y, display]] of keys.entries()) {
     await page.mouse.click(x, y)
     await expect(model).toHaveAttribute('data-display', display)
@@ -129,7 +153,7 @@ test('무무 · 아홉 키의 OLED와 누름·복귀음, 드래그 취소', asyn
   await page.mouse.click(850, 365)
   await expect(model).toHaveAttribute('data-display', 'PLAY')
   await model.press('ArrowRight')
-  await expect(model).toHaveAttribute('data-page', 'WRITE')
+  await expect(model).toHaveAttribute('data-page', 'APPS')
   await expect.poll(() => sounds.evaluate((events) => events.length)).toBe((keys.length + 7) * 2)
   await page.mouse.move(716, 458)
   await page.mouse.down()

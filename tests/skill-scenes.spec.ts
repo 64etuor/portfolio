@@ -35,3 +35,17 @@ test('a narrow standalone skill page plays the selected scene inline', async ({ 
   await row.click()
   await expect(page.locator('ol iframe')).toHaveCount(0)
 })
+
+test('the 3D capability scene can be stepped and replayed', async ({ page }) => {
+  await page.goto('/s/capability')
+  const lab = page.getByRole('figure')
+  await expect(lab.locator('canvas')).toHaveAttribute('data-engine', /three\.js/, { timeout: 30000 })
+  const controls = lab.getByRole('button')
+  for (const [i, value] of ['0.52', '1.04', '1.67'].entries()) {
+    await controls.nth(i).click()
+    await expect(lab.locator('output')).toContainText(value)
+    await expect(controls.nth(i)).toHaveAttribute('aria-pressed', 'true')
+  }
+  await controls.last().click()
+  await expect(controls.first()).toHaveAttribute('data-current', '1')
+})

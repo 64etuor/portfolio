@@ -1,4 +1,5 @@
 import { expect, it } from 'vitest'
+import { phase, TIMELINE } from '@/scenes/skill-lab/timeline'
 import { capability, schedule } from '@/scenes/skill-lab/model'
 
 it('Cpk uses the nearer limit and responds to both centering and variation', () => {
@@ -14,4 +15,10 @@ it('rescheduling resolves the overlap and moves delivery by two days', () => {
   expect(delay[1].end - delay[2].start).toBe(2)
   expect(revised[2].start).toBe(revised[1].end)
   expect(revised[3].end - plan[3].end).toBe(2)
+})
+
+it('the poster captures the settled second step and playback loops to the initial pose', () => {
+  expect(phase(TIMELINE.settle)).toMatchObject({ step: 1, a: 1, b: 0 })
+  expect(phase(10)).toMatchObject({ step: 2, a: 1, b: 1 })
+  expect(phase(TIMELINE.period)).toEqual(phase(0))
 })

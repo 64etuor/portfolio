@@ -11,6 +11,7 @@ import { mkdirSync, mkdtempSync, rmSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { chromium } from '@playwright/test'
+import { TIMELINE } from '../src/scenes/skill-lab/timeline'
 import { catalogEntry } from '../src/scenes/catalog'
 import { STILL_SIZE, STILL_SETTLE_MS, STILL_FREEZE_T, stillFile, type StillLocale } from '../src/lib/desk/stills'
 import { STILL_KEYS, STILLS_DIR, fileHash, readManifest, sceneSourceHash, writeManifest } from './lib/assets'
@@ -53,13 +54,12 @@ async function main() {
       const page = await context.newPage()
       for (const key of keys) {
         const slug = catalogEntry(key)?.slug ?? key
-        const freeze = STILL_FREEZE_T[key]
+        const lab = key.startsWith('x-lab-')
+        const freeze = lab ? TIMELINE.settle : STILL_FREEZE_T[key]
         const frame = await openInTv(page, base, `/s/${slug}${freeze !== undefined ? `?t=${freeze}` : ''}`, w, h)
-        if (key.startsWith('x-lab-')) {
-          // 실습 장면은 비교할 변화가 드러나는 두 번째 단계를 고정해 찍는다.
-          const step = frame.getByRole('figure').getByRole('button').nth(1)
-          await step.click()
-          await frame.waitForFunction(() => document.querySelectorAll('[role="figure"] button')[1]?.getAttribute('aria-pressed') === 'true')
+        if (lab) {
+          // Three 호스트는 셰이더를 준비한 뒤 캔버스를 붙인다. 고정 프레임이 그려진 다음 촬영한다.
+          await frame.locator('[role="figure"] canvas').waitFor({ state: 'visible' })
           await frame.evaluate(() => new Promise<void>((done) => requestAnimationFrame(() => requestAnimationFrame(() => done()))))
         } else await page.waitForTimeout(STILL_SETTLE_MS[key] ?? STILL_SETTLE_MS.default)
         const png = join(tmp, `${key}.png`)

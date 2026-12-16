@@ -1,0 +1,38 @@
+src/components/workspace/contact.tsx
+  s_6c965907d1a935::t_8eaf604f4de872 2-3,7-8,10,20,26-27,39,44-45,53,60-122
+  s_6c965907d1a935::t_8c2e2a171895a5 123
+src/components/workspace/Workspace.module.css
+  s_6c965907d1a935::t_8eaf604f4de872 1423,1431-1446,1461-1462,1470-1471,1496-1497,1499,1503-1505,1507-1509,1511-1514,1516,1518-1519,1522-1526,1528-1538,1540-1546,1548-1550,1552-1553,1555-1556,1558-1565,1567-1572,1574-1575,1577-1585,1588-1601,1603-1609,1612,1616,1649
+public/brand/logo-mark.svg
+  s_6c965907d1a935::t_4b44cd5f9c4735 1-6
+public/brand/yanghapark.svg
+  s_6c965907d1a935::t_c649594f0af2cd 1
+public/favicon.svg
+  s_6c965907d1a935::t_f201727cc35b13 1-5
+public/site.webmanifest
+  s_6c965907d1a935::t_9800000b2c323e 5-6
+scripts/brand.mjs
+  s_6c965907d1a935::t_d5c5b232c0b876 1-72
+src/app/layout.tsx
+  s_6c965907d1a935::t_4f9d94a0dca15e 42-45,47,49
+src/components/workspace/Workspace.tsx
+  s_6c965907d1a935::t_bce9eee01d5275 26,742-743
+src/lib/desk/copy.ts
+  s_6c965907d1a935::t_b81daaee7c2141 39-40,42-45
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.6.19",
+  "base_commit_sha": "78e8cccf14a0afa15e3e5d97c699cb6c09b0973e",
+  "prompts": {},
+  "sessions": {
+    "s_6c965907d1a935": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a27a8d-943c-7e00-bf58-23eec5e3ba1f",
+        "model": "gpt-6.3-astra"
+      },
+      "human_author": "64etuor <64etuor@gmail.com>"
+    }
+  }
+}

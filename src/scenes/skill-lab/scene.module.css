@@ -1,96 +1,150 @@
 .lab {
-  display: grid;
-  grid-template-rows: auto minmax(0, 1fr) auto auto;
-  box-sizing: border-box;
   container-type: size;
-  color: #e6f6ff;
-  font-family: var(--font-sans), sans-serif;
-  background-image: radial-gradient(ellipse at 50% 45%, #12364b, transparent 75%) !important;
-}
-.lab header,
-.lab p,
-.controls {
-  margin: 0 5cqw;
-}
-.lab header {
-  padding: 4cqh 0 2cqh;
-  border-bottom: 1px solid #325264;
-}
-.lab header span {
+  color: #eff7fb;
   font:
-    600 clamp(10px, min(1.55cqw, 3cqh), 24px) var(--font-mono),
-    monospace;
-  color: #6ae7d3;
-  letter-spacing: 0.1em;
-  text-transform: uppercase;
+    500 14px var(--font-sans),
+    sans-serif;
 }
-.lab h2 {
-  margin: 1cqh 0 0;
-  font-size: clamp(16px, min(4cqw, 6.4cqh), 52px);
-  line-height: 1.15;
-  letter-spacing: -0.035em;
-}
-.plot {
-  position: relative;
-  min-height: 0;
-}
-.plot canvas {
+.stage,
+.vignette {
   position: absolute;
   inset: 0;
 }
-.lab p {
-  font-size: clamp(12px, min(2cqw, 3.3cqh), 26px);
-  line-height: 1.38;
-  word-break: keep-all;
-  color: #ccdfeb;
+.vignette {
+  pointer-events: none;
+  background: radial-gradient(ellipse 72% 70% at 50% 50%, transparent 50%, #010308bb 100%), linear-gradient(#01050abf, transparent 23%, transparent 73%, #010407da);
 }
-.controls {
-  display: flex;
-  gap: 1cqw;
-  padding: 2.6cqh 0 4cqh;
+.lab header,
+.lab footer,
+.steps {
+  position: absolute;
+  pointer-events: none;
 }
-.controls button {
-  flex: 1;
-  min-height: min(40px, 8cqh);
-  padding: 1.25cqh 0;
-  border: 1px solid #486576;
-  background: #102635;
-  color: #daebf4;
-  border-radius: 6px;
-  font:
-    500 clamp(10px, min(1.8cqw, 3cqh), 23px) var(--font-sans),
-    sans-serif;
+.lab header {
+  top: 4.6cqh;
+  left: 3.3cqw;
+  max-width: 65%;
+}
+.lab h2 {
+  margin: 0 0 0.6cqh;
+  font-weight: 600;
+  letter-spacing: -0.036em;
+  font-size: clamp(14px, 2.25cqw, 34px);
+}
+.lab header span,
+.steps button,
+.lab output {
+  font-family: var(--font-mono), monospace;
+}
+.lab header span {
+  font-size: clamp(10px, 1.33cqw, 21px);
+  color: #72daca;
+}
+.steps {
+  right: 3.2cqw;
+  top: 4cqh;
+  display: grid;
+  pointer-events: auto;
+  border-left: 1px solid #4f7e8152;
+}
+.steps button {
+  background: transparent;
+  border: 0;
+  border-left: 2px solid transparent;
+  font-size: clamp(10px, 1.28cqw, 20px);
+  color: #a0acb7;
+  line-height: 1.35;
   cursor: pointer;
+  text-align: left;
+  padding: 0.56cqh 0.9cqw;
 }
-.controls button:hover,
-.controls button[aria-pressed='true'] {
-  background: #86efda;
-  color: #082430;
-  border-color: transparent;
+.steps button[data-current='1'] {
+  color: #78ffe0;
+  border-color: currentColor;
+  background: linear-gradient(90deg, #28e0ad17, transparent);
 }
-.controls button:focus-visible {
-  outline: 2px solid #ffd58a;
-  outline-offset: 3px;
+.steps button:hover,
+.steps button[aria-pressed='true']:not(:last-child) {
+  color: #fff;
 }
-@container (aspect-ratio < 1) {
+.steps button b {
+  margin-right: 0.9cqw;
+  font-weight: 400;
+  opacity: 0.78;
+}
+.lab footer {
+  left: 3.3cqw;
+  right: 3.3cqw;
+  bottom: 3.7cqh;
+  text-shadow: 0 1px 6px #000;
+}
+.lab output {
+  display: block;
+  font-size: clamp(14px, 2.65cqw, 42px);
+  font-weight: 600;
+  letter-spacing: -0.04em;
+}
+.lab p {
+  margin: 0.6cqh 0 1.8cqh;
+  font-size: clamp(10px, 1.48cqw, 22px);
+  line-height: 1.45;
+  color: #c4d3db;
+  word-break: keep-all;
+}
+.track {
+  height: 2px;
+  background: #29343b;
+}
+.track div {
+  background: #4be0c2;
+  transform-origin: left;
+  height: 100%;
+  box-shadow: 0 0 7px #5beac3;
+}
+@container (aspect-ratio<1) {
   .lab header {
-    padding-top: 7cqh;
-  }
-  .plot {
-    margin-top: 4cqh;
-  }
-  .controls {
-    display: grid;
-    grid-template-columns: 1fr 1fr;
-    gap: 8px;
-  }
-  .controls button {
-    font-size: 14px;
-  }
-  .lab p {
-    font-size: 16px;
+    max-width: 95%;
+    top: 5cqh;
   }
   .lab h2 {
-    font-size: 26px;
+    font-size: 5.4cqw;
+  }
+  .steps {
+    left: 3cqw;
+    right: 3cqw;
+    top: 16cqh;
+    display: flex;
+    flex-wrap: wrap;
+    border: none;
+  }
+  .steps button {
+    font-size: 12px;
+    min-height: 36px;
+    padding: 4px 8px;
+  }
+  .lab output {
+    font-size: 5.2cqw;
+  }
+  .lab p {
+    font-size: 14px;
+  }
+}
+
+@container (width < 550px) and (aspect-ratio >= 1) {
+  .lab header {
+    max-width: 58%;
+  }
+  .lab h2 {
+    font-size: 12px;
+  }
+  .lab p {
+    font-size: 10px;
+    margin-bottom: 3px;
+  }
+  .lab output {
+    font-size: 12px;
+  }
+  .steps button {
+    padding-block: 1px;
   }
 }

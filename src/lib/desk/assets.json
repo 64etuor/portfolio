@@ -101,79 +101,79 @@
       "en": "5ab3e9879d"
     },
     "x-lab-api-flow": {
-      "src": "bed884afef",
-      "ko": "82bf35bf98",
-      "en": "3594a03409"
+      "src": "af81fa8d94",
+      "ko": "dabf9e2c24",
+      "en": "3afac3fb32"
     },
     "x-lab-av-sync": {
-      "src": "bed884afef",
-      "ko": "e94ab454ef",
-      "en": "362c806999"
+      "src": "af81fa8d94",
+      "ko": "53168eecc7",
+      "en": "4a9679ba78"
     },
     "x-lab-capability": {
-      "src": "bed884afef",
-      "ko": "9d3ab159c8",
-      "en": "0850c1ae29"
+      "src": "af81fa8d94",
+      "ko": "d09831f076",
+      "en": "0ce4c74ff6"
     },
     "x-lab-cloud-layout": {
-      "src": "bed884afef",
-      "ko": "876dd0aed3",
-      "en": "e88f7f883c"
+      "src": "af81fa8d94",
+      "ko": "fd4b1c3081",
+      "en": "49a8f483fb"
     },
     "x-lab-data-validation": {
-      "src": "bed884afef",
-      "ko": "612e7599aa",
-      "en": "ad56256258"
+      "src": "af81fa8d94",
+      "ko": "5c4b44a511",
+      "en": "2f8e44d56f"
     },
     "x-lab-desktop-app": {
-      "src": "bed884afef",
-      "ko": "23e9fb6aae",
-      "en": "4a06b1a4e4"
+      "src": "af81fa8d94",
+      "ko": "eccb17852f",
+      "en": "de3cbef24f"
     },
     "x-lab-failover": {
-      "src": "bed884afef",
-      "ko": "edd4a324f8",
-      "en": "bf38920203"
+      "src": "af81fa8d94",
+      "ko": "5bd34ebed9",
+      "en": "630bda6d14"
     },
     "x-lab-fixture": {
-      "src": "bed884afef",
-      "ko": "dbe1b0fb55",
-      "en": "988ac3682a"
+      "src": "af81fa8d94",
+      "ko": "c31c6f1d45",
+      "en": "13c5a81b6e"
     },
     "x-lab-infra-code": {
-      "src": "bed884afef",
-      "ko": "aeb621b570",
-      "en": "2bfd5a9208"
+      "src": "af81fa8d94",
+      "ko": "27806d3167",
+      "en": "b5b19a34c0"
     },
     "x-lab-observability": {
-      "src": "bed884afef",
-      "ko": "baa8c30676",
-      "en": "2163d86d60"
+      "src": "af81fa8d94",
+      "ko": "964766cc70",
+      "en": "1256cb92c3"
     },
     "x-lab-process-risk": {
-      "src": "bed884afef",
-      "ko": "a652a7fd61",
-      "en": "31be80e9de"
+      "src": "af81fa8d94",
+      "ko": "2dbdf593f1",
+      "en": "77743bb1b0"
     },
     "x-lab-quality-audit": {
-      "src": "bed884afef",
-      "ko": "dac9af9baa",
-      "en": "3f2eb71c76"
+      "src": "af81fa8d94",
+      "ko": "2a67724ee0",
+      "en": "49ba4628b5"
     },
     "x-lab-requirements": {
-      "src": "bed884afef",
-      "ko": "caddbaa03c",
-      "en": "96e52f49a9"
+      "src": "af81fa8d94",
+      "ko": "fb1d34be62",
+      "en": "f7af2aefad"
     },
     "x-lab-schedule": {
-      "src": "bed884afef",
-      "ko": "2cb0c24ec5",
-      "en": "b27f3475d0"
+      "src": "af81fa8d94",
+      "ko": "b70cfeef0f",
+      "en": "99a1de2f9a"
     },
     "x-lab-spatial-ui": {
-      "src": "bed884afef",
-      "ko": "8b665a1370",
-      "en": "d8df03ef57"
+      "src": "af81fa8d94",
+      "ko": "0f74c8f3b3",
+      "en": "f619e29672"
     },
     "x-lob-balance": {
       "src": "84181024bb",

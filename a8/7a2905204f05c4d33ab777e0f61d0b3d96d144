@@ -1,0 +1,27 @@
+src/components/workspace/catalog/mumuKeys.ts
+  s_92487aa7fae4f6::t_2e1eef48d7c0ad 1-4
+src/components/workspace/catalog/mumuOled.ts
+  s_92487aa7fae4f6::t_2e1eef48d7c0ad 1,4-15,28,31-33,35,37,40,48,70,72,80,83
+src/components/workspace/catalog/mumuInput.ts
+  s_92487aa7fae4f6::t_2e1eef48d7c0ad 8,19,21,28,42-46,50,56,58-59,68,78,86
+src/components/workspace/catalog/mumuExterior.ts
+  s_92487aa7fae4f6::t_2e1eef48d7c0ad 1,70-71,74,77,81,86,91-92
+tests/drawing-catalog.spec.ts
+  s_92487aa7fae4f6::t_7ed036fca15674 70-120
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.6.19",
+  "base_commit_sha": "a87a2905204f05c4d33ab777e0f61d0b3d96d144",
+  "prompts": {},
+  "sessions": {
+    "s_92487aa7fae4f6": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a27eba-01e3-7420-9047-42af39f98356",
+        "model": "gpt-6.3-astra"
+      },
+      "human_author": "64etuor <64etuor@gmail.com>"
+    }
+  }
+}

@@ -1,0 +1,29 @@
+src/components/workspace/Workspace.tsx
+  s_92487aa7fae4f6::t_bb4ed931a3250f 535
+src/components/workspace/catalog/DrawingCatalog.tsx
+  s_92487aa7fae4f6::t_02727bfbfc67bc 103
+src/components/workspace/catalog/Mumu.tsx
+  s_92487aa7fae4f6::t_286dfd8a1a8aea 1,95,111,115-117
+src/components/workspace/catalog/catalog.module.css
+  s_92487aa7fae4f6::t_29d4cc9926cd45 580-603
+src/lib/desk/copy.ts
+  s_92487aa7fae4f6::t_07ce7d89c058c1 25
+tests/drawing-catalog.spec.ts
+  s_92487aa7fae4f6::t_0db5a1cffc68cb 27-28,33,45,84-85
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.6.19",
+  "base_commit_sha": "7e022baff2a7223cf55e4b690644fd91ebed317c",
+  "prompts": {},
+  "sessions": {
+    "s_92487aa7fae4f6": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a27eba-01e3-7420-9047-42af39f98356",
+        "model": "gpt-6.3-astra"
+      },
+      "human_author": "64etuor <64etuor@gmail.com>"
+    }
+  }
+}

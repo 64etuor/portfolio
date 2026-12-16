@@ -5,7 +5,7 @@ import { useEffect } from 'react'
 import { SKILLS_FORM, SKILLS_HUB, SKILL_AREAS } from '@/components/gallery/data'
 import { useLocale } from '@/components/LocaleProvider'
 import { CheckMark, Field, Tally, settleOnHandoff } from './marks'
-import { SkillHolo } from './SkillHolo'
+import { SkillHolo, useHoloMode } from './SkillHolo'
 import { useDustLinks } from './dustLinks'
 import { isInTv, TV_BACK, type TvBack } from '@/lib/tv-embed'
 // 제목용 한글 세리프 — /projects 제목과 같은 서체. unicode-range 서브셋이라 쓰인 글자 조각만 받는다.
@@ -27,6 +27,7 @@ export function SkillsIndex() {
     if (isInTv()) window.parent.postMessage({ type: TV_BACK, on: false } satisfies TvBack, window.location.origin)
   }, [])
   const { locale, t } = useLocale()
+  const mode = useHoloMode()
   const total = SKILL_AREAS.reduce((sum, area) => sum + area.skills.length, 0)
   const dustTo = useDustLinks(-1)
 
@@ -82,7 +83,7 @@ export function SkillsIndex() {
           </p>
         </footer>
       </div>
-      <SkillHolo items={[]} focus={null} setKey="hub" label={t(SKILLS_HUB.scenes)} idle={t(SKILLS_HUB.holoIdle)} locale={locale} />
+      <SkillHolo mode={mode} items={[]} focus={null} setKey="hub" label={t(SKILLS_HUB.scenes)} idle={t(SKILLS_HUB.holoIdle)} locale={locale} />
     </main>
   )
 }

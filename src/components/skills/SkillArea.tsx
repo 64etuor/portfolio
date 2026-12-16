@@ -1,12 +1,11 @@
 'use client'
 
 import Link from 'next/link'
-import { useMediaQuery } from 'usehooks-ts'
-import { useEffect, useLayoutEffect, useRef, useState } from 'react'
+import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
 import { SKILLS_FORM, SKILLS_HUB, SKILL_AREAS, type SkillAreaKey } from '@/components/gallery/data'
 import { useLocale } from '@/components/LocaleProvider'
 import { Field, settleOnHandoff } from './marks'
-import { SkillHolo } from './SkillHolo'
+import { SkillHolo, useHoloMode } from './SkillHolo'
 import { holoSlots } from './holoItems'
 import { useDustLinks } from './dustLinks'
 import { DESK_COPY } from '@/lib/desk/copy'
@@ -76,8 +75,9 @@ export function SkillArea({ areaKey }: { areaKey: SkillAreaKey }) {
   const area = SKILL_AREAS[at]
   const [picked, setPicked] = useState<number | null>(null)
   // 작업실 안에서는 좁은 iframe이어도 부모의 투영기가 장면을 재생한다.
-  const narrow = useMediaQuery('(width < 1180px)', { initializeWithValue: false })
-  const inline = narrow && !isInTv()
+  const mode = useHoloMode()
+  const inline = mode === 'inline'
+  const holo = useMemo(() => holoSlots(at, t), [at, t])
   const dustTo = useDustLinks(at)
   const { navRef, markRef } = useTabMark(areaKey)
   const backRef = useRef<HTMLAnchorElement>(null)
@@ -98,7 +98,6 @@ export function SkillArea({ areaKey }: { areaKey: SkillAreaKey }) {
     }
   }, [])
   if (!area) return null
-  const holo = holoSlots(at, t)
   const selected = picked === null ? undefined : holo[picked]
 
   return (
@@ -171,7 +170,7 @@ export function SkillArea({ areaKey }: { areaKey: SkillAreaKey }) {
           </p>
         </footer>
       </div>
-      <SkillHolo items={holo} focus={inline ? null : picked} setKey={area.key} label={t(SKILLS_HUB.scenes)} idle={t(SKILLS_HUB.holoIdle)} locale={locale} />
+      <SkillHolo mode={mode} items={holo} focus={picked} setKey={area.key} label={t(SKILLS_HUB.scenes)} idle={t(SKILLS_HUB.holoIdle)} locale={locale} />
     </main>
   )
 }

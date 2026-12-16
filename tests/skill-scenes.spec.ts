@@ -15,6 +15,7 @@ for (const area of SKILL_AREAS) {
       })
     }, TV_HOLO)
     await expect(frame.locator('ol button[aria-pressed]')).toHaveCount(area.skills.length)
+    await expect(frame.locator('[data-skill-holo] a')).toHaveCount(0)
     await expect(frame.locator('ol')).not.toContainText(/교육·실습|Coursework/)
     for (const [i, card] of area.skills.entries()) {
       const row = frame.locator('ol button[aria-pressed]').nth(i)
@@ -92,4 +93,17 @@ test('백엔드 개발을 고르면 예약 REST API의 입력 검증·저장·�
     await scene.getByRole('button', { name: step }).click()
     await expect(scene.locator('output')).toContainText('POST /bookings → ' + status)
   }
+})
+
+test('a selected demo moves between inline and desktop projection without a duplicate player', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 })
+  await page.goto('/skills/data', { waitUntil: 'networkidle' })
+  await page.locator('ol button').filter({ hasText: 'Cpk' }).click()
+  await expect(page.locator('ol iframe')).toHaveCount(1)
+  await page.setViewportSize({ width: 1366, height: 768 })
+  await expect(page.locator('[data-skill-holo] iframe')).toHaveAttribute('src', '/s/capability?holo', { timeout: 15000 })
+  await expect(page.locator('ol iframe')).toHaveCount(0)
+  await page.setViewportSize({ width: 390, height: 844 })
+  await expect(page.locator('ol iframe')).toHaveCount(1)
+  await expect(page.locator('[data-skill-holo] iframe')).toHaveCount(0)
 })

@@ -1,7 +1,7 @@
 'use client'
 
 import Link from 'next/link'
-import { useEffect, useRef, useState, type CSSProperties } from 'react'
+import { useEffect, useRef, useState, useSyncExternalStore, type CSSProperties } from 'react'
 import { stillUrl, type StillLocale } from '@/lib/desk/stills'
 import { reducedMotion, useSwap } from '@/lib/motion'
 import { isInTv, TV_FRAME_NAME, TV_HOLO, type TvHolo } from '@/lib/tv-embed'
@@ -40,28 +40,44 @@ const nearest = (a: number, b: number) => b + 360 * Math.round((a - b) / 360)
  * 회전 · 장마다 앞을 보는 정도(--f)는 rAF 에서 직접 쓴다(리렌더 없이). 앞에 선 장이 바뀔 때만 이름표를 다시 그린다.
  * 화면에 안 보이거나 탭이 숨으면 멈추고, 움직임 줄이기 설정이면 돌지 않고 고른 장으로 바로 선다.
  */
-export function SkillHolo({
-  items,
-  focus,
-  setKey,
-  label,
-  idle,
-  locale,
-}: {
+interface HoloProps {
   items: HoloSlot[]
   focus: number | null
   setKey: string
   label: string
-  /** 비어 있을 때 투영기 아래 안내 */
   idle: string
   locale: StillLocale
-}) {
+}
+
+const wideQuery = '(min-width: 1180px)'
+function subscribeWidth(notify: () => void) {
+  const query = window.matchMedia(wideQuery)
+  query.addEventListener('change', notify)
+  return () => query.removeEventListener('change', notify)
+}
+const getHoloMode = () => (isInTv() ? 'desk' : window.matchMedia(wideQuery).matches ? 'wide' : 'inline')
+export function useHoloMode() {
+  return useSyncExternalStore(subscribeWidth, getHoloMode, () => null)
+}
+
+// 작업실은 부모 투영기를, 좁은 화면은 행 안의 플레이어를 쓴다.
+// 서버에서는 클립보드의 자리만 확보한다. 3D 고리의 DOM과 rAF는 넓은 단독 화면에만 필요하다.
+export function SkillHolo({ mode, ...props }: HoloProps & { mode: ReturnType<typeof useHoloMode> }) {
+  const { items, focus } = props
+  useEffect(() => {
+    if (mode !== 'desk') return
+    const msg: TvHolo = { type: TV_HOLO, items: items.map(({ file, slug }) => ({ file, slug })), focus }
+    window.parent.postMessage(msg, window.location.origin)
+  }, [items, focus, mode])
+  return mode === 'wide' ? <Projector key={props.setKey} {...props} /> : <aside data-skill-holo hidden />
+}
+
+function Projector({ items, focus, label, idle, locale, setKey }: HoloProps) {
   const root = useRef<HTMLElement>(null)
   const ring = useRef<HTMLDivElement>(null)
   const cards = useRef<(HTMLAnchorElement | null)[]>([])
   const angle = useRef(0)
-  const focusRef = useRef<number | null>(focus)
-  const resumeAt = useRef(0)
+  const wasFocused = useRef(false)
   const [front, setFront] = useState(0)
   /** 크게 켠 장(고리 위 자리) · 켜는 연출이 끝났나(그때 재생 페이지를 붙인다) · 재생 페이지가 앉았나 */
   const [big, setBig] = useState<number | null>(null)
@@ -79,12 +95,6 @@ export function SkillHolo({
 
   const want = focus !== null && focus >= 0 && focus < n ? focus : null
 
-  // 고른 장면이 바뀌면 — 손을 뗀 때는 잠깐 그 자리에 머문 뒤 다시 돈다
-  useEffect(() => {
-    if (focus == null && focusRef.current != null) resumeAt.current = performance.now() + RESUME_MS
-    focusRef.current = want
-  }, [focus, want])
-
   // 큰 화면 — 다른 장이면 먼저 접고, 비어 있으면 고리가 사라지는 동안 기다렸다 펼친다
   useEffect(() => {
     if (big != null && big !== want) {
@@ -96,8 +106,7 @@ export function SkillHolo({
       }, BIG_CLOSE_MS)
       return () => window.clearTimeout(t)
     }
-    // 작업실 클립보드(iframe) 안에서는 이 투영기가 숨는다 — 큰 화면(재생 페이지)은 작업실의 투영기가 띄운다
-    if (big == null && want != null && !isInTv()) {
+    if (big == null && want != null) {
       const t = window.setTimeout(() => setBig(want), BIG_DELAY_MS)
       return () => window.clearTimeout(t)
     }
@@ -111,25 +120,14 @@ export function SkillHolo({
     return () => window.clearTimeout(t)
   }, [big])
 
-  // 작업실 안(iframe)에서는 페이지 옆 투영기가 숨는다 — 대신 작업실의 클립보드 앞 투영기가 같은 장면을 띄우게 알린다
-  const files = items.map((it) => it.file).join(',')
-  useEffect(() => {
-    if (!isInTv()) return
-    const msg: TvHolo = { type: TV_HOLO, items: items.map((it) => ({ file: it.file, slug: it.slug })), focus: want }
-    window.parent.postMessage(msg, window.location.origin)
-    // items 는 매 렌더 새 배열 — 내용(files)이 바뀔 때만 보낸다
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [files, focus])
-
-  // 장 묶음이 바뀌면(허브에서 다른 영역) 첫 장을 앞으로 두고 새로 시작한다
-  useEffect(() => {
-    angle.current = 0
-    resumeAt.current = performance.now() + 600
-  }, [setKey])
+  const liveTimer = useRef<number | undefined>(undefined)
+  useEffect(() => () => window.clearTimeout(liveTimer.current), [want])
 
   useEffect(() => {
     const el = root.current
     if (!el || !n) return
+    const resumeAt = performance.now() + (wasFocused.current ? RESUME_MS : 600)
+    wasFocused.current = want !== null
     const reduced = reducedMotion()
     let raf = 0
     let last = 0
@@ -163,17 +161,19 @@ export function SkillHolo({
     const frame = (t: number) => {
       const dt = last ? Math.min(0.05, (t - last) / 1000) : 0
       last = t
-      const f = focusRef.current
-      if (f != null && f < n) {
-        const goal = nearest(angle.current, -f * step)
-        angle.current = reduced ? goal : goal + (angle.current - goal) * Math.exp(-SEEK * dt)
-      } else if (!reduced && t > resumeAt.current) {
+      let settled = reduced
+      if (want !== null) {
+        const goal = nearest(angle.current, -want * step)
+        const remaining = (angle.current - goal) * Math.exp(-SEEK * dt)
+        settled = reduced || Math.abs(remaining) < 0.01
+        angle.current = settled ? goal : goal + remaining
+      } else if (!reduced && t > resumeAt) {
         // 다시 돌 때는 서서히 빨라진다 — 툭 출발하지 않게
-        const ramp = Math.min(1, (t - resumeAt.current) / 900)
+        const ramp = Math.min(1, (t - resumeAt) / 900)
         angle.current -= SPIN * dt * ramp * ramp * (3 - 2 * ramp)
       }
       paint()
-      raf = visible && !document.hidden ? requestAnimationFrame(frame) : 0
+      raf = !settled && visible && !document.hidden ? requestAnimationFrame(frame) : 0
     }
     const start = () => {
       if (raf || !visible || document.hidden) return
@@ -194,7 +194,7 @@ export function SkillHolo({
       io.disconnect()
       document.removeEventListener('visibilitychange', onVis)
     }
-  }, [n, step, radius, setKey])
+  }, [n, step, radius, want])
 
   const currentIndex = want ?? Math.min(front, n - 1)
   const cur = items[currentIndex]
@@ -278,7 +278,8 @@ export function SkillHolo({
                       const el = e.currentTarget
                       if (!el.src.includes(`/s/${bigItem.slug}`)) return
                       const wait = Math.max(LIVE_SETTLE_MS, MIN_TUNE_MS - (performance.now() - playedAt.current))
-                      window.setTimeout(() => setLiveOn(true), wait)
+                      window.clearTimeout(liveTimer.current)
+                      liveTimer.current = window.setTimeout(() => setLiveOn(true), wait)
                     }}
                   />
                 )}

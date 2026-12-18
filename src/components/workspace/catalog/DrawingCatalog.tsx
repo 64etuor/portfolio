@@ -114,7 +114,7 @@ function CatalogDialog({ ko, close, initial, surface }: CatalogProps & { surface
   const label = (kr: string, en: string) => (ko ? kr : en)
   const locale = ko ? 'ko' : 'en'
   const dialog = useRef<HTMLDialogElement>(null)
-  const [mumu, setMumu] = useState(initial === 'mumu')
+  const [product, setProduct] = useState<'organizer' | 'mumu' | 'cat'>(initial ?? 'organizer')
   useEffect(() => {
     const el = dialog.current!
     el.showModal()
@@ -152,19 +152,23 @@ function CatalogDialog({ ko, close, initial, surface }: CatalogProps & { surface
     >
       <nav className={css.products} aria-label={label('제품 목록', 'Products')}>
         <small>{label('제품 목록', 'PRODUCTS')}</small>
-        <button aria-pressed={!mumu} onClick={() => setMumu(false)}>
+        <button aria-pressed={product === 'organizer'} onClick={() => setProduct('organizer')}>
           <small aria-hidden="true">01</small>
           {DESK_COPY.organizer[locale]}
         </button>
-        <button aria-pressed={mumu} onClick={() => setMumu(true)}>
+        <button aria-pressed={product === 'mumu'} onClick={() => setProduct('mumu')}>
           <small aria-hidden="true">02</small>
           <span className={css.mumuName}>{DESK_COPY.mumu[locale]}</span>
         </button>
+        <button aria-pressed={product === 'cat'} onClick={() => setProduct('cat')}>
+          <small aria-hidden="true">03</small>
+          <span className={css.mumuName}>{DESK_COPY.mumuCat[locale]}</span>
+        </button>
       </nav>
-      {mumu ? (
+      {product !== 'organizer' ? (
         <div className={css.sheet}>
           {header}
-          <Mumu surface={surface} ko={ko} />
+          <Mumu key={product} cat={product === 'cat'} surface={surface} ko={ko} />
         </div>
       ) : (
         <Organizer surface={surface} ko={ko} header={header} />

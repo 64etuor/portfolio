@@ -37,18 +37,20 @@ const providers = Object.keys(assistants) as Assistant[]
 const switchIds = switches.map((s) => s.id)
 const colors = finishes.map((f) => f[0])
 export default function MumuOptions({
+  cat,
   ko,
   choose,
   paint,
   setAssistant,
 }: {
+  cat: boolean
   ko: boolean
   choose: (id: SwitchId, preview?: boolean) => void
   paint: (hex: string) => void
   setAssistant: (name: Assistant) => void
 }) {
   const [assistant, selectAssistant] = usePreference('pf-mumu-assistant', providers, setAssistant)
-  const [color, setColor] = usePreference('pf-mumu-housing', colors, paint)
+  const [color, setColor] = usePreference(cat ? 'pf-mumu-cat-housing' : 'pf-mumu-housing', cat ? [...colors].reverse() : colors, paint)
   const [selected, setSelected] = usePreference('pf-mumu-switch', switchIds, choose)
   const [open, setOpen] = useState<'switch' | 'housing' | 'assistant' | null>(null)
   const root = useRef<HTMLDivElement>(null)

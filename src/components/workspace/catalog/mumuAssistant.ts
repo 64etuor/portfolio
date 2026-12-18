@@ -9,19 +9,19 @@ export const assistants = {
 export type Assistant = keyof typeof assistants
 
 // 키캡 인쇄와 파형이 한 팔레트를 쓴다. 서비스 연결 없이 기기에서만 표시한다.
-export function createAssistantKey() {
+export function createAssistantKey(cat: boolean) {
   const cap = new T.MeshStandardMaterial({ roughness: 0.34 })
   const { ctx, texture, material } = displayTexture(192, 192)
   material.transparent = true
   material.depthWrite = false
   function paint(name: Assistant, art: HTMLImageElement | null) {
-    cap.color.set(assistants[name].cap)
+    cap.color.set(cat && name === 'ChatGPT' ? '#fff8ea' : assistants[name].cap)
     ctx.clearRect(0, 0, 192, 192)
     ctx.save()
     if (name === 'ChatGPT' && art) {
       ctx.drawImage(art, 57, 548, 142, 142, 0, 0, 192, 192)
       ctx.globalCompositeOperation = 'source-in'
-      ctx.fillStyle = '#fff'
+      ctx.fillStyle = cat ? '#242329' : '#fff'
       ctx.fillRect(0, 0, 192, 192)
     } else if (name === 'Gemini') {
       const gradient = ctx.createLinearGradient(132, 0, 55, 192)

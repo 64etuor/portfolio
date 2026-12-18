@@ -43,7 +43,7 @@ const nextConfig: NextConfig = {
       const uiModules = [
         /[\\/]src[\\/](?:lib|components|i18n)[\\/]/,
         /[\\/]content[\\/]coverLetter\.ts$/,
-        /[\\/]src[\\/]scenes[\\/](?:loaders|_host[\\/](?:fonts|raf|math|palette|random|color))\.ts$/,
+        /[\\/]src[\\/]scenes[\\/](?:loaders|_host[\\/](?:fonts|raf|math|palette|random|color|SceneHost|useSceneCanvas|sceneClock|useSceneReady))\.tsx?$/,
       ]
       config.optimization.splitChunks.cacheGroups.sharedUi = {
         test: ({ resource }: { resource?: string }) => !!resource && uiModules.some((pattern) => pattern.test(resource)),

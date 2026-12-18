@@ -4,9 +4,9 @@ import * as T from 'three'
 import { rounded } from '../room/kit'
 
 // 카탈로그 전용 외피. 제작 부품이나 내부 형상 없이 보이는 표면만 구성한다.
-export function mumuExterior(redraw: () => void) {
+export function mumuExterior(redraw: () => void, cat: boolean) {
   const body = new T.Group()
-  const ai = createAssistantKey()
+  const ai = createAssistantKey(cat)
   let provider: Assistant = 'ChatGPT'
   const texture = new T.TextureLoader().load('/mumu/face.webp', (loaded) => {
     ai.paint(provider, loaded.image)
@@ -23,8 +23,8 @@ export function mumuExterior(redraw: () => void) {
   const trim = finish(0x0e0f13, 0.45, 0.4)
   const rubber = finish(0x08090b, 0.74)
   const lens = finish(0x090b10, 0.31, 0.36)
-  const ceramic = finish(0xe6e5e1, 0.31)
-  const metal = finish(0x38373a, 0.38, 0.65)
+  const ceramic = finish(cat ? 0xf17730 : 0xe6e5e1, 0.31)
+  const metal = cat ? ceramic : finish(0x38373a, 0.38, 0.65)
   const graphics = new T.MeshBasicMaterial({ map: texture, transparent: true, depthWrite: false, toneMapped: false })
   function add(parent: T.Object3D, geo: T.BufferGeometry, mat: T.Material, x: number, y: number, z: number) {
     const m = new T.Mesh(geo, mat)
@@ -54,24 +54,60 @@ export function mumuExterior(redraw: () => void) {
   deck.rotation.x = -Math.PI / 2 + T.MathUtils.degToRad(6)
   deck.position.y = 2.64
   body.add(deck)
-  const base = plate(deck, rounded(8.48, 13.88, 0.64), 3.55, shell, 0, 0, -3.8, 0.06)
+  const w = cat ? 9.2 : 8.6,
+    length = cat ? 14.6 : 14,
+    r = cat ? 0.28 : 0.64
+  const base = plate(deck, rounded(w - 0.12, length - 0.12, r), 3.55, shell, 0, 0, -3.8, 0.06)
   // 상판의 경사는 유지하고 바닥은 책상에 맞춘다.
   const pos = base.geometry.attributes.position
   for (let i = 0; i < pos.count; i++) {
     if (pos.getZ(i) < 0.2) pos.setZ(i, pos.getZ(i) + 1.23 - pos.getY(i) * Math.tan(Math.PI / 30))
   }
   base.geometry.computeVertexNormals()
-  plate(deck, rounded(8.42, 13.82, 0.61), 0.05, rubber, 0, 0, -0.25, 0.01)
-  plate(deck, rounded(8.5, 13.9, 0.65), 0.2, shell, 0, 0, -0.2)
-  const top = rounded(8.48, 11.18, 0.63)
-  top.holes.push(rounded(7.23, 4.76, 0.46, 0, 2.92))
-  plate(deck, top, 1.15, shell, 0, 1.36, 0, 0.055)
-  plate(deck, rounded(7.35, 4.86, 0.46), 0.08, rubber, 0, 4.28, 0.01)
+  plate(deck, rounded(w - 0.18, length - 0.18, r - 0.03), 0.05, rubber, 0, 0, -0.25, 0.01)
+  plate(deck, rounded(w - 0.1, length - 0.1, r + 0.01), 0.2, shell, 0, 0, -0.2)
+  const top = rounded(w - 0.12, length - 2.82, r - 0.01)
+  top.holes.push(cat ? rounded(8.05, 5.49, 0.26, 0, 2.9) : rounded(7.23, 4.76, 0.46, 0, 2.92))
+  const upper = plate(deck, top, 1.15, shell, 0, 1.36, 0, 0.055)
+  plate(deck, rounded(7.35, 4.86, 0.46), 0.08, cat ? shell : rubber, 0, 4.28, 0.01)
   const panel = new T.Group()
-  panel.position.set(0, 2.04, 1.14)
+  panel.position.set(0, cat ? 1.69 : 2.04, 1.14)
   deck.add(panel)
-  plate(panel, rounded(6.88, 4.4, 0.36), 0.88, trim, 0, 2.25, -1.02, 0.05)
-  plate(panel, rounded(6.88, 4.4, 0.36), 0.145, lens, 0, 2.25, -0.14, 0.035)
+  const lid = () => (cat ? rounded(7.69, 5.11, 0.21) : rounded(6.88, 4.4, 0.36))
+  const mid = cat ? 2.605 : 2.25
+  plate(panel, lid(), cat ? 1.04 : 0.88, cat ? shell : trim, 0, mid, cat ? -1.18 : -1.02, 0.05)
+  plate(panel, lid(), 0.145, cat ? finish(0xfffaeb, 0.52) : lens, 0, mid, -0.14, 0.035)
+  if (cat) {
+    // 뒤쪽 테두리를 낮춰 화면이 접힐 때 귀가 걸리지 않게 한다.
+    const edge = upper.geometry.attributes.position
+    for (let i = 0; i < edge.count; i++) {
+      if (edge.getY(i) > 5.56 && edge.getZ(i) > 0.5) edge.setZ(i, edge.getZ(i) - 0.46)
+    }
+    upper.geometry.computeVertexNormals()
+    const pink = finish(0xf78e9d, 0.6),
+      cream = finish(0xe4cfab, 0.61),
+      gold = finish(0xffc53c, 0.5)
+    for (const side of [-1, 1]) {
+      // 귀는 화면과 같은 피벗을 따라간다.
+      const ear = (width: number, height: number) => {
+        const s = new T.Shape()
+        s.moveTo(-width, 0)
+        s.lineTo(side * 0.35 * width, height)
+        s.lineTo(width, 0)
+        s.closePath()
+        return s
+      }
+      plate(panel, ear(0.94, 1.34), 0.3, shell, side * 2.87, 5, -0.51, 0.06)
+      plate(panel, ear(0.59, 0.83), 0.04, pink, side * 2.87, 5.17, -0.215, 0.015)
+      for (const z of [-6, 6]) plate(body, rounded(1.34, 1.14, 0.49), 0.5, cream, side * 3.45, -0.32, z, 0.08).rotation.x = -Math.PI / 2
+    }
+    const groove = finish(0x796b59, 0.9)
+    for (let i = 0; i < 5; i++) {
+      plate(deck, rounded(0.09, 3.3, 0.044), 0.04, groove, 4.59, 3.95, -1.73 + i * 0.28, 0.012).rotation.y = Math.PI / 2
+    }
+    plate(deck, rounded(2.12, 1.22, 0.1), 0.6, gold, 2.15, 7.25, -0.76).rotation.x = -Math.PI / 2
+    plate(deck, rounded(1.55, 0.65, 0.05), 0.04, finish(0xfff4df, 0.6), 2.15, 7.83, -0.73, 0.01).rotation.x = -Math.PI / 2
+  }
   const displays: T.Mesh[] = []
   const tilt = (degrees: number) => {
     panel.rotation.x = T.MathUtils.degToRad(degrees - 6)
@@ -110,12 +146,12 @@ export function mumuExterior(redraw: () => void) {
       const marker = add(cap, new T.BoxGeometry(0.068, 0.28, 0.018), new T.MeshBasicMaterial({ color: 0xffdf98 }), 0, 0.46, 1.41)
       marker.castShadow = false
       plate(cap, rounded(1.58, 1.58, 0.79), 1.25, metal, 0, 0, 0.13, 0.07)
-      plate(cap, rounded(1.38, 1.38, 0.69), 0.025, trim, 0, 0, 1.38, 0.01)
+      plate(cap, rounded(1.38, 1.38, 0.69), 0.025, cat ? metal : trim, 0, 0, 1.38, 0.01)
       for (let j = 0; j < 72; j++) {
         const a = (j * Math.PI) / 36
         add(cap, new T.CylinderGeometry(0.014, 0.014, 1.03, 5), metal, 0.86 * Math.cos(a), 0.86 * Math.sin(a), 0.75).rotation.x = Math.PI / 2
       }
     }
   }
-  return { body, shell, setAssistant, aiTexture: ai.texture, texture, tilt, keys, panel, displays }
+  return { cat, mid, body, shell, setAssistant, aiTexture: ai.texture, texture, tilt, keys, panel, displays }
 }

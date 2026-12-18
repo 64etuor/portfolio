@@ -94,8 +94,8 @@ function writing(ctx: Context, t: number, key: keyof typeof messages) {
 
 export function createOled(model: ReturnType<typeof mumuExterior>, ko: boolean) {
   const { ctx, texture, material } = displayTexture(512, 256)
-  const screen = new T.Mesh(new T.PlaneGeometry(5.52, 2.76), material)
-  screen.position.set(0, 2.25, 0.012)
+  const screen = new T.Mesh(new T.PlaneGeometry(5.52, model.cat ? 4.12 : 2.76), material)
+  screen.position.set(0, model.mid, 0.012)
   model.panel.add(screen)
   const faces = createKeyDisplays(model.displays, model.texture)
   const previous = document.createElement('canvas')
@@ -198,13 +198,33 @@ export function createOled(model: ReturnType<typeof mumuExterior>, ko: boolean) 
       if (level) bar(ctx, 166, 209, (197 * level) / 100, 16, '#78e6ff')
       text(ctx, level + '%', 498, 236, 42, 'white', 'right')
     } else if (mode && mode in messages) writing(ctx, t, mode as keyof typeof messages)
-    else telemetry(ctx, reduced ? 0 : now / 1000)
+    else if (model.cat && page === 'APPS') {
+      const blink = !reduced && t % 4 > 3.77
+      ctx.fillStyle = '#fffdf8'
+      ctx.fillRect(0, 0, 512, 256)
+      ctx.fillStyle = ctx.strokeStyle = '#342e32'
+      for (const x of [166, 346]) {
+        ctx.beginPath()
+        ctx.ellipse(x, 111, 28, blink ? 3 : 23, 0, 0, Math.PI * 2)
+        ctx.fill()
+      }
+      ctx.lineWidth = 12
+      ctx.lineCap = ctx.lineJoin = 'round'
+      ctx.beginPath()
+      ctx.moveTo(224, 148)
+      ctx.lineTo(241, 160)
+      ctx.lineTo(256, 148)
+      ctx.lineTo(271, 160)
+      ctx.lineTo(288, 148)
+      ctx.stroke()
+    } else telemetry(ctx, reduced ? 0 : now / 1000)
     ctx.restore()
     texture.needsUpdate = true
     if (isApp(mode)) return reduced ? 1800 : 33
     if (reduced) return dashboard ? 1000 - (Date.now() % 1000) : 0
     if (keysProgress < 1 || transition || mode === 'LISTENING' || mode === 'STT' || mode === 'VOICE' || (media && playing && !muted)) return 33
     if (mode && mode in messages) return t < 1.6 ? 40 : 500
+    if (model.cat && dashboard && page === 'APPS') return Math.max(16, ((t % 4 < 3.77 ? 3.77 : 4) - (t % 4)) * 1000)
     return media || mode === 'VOLUME' ? 0 : 250
   }
   return {
@@ -215,7 +235,7 @@ export function createOled(model: ReturnType<typeof mumuExterior>, ko: boolean) 
       return pages[pageIndex]
     },
     get display() {
-      return mode ?? (pages[pageIndex] === 'MEDIA' ? 'MEDIA' : 'DASHBOARD')
+      return mode ?? (model.cat && pageIndex === 0 ? 'CAT' : pages[pageIndex] === 'MEDIA' ? 'MEDIA' : 'DASHBOARD')
     },
     dispose() {
       texture.dispose()

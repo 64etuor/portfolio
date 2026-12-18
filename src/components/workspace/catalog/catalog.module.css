@@ -574,10 +574,13 @@
     padding: 4px;
     gap: 4px;
   }
-  .products > small {
+  .products small {
     display: none;
   }
   .products button {
+    flex: 1;
+    white-space: normal;
+    word-break: keep-all;
     justify-content: center;
     padding: 6px;
   }

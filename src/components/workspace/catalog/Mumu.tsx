@@ -11,14 +11,14 @@ import { mumuExterior } from './mumuExterior'
 import { ProductCanvas, type Surface } from './surface'
 import css from './catalog.module.css'
 
-function createMumuViewer(surface: Surface, ko: boolean, onPage: (page: DeckPage) => void) {
+function createMumuViewer(surface: Surface, ko: boolean, cat: boolean, onPage: (page: DeckPage) => void) {
   const { canvas } = surface
   const scene = new T.Scene()
   const renderer = surface.configure('mumu', scene)
   let disposed = false
   const model = mumuExterior(() => {
     if (!disposed) input.refresh()
-  })
+  }, cat)
   const { body, texture } = model
   scene.environmentIntensity = 0.42
   const key = new T.DirectionalLight(0xfff3dd, 1.55)
@@ -37,10 +37,11 @@ function createMumuViewer(surface: Surface, ko: boolean, onPage: (page: DeckPage
   controls.enablePan = false
   controls.minDistance = 12
   controls.maxDistance = 54
-  controls.target.set(0, 2.6, 0)
+  controls.target.set(0, cat ? 3.65 : 2.6, 0)
   const draw = () => renderer.render(scene, camera)
   function view(side: boolean) {
     if (side) camera.position.set(30, 6, 0)
+    else if (cat) camera.position.set(12, 20, 24)
     else camera.position.set(10, 23, 19)
     controls.update()
     draw()
@@ -92,8 +93,8 @@ function createMumuViewer(surface: Surface, ko: boolean, onPage: (page: DeckPage
   }
 }
 
-export default function Mumu({ ko, surface }: { ko: boolean; surface: Surface }) {
-  const name = DESK_COPY.mumu[ko ? 'ko' : 'en']
+export default function Mumu({ ko, surface, cat }: { ko: boolean; surface: Surface; cat: boolean }) {
+  const name = (cat ? DESK_COPY.mumuCat : DESK_COPY.mumu)[ko ? 'ko' : 'en']
   const viewer = useRef<ReturnType<typeof createMumuViewer> | null>(null)
   const setAssistant = useCallback((name: Assistant) => viewer.current?.setAssistant(name), [])
   const choose = useCallback((id: SwitchId, preview?: boolean) => viewer.current?.choose(id, preview), [])
@@ -102,13 +103,13 @@ export default function Mumu({ ko, surface }: { ko: boolean; surface: Surface })
   const pageName = ko ? { APPS: '앱', WRITE: '글쓰기', MEDIA: '미디어' }[page] : { APPS: 'Apps', WRITE: 'Writing', MEDIA: 'Media' }[page]
   const [angle, setAngle] = useState(60)
   useLayoutEffect(() => {
-    const model = createMumuViewer(surface, ko, setPage)
+    const model = createMumuViewer(surface, ko, cat, setPage)
     viewer.current = model
     return () => {
       model.dispose()
       viewer.current = null
     }
-  }, [surface, ko])
+  }, [surface, ko, cat])
   useEffect(() => viewer.current?.angle(angle), [angle])
   return (
     <>
@@ -116,7 +117,7 @@ export default function Mumu({ ko, surface }: { ko: boolean; surface: Surface })
         <ProductCanvas interactive surface={surface} label={name + (ko ? ' 3D 모델' : ' 3D model')} />
       </div>
       <div className={css.title}>
-        <small>OBJECT　02</small>
+        <small>OBJECT　{cat ? '03' : '02'}</small>
         <h2 className={css.mumuHeading} lang={ko ? 'ko' : 'en'}>
           {name}
         </h2>
@@ -149,7 +150,7 @@ export default function Mumu({ ko, surface }: { ko: boolean; surface: Surface })
         </button>
       </div>
       <div className={css.tools}>
-        <MumuOptions setAssistant={setAssistant} paint={paint} ko={ko} choose={choose} />
+        <MumuOptions cat={cat} setAssistant={setAssistant} paint={paint} ko={ko} choose={choose} />
         <button
           data-tip="top"
           aria-label={ko ? '시점 초기화' : 'Reset view'}

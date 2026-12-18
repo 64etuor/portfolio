@@ -24,6 +24,7 @@ export function createInput(ctx: Ctx, cam: Cam, pullBook: () => void, toggleMusi
   })
   for (const o of [
     ...room.windowPick,
+    room.poem.hit,
     room.mumu.hit,
     room.organizer.hit,
     ...room.catalog.pick,
@@ -48,6 +49,7 @@ export function createInput(ctx: Ctx, cam: Cam, pullBook: () => void, toggleMusi
     const hit = raycaster.intersectObjects(pickables, false).find((h) => shown(h.object))
     if (!hit) return null
     if (hit.object.userData.action === 'daynight') return 'window'
+    if (hit.object.userData.action === 'poem') return 'poem'
     if (hit.object.userData.action === 'mumu') return 'mumu'
     if (hit.object.userData.action === 'organizer') return 'organizer'
     if (hit.object.userData.action === 'p1s') return 'p1s'
@@ -142,6 +144,7 @@ export function createInput(ctx: Ctx, cam: Cam, pullBook: () => void, toggleMusi
     if (Math.hypot(e.clientX - d.x, e.clientY - d.y) > 8) return
     if (pick() !== d.hit) return
     if (d.hit === 'window') opts.onDayNight?.()
+    else if (d.hit === 'poem') opts.onPoem?.(e.clientX, e.clientY)
     else if (d.hit === 'mumu') opts.onCatalog?.('mumu')
     else if (d.hit === 'p1s' || d.hit === 'organizer') opts.onCatalog?.('organizer')
     else if (d.hit === 'shelf') {

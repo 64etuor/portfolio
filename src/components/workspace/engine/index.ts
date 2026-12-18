@@ -43,7 +43,7 @@ export type { DeckKeySpec, DeckRect } from '../deck'
  *  photos = 실사 재질이 다 들어옴 · compiled = 데우기의 셰이더 짓기 끝 · ready = 다 데워 그리기 시작 */
 export type EngineStage = 'built' | 'photos' | 'compiled' | 'ready'
 /** 포인터가 올라간 것 — 물건(영역) · 창 · 유리 키 */
-export type HoverTarget = ZoneId | 'window' | 'p1s' | 'mumu' | 'organizer' | 'shelf' | 'flag' | 'music' | 'phone' | 'card'
+export type HoverTarget = ZoneId | 'window' | 'p1s' | 'poem' | 'mumu' | 'organizer' | 'shelf' | 'flag' | 'music' | 'phone' | 'card'
 /** 방 안에서 따로 펼쳐 보이는 카드 — 전화기 옆 연락 카드 · 꽂이에서 뽑은 명함 */
 export type Popup = 'phone' | 'card'
 
@@ -90,6 +90,7 @@ export interface WorkspaceOptions {
   /** 책장(블로그 책)을 눌렀다 — 사용자 동작 안에서 새 탭을 연다 */
   onShelf?: () => void
   /** P1S 아래 바인더 */
+  onPoem?: (x: number, y: number) => void
   onCatalog?: (product: 'mumu' | 'organizer') => void
   /** 책장 위 턴테이블을 켰다 · 껐다(음악은 엔진이 낸다) */
   onMusic?: (on: boolean) => void

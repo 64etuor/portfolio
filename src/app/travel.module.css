@@ -1,0 +1,45 @@
+.paper {
+  position: relative;
+  isolation: isolate;
+  box-sizing: border-box;
+  padding: 7% 0 0 9%;
+  width: 100%;
+  aspect-ratio: 3/4;
+  font-family: 'AppleMyungjo', 'Nanum Myeongjo', 'Batang', 'Noto Serif KR', serif;
+  text-align: left;
+  background: #fffaf0;
+  color: #322e29;
+  overflow: hidden;
+  container-type: inline-size;
+}
+.paper h2 {
+  display: inline-block;
+  margin: 0 4cqw 5.8cqw 0;
+  font-family: inherit;
+  font-size: 6.4cqw;
+  font-weight: 500;
+  line-height: 1.2;
+  letter-spacing: 0.33em;
+  color: #304541;
+}
+.paper span {
+  font-size: 2.95cqw;
+  letter-spacing: 0.18em;
+  color: #78563f;
+}
+.paper p {
+  position: relative;
+  margin: 0 0 2.5cqw;
+  font-family: inherit;
+  font-size: 3.02cqw;
+  line-height: 1.7;
+  white-space: pre;
+  letter-spacing: -0.022em;
+}
+.painting {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: url('/poetry/travel.webp') center/cover;
+  mask-image: linear-gradient(90deg, #0006 48%, #0009 62%, black 77%);
+}

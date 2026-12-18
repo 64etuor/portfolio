@@ -84,7 +84,19 @@ function touchTip(event: React.PointerEvent<HTMLElement>) {
   event.target.closest('[data-tip]')?.toggleAttribute('data-pressed', event.type === 'pointerdown')
 }
 
-export function Workspace() {
+export function Workspace({ children }: { children: React.ReactNode }) {
+  const poem = useRef<HTMLDialogElement>(null)
+  const [zoom, setZoom] = useState(1)
+  function openPoem(x = innerWidth / 2, y = innerHeight / 2) {
+    const d = poem.current!
+    d.style.transformOrigin = x + 'px ' + y + 'px'
+    d.showModal()
+    d.scrollTop = 0
+    d.scrollLeft = 0
+  }
+  function magnify(step: number) {
+    setZoom((z) => Math.max(1, Math.min(3, z + step)))
+  }
   const router = useRouter()
   const { locale, setLocale, t } = useLocale()
   const ko = locale === 'ko'
@@ -390,6 +402,7 @@ export function Workspace() {
           onSelect: (z) => select(z),
           onDayNight: toggleTheme,
           onCatalog: setCatalog,
+          onPoem: openPoem,
           onShelf: () => openBlog(),
           locale: cur.locale,
           onMusic: setMusicOn,
@@ -578,6 +591,7 @@ export function Workspace() {
   const tagExtra: Partial<Record<string, string>> = {
     window: windowLabel,
     p1s: t(DESK_COPY.printing),
+    poem: ko ? '여행 · 이병률' : 'Travel · Lee Byung-ryul',
     mumu: t(DESK_COPY.mumu),
     organizer: t(DESK_COPY.organizer),
     shelf: ko ? '블로그 ↗' : 'Blog ↗',
@@ -695,6 +709,42 @@ export function Workspace() {
           {tagExtra.p1s}
         </button>
       )}
+      {live && !zone && opening === 'off' && (
+        <button className={styles.poemShortcut} onClick={() => openPoem()}>
+          {tagExtra.poem}
+        </button>
+      )}
+      <dialog
+        className={styles.poem}
+        ref={poem}
+        aria-label={tagExtra.poem}
+        onClose={() => setZoom(1)}
+        onClick={(e) => {
+          if (e.target === e.currentTarget) poem.current?.close()
+        }}
+        onKeyDown={(e) => {
+          if (e.key === '+' || e.key === '=') magnify(0.5)
+          if (e.key === '-') magnify(-0.5)
+        }}
+      >
+        <div className={styles.poemFrame} style={{ '--magnify': zoom } as React.CSSProperties} onDoubleClick={() => setZoom(zoom === 1 ? 2 : 1)}>
+          {children}
+        </div>
+        <form method="dialog">
+          <button type="button" aria-label={ko ? '축소' : 'Zoom out'} data-tip="top" disabled={zoom === 1} onClick={() => magnify(-0.5)}>
+            −
+          </button>
+          <button type="button" aria-label={ko ? '원래 크기' : 'Fit'} data-tip="top" onClick={() => setZoom(1)}>
+            {zoom * 100}%
+          </button>
+          <button type="button" aria-label={ko ? '확대' : 'Zoom in'} data-tip="top" disabled={zoom === 3} onClick={() => magnify(0.5)}>
+            +
+          </button>
+          <button aria-label={ko ? '닫기' : 'Close'} data-tip="top">
+            ×
+          </button>
+        </form>
+      </dialog>
       {catalog !== undefined && <DrawingCatalog ko={ko} initial={catalog} close={() => setCatalog(null)} />}
       <canvas ref={canvasRef} className={styles.canvas} aria-hidden />
       {/* 첫 화면 — 방의 그 머그 클로즈업(엔진에서 찍은 층: scripts/capture-coffee-opening.ts). 커피가 실제 로딩만큼 차오르고,

@@ -81,6 +81,7 @@ export interface Room {
   setBlind(k: number): void
   windowPick: THREE.Object3D[]
   /** 책장(블로그) — 누를 것들 · 뽑히는 책 · 이름표 자리(세계 좌표) */
+  poem: ReturnType<typeof buildWall>['poem']
   mumu: ReturnType<typeof buildMumu>
   organizer: ReturnType<typeof buildOrganizer>
   catalog: ReturnType<typeof buildPrinter3d>
@@ -168,6 +169,7 @@ export function buildRoom(): Room {
     root,
     [
       lampRig.root, // 스탠드 — 팔 전체가 겨냥점을 따라 움직인다
+      wall.poem.hit,
       mumu.hit,
       organizer.hit,
       ...catalog.pick,
@@ -214,6 +216,7 @@ export function buildRoom(): Room {
     windowPick: winPick,
     stack: paper.stack,
     shelf,
+    poem: wall.poem,
     mumu,
     organizer,
     catalog,

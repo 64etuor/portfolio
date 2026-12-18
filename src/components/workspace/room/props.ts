@@ -31,7 +31,17 @@ export function buildProps(kit: Kit) {
   // 반사는 옅게 — 실제 잔 속 수면은 머그 벽이 방을 가려 어둡다. 방 환경(고르게 밝다)을 그대로 비추면 비스듬히 볼 때(물러나는 첫 비행)
   // 프레넬로 반사가 커져 수면 전체가 우유처럼 희게 뜬다. 반사 세기(specularIntensity — 스치는 각의 반사 F90 도 함께 줄인다)와
   // 코트층을 낮춘다. 방 환경 반사는 따로 줄인다(engine/lighting.ts COFFEE_ENV) — 램프의 윤기만 작게 남는다
-  const coffee = mesh(new THREE.CircleGeometry(3.5, 96), std('#2e1c10', 0.14, 0, { clearcoat: 0.3, clearcoatRoughness: 0.06, specularIntensity: 0.5 }), false, false)
+  const coffee = mesh(
+    new THREE.CircleGeometry(3.5, 96),
+    std('#2e1c10', 0.14, 0, { map: kit.blank.white, clearcoat: 0.3, clearcoatRoughness: 0.06, specularIntensity: 0.5 }),
+    false,
+    false,
+  )
+  kit.photo('/textures/coffee.webp', true, (map) => {
+    const mat = coffee.material as THREE.MeshStandardMaterial
+    mat.map = map
+    mat.color.set(0xffffff)
+  })
   coffee.rotation.x = -Math.PI / 2
   coffee.position.y = COFFEE_LEVEL.full
   mug.add(coffee)

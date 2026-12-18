@@ -1,0 +1,29 @@
+docs/experiments/README.md
+  s_92487aa7fae4f6::t_b33a9e8c285542 83
+docs/experiments/2026-12-19-mumu-dial.md
+  s_92487aa7fae4f6::t_b33a9e8c285542 1-26
+scripts/bench/catalog-draws.mjs
+  s_92487aa7fae4f6::t_89abd8ae0614a9 1-39
+src/components/workspace/catalog/Mumu.tsx
+  s_92487aa7fae4f6::t_c02f36ffd21a31 81,84-86,89
+src/components/workspace/catalog/mumuExterior.ts
+  s_92487aa7fae4f6::t_2f9f1407c98a17 37-39,41,119-125,130-131,171-175,177-178
+src/components/workspace/catalog/mumuOled.ts
+  s_92487aa7fae4f6::t_7a4742b16140a1 222
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.6.19",
+  "base_commit_sha": "915a30fcc6c27e430b46ffbfb9dbab401feaf384",
+  "prompts": {},
+  "sessions": {
+    "s_92487aa7fae4f6": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a27eba-01e3-7420-9047-42af39f98356",
+        "model": "gpt-6.3-astra"
+      },
+      "human_author": "64etuor <64etuor@gmail.com>"
+    }
+  }
+}

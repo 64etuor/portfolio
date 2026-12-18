@@ -1,0 +1,61 @@
+src/components/workspace/engine/tag.ts
+  s_92487aa7fae4f6::t_0dd4cfe4cf4d81 29
+src/components/workspace/room/index.ts
+  s_92487aa7fae4f6::t_0dd4cfe4cf4d81 84,172,219
+docs/experiments/README.md
+  s_92487aa7fae4f6::t_f4a892f866b585 83
+src/app/travel.module.css
+  s_92487aa7fae4f6::t_0dd4cfe4cf4d81 1-21,23-26,28-36,38-40,42-43,45
+  s_92487aa7fae4f6::t_4d18e0c9528416 22,27,37,41,44
+tests/travel-poem.spec.ts
+  s_92487aa7fae4f6::t_c9803f8951231e 1-3,5-38
+  s_92487aa7fae4f6::t_82f3e1492bfc9a 4
+src/app/page.tsx
+  s_92487aa7fae4f6::t_0dd4cfe4cf4d81 1,23-25
+src/components/workspace/engine/lamp.ts
+  s_92487aa7fae4f6::t_0dd4cfe4cf4d81 64
+src/components/workspace/engine/index.ts
+  s_92487aa7fae4f6::t_0dd4cfe4cf4d81 46,93
+scripts/capture-travel.mjs
+  s_92487aa7fae4f6::t_c9803f8951231e 1-25
+docs/experiments/2026-12-19-travel-coffee.md
+  s_92487aa7fae4f6::t_f4a892f866b585 1-34
+src/components/workspace/room/wall.ts
+  s_92487aa7fae4f6::t_0dd4cfe4cf4d81 11,20-23,26-27,117
+  s_92487aa7fae4f6::t_e15fb97e87eae2 12-19,24-25,28
+src/components/workspace/engine/input.ts
+  s_92487aa7fae4f6::t_0dd4cfe4cf4d81 27,52,147
+src/app/TravelPoem.tsx
+  s_92487aa7fae4f6::t_0dd4cfe4cf4d81 1-29,31,33-34,36,38-40
+  s_92487aa7fae4f6::t_e845f8290b91fe 30,32,35,37
+src/lib/desk/assets.json
+  s_92487aa7fae4f6::t_c61b17dcae2d83 300,305,310,315,320,325
+  s_92487aa7fae4f6::t_d75a13d60fda91 296,302-303,307-308,312-313,317-318,322-323,327-328
+src/components/workspace/Workspace.tsx
+  s_92487aa7fae4f6::t_0dd4cfe4cf4d81 87-97,99,405,594,713-715,717-721,723-724,728-733,735-739,741-747
+  s_92487aa7fae4f6::t_c9ba8714597ffe 98,712,716,722,725-727,734,740
+next.config.ts
+  s_92487aa7fae4f6::t_b9c1ab11128ce4 44
+scripts/coffee-surface.mjs
+  s_92487aa7fae4f6::t_2f974333f8e46f 1-78
+src/components/workspace/Workspace.module.css
+  s_92487aa7fae4f6::t_f68e3e160798c5 285-318,1781-1884
+src/components/workspace/room/props.ts
+  s_92487aa7fae4f6::t_2ffda92d4a2c14 34-44
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.6.19",
+  "base_commit_sha": "175d5542e872676af30e07babf9587a4f15cc772",
+  "prompts": {},
+  "sessions": {
+    "s_92487aa7fae4f6": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a27eba-01e3-7420-9047-42af39f98356",
+        "model": "gpt-6.3-astra"
+      },
+      "human_author": "64etuor <64etuor@gmail.com>"
+    }
+  }
+}

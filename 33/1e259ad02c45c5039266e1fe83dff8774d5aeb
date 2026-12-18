@@ -1,0 +1,41 @@
+docs/experiments/2026-12-19-mumu-cat.md
+  s_92487aa7fae4f6::t_7a45d058fd427a 1-16
+docs/experiments/README.md
+  s_92487aa7fae4f6::t_7a45d058fd427a 83
+next.config.ts
+  s_92487aa7fae4f6::t_4373d5685dab5b 46
+src/components/workspace/catalog/DrawingCatalog.tsx
+  s_92487aa7fae4f6::t_5373ee4369ffb0 117,155,159,163-166,168,171
+src/components/workspace/catalog/Mumu.tsx
+  s_92487aa7fae4f6::t_0f169cf3ed072a 14,21,40,44,96-97,106,112,120,153
+src/components/workspace/catalog/MumuOptions.tsx
+  s_92487aa7fae4f6::t_33815e2bc24b26 40,46,53
+src/components/workspace/catalog/catalog.module.css
+  s_92487aa7fae4f6::t_062dc1966d27fd 577,581-583
+src/components/workspace/catalog/mumuAssistant.ts
+  s_92487aa7fae4f6::t_5751470390cdc9 12,18,24
+src/components/workspace/catalog/mumuExterior.ts
+  s_92487aa7fae4f6::t_39643736f221ce 7,9,26-27,57-60,67-72,74,76-110,149,156
+src/components/workspace/catalog/mumuOled.ts
+  s_92487aa7fae4f6::t_4e71a77ac445b4 97-98,201-220,227,238
+src/lib/desk/copy.ts
+  s_92487aa7fae4f6::t_5cd906ba2e1ded 25
+tests/drawing-catalog.spec.ts
+  s_92487aa7fae4f6::t_16bd835ab7c6b8 59-72,227
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.6.19",
+  "base_commit_sha": "331e259ad02c45c5039266e1fe83dff8774d5aeb",
+  "prompts": {},
+  "sessions": {
+    "s_92487aa7fae4f6": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a27eba-01e3-7420-9047-42af39f98356",
+        "model": "gpt-6.3-astra"
+      },
+      "human_author": "64etuor <64etuor@gmail.com>"
+    }
+  }
+}

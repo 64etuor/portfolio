@@ -78,14 +78,15 @@ function createMumuViewer(surface: Surface, ko: boolean, cat: boolean, onPage: (
       observer.disconnect()
       controls.removeEventListener('change', draw)
       controls.dispose()
-      const materials = new Set<T.Material>()
+      const resources = new Set<T.Material | T.BufferGeometry>()
       body.traverse((o) => {
         if (o instanceof T.Mesh) {
-          o.geometry.dispose()
-          materials.add(o.material)
+          if (o instanceof T.InstancedMesh) o.dispose()
+          resources.add(o.geometry)
+          resources.add(o.material)
         }
       })
-      materials.forEach((m) => m.dispose())
+      resources.forEach((r) => r.dispose())
       model.aiTexture.dispose()
       texture.dispose()
       surface.clear()

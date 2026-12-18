@@ -34,15 +34,11 @@ export function mumuExterior(redraw: () => void, cat: boolean) {
     return m
   }
   // 각 부품의 앞면은 로컬 XY 평면이고 두께는 Z축 방향이다.
+  function extrude(shape: T.Shape, depth: number, bevel: number) {
+    return new T.ExtrudeGeometry(shape, { depth: depth - 2 * bevel, bevelThickness: bevel, bevelSize: bevel, bevelSegments: 4, curveSegments: 12 })
+  }
   function plate(parent: T.Object3D, shape: T.Shape, depth: number, mat: T.Material, x: number, y: number, z: number, bevel = 0.04) {
-    return add(
-      parent,
-      new T.ExtrudeGeometry(shape, { depth: depth - 2 * bevel, bevelThickness: bevel, bevelSize: bevel, bevelSegments: 4, curveSegments: 12 }),
-      mat,
-      x,
-      y,
-      z + bevel,
-    )
+    return add(parent, extrude(shape, depth, bevel), mat, x, y, z + bevel)
   }
   function print(parent: T.Object3D, x: number, y: number, z: number, w: number, h: number, u: number, v: number, sw: number, sh: number) {
     const geo = new T.PlaneGeometry(w, h)
@@ -120,14 +116,19 @@ export function mumuExterior(redraw: () => void, cat: boolean) {
     keys.push({ id, cap: group, travel })
     return group
   }
+  // 여섯 키의 형상은 공유하고 눌림과 아이콘은 키마다 독립적으로 유지한다.
+  const layers = [
+    { geo: extrude(rounded(1.84, 1.84, 0.32), 0.06, 0.025), mat: rubber, z: 1.175 },
+    { geo: extrude(rounded(1.55, 1.55, 0.23), 0.32, 0.105), mat: trim, z: 1.295 },
+    { geo: extrude(rounded(1.47, 1.47, 0.22), 0.05, 0.02), mat: lens, z: 1.53 },
+  ]
+  const face = new T.PlaneGeometry(1.36, 1.36)
   for (const [i, id] of displayKeys.entries()) {
     const x = ((i % 3) - 1) * 1.98,
       y = i < 3 ? 0.49 : -1.49
-    plate(deck, rounded(1.84, 1.84, 0.32), 0.06, rubber, x, y, 1.15, 0.025)
     const cap = keycap(id, 0.19)
-    plate(cap, rounded(1.55, 1.55, 0.23), 0.32, trim, x, y, 1.19, 0.105)
-    plate(cap, rounded(1.47, 1.47, 0.22), 0.05, lens, x, y, 1.51, 0.02)
-    displays.push(add(cap, new T.PlaneGeometry(1.36, 1.36), graphics, x, y, 1.568))
+    for (const { geo, mat, z } of layers) add(mat === rubber ? deck : cap, geo, mat, x, y, z)
+    displays.push(add(cap, face, graphics, x, y, 1.568))
   }
   for (const [i, id] of frontKeys.entries()) {
     const x = (i - 1) * 2.4,
@@ -167,10 +168,14 @@ export function mumuExterior(redraw: () => void, cat: boolean) {
       }
       plate(cap, rounded(1.58, 1.58, 0.79), 1.25, metal, 0, 0, 0.13, 0.07)
       plate(cap, rounded(1.38, 1.38, 0.69), 0.025, cat ? finish(0xffe5bd, 0.55) : trim, 0, 0, 1.38, 0.01)
-      for (let j = 0; j < 72; j++) {
-        const a = (j * Math.PI) / 36
-        add(cap, new T.CylinderGeometry(0.014, 0.014, 1.03, 5), metal, 0.86 * Math.cos(a), 0.86 * Math.sin(a), 0.75).rotation.x = Math.PI / 2
+      const ridges = new T.InstancedMesh(new T.CylinderGeometry(0.014, 0.014, 1.03, 5).rotateX(Math.PI / 2), metal, 72)
+      const matrix = new T.Matrix4()
+      for (let j = 0; j < ridges.count; j++) {
+        const a = (j * 2 * Math.PI) / ridges.count
+        ridges.setMatrixAt(j, matrix.makeTranslation(0.86 * Math.cos(a), 0.86 * Math.sin(a), 0.75))
       }
+      ridges.castShadow = ridges.receiveShadow = true
+      cap.add(ridges)
     }
   }
   return { cat, mid, body, shell, setAssistant, aiTexture: ai.texture, texture, tilt, keys, panel, displays }

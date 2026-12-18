@@ -219,7 +219,7 @@ export function createOled(model: ReturnType<typeof mumuExterior>, ko: boolean) 
     ctx.restore()
     texture.needsUpdate = true
     if (isApp(mode)) return reduced ? 1800 : 33
-    if (reduced) return dashboard ? 1000 - (Date.now() % 1000) : 0
+    if (reduced) return dashboard && !(model.cat && page === 'APPS') ? 1000 - (Date.now() % 1000) : 0
     if (keysProgress < 1 || transition || mode === 'LISTENING' || mode === 'STT' || mode === 'VOICE' || (media && playing && !muted)) return 33
     if (mode && mode in messages) return t < 1.6 ? 40 : 500
     if (model.cat && dashboard && page === 'APPS') return Math.max(16, ((t % 4 < 3.77 ? 3.77 : 4) - (t % 4)) * 1000)

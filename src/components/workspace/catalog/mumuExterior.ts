@@ -143,10 +143,30 @@ export function mumuExterior(redraw: () => void, cat: boolean) {
       } else print(cap, x, y, 1.05, 1.34, 1.34, 57 + i * 256, 548, 142, 142)
     } else {
       cap.position.set(x, y, 0)
-      const marker = add(cap, new T.BoxGeometry(0.068, 0.28, 0.018), new T.MeshBasicMaterial({ color: 0xffdf98 }), 0, 0.46, 1.41)
-      marker.castShadow = false
+      if (cat) {
+        // 패드를 노브의 직접 자식으로 두어 회전·눌림과 클릭 판정을 공유한다.
+        const jelly = finish(0xf05e85, 0.42)
+        const pad = new T.Shape()
+        pad.moveTo(0, 0.09)
+        pad.bezierCurveTo(0.2, 0.09, 0.44, -0.21, 0.39, -0.36)
+        pad.bezierCurveTo(0.33, -0.56, 0.14, -0.41, 0, -0.41)
+        pad.bezierCurveTo(-0.14, -0.41, -0.33, -0.56, -0.39, -0.36)
+        pad.bezierCurveTo(-0.44, -0.21, -0.2, 0.09, 0, 0.09)
+        plate(cap, pad, 0.07, jelly, 0, 0, 1.405, 0.02)
+        const toe = new T.SphereGeometry(1, 20, 12)
+        for (const sign of [-1, 1]) {
+          for (const outer of [false, true]) {
+            const bean = add(cap, toe, jelly, sign * (outer ? 0.49 : 0.18), outer ? 0.1 : 0.39, 1.41)
+            bean.scale.set(0.14, 0.19, 0.079)
+            bean.rotation.z = -sign * (outer ? 0.47 : 0.16)
+          }
+        }
+      } else {
+        const marker = add(cap, new T.BoxGeometry(0.068, 0.28, 0.018), new T.MeshBasicMaterial({ color: 0xffdf98 }), 0, 0.46, 1.41)
+        marker.castShadow = false
+      }
       plate(cap, rounded(1.58, 1.58, 0.79), 1.25, metal, 0, 0, 0.13, 0.07)
-      plate(cap, rounded(1.38, 1.38, 0.69), 0.025, cat ? metal : trim, 0, 0, 1.38, 0.01)
+      plate(cap, rounded(1.38, 1.38, 0.69), 0.025, cat ? finish(0xffe5bd, 0.55) : trim, 0, 0, 1.38, 0.01)
       for (let j = 0; j < 72; j++) {
         const a = (j * Math.PI) / 36
         add(cap, new T.CylinderGeometry(0.014, 0.014, 1.03, 5), metal, 0.86 * Math.cos(a), 0.86 * Math.sin(a), 0.75).rotation.x = Math.PI / 2

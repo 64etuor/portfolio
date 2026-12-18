@@ -199,10 +199,8 @@ export function createOled(model: ReturnType<typeof mumuExterior>, ko: boolean) 
       text(ctx, level + '%', 498, 236, 42, 'white', 'right')
     } else if (mode && mode in messages) writing(ctx, t, mode as keyof typeof messages)
     else if (model.cat && page === 'APPS') {
-      const blink = !reduced && t % 4 > 3.77
-      ctx.fillStyle = '#fffdf8'
-      ctx.fillRect(0, 0, 512, 256)
-      ctx.fillStyle = ctx.strokeStyle = '#342e32'
+      const blink = !reduced && t % 4 >= 3.77
+      ctx.fillStyle = ctx.strokeStyle = '#acffbf'
       for (const x of [166, 346]) {
         ctx.beginPath()
         ctx.ellipse(x, 111, 28, blink ? 3 : 23, 0, 0, Math.PI * 2)

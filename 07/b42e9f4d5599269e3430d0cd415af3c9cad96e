@@ -1,0 +1,42 @@
+src/components/workspace/Workspace.module.css
+  s_92487aa7fae4f6::t_708802ee6a9dcc 1801,1819-1820,1828,1840,1851,1854,1857,1860-1876,1878-1879,1881-1882
+tests/travel-poem.spec.ts
+  s_92487aa7fae4f6::t_06e8eb5cb4d8c8 21,35,39-82
+  s_92487aa7fae4f6::t_a2be15d53b3f07 83
+docs/experiments/2026-12-19-poem-flight.md
+  s_92487aa7fae4f6::t_15319ce51d915c 1-27
+src/components/workspace/Workspace.tsx
+  s_92487aa7fae4f6::t_708802ee6a9dcc 90,95-97,335,716,721,724-728
+src/components/workspace/engine/input.ts
+  s_92487aa7fae4f6::t_708802ee6a9dcc 147
+src/components/workspace/engine/index.ts
+  s_92487aa7fae4f6::t_708802ee6a9dcc 92,155,659-662
+  s_92487aa7fae4f6::t_5ae019c209406f 663
+docs/experiments/README.md
+  s_92487aa7fae4f6::t_15319ce51d915c 83
+src/components/workspace/engine/camera.ts
+  s_92487aa7fae4f6::t_708802ee6a9dcc 238-242,244-245,247-248,262,349-351,357,391-397,443,466-469
+  s_92487aa7fae4f6::t_5a9307952063ae 201,213,243,246,352-356,463
+next.config.ts
+  s_92487aa7fae4f6::t_71c0e5efc76237 44
+scripts/bench/poem-flight.mjs
+  s_92487aa7fae4f6::t_042878d4e9f45c 1-34
+src/lib/desk/assets.json
+  s_92487aa7fae4f6::t_037f76f91962cf 296,302-303,307-308,312-313,317-318,322-323,327-328
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.6.19",
+  "base_commit_sha": "07b42e9f4d5599269e3430d0cd415af3c9cad96e",
+  "prompts": {},
+  "sessions": {
+    "s_92487aa7fae4f6": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a27eba-01e3-7420-9047-42af39f98356",
+        "model": "gpt-6.3-astra"
+      },
+      "human_author": "64etuor <64etuor@gmail.com>"
+    }
+  }
+}

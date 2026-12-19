@@ -41,6 +41,7 @@ const nextConfig: NextConfig = {
     if (!dev && !isServer) {
       // 여러 경로에 중복되는 화면 코드와 문구만 공유한다. 함께 쓰는 경로별로 청크를 나눈다.
       const uiModules = [
+        /[\\/]src[\\/]scenes[\\/]_host[\\/]host\.module\.css$/,
         /[\\/]node_modules[\\/]react-error-boundary[\\/]/,
         /[\\/]src[\\/](?:lib|components|i18n)[\\/]/,
         /[\\/]content[\\/]coverLetter\.ts$/,

@@ -144,7 +144,7 @@ export function createInput(ctx: Ctx, cam: Cam, pullBook: () => void, toggleMusi
     if (Math.hypot(e.clientX - d.x, e.clientY - d.y) > 8) return
     if (pick() !== d.hit) return
     if (d.hit === 'window') opts.onDayNight?.()
-    else if (d.hit === 'poem') opts.onPoem?.(e.clientX, e.clientY)
+    else if (d.hit === 'poem') opts.onPoem?.()
     else if (d.hit === 'mumu') opts.onCatalog?.('mumu')
     else if (d.hit === 'p1s' || d.hit === 'organizer') opts.onCatalog?.('organizer')
     else if (d.hit === 'shelf') {

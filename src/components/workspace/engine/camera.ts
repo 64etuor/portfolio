@@ -198,6 +198,7 @@ export function createCamera(ctx: Ctx, frames: Frames, hasDrag: () => boolean) {
     dur: number
     arc: number
     done?: () => void
+    framed?: Pose
     aim?: { a: THREE.Vector3; up: THREE.Vector3 }
     /** 첫 화면에서 물러남 — 확대 · 심도가 함께 풀린다. carried = 그 비행이 다른 비행에 끊겼다(확대 · 흐림을 이 비행 앞쪽에서 마저 푼다) */
     intro?: { zoom: number; radius: number; carried?: boolean }
@@ -209,6 +210,7 @@ export function createCamera(ctx: Ctx, frames: Frames, hasDrag: () => boolean) {
   // 둘러볼 때 배경을 끌면 방을 조금 돌려 본다(가로 · 세로 각, 라디안) — 물건 앞으로 다가가면 제자리로
   const orbit = new THREE.Vector2()
   const orbitGoal = new THREE.Vector2()
+  const neutralOrbit = new THREE.Vector2()
   const orbitPivot = room.overview.getCenter(new THREE.Vector3())
   const orbitQ = new THREE.Quaternion()
   const orbitQ2 = new THREE.Quaternion()
@@ -233,6 +235,17 @@ export function createCamera(ctx: Ctx, frames: Frames, hasDrag: () => boolean) {
     if (Math.abs(zoom - 1) > 1e-6 || dof.radius > 0) fly.intro = { zoom, radius: dof.radius, carried: true }
   }
 
+  // 액자 인쇄면과 판독용 HTML을 같은 크기와 중심에 맞춘다.
+  const poemView = { pos: new THREE.Vector3(), quat: new THREE.Quaternion() }
+  function poemPose(): Pose {
+    const width = Math.min(ctx.vw * 0.94, (ctx.vh - 108) * 0.75)
+    const unit = 39 / Math.max(1, width)
+    const eye = poemView.pos.copy(room.poem.hit.position)
+    eye.y -= 35 * unit
+    eye.z += (ctx.vh * unit) / (2 * Math.tan(THREE.MathUtils.degToRad(FOV / 2)))
+    return poemView
+  }
+
   function resize() {
     const r = cssHost.getBoundingClientRect()
     ctx.vw = Math.max(1, r.width)
@@ -246,6 +259,7 @@ export function createCamera(ctx: Ctx, frames: Frames, hasDrag: () => boolean) {
       ctx.narrow = nextNarrow
       frames.rebuild()
     }
+    if (fly?.framed) fly.framed = fly.to()
     if (!fly) {
       const p = hold ? hold() : ctx.zone ? zonePose(ctx.zone) : overviewPose()
       cur.pos.copy(p.pos)
@@ -332,6 +346,15 @@ export function createCamera(ctx: Ctx, frames: Frames, hasDrag: () => boolean) {
     lookPose,
     overviewPose,
     zonePose,
+    viewPoem(arrived?: () => void) {
+      hold = arrived ? poemPose : null
+      flyTo(hold ?? overviewPose, arrived ? FLY_S.focus : FLY_S.overview, arrived)
+      if (fly) {
+        // 고정된 벽면과 둘러보기 구도는 화면 크기가 달라질 때만 다시 맞춘다.
+        fly.framed = fly.to()
+        fly.arc *= 0.22
+      }
+    },
     pagePose,
     flyTo,
     resize,
@@ -365,8 +388,13 @@ export function createCamera(ctx: Ctx, frames: Frames, hasDrag: () => boolean) {
       if (fly) {
         fly.t += dt
         const k = clamp01(fly.t / fly.dur)
-        const e = easeInOut(k)
-        const to = fly.to()
+        const to = fly.framed ?? fly.to()
+        let e = easeInOut(k)
+        if (fly.framed) {
+          // 벽에 가까워질수록 같은 거리에서도 액자가 더 많이 커진다. 접근과 복귀에 같은 곡선을 역으로 쓴다.
+          const u = smoothstep(0, 1, k)
+          e = u / (u + (1 - u) * Math.sqrt(to.pos.z / fly.from.pos.z))
+        }
         cur.pos.lerpVectors(fly.from.pos, to.pos, e)
         cur.pos.y += Math.sin(Math.PI * e) * fly.arc
         if (fly.aim) {
@@ -412,7 +440,7 @@ export function createCamera(ctx: Ctx, frames: Frames, hasDrag: () => boolean) {
 
       // 둘러볼 때만: 포인터를 따라 아주 조금 시차
       // 클로즈업에 서 있는 동안엔 움직이지 않는다 — 미리 찍은 첫 화면 그림과 한 화소도 어긋나지 않게(물러나기 시작하면 천천히 따라온다)
-      const still = ctx.zone || opts.reducedMotion || hold === openingPose
+      const still = ctx.zone || opts.reducedMotion || hold === openingPose || hold === poemPose
       const pgx = still ? 0 : parallaxGoal.x
       const pgy = still ? 0 : parallaxGoal.y
       const px0 = parallax.x
@@ -432,12 +460,13 @@ export function createCamera(ctx: Ctx, frames: Frames, hasDrag: () => boolean) {
       camera.quaternion.copy(cur.quat)
       // 끌어 돌린 각: 방 가운데를 축으로 카메라를 돌린다(가로는 세계 위축, 세로는 카메라 오른축)
       if (ctx.zone && !hasDrag()) orbitGoal.set(0, 0)
+      const goal = hold === poemPose ? neutralOrbit : orbitGoal
       const ox0 = orbit.x
       const oy0 = orbit.y
-      orbit.x = damp(orbit.x, orbitGoal.x, opts.reducedMotion ? ORBIT_RATE_REDUCED : ORBIT_RATE, dt)
-      orbit.y = damp(orbit.y, orbitGoal.y, opts.reducedMotion ? ORBIT_RATE_REDUCED : ORBIT_RATE, dt)
-      if (Math.abs(orbit.x - orbitGoal.x) < SETTLE_ORBIT) orbit.x = orbitGoal.x
-      if (Math.abs(orbit.y - orbitGoal.y) < SETTLE_ORBIT) orbit.y = orbitGoal.y
+      orbit.x = damp(orbit.x, goal.x, opts.reducedMotion ? ORBIT_RATE_REDUCED : ORBIT_RATE, dt)
+      orbit.y = damp(orbit.y, goal.y, opts.reducedMotion ? ORBIT_RATE_REDUCED : ORBIT_RATE, dt)
+      if (Math.abs(orbit.x - goal.x) < SETTLE_ORBIT) orbit.x = goal.x
+      if (Math.abs(orbit.y - goal.y) < SETTLE_ORBIT) orbit.y = goal.y
       if (Math.abs(orbit.x - ox0) + Math.abs(orbit.y - oy0) > 1e-5) moving = true
       if (Math.abs(orbit.x) + Math.abs(orbit.y) > 1e-5) {
         orbitQ.setFromAxisAngle(Y_AXIS, orbit.x)

@@ -89,8 +89,8 @@ export interface WorkspaceOptions {
   onDayNight?: () => void
   /** 책장(블로그 책)을 눌렀다 — 사용자 동작 안에서 새 탭을 연다 */
   onShelf?: () => void
+  onPoem?: () => void
   /** P1S 아래 바인더 */
-  onPoem?: (x: number, y: number) => void
   onCatalog?: (product: 'mumu' | 'organizer') => void
   /** 책장 위 턴테이블을 켰다 · 껐다(음악은 엔진이 낸다) */
   onMusic?: (on: boolean) => void
@@ -152,6 +152,7 @@ export interface WorkspaceEngine {
   setPopup(open: Popup | null): void
   /** 그 물건으로 다가간다 */
   focus(zone: ZoneId): void
+  viewPoem(arrived?: () => void): void
   /** 둘러보기로 물러난다 */
   overview(): void
   /** 페이지(iframe) 창 */
@@ -654,6 +655,11 @@ export async function createWorkspace(canvas: HTMLCanvasElement, cssHost: HTMLEl
     setPopup(open) {
       ctx.tagMute = open
       room.card.set(open === 'card')
+    },
+    viewPoem(arrived) {
+      input.setHoverHit(null)
+      deck.setShown(!arrived)
+      cam.viewPoem(arrived)
     },
     focus(z) {
       if (ctx.zone === z && (ctx.arrived || cam.flying)) return

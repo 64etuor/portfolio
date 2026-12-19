@@ -87,12 +87,14 @@ function touchTip(event: React.PointerEvent<HTMLElement>) {
 export function Workspace({ children }: { children: React.ReactNode }) {
   const poem = useRef<HTMLDialogElement>(null)
   const [zoom, setZoom] = useState(1)
-  function openPoem(x = innerWidth / 2, y = innerHeight / 2) {
+  function openPoem() {
     const d = poem.current!
-    d.style.transformOrigin = x + 'px ' + y + 'px'
     d.showModal()
     d.scrollTop = 0
     d.scrollLeft = 0
+    engineRef.current?.viewPoem(() => {
+      if (d.open) d.dataset.arrived = '1'
+    })
   }
   function magnify(step: number) {
     setZoom((z) => Math.max(1, Math.min(3, z + step)))
@@ -330,6 +332,7 @@ export function Workspace({ children }: { children: React.ReactNode }) {
       event.preventDefault()
       liveRef.current = false
       setLive(false)
+      poem.current?.close()
       setContextLost(true)
       setMode('html')
       setOpening('off')
@@ -710,15 +713,19 @@ export function Workspace({ children }: { children: React.ReactNode }) {
         </button>
       )}
       {live && !zone && opening === 'off' && (
-        <button className={styles.poemShortcut} onClick={() => openPoem()}>
+        <button className={styles.poemShortcut} onClick={openPoem}>
           {tagExtra.poem}
         </button>
       )}
       <dialog
-        className={styles.poem}
+        className={styles.poemReader}
         ref={poem}
         aria-label={tagExtra.poem}
-        onClose={() => setZoom(1)}
+        onClose={() => {
+          delete poem.current!.dataset.arrived
+          setZoom(1)
+          engineRef.current?.viewPoem()
+        }}
         onClick={(e) => {
           if (e.target === e.currentTarget) poem.current?.close()
         }}

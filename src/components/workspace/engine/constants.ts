@@ -4,6 +4,8 @@ import { PREVIEW_FRAMES } from '@/lib/desk/previews'
 import type { ZoneId } from '../room'
 
 export const FOV = 32
+/** 이 폭(px)보다 좁으면 스크래치 노트를 위 칸에, 옆 화면을 아래에 둔다(Workspace.module.css .sites 의 미디어 질의와 같은 값) */
+export const NOTE_SPLIT = 760
 /** 영역별 iframe 폭(px) — 넓은 화면(미리보기 사진과 같은 크기) · 폰. 높이는 면의 비율을 따른다 */
 export const FRAME_W: Record<ZoneId, [number, number]> = {
   computer: [PREVIEW_FRAMES.computer.w, 640],

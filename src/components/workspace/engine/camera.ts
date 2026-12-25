@@ -2,7 +2,7 @@
 import * as THREE from 'three'
 import type { ZoneId } from '../room'
 import { clamp01, damp, easeInOut } from '../anim'
-import { BACK_DELAY_MS, FLY_S, FOV, ORBIT_RATE, ORBIT_RATE_REDUCED, PARALLAX_RATE, VIEW_DIR } from './constants'
+import { BACK_DELAY_MS, FLY_S, FOV, NOTE_SPLIT, ORBIT_RATE, ORBIT_RATE_REDUCED, PARALLAX_RATE, VIEW_DIR } from './constants'
 import type { Ctx, Pose } from './ctx'
 import { OPENING_DOF, OPENING_SHOTS, openingBucket, openingZoom, type OpeningShot } from '@/lib/desk/opening'
 
@@ -235,15 +235,66 @@ export function createCamera(ctx: Ctx, frames: Frames, hasDrag: () => boolean) {
     if (Math.abs(zoom - 1) > 1e-6 || dof.radius > 0) fly.intro = { zoom, radius: dof.radius, carried: true }
   }
 
-  // 액자 인쇄면과 판독용 HTML을 같은 크기와 중심에 맞춘다.
+  // 액자 인쇄면과 판독용 HTML을 같은 크기와 중심에 맞춘다 — 인쇄면 정면(기댄 각 그대로)에서, 테 바깥 폭이 판독면 폭이 되는 거리.
   const poemView = { pos: new THREE.Vector3(), quat: new THREE.Quaternion() }
+  const poemN = new THREE.Vector3()
+  const poemU = new THREE.Vector3()
   function poemPose(): Pose {
     const width = Math.min(ctx.vw * 0.94, (ctx.vh - 108) * 0.75)
-    const unit = 39 / Math.max(1, width)
-    const eye = poemView.pos.copy(room.poem.hit.position)
-    eye.y -= 35 * unit
-    eye.z += (ctx.vh * unit) / (2 * Math.tan(THREE.MathUtils.degToRad(FOV / 2)))
+    const unit = room.poem.frameW / Math.max(1, width)
+    const hit = room.poem.hit
+    hit.updateWorldMatrix(true, false)
+    hit.matrixWorld.decompose(poemView.pos, poemView.quat, tmpV)
+    poemN.set(0, 0, 1).applyQuaternion(poemView.quat)
+    poemU.set(0, 1, 0).applyQuaternion(poemView.quat)
+    // 판독면은 화면 가운데보다 35px 위(아래 도구 막대 자리) — 카메라는 그만큼 인쇄면 아래쪽으로
+    poemView.pos.addScaledVector(poemU, -35 * unit).addScaledVector(poemN, (ctx.vh * unit) / (2 * Math.tan(THREE.MathUtils.degToRad(FOV / 2))))
     return poemView
+  }
+
+  // 스크래치 노트를 내려다보는 자리 — 장이 화면 왼쪽 칸(좁은 화면은 위 칸)에 꼭 맞고 똑바로 선다. 남은 칸은 생각 풍선(SitesPanel) — 그 꼬리 동그라미가 지나갈 틈을 둔다
+  const noteView = { pos: new THREE.Vector3(), quat: new THREE.Quaternion() }
+  function notePose(): Pose {
+    const { vw, vh } = ctx
+    const rect = vw < NOTE_SPLIT ? { x0: 16, x1: vw - 16, y0: 60, y1: vh * 0.42 } : { x0: vw * 0.03, x1: vw * 0.34, y0: 56, y1: vh - 48 }
+    const note = room.note
+    const target = note.corners.reduce((a, c) => a.add(c), new THREE.Vector3()).multiplyScalar(1 / note.corners.length)
+    // 앞에서 60° 내려다본다 — 노트가 돈 만큼 같이 돌아 장이 기울어 보이지 않게
+    const el = 1.05
+    const dir = new THREE.Vector3(Math.sin(note.yaw) * Math.cos(el), Math.sin(el), Math.cos(note.yaw) * Math.cos(el))
+    const upY = new THREE.Vector3(0, 1, 0)
+    let dist = 60
+    let pose = lookPose(target.clone().addScaledVector(dir, dist), target, upY)
+    const cam = camera.clone()
+    cam.zoom = 1
+    cam.updateProjectionMatrix()
+    for (let i = 0; i < 8; i++) {
+      cam.position.copy(pose.pos)
+      cam.quaternion.copy(pose.quat)
+      cam.updateMatrixWorld()
+      let x0 = Infinity
+      let x1 = -Infinity
+      let y0 = Infinity
+      let y1 = -Infinity
+      for (const c of note.corners) {
+        tmpV.copy(c).project(cam)
+        const px = (tmpV.x * 0.5 + 0.5) * vw
+        const py = (-tmpV.y * 0.5 + 0.5) * vh
+        x0 = Math.min(x0, px)
+        x1 = Math.max(x1, px)
+        y0 = Math.min(y0, py)
+        y1 = Math.max(y1, py)
+      }
+      dist *= Math.max((x1 - x0) / (rect.x1 - rect.x0), (y1 - y0) / (rect.y1 - rect.y0))
+      const wpp = (2 * dist * Math.tan(THREE.MathUtils.degToRad(FOV / 2))) / vh
+      const right = new THREE.Vector3(1, 0, 0).applyQuaternion(pose.quat)
+      const up = new THREE.Vector3(0, 1, 0).applyQuaternion(pose.quat)
+      target.addScaledVector(right, -((rect.x0 + rect.x1) / 2 - (x0 + x1) / 2) * wpp).addScaledVector(up, ((rect.y0 + rect.y1) / 2 - (y0 + y1) / 2) * wpp)
+      pose = lookPose(target.clone().addScaledVector(dir, dist), target, upY)
+    }
+    noteView.pos.copy(pose.pos)
+    noteView.quat.copy(pose.quat)
+    return noteView
   }
 
   function resize() {
@@ -367,6 +418,16 @@ export function createCamera(ctx: Ctx, frames: Frames, hasDrag: () => boolean) {
         fly.arc *= 0.22
       }
     },
+    viewNote(arrived?: () => void) {
+      hold = arrived ? notePose : null
+      flyTo(hold ?? overviewPose, arrived ? FLY_S.focus : FLY_S.overview, arrived)
+      if (fly) {
+        // 책상 위 가까운 물건 — 크게 솟았다 내려오지 않게. 내려다보는 각으로 그냥 돌리면 가는 도중 바닥을 비추므로
+        // 오갈 때 노트에서 눈을 떼지 않는다(첫 물러남 · 돌아옴과 같은 aim)
+        fly.arc *= 0.35
+        fly.aim = { a: room.note.aimAt.clone(), up: new THREE.Vector3(0, 1, 0).applyQuaternion(cur.quat) }
+      }
+    },
     pagePose,
     flyTo,
     resize,
@@ -452,7 +513,7 @@ export function createCamera(ctx: Ctx, frames: Frames, hasDrag: () => boolean) {
 
       // 둘러볼 때만: 포인터를 따라 아주 조금 시차
       // 클로즈업에 서 있는 동안엔 움직이지 않는다 — 미리 찍은 첫 화면 그림과 한 화소도 어긋나지 않게(물러나기 시작하면 천천히 따라온다)
-      const still = ctx.zone || opts.reducedMotion || hold === openingPose || hold === poemPose
+      const still = ctx.zone || opts.reducedMotion || hold === openingPose || hold === poemPose || hold === notePose
       const pgx = still ? 0 : parallaxGoal.x
       const pgy = still ? 0 : parallaxGoal.y
       const px0 = parallax.x
@@ -472,7 +533,7 @@ export function createCamera(ctx: Ctx, frames: Frames, hasDrag: () => boolean) {
       camera.quaternion.copy(cur.quat)
       // 끌어 돌린 각: 방 가운데를 축으로 카메라를 돌린다(가로는 세계 위축, 세로는 카메라 오른축)
       if (ctx.zone && !hasDrag()) orbitGoal.set(0, 0)
-      const goal = hold === poemPose ? neutralOrbit : orbitGoal
+      const goal = hold === poemPose || hold === notePose ? neutralOrbit : orbitGoal
       const ox0 = orbit.x
       const oy0 = orbit.y
       orbit.x = damp(orbit.x, goal.x, opts.reducedMotion ? ORBIT_RATE_REDUCED : ORBIT_RATE, dt)

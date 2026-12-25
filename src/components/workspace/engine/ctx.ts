@@ -34,6 +34,10 @@ export interface Ctx {
   highlighted: ZoneId | null
   /** 이름표를 걷을 물건(전화기 — 연락 카드가 열려 있다) */
   tagMute: HoverTarget | null
+  /** 시화 · 스크래치 노트 앞에 서 있다(그 판독면 · 옆 화면이 덮는다) — 떠 있는 아이콘을 모두 걷는다 */
+  held: boolean
+  /** 시화 · 스크래치 노트로 날아가는 중 — 스탠드가 다 올 때까지 그것을 비춘다(영역은 zone · arrived 로 안다) */
+  focusing: HoverTarget | null
   /** 엔진이 돈 시간(초) */
   clockT: number
   /**

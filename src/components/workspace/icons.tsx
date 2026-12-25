@@ -31,11 +31,11 @@ export function Eq() {
   )
 }
 
-/** 아이콘을 띄울 물건 — 창(낮 ⇄ 밤) · 게양대(언어) · 전화기(메일) · 명함 꽂이(블로그는 메뉴 키가 있다) */
-export const MARK_IDS = ['window', 'flag', 'phone', 'card', 'p1s'] as const
+/** 아이콘을 띄울 물건 — 창(낮 ⇄ 밤) · 게양대(언어) · 전화기(메일) · 명함 꽂이 · 시화 · 스크래치 노트(블로그는 메뉴 키가 있다) */
+export const MARK_IDS = ['window', 'flag', 'phone', 'card', 'p1s', 'poem', 'note'] as const
 /**
  * 떠 있는 아이콘 — 한 색의 굵고 둥근 선(끝 · 모서리 모두 둥글게), 모양은 최소로.
- * 창: 누르면 갈 쪽(낮이면 초승달, 밤이면 해) · 게양대: 지구 · 전화기: 편지 · 명함 꽂이: 명함
+ * 창: 누르면 갈 쪽(낮이면 초승달, 밤이면 해) · 게양대: 지구 · 전화기: 편지 · 명함 꽂이: 명함 · 시화: 펼친 책 · 노트: 브라우저 창
  */
 export function MarkIcon({ id, dark }: { id: (typeof MARK_IDS)[number]; dark: boolean }) {
   const shape =
@@ -53,6 +53,13 @@ export function MarkIcon({ id, dark }: { id: (typeof MARK_IDS)[number]; dark: bo
       </>
     ) : id === 'p1s' ? (
       <path d="m12 2 9 5v10l-9 5-9-5V7l9-5Zm-9 5 9 5 9-5m-9 5v10M7.5 4.5l9 5" />
+    ) : id === 'poem' ? (
+      <path d="M12 7.2C10.4 5.6 7.8 5 4 5.2v12.6c3.8-.2 6.4.4 8 2 1.6-1.6 4.2-2.2 8-2V5.2c-3.8-.2-6.4.4-8 2Zm0 0v12.6" />
+    ) : id === 'note' ? (
+      <>
+        <rect x="3.2" y="4.8" width="17.6" height="14.4" rx="3" />
+        <path d="M3.6 9.2h16.8M6.8 7h.01M9.4 7h.01" />
+      </>
     ) : id === 'phone' ? (
       <>
         <rect x="3.6" y="6" width="16.8" height="12" rx="3.4" />

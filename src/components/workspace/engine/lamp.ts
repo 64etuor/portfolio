@@ -23,6 +23,9 @@ export function createLamp(ctx: Ctx, lights: Lights) {
   const localT = new THREE.Vector3()
   const DOWN = new THREE.Vector3(0, -1, 0)
   const spotK = new Spring(0, 90, 0.8)
+  /** 비추던 빛을 놓는 빠르기 — 평소(포인터가 떠남)는 금방, 다가가 다 왔을 때는 넓게 퍼지며 천천히 */
+  const SPOT_SNAP = 90
+  const SPOT_SETTLE = 7
   // 받침(무겁다) · 팔 · 높이 — 겨냥점에서 손목 자리를 정한다
   const yawS = new Spring(0, 34, 0.82)
   const reachS = new Spring(0, 42, 0.78)
@@ -62,6 +65,7 @@ export function createLamp(ctx: Ctx, lights: Lights) {
   function aimPoint(t: HoverTarget, out: THREE.Vector3) {
     if (t === 'window') return out.copy(ctx.windowTop).setY(ctx.windowTop.y - 40)
     if (t === 'poem') return out.copy(room.poem.tagAt)
+    if (t === 'note') return out.copy(room.note.aimAt)
     if (t === 'mumu') return out.copy(room.mumu.tagAt)
     if (t === 'organizer') return out.copy(room.organizer.tagAt)
     if (t === 'p1s') return out.copy(room.catalog.printerAt).setY(92)
@@ -77,11 +81,17 @@ export function createLamp(ctx: Ctx, lights: Lights) {
 
   return {
     step(dt: number) {
-      const t = ctx.zone ? null : (ctx.highlighted ?? ctx.hover)
+      // 누른 것으로 날아가는 동안은 그것을 계속 비춘다 — 다 오면(페이지 · 판독면 · 옆 화면이 켜진다) 팔은 그 자리에 둔 채
+      // 빛만 넓게 퍼지며 스러지고, 둘러보기로 물러나면 그제야 쉬는 자리로 돌아간다
+      const flying = ctx.zone ? (ctx.arrived ? null : ctx.zone) : ctx.focusing
+      const settled = !flying && (ctx.zone !== null || ctx.held)
+      const t = flying ?? (settled ? null : (ctx.highlighted ?? ctx.hover))
       spotK.target = t ? 1 : 0
+      spotK.stiffness = settled ? SPOT_SETTLE : SPOT_SNAP
+      spotK.zeta = settled ? 1 : 0.8
       let moved = spotK.step(dt, opts.reducedMotion)
       if (t) aimPoint(t, aimGoal)
-      else aimGoal.copy(restAim)
+      else if (!settled) aimGoal.copy(restAim)
       armGoal(aimGoal)
       const armMoved = [yawS.step(dt, opts.reducedMotion), reachS.step(dt, opts.reducedMotion), liftS.step(dt, opts.reducedMotion)].some(Boolean)
       if (armMoved) {

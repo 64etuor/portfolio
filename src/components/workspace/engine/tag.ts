@@ -27,6 +27,7 @@ export function createTag(ctx: Ctx) {
       if (tagZone) {
         if (tagZone === 'window') tagAt.copy(ctx.windowTop).project(camera)
         else if (tagZone === 'poem') tagAt.copy(room.poem.tagAt).project(camera)
+        else if (tagZone === 'note') tagAt.copy(room.note.tagAt).project(camera)
         else if (tagZone === 'mumu') tagAt.copy(room.mumu.tagAt).project(camera)
         else if (tagZone === 'organizer') tagAt.copy(room.organizer.tagAt).project(camera)
         else if (tagZone === 'p1s') tagAt.copy(room.catalog.printerAt).project(camera)

@@ -154,6 +154,7 @@ const nextConfig: NextConfig = {
     //   img-src: blob: for canvas.toBlob() snapshots; data: for inline SVG/PNG.
     //   connect-src: *.vercel-insights.com for Speed Insights beacon.
     //   worker-src: blob: kept for blob:-URL workers.
+    //   frame-src: self(TV · 장면 iframe) + 작업실 스크래치 노트가 띄우는 만든 사이트.
     //   frame-ancestors: SAMEORIGIN (mirrors X-Frame-Options below).
     const csp = [
       "default-src 'self'",
@@ -165,6 +166,8 @@ const nextConfig: NextConfig = {
       "img-src 'self' data: blob: https://*.google-analytics.com https://*.googletagmanager.com",
       "media-src 'self' data: blob:", // 일부 씬이 data:video/mp4 를 인라인 임베드
       "connect-src 'self' https://*.vercel-insights.com https://*.google-analytics.com https://*.analytics.google.com https://*.googletagmanager.com",
+      // 스크래치 노트의 옆 화면이 띄우는 만든 사이트들(src/lib/desk/sites.ts 와 같게 — sites.test.ts 가 맞춰 본다)
+      "frame-src 'self' https://realish.vercel.app",
       "frame-ancestors 'self'",
       "worker-src 'self' blob:",
     ].join('; ')

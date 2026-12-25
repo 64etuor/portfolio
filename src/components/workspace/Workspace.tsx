@@ -27,6 +27,8 @@ import { BUCKETS, bootMarkPending, createPour, leanOpeningDom, pctRect, prepourV
 import { clipBackLayout, deckRects, insets, pageRect } from './layout'
 import { Eq, MARK_IDS, MarkIcon, NOTE_KINDS, Note } from './icons'
 import { BusinessCard } from './contact'
+import { SitesPanel } from './SitesPanel'
+import { DESK_SITES } from '@/lib/desk/sites'
 import { loadKoMono, printText } from './print-fonts'
 import { installBootDebug } from './bootDebug'
 import styles from './Workspace.module.css'
@@ -96,6 +98,19 @@ export function Workspace({ children }: { children: React.ReactNode }) {
     engineRef.current?.viewPoem(() => {
       if (d.open) d.dataset.arrived = '1'
     })
+  }
+  // 스크래치 노트 — 누르면 카메라가 노트를 내려다보고, 다 오면 옆 화면이 선다. 닫으면 화면이 스러지는 동안 카메라가 물러난다
+  const [sitesOpen, setSitesOpen] = useState(false)
+  const [noteArrived, setNoteArrived] = useState(false)
+  function openSites() {
+    setSitesOpen(true)
+    setNoteArrived(false)
+    engineRef.current?.viewNote(() => setNoteArrived(true))
+  }
+  function closeSites() {
+    setSitesOpen(false)
+    setNoteArrived(false)
+    engineRef.current?.viewNote()
   }
   function magnify(step: number) {
     setZoom((z) => Math.max(1, Math.min(3, z + step)))
@@ -345,6 +360,8 @@ export function Workspace({ children }: { children: React.ReactNode }) {
       liveRef.current = false
       setLive(false)
       poem.current?.close()
+      setSitesOpen(false)
+      setNoteArrived(false)
       if (own) setContextLost(true)
       else setRebuild((n) => n + 1)
       setMode('html')
@@ -415,6 +432,7 @@ export function Workspace({ children }: { children: React.ReactNode }) {
         onDayNight: toggleTheme,
         onCatalog: setCatalog,
         onPoem: openPoem,
+        onNote: openSites,
         onShelf: () => openBlog(),
         locale: cur.locale,
         onMusic: setMusicOn,
@@ -661,6 +679,7 @@ export function Workspace({ children }: { children: React.ReactNode }) {
     music: musicOn ? stopMusic : ko ? '음악 틀기' : 'Play music',
     phone: t(DESK_COPY.phoneTag),
     card: t(DESK_COPY.cardTag),
+    note: ko ? '사이드 프로젝트' : 'Side projects',
   }
   // 연락 카드가 열려 있으면 전화기 이름표는 걷는다(카드와 겹친다)
   const tagLabel = isZoneId(tagZone) ? t(ZONE_TAG[tagZone]) : tagZone && tagZone !== popup ? (tagExtra[tagZone] ?? null) : null
@@ -754,6 +773,7 @@ export function Workspace({ children }: { children: React.ReactNode }) {
       data-theme={theme}
       data-ready={mode === '3d' ? '1' : mode === 'load' ? 'load' : '0'}
       data-zone={zone ?? ''}
+      data-viewing={sitesOpen ? 'note' : undefined}
       data-return={covered ? '1' : undefined}
       data-opening={opening === 'off' ? undefined : opening}
       data-arrived={arrived ? '1' : '0'}
@@ -777,6 +797,12 @@ export function Workspace({ children }: { children: React.ReactNode }) {
           {tagExtra.poem}
         </button>
       )}
+      {live && !zone && opening === 'off' && mode === '3d' && (
+        <button type="button" className={styles.noteShortcut} onClick={openSites}>
+          {tagExtra.note}
+        </button>
+      )}
+      <SitesPanel site={DESK_SITES[0]} ko={ko} open={sitesOpen} arrived={noteArrived} onClose={closeSites} />
       <dialog
         className={styles.poemReader}
         ref={poem}

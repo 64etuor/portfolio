@@ -43,7 +43,7 @@ export type { DeckKeySpec, DeckRect } from '../deck'
  *  photos = 실사 재질이 다 들어옴 · compiled = 데우기의 셰이더 짓기 끝 · ready = 다 데워 그리기 시작 */
 export type EngineStage = 'built' | 'photos' | 'compiled' | 'ready'
 /** 포인터가 올라간 것 — 물건(영역) · 창 · 유리 키 */
-export type HoverTarget = ZoneId | 'window' | 'p1s' | 'poem' | 'mumu' | 'organizer' | 'shelf' | 'flag' | 'music' | 'phone' | 'card'
+export type HoverTarget = ZoneId | 'window' | 'p1s' | 'poem' | 'mumu' | 'organizer' | 'shelf' | 'flag' | 'music' | 'phone' | 'card' | 'note'
 /** 방 안에서 따로 펼쳐 보이는 카드 — 전화기 옆 연락 카드 · 꽂이에서 뽑은 명함 */
 export type Popup = 'phone' | 'card'
 
@@ -92,6 +92,8 @@ export interface WorkspaceOptions {
   /** 책장(블로그 책)을 눌렀다 — 사용자 동작 안에서 새 탭을 연다 */
   onShelf?: () => void
   onPoem?: () => void
+  /** 스크래치 노트(만든 웹사이트)를 눌렀다 */
+  onNote?: () => void
   /** P1S 아래 바인더 */
   onCatalog?: (product: 'mumu' | 'organizer') => void
   /** 책장 위 턴테이블을 켰다 · 껐다(음악은 엔진이 낸다) */
@@ -155,6 +157,8 @@ export interface WorkspaceEngine {
   /** 그 물건으로 다가간다 */
   focus(zone: ZoneId): void
   viewPoem(arrived?: () => void): void
+  /** 스크래치 노트를 내려다본다(arrived = 다 왔다) — 인자 없이 부르면 둘러보기로 물러난다 */
+  viewNote(arrived?: () => void): void
   /** 둘러보기로 물러난다 */
   overview(): void
   /** 페이지(iframe) 창 */
@@ -260,6 +264,8 @@ export async function createWorkspace(canvas: HTMLCanvasElement, cssHost: HTMLEl
     hover: null,
     highlighted: null,
     tagMute: null,
+    held: false,
+    focusing: null,
     clockT: 0,
     boardShot: 0,
     windowTop,
@@ -696,7 +702,28 @@ export async function createWorkspace(canvas: HTMLCanvasElement, cssHost: HTMLEl
     viewPoem(arrived) {
       input.setHoverHit(null)
       deck.setShown(!arrived)
-      cam.viewPoem(arrived)
+      ctx.held = !!arrived
+      ctx.focusing = arrived ? 'poem' : null
+      cam.viewPoem(
+        arrived &&
+          (() => {
+            ctx.focusing = null
+            arrived()
+          }),
+      )
+    },
+    viewNote(arrived) {
+      input.setHoverHit(null)
+      deck.setShown(!arrived)
+      ctx.held = !!arrived
+      ctx.focusing = arrived ? 'note' : null
+      cam.viewNote(
+        arrived &&
+          (() => {
+            ctx.focusing = null
+            arrived()
+          }),
+      )
     },
     focus(z) {
       if (ctx.zone === z && (ctx.arrived || cam.flying)) return
@@ -814,6 +841,8 @@ export async function createWorkspace(canvas: HTMLCanvasElement, cssHost: HTMLEl
       ctx.hover = null
       ctx.highlighted = null
       ctx.tagMute = null
+      ctx.held = false
+      ctx.focusing = null
       input.setHoverHit(null)
       room.card.set(false)
       canvas.style.pointerEvents = ''
@@ -833,6 +862,7 @@ export async function createWorkspace(canvas: HTMLCanvasElement, cssHost: HTMLEl
         onDayNight: undefined,
         onShelf: undefined,
         onPoem: undefined,
+        onNote: undefined,
         onCatalog: undefined,
         onMusic: undefined,
         onFlag: undefined,

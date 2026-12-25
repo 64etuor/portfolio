@@ -1,0 +1,398 @@
+/* 스크래치 노트의 생각 풍선 — 넓은 화면은 오른쪽(노트는 왼쪽 칸 · engine/camera notePose), 좁은 화면(< 760px · NOTE_SPLIT)은 아래.
+   노트 쪽에서 동그라미 셋이 차례로 떠오르고(.tail), 그 끝에서 구름(.cloud)과 그 안의 브라우저 창(.window)이 부푼다.
+   사이트는 FHD(1920×1080)에 맞춰 만든 것이라 화면은 늘 16:9 — 들어가는 가장 큰 16:9(--sw)를 먼저 정하고 창 · 구름을 그 둘레로 감싼다.
+   --chrome = 화면 바깥의 세로(창 막대 38 + 구름 안 여백 46×2), --padx = 좌우 여백(46×2), --bump = 구름이 판 밖으로 나오는 폭(자리 잡기용), --cloud = 구름 그림의 바깥 여유(SitesPanel.tsx PAD) */
+.sites {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100dvh;
+  max-width: none;
+  max-height: none;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  overflow: hidden;
+  --chrome: 130px;
+  --padx: 92px;
+  --bump: 70px;
+  --cloud: 84px;
+  /* 판의 자리 — 노트(화면 왼쪽 34%)와 꼬리 동그라미가 지나갈 틈을 뺀 곳 */
+  --sw: min(66vw - 178px - var(--bump) - var(--padx), (100dvh - 2 * (var(--bump) + 24px) - var(--chrome)) * 16 / 9);
+  --ph: calc(var(--sw) * 9 / 16 + var(--chrome));
+  --pl: calc(100vw - 28px - var(--bump) - var(--sw) - var(--padx));
+  /* 꼬리의 두 끝 — a = 노트 오른쪽 변(notePose 가 장을 x 3–34% 칸에 맞춘다), b = 구름 왼쪽 아래 */
+  --ax: calc(34vw - 2px);
+  --ay: calc(50dvh - 30px);
+  --bx: calc(var(--pl) - 34px);
+  --by: calc(50dvh + var(--ph) * 0.4);
+  --paper: #fbf8f0;
+  --bubble-ink: #2b2722;
+  --pop: cubic-bezier(0.34, 1.5, 0.64, 1);
+  --ease: cubic-bezier(0.22, 1, 0.36, 1);
+}
+.sites:focus {
+  outline: none;
+}
+.sites::backdrop {
+  background: transparent;
+}
+.panel {
+  position: absolute;
+  top: calc((100dvh - var(--ph)) / 2);
+  bottom: calc((100dvh - var(--ph)) / 2);
+  right: calc(28px + var(--bump));
+  left: var(--pl);
+  box-sizing: border-box;
+  pointer-events: none;
+  transition:
+    top 0.55s var(--ease),
+    left 0.55s var(--ease),
+    right 0.55s var(--ease),
+    bottom 0.55s var(--ease);
+}
+.sites[data-arrived='1'] .panel {
+  pointer-events: auto;
+}
+.sites[data-full='1'] {
+  --padx: 32px;
+  --chrome: 70px;
+  --sw: min(100vw - 8px - var(--padx), (100dvh - 8px - var(--chrome)) * 16 / 9);
+}
+.sites[data-full='1'] .panel {
+  left: calc((100vw - var(--sw) - var(--padx)) / 2);
+  right: calc((100vw - var(--sw) - var(--padx)) / 2);
+}
+
+/* 꼬리 — 노트 가장자리(a)에서 구름(b)까지, 작은 것부터 차례로 떠오른다. --t = a→b 사이 자리, --d = 지름 */
+.tail i {
+  position: absolute;
+  left: calc(var(--ax) + (var(--bx) - var(--ax)) * var(--t) - var(--d) / 2);
+  top: calc(var(--ay) + (var(--by) - var(--ay)) * var(--t) - var(--d) / 2);
+  width: var(--d);
+  height: var(--d);
+  box-sizing: border-box;
+  border: 2px solid var(--bubble-ink);
+  border-radius: 50%;
+  background: var(--paper);
+  box-shadow: 0 8px 18px #0005;
+  transform: translateY(10px) scale(0);
+  opacity: 0;
+  transition:
+    transform 0.5s var(--pop),
+    opacity 0.2s linear;
+}
+.tail i:nth-child(1) {
+  --t: 0.04;
+  --d: 12px;
+}
+.tail i:nth-child(2) {
+  --t: 0.38;
+  --d: 20px;
+}
+.tail i:nth-child(3) {
+  --t: 0.8;
+  --d: 31px;
+}
+/* 노트에서 생각이 하나씩 피어오른다 — 작은 것부터 살짝 아래에서 떠올라 통통 부풀고, 다 뜬 뒤엔 제각각 둥실거린다 */
+.sites[data-arrived='1'] .tail i {
+  transform: none;
+  opacity: 1;
+  animation: bob 3.2s ease-in-out infinite;
+}
+.sites[data-arrived='1'] .tail i:nth-child(1) {
+  animation-delay: 0.6s;
+}
+.sites[data-arrived='1'] .tail i:nth-child(2) {
+  transition-delay: 0.16s;
+  animation-delay: 1.1s;
+}
+.sites[data-arrived='1'] .tail i:nth-child(3) {
+  transition-delay: 0.32s;
+  animation-delay: 1.6s;
+}
+@keyframes bob {
+  0%,
+  100% {
+    translate: 0 0;
+  }
+  50% {
+    translate: 0 -3px;
+  }
+}
+.sites[data-full='1'] .tail i {
+  transform: scale(0);
+  opacity: 0;
+  transition-delay: 0s;
+}
+
+/* 구름과 창 — 꼬리 끝(판의 왼쪽 아래)에서 부푼다 */
+.bubble {
+  position: absolute;
+  inset: 0;
+  padding: 46px;
+  transform: scale(0.5);
+  transform-origin: 0 100%;
+  opacity: 0;
+  transition:
+    transform 0.6s var(--pop),
+    opacity 0.28s linear,
+    padding 0.55s var(--ease);
+}
+.sites[data-full='1'] .bubble {
+  padding: 16px;
+}
+.sites[data-arrived='1'] .bubble {
+  transform: none;
+  opacity: 1;
+  transition-delay: 0.5s, 0.5s, 0s;
+}
+.cloud {
+  position: absolute;
+  inset: calc(-1 * var(--cloud));
+  width: calc(100% + 2 * var(--cloud));
+  height: calc(100% + 2 * var(--cloud));
+  overflow: visible;
+  filter: drop-shadow(0 22px 44px #0007);
+  /* 크게 보기에서 돌아오면 — 판이 다 줄고 새 크기로 다시 그린 뒤에 피어난다 */
+  transition:
+    opacity 0.35s ease 0.5s,
+    transform 0.45s var(--ease) 0.5s;
+}
+/* 크게 보기 — 생각 구름은 스러지고 창만 화면 가득 커진다(구름을 늘이면 혹이 일그러진다) */
+.sites[data-full='1'] .cloud {
+  opacity: 0;
+  transform: scale(1.06);
+  transition:
+    opacity 0.22s linear,
+    transform 0.3s ease-in;
+}
+.cloud path {
+  fill: var(--paper);
+  stroke: var(--bubble-ink);
+  stroke-width: 2.6px;
+  stroke-linejoin: round;
+}
+
+/* 닫힘 — 구름이 먼저 꺼지고 꼬리가 노트 쪽으로 거둬진다 */
+.sites[data-leaving='1'] .panel {
+  pointer-events: none;
+}
+.sites[data-leaving='1'] .bubble {
+  transform: scale(0.6);
+  opacity: 0;
+  transition:
+    transform 0.22s ease-in,
+    opacity 0.2s linear;
+  transition-delay: 0s;
+}
+.sites[data-leaving='1'] .tail i {
+  transform: scale(0);
+  opacity: 0;
+  transition:
+    transform 0.16s ease-in,
+    opacity 0.14s linear;
+}
+.sites[data-leaving='1'] .tail i:nth-child(3) {
+  transition-delay: 0.08s;
+}
+.sites[data-leaving='1'] .tail i:nth-child(2) {
+  transition-delay: 0.13s;
+}
+.sites[data-leaving='1'] .tail i:nth-child(1) {
+  transition-delay: 0.18s;
+}
+
+/* 브라우저 창 — 어두운 사파리 */
+.window {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  border-radius: 12px;
+  overflow: hidden;
+  background: #1c1c1e;
+  box-shadow:
+    0 0 0 0.5px #000c,
+    0 0 0 1.5px #ffffff14 inset,
+    0 14px 34px #0006;
+  color: #e5e5ea;
+  font-family: -apple-system, BlinkMacSystemFont, 'SF Pro Text', 'Helvetica Neue', system-ui, sans-serif;
+}
+.bar {
+  display: grid;
+  grid-template-columns: 76px 1fr 76px;
+  align-items: center;
+  height: 38px;
+  padding: 0 12px;
+  background: linear-gradient(#323234, #2a2a2c);
+  border-bottom: 1px solid #000a;
+}
+.lights {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+}
+.lights button,
+.lights i {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 12px;
+  height: 12px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  box-shadow: 0 0 0 0.5px #0005 inset;
+  cursor: pointer;
+}
+.lights i {
+  cursor: default;
+}
+.close {
+  background: #ff5f57;
+}
+.min {
+  background: #febc2e;
+}
+.zoom {
+  background: #28c840;
+}
+.lights svg {
+  width: 12px;
+  height: 12px;
+  fill: none;
+  stroke: #4d0000;
+  stroke-width: 1.3;
+  stroke-linecap: round;
+  opacity: 0;
+  transition: opacity 0.12s;
+}
+.lights .fill {
+  fill: #0a4d12;
+  stroke: none;
+}
+.lights:hover svg,
+.lights:focus-within svg {
+  opacity: 1;
+}
+.lights button:focus-visible {
+  outline: 2px solid #7db5ff;
+  outline-offset: 2px;
+}
+.address {
+  justify-self: center;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-width: min(100%, 300px);
+  max-width: 100%;
+  height: 26px;
+  padding: 0 14px;
+  box-sizing: border-box;
+  border-radius: 8px;
+  background: #ffffff12;
+  color: #e5e5ea;
+  font-size: 12.5px;
+  letter-spacing: 0.01em;
+  text-decoration: none;
+  white-space: nowrap;
+  overflow: hidden;
+  transition: background 0.15s;
+}
+.address span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.address:hover,
+.address:focus-visible {
+  background: #ffffff1f;
+}
+.address:focus-visible {
+  outline: 2px solid #7db5ff;
+  outline-offset: 1px;
+}
+.lock {
+  flex: none;
+  width: 11px;
+  height: 11px;
+  fill: none;
+  stroke: #a1a1a6;
+  stroke-width: 1.2;
+}
+.screen {
+  position: relative;
+  flex: none;
+  /* 판(--sw 로 정한 자리)이 커지고 주는 동안 같이 따라가게 — 폭은 창을 따른다 */
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  overflow: hidden;
+  background: #0a0a0b;
+}
+.still,
+.frame {
+  position: absolute;
+  left: 0;
+  top: 0;
+  transform-origin: 0 0;
+}
+.still {
+  height: auto;
+  user-select: none;
+}
+.frame {
+  border: 0;
+  background: transparent;
+  opacity: 0;
+  transition: opacity 0.6s ease;
+}
+.frame[data-loaded='1'] {
+  opacity: 1;
+}
+
+@media (max-width: 759px) {
+  /* 노트는 위 칸(높이 42% 까지 · 가운데), 풍선은 아래 — 꼬리는 노트 아랫변에서 구름 왼쪽 위로 */
+  .sites {
+    --bump: 46px;
+    --padx: 40px;
+    --chrome: 78px;
+    --sw: calc(100vw - 2 * (var(--bump) + 6px) - var(--padx));
+    --pt: calc(100dvh - var(--bump) - 14px - env(safe-area-inset-bottom) - var(--ph));
+    --ax: 46vw;
+    --ay: calc(42dvh + 6px);
+    --bx: calc(var(--bump) + 56px);
+    --by: calc(var(--pt) - var(--bump) * 0.4);
+  }
+  .panel {
+    top: var(--pt);
+    bottom: calc(var(--bump) + 14px + env(safe-area-inset-bottom));
+    left: calc(var(--bump) + 6px);
+    right: calc(var(--bump) + 6px);
+  }
+  .sites[data-full='1'] .panel {
+    top: calc((100dvh - var(--ph)) / 2);
+    bottom: calc((100dvh - var(--ph)) / 2);
+  }
+  .bubble {
+    padding: 20px;
+    transform-origin: 0 0;
+  }
+  .bar {
+    grid-template-columns: 60px 1fr 0;
+    padding: 0 10px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .bubble,
+  .tail i,
+  .sites[data-arrived='1'] .bubble,
+  .sites[data-leaving='1'] .bubble {
+    transform: none;
+    transition: opacity 0.2s linear;
+    transition-delay: 0s;
+  }
+  .sites .tail i {
+    animation: none;
+  }
+}

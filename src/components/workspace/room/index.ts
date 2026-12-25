@@ -20,6 +20,8 @@ import type { HoloItem } from './holo'
 import { buildLamp } from './lamp'
 import { buildProps } from './props'
 import { buildWall } from './wall'
+import { buildPoem } from './poem'
+import { buildNote } from './note'
 import { buildShelf, SHELF_AT, SHELF_TOP } from './shelf'
 import { buildWindow } from './window'
 import { batchStatic } from './batch'
@@ -81,7 +83,10 @@ export interface Room {
   setBlind(k: number): void
   windowPick: THREE.Object3D[]
   /** 책장(블로그) — 누를 것들 · 뽑히는 책 · 이름표 자리(세계 좌표) */
-  poem: ReturnType<typeof buildWall>['poem']
+  /** 책상 위 시화 액자 — 인쇄면(누를 것) · 테 바깥 폭 · 이름표 자리 */
+  poem: ReturnType<typeof buildPoem>
+  /** 스크래치 노트(만든 웹사이트) — 누를 것 · 이름표 · 겨눌 곳 · 장의 네 귀 */
+  note: ReturnType<typeof buildNote>
   mumu: ReturnType<typeof buildMumu>
   organizer: ReturnType<typeof buildOrganizer>
   catalog: ReturnType<typeof buildPrinter3d>
@@ -142,6 +147,7 @@ export function buildRoom(): Room {
   const clipboard = buildClipboard(kit)
   const { lampHead, lampRig, lampTarget, bulbMat } = buildLamp(kit)
   const { steam, coffee, mug, rim } = buildProps(kit)
+  const poem = buildPoem(kit)
   const wall = buildWall(kit)
   const shelf = buildShelf(kit)
   const { flag, sky, setBlind, winPick, windowCaster, blind, coplanar, glass } = buildWindow(kit, wallMap)
@@ -156,6 +162,8 @@ export function buildRoom(): Room {
   const catalog = buildPrinter3d(kit)
   // 책상 왼쪽 — 세로형 수납장 · 그 위 전화기(역시 맨 끝에)
   const { phone, card } = buildCabinet(kit)
+  // 클립보드 앞 — 스크래치 노트(맨 끝에)
+  const note = buildNote(kit)
 
   const surfaces: Record<ZoneId, Surface> = {
     computer: computer.surface,
@@ -171,7 +179,7 @@ export function buildRoom(): Room {
     root,
     [
       lampRig.root, // 스탠드 — 팔 전체가 겨냥점을 따라 움직인다
-      wall.poem.hit,
+      poem.hit,
       mumu.hit,
       organizer.hit,
       ...catalog.pick,
@@ -190,10 +198,11 @@ export function buildRoom(): Room {
       ...turntable.moving, // 턴테이블의 판 · 톤암 · 불빛 — 돌고 움직이고 켜진다
       phone.handset, // 전화 수화기 — 벨이 울리면 받침 위에서 떤다
       card.top, // 맨 앞 명함 — 명함을 보면 꽂이에서 뽑혀 올라온다
+      note.leaf, // 노트 맨 위 장 — 넘기는 움직임은 이 장의 꼭짓점을 만다
       ...Object.values(surfaces).map((s) => s.anchor), // 실제 페이지 자리(미리보기 · 구멍) — 엔진이 따로 켜고 끈다
     ],
     // 물건을 따로 쥔 목록 — 같은 목록끼리만 합치고 목록엔 합친 메시가 대신 든다(누르기 · 함께 숨기기가 그대로)
-    [winPick, shelf.pick, flag.pick, turntable.pick, phone.pick, card.pick, ...Object.values(surfaces).flatMap((s) => [s.pickables, s.extras])],
+    [winPick, note.pick, shelf.pick, flag.pick, turntable.pick, phone.pick, card.pick, ...Object.values(surfaces).flatMap((s) => [s.pickables, s.extras])],
   )
 
   const screenGlowAt = new THREE.Vector3()
@@ -218,7 +227,8 @@ export function buildRoom(): Room {
     windowPick: winPick,
     stack: paper.stack,
     shelf,
-    poem: wall.poem,
+    poem,
+    note,
     mumu,
     organizer,
     catalog,

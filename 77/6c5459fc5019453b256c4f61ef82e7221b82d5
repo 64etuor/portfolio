@@ -1,0 +1,19 @@
+docs/experiments/2026-12-25-return-ride-coffee-mirror.md
+  s_b43bd3606d3d03::t_310d5a82a41c3d 76-95
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.6.19",
+  "base_commit_sha": "776c5459fc5019453b256c4f61ef82e7221b82d5",
+  "prompts": {},
+  "sessions": {
+    "s_b43bd3606d3d03": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "25307c16-9df6-45f8-93b9-6d0e9afc2171",
+        "model": "unknown"
+      },
+      "human_author": "64etuor <64etuor@gmail.com>"
+    }
+  }
+}

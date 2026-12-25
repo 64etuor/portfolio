@@ -1,0 +1,23 @@
+docs/experiments/2026-12-25-city-view-crop.md
+  s_b43bd3606d3d03::t_1c13ebc373caa1 1-68
+docs/experiments/2026-12-25-desk-return-park.md
+  s_b43bd3606d3d03::t_1c13ebc373caa1 121
+docs/experiments/README.md
+  s_b43bd3606d3d03::t_1c13ebc373caa1 83
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.6.19",
+  "base_commit_sha": "05e9226df2c8f57ab7ae708c0545bb4c250b8f4c",
+  "prompts": {},
+  "sessions": {
+    "s_b43bd3606d3d03": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "25307c16-9df6-45f8-93b9-6d0e9afc2171",
+        "model": "claude-opus-5-5"
+      },
+      "human_author": "64etuor <64etuor@gmail.com>"
+    }
+  }
+}

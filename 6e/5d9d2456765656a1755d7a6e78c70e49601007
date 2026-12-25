@@ -1,0 +1,21 @@
+src/lib/desk/assets.json
+  s_b43bd3606d3d03::t_10fb5003a01a95 296,302-303,307-308,312-313,317-318,322-323,327-328
+src/components/workspace/engine/camera.ts
+  s_b43bd3606d3d03::t_64507aaf57f37e 116-117
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.6.19",
+  "base_commit_sha": "6e5d9d2456765656a1755d7a6e78c70e49601007",
+  "prompts": {},
+  "sessions": {
+    "s_b43bd3606d3d03": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "25307c16-9df6-45f8-93b9-6d0e9afc2171",
+        "model": "claude-opus-5-5"
+      },
+      "human_author": "64etuor <64etuor@gmail.com>"
+    }
+  }
+}

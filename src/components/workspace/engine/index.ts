@@ -139,7 +139,7 @@ export interface WorkspaceEngine {
   /** 김의 시각(초) — 첫 화면의 김 영상이 보여 주던 순간에 맞춰 이어 오르게 */
   setSteamTime(t: number): void
   setTheme(theme: ThemeId): void
-  /** 창 밖 날씨 · 시계의 기온(서울) — 몇 초에 걸쳐 스민다 */
+  /** 창 밖 날씨(서울) — 몇 초에 걸쳐 스민다 */
   setWeather(w: Weather): void
   setLabels(labels: PreviewLabels): void
   /** 게양대의 기를 바꿔 단다(내렸다 올린다) */
@@ -157,6 +157,8 @@ export interface WorkspaceEngine {
   /** 그 물건으로 다가간다 */
   focus(zone: ZoneId): void
   viewPoem(arrived?: () => void): void
+  /** 시화 앞에 섰을 때 탁상시계 몸체가 화면에서 차지하는 둘레(CSS px) — 판독면이 그 자리를 비워 시계가 액자 앞에 보이게 */
+  poemCover(): { l: number; t: number; r: number; b: number; radius: number } | null
   /** 스크래치 노트를 내려다본다(arrived = 다 왔다) — 인자 없이 부르면 둘러보기로 물러난다 */
   viewNote(arrived?: () => void): void
   /** 둘러보기로 물러난다 */
@@ -662,7 +664,6 @@ export async function createWorkspace(canvas: HTMLCanvasElement, cssHost: HTMLEl
     setWeather(w) {
       lights.setWeather(w)
       bgm.setWeather(w)
-      room.clock.setTemp(w.temp)
     },
     setTheme(next) {
       theme = next
@@ -711,6 +712,9 @@ export async function createWorkspace(canvas: HTMLCanvasElement, cssHost: HTMLEl
             arrived()
           }),
       )
+    },
+    poemCover() {
+      return cam.poemCover()
     },
     viewNote(arrived) {
       input.setHoverHit(null)

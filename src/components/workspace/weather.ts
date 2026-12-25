@@ -10,7 +10,7 @@ export interface Weather {
   /** 안개 · 물기 — 먼 건물이 흐려진다 */
   fog: number
   storm: boolean
-  /** 기온(°C) — 시계 아래 칸. 모르면 null */
+  /** 기온(°C). 모르면 null */
   temp: number | null
 }
 

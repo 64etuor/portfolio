@@ -100,7 +100,7 @@ export interface Room {
   /** 머그 — 커피 수면(합치지 않고 따로 둔다 · 첫 화면을 찍을 때 숨긴다) · 머그 무리 · 입구 가운데(세계 좌표) */
   mug: { coffee: THREE.Mesh; group: THREE.Group; rim: THREE.Vector3 }
   /** 책상 위 LCD 시계(한국 시간) — step() 이 초가 바뀌면 화면을 다시 그리고 true */
-  clock: Pick<DeskClock, 'face' | 'step' | 'setTemp'>
+  clock: Pick<DeskClock, 'face' | 'body' | 'round' | 'step'>
   /** 책장 위 턴테이블 — 누르면 판이 돌고 바늘이 내려앉아 음악(엔진의 bgm)이 흐른다 */
   turntable: Turntable
   /** 책상 왼쪽 수납장 위 다이얼 전화기 — 누르면 벨이 울리고 연락 카드(메일 쓰기)가 열린다 */
@@ -235,7 +235,7 @@ export function buildRoom(): Room {
     flag,
     steam,
     mug: { coffee, group: mug, rim },
-    clock: { face: clock.face, step: clock.step, setTemp: clock.setTemp },
+    clock: { face: clock.face, body: clock.body, round: clock.round, step: clock.step },
     turntable,
     phone,
     card,

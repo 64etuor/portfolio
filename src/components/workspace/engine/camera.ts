@@ -241,15 +241,18 @@ export function createCamera(ctx: Ctx, frames: Frames, hasDrag: () => boolean) {
   const poemN = new THREE.Vector3()
   const poemU = new THREE.Vector3()
   function poemPose(): Pose {
-    const width = Math.min(ctx.vw * 0.94, (ctx.vh - 108) * 0.75)
+    // Workspace.module.css .poemReader --print · .poemFrame margin 과 같은 식 — 하나를 바꾸면 다른 하나도
+    const width = Math.min(ctx.vw * 0.94, (ctx.vh - 184) * 0.75)
+    const height = (width * 51) / 39
+    const lift = ctx.vh / 2 - (Math.max(76, (ctx.vh - height - 70) / 2) + height / 2)
     const unit = room.poem.frameW / Math.max(1, width)
     const hit = room.poem.hit
     hit.updateWorldMatrix(true, false)
     hit.matrixWorld.decompose(poemView.pos, poemView.quat, tmpV)
     poemN.set(0, 0, 1).applyQuaternion(poemView.quat)
     poemU.set(0, 1, 0).applyQuaternion(poemView.quat)
-    // 판독면은 화면 가운데보다 35px 위(아래 도구 막대 자리) — 카메라는 그만큼 인쇄면 아래쪽으로
-    poemView.pos.addScaledVector(poemU, -35 * unit).addScaledVector(poemN, (ctx.vh * unit) / (2 * Math.tan(THREE.MathUtils.degToRad(FOV / 2))))
+    // 판독면은 화면 가운데보다 lift 만큼 위(아래 도구 막대 자리) — 카메라는 그만큼 인쇄면 아래쪽으로
+    poemView.pos.addScaledVector(poemU, -lift * unit).addScaledVector(poemN, (ctx.vh * unit) / (2 * Math.tan(THREE.MathUtils.degToRad(FOV / 2))))
     return poemView
   }
 
@@ -418,6 +421,27 @@ export function createCamera(ctx: Ctx, frames: Frames, hasDrag: () => boolean) {
         fly.framed = fly.to()
         fly.arc *= 0.22
       }
+    },
+    poemCover() {
+      if (hold !== poemPose || fly) return null
+      // 둥근 몸체의 꼭짓점을 그대로 비춘다 — 상자 둘레로 재면 둥근 모서리만큼 위로 넘쳐 액자가 시계 위로 덜 보인다
+      const body = room.clock.body as THREE.Mesh
+      body.updateWorldMatrix(true, false)
+      const pos = body.geometry.getAttribute('position')
+      let l = Infinity
+      let t = Infinity
+      let r = -Infinity
+      let b = -Infinity
+      for (let i = 0; i < pos.count; i++) {
+        tmpV.fromBufferAttribute(pos, i).applyMatrix4(body.matrixWorld).project(camera)
+        const x = ((tmpV.x + 1) / 2) * ctx.vw
+        const y = ((1 - tmpV.y) / 2) * ctx.vh
+        l = Math.min(l, x)
+        r = Math.max(r, x)
+        t = Math.min(t, y)
+        b = Math.max(b, y)
+      }
+      return { l, t, r, b, radius: (r - l) * room.clock.round }
     },
     viewNote(arrived?: () => void) {
       hold = arrived ? notePose : null

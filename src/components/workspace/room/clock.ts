@@ -10,7 +10,7 @@ import { blob, mesh, std, type Kit } from './kit'
 const W = 22
 const H = 8.2
 const D = 1.9
-const LEAN = 0.2
+const LEAN = 0.42
 /** 책상 위 자리 — 컴퓨터와 프린터 사이(예전 책 더미 자리), 정면을 향해 아주 살짝 돈다 */
 const AT = { x: 2, z: 18, ry: -0.06 }
 /** 실물보다 조금 작게 — 컴퓨터 · 프린터 사이에서 눈에 거슬리지 않을 만큼 */
@@ -23,10 +23,11 @@ const CH = Math.round((CW * LCD_H) / LCD_W)
 
 const INK = '#1c1f1b'
 const GHOST = 'rgba(28, 31, 27, 0.075)'
+/** 꺼진 글자(AM/PM 중 아닌 쪽) — 세그먼트 잔상보다 조금 진하게 */
+const GHOST_LABEL = 'rgba(28, 31, 27, 0.14)'
 
 const KST = new Intl.DateTimeFormat('en-GB', {
   timeZone: 'Asia/Seoul',
-  year: 'numeric',
   day: '2-digit',
   hour: '2-digit',
   minute: '2-digit',
@@ -37,7 +38,7 @@ const KST = new Intl.DateTimeFormat('en-GB', {
 function kstNow() {
   const p: Record<string, string> = {}
   for (const { type, value } of KST.formatToParts(new Date())) p[type] = value
-  return { year: p.year, day: p.day, hour: p.hour, minute: p.minute, second: p.second }
+  return { day: p.day, hour: p.hour, minute: p.minute, second: p.second }
 }
 
 // ── 7세그먼트 ──────────────────────────────────────────────
@@ -122,11 +123,11 @@ function digits(g: CanvasRenderingContext2D, s: string, x: number, y: number, w:
   for (let i = 0; i < s.length; i++) digit(g, s[i], x + i * (w + gap), y, w, h)
 }
 
-function label(g: CanvasRenderingContext2D, s: string, x: number, y: number, size: number, align: CanvasTextAlign = 'left') {
+function label(g: CanvasRenderingContext2D, s: string, x: number, y: number, size: number, align: CanvasTextAlign = 'left', ink = INK) {
   g.font = `700 ${size}px 'Helvetica Neue', Arial, sans-serif`
   g.textAlign = align
   g.textBaseline = 'alphabetic'
-  g.fillStyle = INK
+  g.fillStyle = ink
   g.fillText(s, x, y)
 }
 
@@ -158,37 +159,7 @@ function hourglass(g: CanvasRenderingContext2D, x: number, y: number, s: number)
   g.fill()
 }
 
-/** 시계(아래 칸) */
-function clockIcon(g: CanvasRenderingContext2D, cx: number, cy: number, r: number) {
-  g.strokeStyle = INK
-  g.lineWidth = r * 0.2
-  g.beginPath()
-  g.arc(cx, cy, r, 0, Math.PI * 2)
-  g.moveTo(cx, cy - r * 0.6)
-  g.lineTo(cx, cy)
-  g.lineTo(cx + r * 0.45, cy + r * 0.25)
-  g.stroke()
-}
-
-/** 온도계(아래 칸) — 가는 대롱 · 아래 동그란 구 */
-function thermo(g: CanvasRenderingContext2D, cx: number, y: number, h: number) {
-  const r = h * 0.17
-  g.strokeStyle = INK
-  g.fillStyle = INK
-  g.lineWidth = h * 0.07
-  g.beginPath()
-  g.moveTo(cx - r * 0.5, y + h - r * 1.6)
-  g.lineTo(cx - r * 0.5, y + r * 0.5)
-  g.arc(cx, y + r * 0.5, r * 0.5, Math.PI, 0)
-  g.lineTo(cx + r * 0.5, y + h - r * 1.6)
-  g.stroke()
-  g.beginPath()
-  g.arc(cx, y + h - r, r, 0, Math.PI * 2)
-  g.fill()
-  g.fillRect(cx - r * 0.22, y + h * 0.35, r * 0.44, h * 0.5)
-}
-
-function drawLcd(g: CanvasRenderingContext2D, t: ReturnType<typeof kstNow>, temp: number | null) {
+function drawLcd(g: CanvasRenderingContext2D, t: ReturnType<typeof kstNow>) {
   // 바탕 — 위가 조금 밝은 회녹색 LCD, 가장자리는 살짝 어둡게(유리 아래 깊이)
   const bg = g.createLinearGradient(0, 0, 0, CH)
   bg.addColorStop(0, '#dfe1da')
@@ -222,18 +193,27 @@ function drawLcd(g: CanvasRenderingContext2D, t: ReturnType<typeof kstNow>, temp
   hourglass(g, CW * 0.04, CH * 0.13, CH * 0.12)
   label(g, 'DAY', CW * 0.04, CH * 0.5, CH * 0.075)
   digits(g, t.day, left - CW * 0.025 - dw * 2 - dw * 0.18, CH * 0.1, dw, dh, dw * 0.18)
-  // 아래 칸 — 서울 기온(날씨를 받았으면, 세 칸 오른쪽 맞춤 · °C), 못 받았으면 시계 · 연도
-  const sh = CH * 0.16
+  // 아래 칸 — 지금 시각(12시간, 초까지) · 왼쪽에 AM/PM 을 위아래로(켜진 쪽만 진하게)
+  const pm = Number(t.hour) >= 12
+  const ap = CH * 0.062
+  label(g, 'AM', CW * 0.04, CH * 0.805, ap, 'left', pm ? GHOST_LABEL : INK)
+  label(g, 'PM', CW * 0.04, CH * 0.905, ap, 'left', pm ? INK : GHOST_LABEL)
+  const sh = CH * 0.14
   const sw = sh * 0.52
-  if (temp !== null) {
-    thermo(g, CW * 0.055, CH * 0.73, CH * 0.17)
-    const v = String(Math.round(temp)).padStart(3, ' ')
-    digits(g, v, CW * 0.1, CH * 0.74, sw, sh, sw * 0.22)
-    label(g, '°C', CW * 0.1 + sw * 1.22 * 3 + CW * 0.004, CH * 0.88, CH * 0.09)
-  } else {
-    clockIcon(g, CW * 0.06, CH * 0.82, CH * 0.05)
-    digits(g, t.year, CW * 0.105, CH * 0.74, sw, sh, sw * 0.22)
-  }
+  const sg = sw * 0.22
+  const dot = sg * 1.1
+  let x = CW * 0.085
+  const sy = CH * 0.745
+  ;[String(Number(t.hour) % 12 || 12).padStart(2, ' '), t.minute, t.second].forEach((v, i) => {
+    if (i) {
+      g.fillStyle = INK
+      g.fillRect(x + sg * 0.1, sy + sh * 0.27, dot, dot)
+      g.fillRect(x + sg * 0.1, sy + sh * 0.67, dot, dot)
+      x += dot + sg * 1.2
+    }
+    digits(g, v, x, sy, sw, sh, sg)
+    x += (sw + sg) * 2
+  })
 
   // 시 · 분 · 초 — 큰 두 자리, 아래 오른쪽에 단위
   // 칸마다 양옆에 숫자 반 칸만큼 여백 — 시 · 분 · 초가 한 줄로 붙어 읽히지 않게
@@ -279,10 +259,12 @@ export function buildClock(kit: Kit) {
   lcd.position.set(0, H / 2, 0.006)
   body.add(lcd)
   // 뒤 받침 — 몸체 등에서 책상까지
-  const legLen = H * 0.78
-  const leg = mesh(new THREE.BoxGeometry(W * 0.32, legLen, 0.35), std('#ebeae5', 0.5))
-  leg.position.set(0, (legLen / 2) * Math.cos(0.55), -D - (legLen / 2) * Math.sin(0.55) * 0.9)
-  leg.rotation.x = 0.55
+  // 몸체 등 0.6 높이 자리(기운 각 그대로)에서 그 뒤 책상까지 — 기운 각이 바뀌어도 등에 닿는다
+  const top = new THREE.Vector3(0, H * 0.6, -D).applyAxisAngle(new THREE.Vector3(1, 0, 0), -LEAN)
+  const foot = new THREE.Vector3(0, 0, top.z - 3.2)
+  const leg = mesh(new THREE.BoxGeometry(W * 0.32, top.distanceTo(foot), 0.35), std('#ebeae5', 0.5))
+  leg.position.copy(top).add(foot).multiplyScalar(0.5)
+  leg.rotation.x = Math.atan2(top.z - foot.z, top.y - foot.y)
   clock.add(leg)
   clock.scale.setScalar(SCALE)
   onDesk(clock, AT.x, AT.z, AT.ry)
@@ -292,12 +274,11 @@ export function buildClock(kit: Kit) {
   root.add(shadow)
 
   let shown = -1
-  let temp: number | null = null
   const paint = () => {
     const s = Math.floor(Date.now() / 1000)
     if (s === shown) return false
     shown = s
-    drawLcd(g, kstNow(), temp)
+    drawLcd(g, kstNow())
     tex.needsUpdate = true
     return true
   }
@@ -307,14 +288,11 @@ export function buildClock(kit: Kit) {
     clock,
     /** 화면 — 엔진이 초마다 이 둘레만 다시 그린다 */
     face: lcd as THREE.Object3D,
+    /** 몸체 — 시화를 들여다볼 때 이 둘레가 판독면을 가린다(엔진 poemCover). round = 모서리 반지름 / 폭 */
+    body: shell as THREE.Object3D,
+    round: 0.9 / W,
     /** 초가 바뀌었으면 화면을 다시 그리고 true */
     step: paint,
-    /** 서울 기온(°C) — 다음 초에 아래 칸에 뜬다. null 이면 연도 */
-    setTemp(t: number | null) {
-      if (t === temp) return
-      temp = t
-      shown = -1
-    },
   }
 }
 

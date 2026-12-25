@@ -89,16 +89,55 @@ function touchTip(event: React.PointerEvent<HTMLElement>) {
   event.target.closest('[data-tip]')?.toggleAttribute('data-pressed', event.type === 'pointerdown')
 }
 
+/** 시화 판독면에서 탁상시계 몸체 자리를 오려 낸다 — 아래 캔버스의 시계가 액자 앞에 그대로 보인다(확대하면 판독면 전체) */
+function coverClock(f: HTMLDivElement | null, d: HTMLDialogElement | null, engine: WorkspaceEngine | null, zoom: number) {
+  if (!f) return
+  const c = zoom === 1 && d?.dataset.arrived ? engine?.poemCover() : null
+  const fr = f.getBoundingClientRect()
+  if (!c || c.t >= fr.bottom || c.r <= fr.left || c.l >= fr.right) {
+    f.style.clipPath = ''
+    return
+  }
+  const l = c.l - fr.left
+  const r = c.r - fr.left
+  const t = c.t - fr.top
+  const b = c.b - fr.top
+  const k = Math.min(c.radius, (r - l) / 2)
+  const n = (v: number) => v.toFixed(1)
+  f.style.clipPath =
+    `path(evenodd, "M-99 -99H${n(fr.width + 99)}V${n(fr.height + 99)}H-99Z` +
+    `M${n(l + k)} ${n(t)}H${n(r - k)}A${n(k)} ${n(k)} 0 0 1 ${n(r)} ${n(t + k)}V${n(b)}H${n(l)}V${n(t + k)}A${n(k)} ${n(k)} 0 0 1 ${n(l + k)} ${n(t)}Z")`
+}
+
 export function Workspace({ children }: { children: React.ReactNode }) {
   const poem = useRef<HTMLDialogElement>(null)
   const [zoom, setZoom] = useState(1)
+  const poemFrame = useRef<HTMLDivElement>(null)
+  useEffect(() => {
+    // 판의 폭 전환(0.24s) · 창 크기에 맞춘 카메라가 다 선 뒤에 다시 잰다
+    let timer = 0
+    const run = () => {
+      window.clearTimeout(timer)
+      const cover = () => coverClock(poemFrame.current, poem.current, engineRef.current, zoom)
+      cover()
+      timer = window.setTimeout(cover, 400)
+    }
+    run()
+    window.addEventListener('resize', run)
+    return () => {
+      window.clearTimeout(timer)
+      window.removeEventListener('resize', run)
+    }
+  }, [zoom])
   function openPoem() {
     const d = poem.current!
     d.showModal()
     d.scrollTop = 0
     d.scrollLeft = 0
     engineRef.current?.viewPoem(() => {
-      if (d.open) d.dataset.arrived = '1'
+      if (!d.open) return
+      d.dataset.arrived = '1'
+      requestAnimationFrame(() => coverClock(poemFrame.current, d, engineRef.current, 1))
     })
   }
   // 스크래치 노트 — 누르면 카메라가 노트를 내려다보고, 다 오면 옆 화면이 선다. 닫으면 화면이 스러지는 동안 카메라가 물러난다
@@ -836,7 +875,7 @@ export function Workspace({ children }: { children: React.ReactNode }) {
             <BarPrefs />
           </div>
         </div>
-        <div className={styles.poemFrame} style={{ '--magnify': zoom } as React.CSSProperties} onDoubleClick={() => setZoom(zoom === 1 ? 2 : 1)}>
+        <div ref={poemFrame} className={styles.poemFrame} style={{ '--magnify': zoom } as React.CSSProperties} onDoubleClick={() => setZoom(zoom === 1 ? 2 : 1)}>
           {children}
         </div>
         <form method="dialog">

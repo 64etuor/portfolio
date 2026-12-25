@@ -1911,6 +1911,7 @@
   overflow: auto;
   overscroll-behavior: contain;
   /* 위로 작업실 막대(76px)를 비운다 */
+  /* engine/camera.ts poemPose 가 같은 식으로 3D 액자를 이 자리 · 크기에 맞춘다 — 하나를 바꾸면 다른 하나도 */
   --print: min(94vw, calc((100dvh - 184px) * 0.75));
 }
 .poemFrame {

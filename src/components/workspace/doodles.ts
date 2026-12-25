@@ -702,3 +702,31 @@ export function drawSitePage(c: HTMLCanvasElement, id: DeskSiteId, fonts: boolea
   paper(ctx, c.width, c.height, r)
   DRAW[id](ctx, r, fonts)
 }
+
+/** 찢어 구겨 버린 장 — 이 노트의 종이(점 눈금)에 그리다 만 낙서 몇 줄과 굵게 그은 취소선. 반 크기 캔버스에 같은 장을 줄여 그린다 */
+export function drawScrapPage(c: HTMLCanvasElement) {
+  c.width = NOTE_PX.w / 2
+  c.height = Math.round(NOTE_PX.h / 2)
+  const ctx = c.getContext('2d')!
+  ctx.scale(0.5, 0.5)
+  const r = rng(1729)
+  const { w, h } = NOTE_PX
+  paper(ctx, w, h, r)
+  // 그리다 만 줄들 — 글씨 대신 흐린 연필 획
+  pen(ctx, PENCIL, 5)
+  ctx.globalAlpha = 0.7
+  for (let i = 0; i < 7; i++) {
+    const y = 180 + i * 120 + r() * 30
+    const x0 = 110 + r() * 60
+    wobble(ctx, r, [[x0, y], [x0 + 260 + r() * 440, y + (r() - 0.5) * 16]], 6)
+  }
+  // 상자 하나와 화살표 — 버린 그림
+  wobble(ctx, r, [[560, 980], [880, 990], [870, 1220], [570, 1210], [560, 980]], 5)
+  wobble(ctx, r, [[300, 1100], [540, 1100]], 4)
+  ctx.globalAlpha = 1
+  // 볼펜으로 크게 그은 X 와 지그재그
+  pen(ctx, INK, 7)
+  wobble(ctx, r, [[120, 140], [900, 1300]], 10)
+  wobble(ctx, r, [[880, 160], [140, 1260]], 10)
+  wobble(ctx, r, [[140, 300], [820, 330], [160, 380], [800, 420], [180, 470]], 6)
+}

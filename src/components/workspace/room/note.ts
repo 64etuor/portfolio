@@ -5,8 +5,8 @@
 import * as THREE from 'three'
 import { canvas, HAND } from '@/lib/desk/canvas'
 import { DESK_SITES } from '@/lib/desk/sites'
-import { drawSitePage, NOTE_H, NOTE_W } from '../doodles'
-import { crumple, linedPaper } from './crumple'
+import { drawScrapPage, drawSitePage, NOTE_H, NOTE_W } from '../doodles'
+import { crumple } from './crumple'
 import { tex } from '../textures'
 import { blob, mesh, PHOTO_TIMEOUT_MS, std, type Kit } from './kit'
 
@@ -54,9 +54,14 @@ export function buildNote(kit: Kit) {
   group.add(spine)
   pick.push(spine)
 
-  // 구겨 버린 장들 — 노트 위쪽 둘레에(낙서는 가리지 않게). 줄 공책에서 찢어 구긴 장(room/crumple.ts)
+  // 구겨 버린 장들 — 노트 위쪽 둘레에(낙서는 가리지 않게). 이 노트에서 찢어 구긴 장(room/crumple.ts)
   const balls: THREE.Mesh[] = []
-  const crumpled = std('#ffffff', 0.82, 0, { map: keep(tex(linedPaper())), side: THREE.DoubleSide })
+  const scrapCanvas = () => {
+    const c = canvas(2, 2)
+    drawScrapPage(c)
+    return c
+  }
+  const crumpled = std('#ffffff', 0.82, 0, { map: keep(tex(scrapCanvas())), side: THREE.DoubleSide })
   const sheets: [number, number, number, number][] = [
     // x, z, 반지름, seed
     [-2.6, -14.2, 2.6, 11],

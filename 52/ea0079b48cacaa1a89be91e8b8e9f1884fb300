@@ -1,0 +1,40 @@
+src/components/workspace/engine/camera.ts
+  s_b43bd3606d3d03::t_6674e8d660be15 291,294-296
+src/components/workspace/engine/shots.ts
+  s_b43bd3606d3d03::t_6674e8d660be15 168-169,175
+src/components/workspace/Workspace.tsx
+  s_b43bd3606d3d03::t_61538532318528 331,333-334,339-342,348-349,363-364,377-378,579
+tests/desk-return.spec.ts
+  s_b43bd3606d3d03::t_bdec76cc900259 62-87
+src/components/workspace/room/holo.ts
+  s_b43bd3606d3d03::t_6674e8d660be15 855-860
+src/components/workspace/engine/index.ts
+  s_b43bd3606d3d03::t_60b39558a37c15 50-51,184-185,195-197,820,824-847,849,851,875-878,883
+  s_b43bd3606d3d03::t_36bb8142284bfd 879-882
+src/components/workspace/room/index.ts
+  s_b43bd3606d3d03::t_6674e8d660be15 113-114
+src/lib/desk/assets.json
+  s_b43bd3606d3d03::t_f15aa36912370d 296,302-303,307-308,312-313,317-318,322-323,327-328
+src/components/workspace/parked.ts
+  s_b43bd3606d3d03::t_60b39558a37c15 41-42
+scripts/bench/resume-return.mjs
+  s_b43bd3606d3d03::t_8ae1b11e993412 105
+src/components/workspace/textures.ts
+  s_b43bd3606d3d03::t_6674e8d660be15 28-29,35-42
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.6.19",
+  "base_commit_sha": "52ea0079b48cacaa1a89be91e8b8e9f1884fb300",
+  "prompts": {},
+  "sessions": {
+    "s_b43bd3606d3d03": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "25307c16-9df6-45f8-93b9-6d0e9afc2171",
+        "model": "claude-opus-5-5"
+      },
+      "human_author": "64etuor <64etuor@gmail.com>"
+    }
+  }
+}

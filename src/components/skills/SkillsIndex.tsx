@@ -1,7 +1,7 @@
 'use client'
 
 import Link from 'next/link'
-import { useEffect } from 'react'
+import { useEffect, useId } from 'react'
 import { SKILLS_FORM, SKILLS_HUB, SKILL_AREAS } from '@/components/gallery/data'
 import { useLocale } from '@/components/LocaleProvider'
 import { CheckMark, Field, Tally, settleOnHandoff } from './marks'
@@ -98,12 +98,31 @@ function Nudge({ i }: { i: number }) {
   )
 }
 
-/** 첫 줄을 왼쪽 여백에서 가리키는 손그림 화살표 — 둥둥 떠서 줄 쪽으로 다가갔다 물러난다. 줄에 손이 가면 스러진다 */
+/** 첫 줄을 왼쪽 여백에서 가리키는 화살표 — 도톰한 판 화살표(윗면 · 두께 · 윗면 빛 · 그림자). 둥둥 떠서 줄 쪽으로 다가갔다 물러나고,
+ *  줄에 손이 가면 스러진다. 색은 강조색(currentColor)에서 밝기만 바꿔 낮 · 밤을 따른다 */
 function Pointer() {
+  const id = useId().replace(/:/g, '')
+  // 화살표 꼴 — 몸통(둥근 끝) + 머리
+  const shape = 'M4 9.6h17.2V4.4c0-1 1.1-1.5 1.9-.9l12.1 9.2c.6.5.6 1.4 0 1.9l-12.1 9.2c-.8.6-1.9.1-1.9-.9v-5.2H4c-1.3 0-2.4-1.1-2.4-2.4v-3.3C1.6 10.7 2.7 9.6 4 9.6Z'
   return (
-    <svg className={styles.pointer} viewBox="0 0 40 24" width="40" height="24" aria-hidden>
-      <path d="M3 12.6c10.6-.9 20.4-.9 31.2-.4" fill="none" stroke="currentColor" strokeWidth="2.6" strokeLinecap="round" />
-      <path d="M26.4 4.6 35.2 12.2l-8.6 7.4" fill="none" stroke="currentColor" strokeWidth="2.6" strokeLinecap="round" strokeLinejoin="round" />
+    <svg className={styles.pointer} viewBox="0 0 38 31" width="38" height="31" aria-hidden>
+      <defs>
+        <linearGradient id={`${id}f`} x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0" stopColor="#fff" stopOpacity="0.42" />
+          <stop offset="0.5" stopColor="#fff" stopOpacity="0.08" />
+          <stop offset="1" stopColor="#000" stopOpacity="0.12" />
+        </linearGradient>
+      </defs>
+      {/* 두께 — 같은 꼴을 아래로 밀어 어둡게 */}
+      <g transform="translate(0 2.6)">
+        <path d={shape} fill="currentColor" />
+        <path d={shape} fill="#000" fillOpacity="0.38" />
+      </g>
+      {/* 윗면 — 강조색 위에 위는 밝고 아래는 살짝 어두운 빛 */}
+      <path d={shape} fill="currentColor" />
+      <path d={shape} fill={`url(#${id}f)`} />
+      {/* 윗 모서리의 가는 빛 */}
+      <path d="M4.4 10.9h17.6M23.6 5.2l10.4 7.9" fill="none" stroke="#fff" strokeOpacity="0.55" strokeWidth="0.9" strokeLinecap="round" />
     </svg>
   )
 }

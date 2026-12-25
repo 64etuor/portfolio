@@ -8,7 +8,7 @@ import { siteHost, SITE_FRAME, type DeskSite } from '@/lib/desk/sites'
 import styles from './SitesPanel.module.css'
 
 /** 닫을 때 풍선이 스러지는 시간(SitesPanel.module.css 의 data-leaving 전환과 같다) */
-const LEAVE_MS = 320
+const LEAVE_MS = 400
 /** 구름 그림이 판 밖으로 나올 수 있는 폭(px) — 둥근 몸통 + 혹. CSS 의 --cloud 와 같다 */
 const PAD = 84
 

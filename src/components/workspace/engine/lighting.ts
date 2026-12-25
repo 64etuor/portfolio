@@ -154,8 +154,14 @@ export function createLighting(ctx: Ctx, narrowDevice: boolean) {
     powerOn() {
       screenPower = 1
     },
-    setTheme(theme: ThemeId) {
+    /** instant — 넘어가는 빛 없이 바로(멈춰 둔 사이 바뀐 낮 · 밤으로 다시 붙을 때) */
+    setTheme(theme: ThemeId, instant = false) {
       dayNightGoal = theme === 'dark' ? 1 : 0
+      if (instant && dayNight !== dayNightGoal) {
+        dayNight = dayNightGoal
+        applyLighting()
+        ctx.shadowsDirty = true
+      }
     },
     setWeather(w: Weather) {
       wxGoal.cloud = w.cloud

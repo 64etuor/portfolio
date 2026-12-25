@@ -37,7 +37,7 @@ export function deskContent(locale: Locale, theme: ThemeId, hasBlog: boolean) {
   return { nav, labels, deck, nextLocale, nextTheme, locale, theme } as const
 }
 
-type DeskContent = ReturnType<typeof deskContent>
+export type DeskContent = ReturnType<typeof deskContent>
 
 /** 엔진을 만드는 사이 설정이 바뀌었을 때만 이미 찍은 키 판을 다시 그린다. */
 export function syncPrint(engine: Pick<WorkspaceEngine, 'setLabels' | 'setDeck'>, current: DeskContent, initial?: DeskContent) {

@@ -15,7 +15,7 @@ export type Cam = ReturnType<typeof createCamera>
 
 /** `hasDrag` = 포인터로 방을 끌고 있다(누른 채) — 그동안은 다가가 있어도 돌린 각을 놓지 않는다 */
 export function createCamera(ctx: Ctx, frames: Frames, hasDrag: () => boolean) {
-  const { opts, room, camera, renderer, cssHost, deck } = ctx
+  const { opts, room, camera, renderer, deck } = ctx
 
   // ── 카메라 자세 ────────────────────────────────────────────
   const tmpV = new THREE.Vector3()
@@ -247,11 +247,17 @@ export function createCamera(ctx: Ctx, frames: Frames, hasDrag: () => boolean) {
   }
 
   function resize() {
-    const r = cssHost.getBoundingClientRect()
-    ctx.vw = Math.max(1, r.width)
-    ctx.vh = Math.max(1, r.height)
-    renderer.setSize(ctx.vw, ctx.vh, false)
-    frames.setSize(ctx.vw, ctx.vh)
+    const r = ctx.cssHost.getBoundingClientRect()
+    const w = Math.max(1, r.width)
+    const h = Math.max(1, r.height)
+    // 크기가 그대로면 캔버스를 건드리지 않는다 — canvas.width 는 같은 값을 넣어도 그리기 버퍼를 새로 잡는다(GPU 가 수백 ms 멈춘다).
+    // 멈춰 둔 엔진을 다시 붙일 때 · 크기 재기를 다시 걸 때(첫 알림) 그대로인 경우다
+    if (w !== ctx.vw || h !== ctx.vh) {
+      ctx.vw = w
+      ctx.vh = h
+      renderer.setSize(w, h, false)
+      frames.setSize(w, h)
+    }
     camera.aspect = ctx.vw / ctx.vh
     camera.updateProjectionMatrix()
     const nextNarrow = ctx.vw < 760
@@ -282,6 +288,9 @@ export function createCamera(ctx: Ctx, frames: Frames, hasDrag: () => boolean) {
   /** `powerOn` = 화면을 바로 켠다(움직임 줄이기면 물러나는 비행이 없다). `ready` = 방이 보이기 시작한다(다 섰다 · 받는 쪽의 안전 시한) —
    *  첫 비행 · 돌아온 길의 비행은 그 뒤에. 따로 시한을 두지 않는다(보이지 않는 캔버스에서 먼저 날아가 버리지 않게) */
   function start(powerOn: () => void, ready: Promise<unknown>) {
+    // 멈춰 둔 엔진을 다시 붙일 때 — 떠나던 비행 · 붙잡던 자세는 버린다
+    fly = null
+    hold = null
     const end = overviewPose()
     // 움직임 줄이기 · 다시 들어옴(intro none, 돌아온 물건 없음) — 방 전체 자리에 바로 선다
     if (opts.reducedMotion || (!opts.start && opts.intro === 'none')) {

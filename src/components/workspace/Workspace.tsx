@@ -7,9 +7,10 @@ import { SITE } from '@content/site'
 import { PROFILE } from '@content/index'
 import { useLocale } from '../LocaleProvider'
 import { TV_CMD, type TvCommand } from '@/lib/tv-embed'
-import type { HoverTarget, Popup, WorkspaceEngine, ZoneId } from './engine'
+import type { HoverTarget, Popup, WorkspaceEngine, WorkspaceOptions, ZoneId } from './engine'
+import { canPark, heavyRoute, park, takeParked } from './parked'
 import { BgmMute } from '../desk/BgmMute'
-import { deskContent, FRAME_PATHS, syncPrint } from './desk-content'
+import { deskContent, FRAME_PATHS, syncPrint, type DeskContent } from './desk-content'
 import { fetchWeather, weatherOverride } from './weather'
 import { DESK_ZONES, isZoneId } from '@/lib/desk/zones'
 import { DESK_COPY } from '@/lib/desk/copy'
@@ -326,10 +327,18 @@ export function Workspace({ children }: { children: React.ReactNode }) {
 
   // 복구된 GPU에는 기존 환경 맵과 렌더 타깃의 내용이 없다. 같은 캔버스에서 방을 다시 준비한다.
   const [contextLost, setContextLost] = useState(false)
+  const rootRef = useRef<HTMLElement>(null)
+  /** GPU 를 잃었다 — 떠날 때 그 엔진을 멈춰 두지 않는다 */
+  const lostRef = useRef(false)
   useEffect(() => {
-    const canvas = canvasRef.current!
+    // 캔버스는 이 작업실의 것이거나, 멈춰 두었다가 다시 꽂은 앞 작업실의 것이다 — 둘 다 받게 뿌리에서 잡는다(이 이벤트는 거품이 없다)
+    const root = rootRef.current!
     function lost(event: Event) {
+      if (!(event.target instanceof HTMLCanvasElement)) return
       event.preventDefault()
+      lostRef.current = true
+      // 다시 꽂은 캔버스를 잃었다 — 그 엔진은 치우고 이 작업실의 캔버스에 새로 짓는다(잃은 캔버스의 복구는 기다리지 않는다)
+      if (event.target !== canvasRef.current) window.setTimeout(restored, 0)
       liveRef.current = false
       setLive(false)
       poem.current?.close()
@@ -348,13 +357,14 @@ export function Workspace({ children }: { children: React.ReactNode }) {
       returnRef.current = null
     }
     function restored() {
+      lostRef.current = false
       setContextLost(false)
     }
-    canvas.addEventListener('webglcontextlost', lost)
-    canvas.addEventListener('webglcontextrestored', restored)
+    root.addEventListener('webglcontextlost', lost, true)
+    root.addEventListener('webglcontextrestored', restored, true)
     return () => {
-      canvas.removeEventListener('webglcontextlost', lost)
-      canvas.removeEventListener('webglcontextrestored', restored)
+      root.removeEventListener('webglcontextlost', lost, true)
+      root.removeEventListener('webglcontextrestored', restored, true)
     }
   }, [])
 
@@ -375,81 +385,112 @@ export function Workspace({ children }: { children: React.ReactNode }) {
     if (keeping) keepHandoff()
     /** 얹은 화면을 물건에 태우는 중이면 그만두는 손잡이(떠날 때 그 화면을 남기지 않게) */
     let unride = () => {}
+    /** 방이 손에 들어왔다 — 떠날 때 치우지 않고 멈춰 둘 수 있다 */
+    let parkable = false
+    const live = (eng: WorkspaceEngine) => {
+      parkable = true
+      goLive(eng)
+    }
+    const options = (): WorkspaceOptions => {
+      const cur = latest.current.content
+      return {
+        theme: cur.theme,
+        reducedMotion: reducedNow(),
+        labels: cur.labels,
+        src: FRAME_PATHS,
+        start: returnRef.current,
+        intro: entryRef.current === 'welcome' ? 'mug' : 'none',
+        tag: tagRef.current,
+        notes: notesRef.current,
+        contact: contactRef.current,
+        namecard: namecardRef.current,
+        marks: marksRef.current,
+        onHover: (z) => setHover(z),
+        onSelect: (z) => select(z),
+        onDayNight: toggleTheme,
+        onCatalog: setCatalog,
+        onPoem: openPoem,
+        onShelf: () => openBlog(),
+        locale: cur.locale,
+        onMusic: setMusicOn,
+        onFlag: toggleLocale,
+        onPhone: () => phoneCb.current.toggle('phone'),
+        onCard: () => phoneCb.current.toggle('card'),
+        onPopupAway: () => setPopup(null),
+        onDeck: (id) => {
+          if (id === 'locale') toggleLocale()
+          else if (id === 'theme') toggleTheme()
+          else if (id === 'blog') openBlog()
+        },
+        deck: cur.deck,
+        deckRects,
+        onFull: (z) => latest.current.enterFull(z),
+        pageRect,
+        onStage: (s) => {
+          performance.mark(`desk:${s}`)
+          pourRef.current?.stage(s)
+        },
+        // GPU 없이 그린다 — 김 영상은 스러져 멈추고 잔은 단계마다 한 걸음씩(합성이 데우기와 CPU 를 다투지 않게). 가득 채울 때 다시 오른다
+        onSoftware: () => {
+          pourRef.current?.lean()
+          leanOpeningDom(openingRef.current)
+        },
+        onZone: (z, done) => {
+          setZone(z)
+          setArrived(done)
+        },
+        insets,
+      }
+    }
+    /** 멈춰 둔 방이 있으면 그 캔버스를 이 작업실의 캔버스 자리에 꽂고 다시 붙인다 — 다 선 방이라 짓기 · 데우기를 건너뛴다 */
+    const adopt = () => {
+      const eng = takeParked()
+      if (!eng) return null
+      canvas.before(eng.canvas)
+      canvas.style.display = 'none'
+      if (eng.attach(stage, options())) {
+        performance.mark('desk:adopted')
+        return eng
+      }
+      eng.canvas.remove()
+      canvas.style.display = ''
+      eng.dispose()
+      return null
+    }
     ;(async () => {
       try {
-        const { createWorkspace } = await import('./engine')
-        await Promise.all([
-          ...["600 16px 'Playfair Display'", "500 16px 'JetBrains Mono'", "600 16px 'JetBrains Mono'", "700 16px 'Pretendard Variable'"].map((f) =>
-            document.fonts?.load(f).catch(() => undefined),
-          ),
-          loadKoMono(printText(latest.current.content)),
-        ])
-        if (disposed) return
-        performance.mark('desk:chunk')
-        pourRef.current?.stage('chunk', true)
-        // 잔 채우기의 다음 구간이 합성기에 넘어간 뒤에 방을 짓는다(곧 몇 초씩 막힌다 — 그동안 잔은 합성기가 계속 채운다)
-        if (pourRef.current) await new Promise((r) => requestAnimationFrame(() => window.setTimeout(r, 0)))
-        if (disposed) return
-        const cur = latest.current.content
-        engine = await createWorkspace(canvas, stage, {
-          theme: cur.theme,
-          reducedMotion: reducedNow(),
-          labels: cur.labels,
-          src: FRAME_PATHS,
-          start: returnRef.current,
-          intro: entryRef.current === 'welcome' ? 'mug' : 'none',
-          tag: tagRef.current,
-          notes: notesRef.current,
-          contact: contactRef.current,
-          namecard: namecardRef.current,
-          marks: marksRef.current,
-          onHover: (z) => setHover(z),
-          onSelect: (z) => select(z),
-          onDayNight: toggleTheme,
-          onCatalog: setCatalog,
-          onPoem: openPoem,
-          onShelf: () => openBlog(),
-          locale: cur.locale,
-          onMusic: setMusicOn,
-          onFlag: toggleLocale,
-          onPhone: () => phoneCb.current.toggle('phone'),
-          onCard: () => phoneCb.current.toggle('card'),
-          onPopupAway: () => setPopup(null),
-          onDeck: (id) => {
-            if (id === 'locale') toggleLocale()
-            else if (id === 'theme') toggleTheme()
-            else if (id === 'blog') openBlog()
-          },
-          deck: cur.deck,
-          deckRects,
-          onFull: (z) => latest.current.enterFull(z),
-          pageRect,
-          onStage: (s) => {
-            performance.mark(`desk:${s}`)
-            pourRef.current?.stage(s)
-          },
-          // GPU 없이 그린다 — 김 영상은 스러져 멈추고 잔은 단계마다 한 걸음씩(합성이 데우기와 CPU 를 다투지 않게). 가득 채울 때 다시 오른다
-          onSoftware: () => {
-            pourRef.current?.lean()
-            leanOpeningDom(openingRef.current)
-          },
-          onZone: (z, done) => {
-            setZone(z)
-            setArrived(done)
-          },
-          insets,
-        })
-        if (disposed) {
-          engine.dispose()
-          return
+        /** 새로 지을 때 넘긴 글자 · 판(다시 붙인 방은 없음) */
+        let initial: DeskContent | undefined
+        engine = adopt()
+        if (!engine) {
+          const { createWorkspace } = await import('./engine')
+          await Promise.all([
+            ...["600 16px 'Playfair Display'", "500 16px 'JetBrains Mono'", "600 16px 'JetBrains Mono'", "700 16px 'Pretendard Variable'"].map((f) =>
+              document.fonts?.load(f).catch(() => undefined),
+            ),
+            loadKoMono(printText(latest.current.content)),
+          ])
+          if (disposed) return
+          performance.mark('desk:chunk')
+          pourRef.current?.stage('chunk', true)
+          // 잔 채우기의 다음 구간이 합성기에 넘어간 뒤에 방을 짓는다(곧 몇 초씩 막힌다 — 그동안 잔은 합성기가 계속 채운다)
+          if (pourRef.current) await new Promise((r) => requestAnimationFrame(() => window.setTimeout(r, 0)))
+          if (disposed) return
+          initial = latest.current.content
+          engine = await createWorkspace(canvas, stage, options())
+          if (disposed) {
+            engine.dispose()
+            return
+          }
         }
         engineRef.current = engine
         engine.setTheme(latest.current.content.theme)
-        syncPrint(engine, latest.current.content, cur)
+        // 지을 때의 글자 · 판과 지금이 다르면(짓는 동안 언어 · 테마가 바뀜 · 다시 붙인 방) 판을 다시 새긴다
+        syncPrint(engine, latest.current.content, initial)
         engine.setLocale(latest.current.content.locale)
         // 페이지에서 돌아오며 그 화면을 얹어 두었다 — 캔버스는 스미지 않고 바로 서고, 방이 다 서면 얹은 화면을 걷는다
         const held = document.documentElement.dataset.deskHandoff === 'shot'
-        if (held) canvas.style.transition = 'none'
+        if (held) engine.canvas.style.transition = 'none'
         // 방이 다 선 뒤(실사 재질 · 셰이더 · 그림자까지)를 「섰다」로 친다 — 그 전엔 벽 · 책상이 빠진 덜 지은 방이 비친다.
         // 첫 화면 · 필름 끝의 검은 덮개는 그때까지 덮고 있다. 떠 둔 페이지 화면을 얹고 돌아온 길은 캔버스가 그 밑에서 바로 선다
         const eng = engine
@@ -467,7 +508,7 @@ export function Workspace({ children }: { children: React.ReactNode }) {
             const z = returnRef.current?.zone
             if (z) unride = rideHandoff((cb) => eng.watchZone(z, cb))
             else releaseHandoff()
-            goLive(eng)
+            live(eng)
           })
         } else if (!pourRef.current)
           void settled.then(() => {
@@ -475,7 +516,7 @@ export function Workspace({ children }: { children: React.ReactNode }) {
             requestAnimationFrame(() => {
               if (!disposed) setMode('3d')
             })
-            goLive(eng)
+            live(eng)
           })
         else if (!isOpeningCapture())
           void settled.then(async () => {
@@ -499,7 +540,7 @@ export function Workspace({ children }: { children: React.ReactNode }) {
             setOpening('out')
             await wait(reduced ? OUT_DONE_MS : OUT_MS)
             if (disposed) return
-            goLive(eng)
+            live(eng)
             setOpening('deck')
             await wait(DECK_MS)
             if (!disposed) setOpening('off')
@@ -520,7 +561,14 @@ export function Workspace({ children }: { children: React.ReactNode }) {
       window.clearTimeout(capTimer)
       if (keeping) releaseHandoff()
       unride()
-      engine?.dispose()
+      // 방이 손에 들어온 채 페이지로 떠난다 — 치우지 않고 멈춰 둔다(돌아오면 다시 붙인다). GPU 를 잃었거나, 자기 WebGL 을 쓰는
+      // 페이지로 가거나, 메모리가 작은 기기면 치운다
+      if (engine && parkable && !lostRef.current && canPark() && !heavyRoute(window.location.pathname)) park(engine)
+      else engine?.dispose()
+      if (engine && engine.canvas !== canvas) {
+        engine.canvas.remove()
+        canvas.style.display = ''
+      }
       engineRef.current = null
     }
   }, [contextLost])
@@ -693,6 +741,7 @@ export function Workspace({ children }: { children: React.ReactNode }) {
 
   return (
     <main
+      ref={rootRef}
       onPointerDownCapture={touchTip}
       onPointerUpCapture={touchTip}
       onPointerCancelCapture={touchTip}

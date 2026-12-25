@@ -163,14 +163,15 @@ export function createShots(ctx: Ctx, frames: Frames) {
       labels = next
       drawPreviews()
     },
-    setTheme(theme: ThemeId) {
+    /** instant — 앞 사진을 흐려 없애지 않고 바로 바꾼다(멈춰 둔 사이 바뀐 낮 · 밤 · 언어로 다시 붙을 때) */
+    setTheme(theme: ThemeId, instant = false) {
       shotTheme = theme
-      shotFade = DAYNIGHT_S
+      shotFade = instant ? 0 : DAYNIGHT_S
       syncShots()
     },
-    setLocale(next: FlagId) {
+    setLocale(next: FlagId, instant = false) {
       shotLocale = next
-      shotFade = LOCALE_FADE_S
+      shotFade = instant ? 0 : LOCALE_FADE_S
       syncShots()
     },
     /** 바뀌기 전 사진이 흐려 사라지는 중이면 true */

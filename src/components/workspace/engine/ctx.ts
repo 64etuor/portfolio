@@ -12,7 +12,8 @@ export interface Pose {
 export interface Ctx {
   readonly opts: WorkspaceOptions
   readonly canvas: HTMLCanvasElement
-  readonly cssHost: HTMLElement
+  /** 페이지 층 · 화면 크기를 재는 상자 — 멈춰 둔 엔진을 새 작업실에 붙이면 바뀐다 */
+  cssHost: HTMLElement
   readonly renderer: THREE.WebGLRenderer
   readonly scene: THREE.Scene
   readonly camera: THREE.PerspectiveCamera

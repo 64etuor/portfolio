@@ -167,6 +167,18 @@ export interface WorkspaceEngine {
   /** 그 물건 면의 화면 네 귀(뷰포트 px, 왼위 · 오른위 · 오른아래 · 왼아래)를 지금 한 번, 그 뒤엔 방을 다시 그릴 때마다 알린다 —
    *  돌아오며 얹어 둔 페이지 화면을 물러나는 물건에 태워 같은 프레임에 함께 움직인다. 돌려준 함수로 그만 듣는다 */
   watchZone(zone: ZoneId, cb: (quad: Quad) => void): () => void
+  /** 그리는 캔버스 — 멈춰 둔 엔진을 다시 붙일 때 받는 쪽이 제자리에 꽂는다 */
+  readonly canvas: HTMLCanvasElement
+  /**
+   * 작업실을 떠난다 — 치우지 않고 멈춰 둔다(프레임 · 크기 재기를 멈추고, 켜진 페이지를 내리고, 캔버스 · 페이지 층을 문서에서 뗀다).
+   * 돌아오면 attach 로 다시 붙여 방을 새로 짓지 않는다
+   */
+  park(): void
+  /**
+   * 멈춰 둔 엔진을 새 작업실에 붙인다 — 받는 쪽의 새 손잡이(콜백 · HTML 층)로 바꾸고, opts.start 대로 그 물건 앞에서 물러나기 시작한다.
+   * GPU 를 잃었으면 false(받는 쪽이 치우고 새로 짓는다). 캔버스는 받는 쪽이 먼저 문서에 꽂아 둔다
+   */
+  attach(cssHost: HTMLElement, opts: WorkspaceOptions): boolean
   dispose(): void
 }
 
@@ -427,11 +439,15 @@ export async function createWorkspace(canvas: HTMLCanvasElement, cssHost: HTMLEl
     opts.onFull?.(z)
   }
   const print = createPrint(ctx, cam, arriveFull)
-  const tag = createTag(ctx)
-  const notes = createNotes(ctx)
-  const contactPin = createPin(ctx, opts.contact, room.phone.cardAt, () => ctx.tagMute === 'phone' && opts.onPopupAway?.())
-  const cardPin = createPin(ctx, opts.namecard, room.card.cardAt, () => ctx.tagMute === 'card' && opts.onPopupAway?.())
-  const marks = createMarks(ctx)
+  // HTML 층을 따라다니는 것들 — 멈춰 둔 엔진을 다시 붙이면 새 작업실의 층으로 다시 만든다
+  const overlays = () => ({
+    tag: createTag(ctx),
+    notes: createNotes(ctx),
+    contactPin: createPin(ctx, opts.contact, room.phone.cardAt, () => ctx.tagMute === 'phone' && opts.onPopupAway?.()),
+    cardPin: createPin(ctx, opts.namecard, room.card.cardAt, () => ctx.tagMute === 'card' && opts.onPopupAway?.()),
+    marks: createMarks(ctx),
+  })
+  let { tag, notes, contactPin, cardPin, marks } = overlays()
 
   // ── 프레임 ─────────────────────────────────────────────────
   let raf = 0
@@ -500,6 +516,9 @@ export async function createWorkspace(canvas: HTMLCanvasElement, cssHost: HTMLEl
   let fallAcc = 0
   /** 찍는 스크립트가 프레임을 멈췄다(?opening-capture) */
   let frozen = false
+  /** 지금 건 낮 · 밤 · 언어 — 멈춰 둔 엔진을 다시 붙일 때 바뀌었나 본다 */
+  let theme = opts.theme
+  let locale = opts.locale
   /** watchZone — 방 전체를 다시 그린 뒤에 부른다 */
   let watcher: (() => void) | null = null
   function frame(now: number) {
@@ -632,9 +651,10 @@ export async function createWorkspace(canvas: HTMLCanvasElement, cssHost: HTMLEl
       bgm.setWeather(w)
       room.clock.setTemp(w.temp)
     },
-    setTheme(theme) {
-      lights.setTheme(theme)
-      shots.setTheme(theme)
+    setTheme(next) {
+      theme = next
+      lights.setTheme(next)
+      shots.setTheme(next)
       ctx.dirty = true
     },
     setDeck(nav, util, copy) {
@@ -646,6 +666,7 @@ export async function createWorkspace(canvas: HTMLCanvasElement, cssHost: HTMLEl
       ctx.dirty = true
     },
     setLocale(next) {
+      locale = next
       room.flag.set(next, true)
       room.holo.setLocale(next)
       shots.setLocale(next)
@@ -772,6 +793,68 @@ export async function createWorkspace(canvas: HTMLCanvasElement, cssHost: HTMLEl
       return () => {
         if (watcher === run) watcher = null
       }
+    },
+    canvas,
+    park() {
+      watcher = null
+      cancelAnimationFrame(raf)
+      raf = 0
+      ro.disconnect()
+      // 떠날 때의 자리 · 손길은 버린다 — 돌아오면 처음 선 방처럼(받는 쪽 React 상태도 새것이다)
+      frames.reset()
+      ctx.zone = null
+      ctx.arrived = false
+      ctx.hover = null
+      ctx.highlighted = null
+      ctx.tagMute = null
+      input.setHoverHit(null)
+      room.card.set(false)
+      canvas.style.pointerEvents = ''
+      if (room.turntable.on && !bgm.playing) bgm.drop()
+      bgm.setLevel('zone', 1)
+      canvas.remove()
+    },
+    attach(host, next) {
+      if (disposed || renderer.getContext().isContextLost()) return false
+      // 같은 opts 객체를 고쳐 쓴다 — 조각들이 쥔 opts 가 새 콜백 · 층을 보게
+      Object.assign(opts, next)
+      ctx.cssHost = host
+      frames.mount(host)
+      ;({ tag, notes, contactPin, cardPin, marks } = overlays())
+      ro.observe(host)
+      // 그림자 지도는 GPU 에 그대로 남아 있다 — 물건이 옮겨졌을 때만 다시 굽는다(종이가 프린터에서 이미 나와 있게 될 때)
+      if (opts.start?.zone === 'paper' && room.printer.k < 1) {
+        room.printer.set(1)
+        ctx.shadowsDirty = true
+      }
+      // 멈춰 둔 사이 페이지에서 낮 · 밤 · 언어를 바꿨으면 넘어가는 모습 없이 바로 맞춘다(받는 쪽이 곧 같은 값으로 다시 부른다 — 그땐 그대로다)
+      if (next.theme !== theme) {
+        theme = next.theme
+        lights.setTheme(theme, true)
+        shots.setTheme(theme, true)
+      }
+      if (next.locale !== locale) {
+        locale = next.locale
+        room.flag.set(locale, false)
+        room.holo.setLocale(locale)
+        shots.setLocale(locale, true)
+      }
+      ambientHeld = false
+      // 판은 둘러보기 자리에서처럼 보이게 두고 시작한다 — 물건 앞에서 물러나는 길이면 cam.start 가 다시 숨겼다가 띄운다
+      deck.setShown(true, true)
+      cam.resize()
+      cam.start(lights.powerOn, Promise.resolve())
+      // 시작 자세를 지금 한 번 그려 둔다 — 다시 꽂은 캔버스의 첫 그림(합성 자원을 다시 잡는다)이 물러나는 첫 프레임에 겹치지 않게.
+      // 캔버스는 아직 받는 쪽의 덮개 · 떠 둔 페이지 화면 아래다
+      cam.step(0)
+      if (ctx.shadowsDirty) renderer.shadowMap.needsUpdate = true
+      ctx.shadowsDirty = false
+      renderFull()
+      frames.render(false)
+      ctx.dirty = false
+      last = performance.now()
+      raf = requestAnimationFrame(frame)
+      return true
     },
     dispose() {
       disposed = true

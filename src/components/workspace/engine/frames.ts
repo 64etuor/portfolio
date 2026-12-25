@@ -219,6 +219,22 @@ export function createFrames(ctx: Ctx) {
       css.render(ctx.scene, ctx.camera)
       if (ctx.zone === 'poster' && !flying) flattenPoster()
     },
+    /** 작업실을 떠나 멈춰 둔다 — 켜져 있던 페이지는 다 내리고 면은 미리보기로(돌아오면 처음 선 방과 같다) */
+    reset() {
+      for (const z of Object.keys(frames) as ZoneId[]) {
+        const f = frames[z]!
+        f.wrap.style.pointerEvents = 'none'
+        liveGoal[z] = 0
+        live[z] = 0
+        setLiveVisuals(z, 0)
+        unload(z)
+      }
+      cssEl.remove()
+    },
+    /** 새 작업실의 페이지 층에 붙인다 */
+    mount(host: HTMLElement) {
+      host.appendChild(cssEl)
+    },
     dispose() {
       cssEl.remove()
     },

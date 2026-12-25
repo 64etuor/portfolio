@@ -1,0 +1,29 @@
+src/components/workspace/room/crumple.ts
+  s_b43bd3606d3d03::t_37ac43776ea51f 47,49
+  s_b43bd3606d3d03::t_0d1f4b1d79a777 2-3,7,22-24,41-42,46,48,50-68
+src/components/workspace/room/note.ts
+  s_b43bd3606d3d03::t_e2716514563ba8 8,59-64
+  s_b43bd3606d3d03::t_0d1f4b1d79a777 9,57
+src/components/workspace/doodles.ts
+  s_b43bd3606d3d03::t_0d1f4b1d79a777 705-732
+src/lib/desk/assets.json
+  s_b43bd3606d3d03::t_e5909e35dec3ba 296,302-303,307-308,312-313,317-318,322-323,327-328
+docs/experiments/2026-12-25-crumpled-paper.md
+  s_b43bd3606d3d03::t_9fe324e79a8b12 27-29
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.6.19",
+  "base_commit_sha": "eaebd00dd5a6c6532bb7d9743de522bf65865749",
+  "prompts": {},
+  "sessions": {
+    "s_b43bd3606d3d03": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "25307c16-9df6-45f8-93b9-6d0e9afc2171",
+        "model": "claude-opus-5-5"
+      },
+      "human_author": "64etuor <64etuor@gmail.com>"
+    }
+  }
+}

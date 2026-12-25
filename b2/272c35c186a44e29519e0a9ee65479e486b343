@@ -1,0 +1,21 @@
+src/components/skills/SkillsIndex.tsx
+  s_b43bd3606d3d03::t_83bbf6a2cd7550 105-107
+src/components/skills/skills.module.css
+  s_b43bd3606d3d03::t_898416dab6d7f2 270,278
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.6.19",
+  "base_commit_sha": "b2272c35c186a44e29519e0a9ee65479e486b343",
+  "prompts": {},
+  "sessions": {
+    "s_b43bd3606d3d03": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "25307c16-9df6-45f8-93b9-6d0e9afc2171",
+        "model": "claude-opus-5-5"
+      },
+      "human_author": "64etuor <64etuor@gmail.com>"
+    }
+  }
+}

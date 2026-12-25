@@ -24,8 +24,10 @@ export function buildClipboard(kit: Kit) {
   clipboard.add(board)
   const CPW = 21 * K
   const CPH = 27.5 * K
+  // 집게가 장의 윗변을 물게 — 장을 조금 올리고 집게를 조금 내려 1.5cm 남짓 겹친다(장 맨 위 여백만큼. 더 물면 머리 글이 가린다)
+  const BITE = 0.45
   const clipAnchor = new THREE.Object3D()
-  clipAnchor.position.set(0, BH / 2 - 1.6 * K, 0.3)
+  clipAnchor.position.set(0, BH / 2 - 1.6 * K + BITE, 0.3)
   clipboard.add(clipAnchor)
   const clipCanvas = document.createElement('canvas')
   const clipTex = keep(tex(clipCanvas))
@@ -36,8 +38,37 @@ export function buildClipboard(kit: Kit) {
   clipAnchor.add(clipHole)
   const chrome = std('#d9d9d9', 0.22, 1)
   const clamp = mesh(new RoundedBoxGeometry(10 * K, 3.4 * K, 1.4, 2, 0.5), chrome)
-  clamp.position.set(0, BH - 2.6 * K, 0.7)
+  clamp.position.set(0, BH - 2.6 * K - BITE, 0.7)
   clipboard.add(clamp)
+  // 집게 밑 종이에 지는 그늘 — 눌린 자리 바로 아래로 옅게 번진다(물린 느낌). 장(z 0.3 + 구멍 0.02) 바로 앞
+  const nip = document.createElement('canvas')
+  nip.width = 64
+  nip.height = 32
+  const g = nip.getContext('2d')!
+  const down = g.createLinearGradient(0, 0, 0, 32)
+  down.addColorStop(0, 'rgba(0,0,0,0.3)')
+  down.addColorStop(0.3, 'rgba(0,0,0,0.12)')
+  down.addColorStop(1, 'rgba(0,0,0,0)')
+  g.fillStyle = down
+  g.fillRect(0, 0, 64, 32)
+  // 양 끝도 스러지게 — 그늘이 판으로 잘려 보이지 않게
+  const ends = g.createLinearGradient(0, 0, 64, 0)
+  ends.addColorStop(0, 'rgba(0,0,0,0)')
+  ends.addColorStop(0.12, 'rgba(0,0,0,1)')
+  ends.addColorStop(0.88, 'rgba(0,0,0,1)')
+  ends.addColorStop(1, 'rgba(0,0,0,0)')
+  g.globalCompositeOperation = 'destination-in'
+  g.fillStyle = ends
+  g.fillRect(0, 0, 64, 32)
+  const nipH = 1.3
+  const nipShade = mesh(
+    new THREE.PlaneGeometry(10 * K + 1.2, nipH),
+    new THREE.MeshBasicMaterial({ map: keep(tex(nip)), transparent: true, depthWrite: false }),
+    false,
+    false,
+  )
+  nipShade.position.set(0, clamp.position.y - (3.4 * K) / 2 - nipH / 2 + 0.05, 0.36)
+  clipboard.add(nipShade)
   const spring = mesh(new THREE.CylinderGeometry(0.7 * K, 0.7 * K, 7 * K, 16), chrome)
   spring.rotation.z = Math.PI / 2
   spring.position.set(0, BH - 1.2 * K, 1.3)

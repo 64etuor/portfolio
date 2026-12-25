@@ -49,6 +49,8 @@ node scripts/bench/ab.mjs --base http://localhost:3491 --head http://localhost:3
 - **requestVideoFrameCallback 간격은 메인 스레드를 따라간다.** 메인 스레드가 막히면 같이 벌어지므로 합성기 멈춤 지표가 아니다. `presentedFrames` 총수로 본다.
 - **rAF 간격(frame-pacing · route-metrics)은 메인 스레드 지표다.** CSS · 영상 끊김은 `frames.mjs` 로 본다.
 - **GPU 프로세스의 합성 멈춤은 rAF 에 안 잡힌다.** 큰 층에 `backdrop-filter` 가 있으면, 그 층을 움직일 때마다 GPU 가 다시 흐리느라 `FinishPaintRenderPass` 가 수백 ms 멎는다. 그동안 메인 스레드는 멀쩡하다. 트레이스(`viz` · `gpu` 범주)나 `resume-return.mjs ... gpu=1` 로 본다([기록](../experiments/2026-12-25-return-ride-coffee-mirror.md)).
+- **`canvas.width` 는 같은 값을 넣어도 그리기 버퍼를 새로 잡는다.** WebGL 캔버스면 GPU 메인이 `SharedImageStub::OnCreateSharedImage` 에서 수십–수백 ms 멎는다. 이것도 rAF 간격으로만 보이고 long task 는 없다. `renderer.setSize` 는 크기가 바뀔 때만 부른다(`camera.resize`). 트레이스는 `viz` · `gpu` · `devtools.timeline` 범주로 뜬다([기록](../experiments/2026-12-25-desk-return-park.md)).
+- **돌아오는 길은 멈춰 둔 엔진을 다시 붙인다.** 이력서 → 작업실을 잴 때 홈에서 SPA 로 넘어가야(`router.push`) 그 길을 잰다. `/film` · `/s/*` 를 거치거나 새로 고치면 새로 짓는 길이다(`parked.ts`).
 - **e2e 는 이미 뜬 서버를 가리킨다.** 기본 `playwright.config.ts` 는 `:3000` 에 `next dev` 를 새로 띄운다 — 같은 워크트리에 dev 서버가 돌고 있으면 둘이 `.next` 를 같이 써서 깨진다. `PW_BASE_URL=http://localhost:3000 npm run test:e2e` 처럼 이미 뜬 서버를 준다(그러면 서버를 띄우지 않는다). 시각 스냅숏 테스트(`visual.spec.ts`)는 헤드리스 빈 프레임이라 지웠다([기록](../experiments/2026-06-24-headless-visual-snapshots.md)).
 - **시계 칸은 늘 다르다.** 스틸 비교는 `diff.mjs` 의 영역 상자로 시계 밖이 같은지 본다.
 - **CPU 감속은 메인 스레드만 늦춘다.** GPU 프로세스 · 합성기는 그대로다.

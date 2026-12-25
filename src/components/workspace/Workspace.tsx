@@ -328,21 +328,25 @@ export function Workspace({ children }: { children: React.ReactNode }) {
   // 복구된 GPU에는 기존 환경 맵과 렌더 타깃의 내용이 없다. 같은 캔버스에서 방을 다시 준비한다.
   const [contextLost, setContextLost] = useState(false)
   const rootRef = useRef<HTMLElement>(null)
-  /** GPU 를 잃었다 — 떠날 때 그 엔진을 멈춰 두지 않는다 */
+  /** GPU 를 잃었다 — 떠날 때 그 엔진을 멈춰 두지 않는다(엔진 이펙트가 다시 돌 때 내린다) */
   const lostRef = useRef(false)
+  /** 다시 꽂은 앞 작업실의 캔버스를 잃었다 — 그 엔진은 치우고 이 작업실의 캔버스에 새로 짓는다(잃은 캔버스의 복구는 기다리지 않는다) */
+  const [rebuild, setRebuild] = useState(0)
   useEffect(() => {
     // 캔버스는 이 작업실의 것이거나, 멈춰 두었다가 다시 꽂은 앞 작업실의 것이다 — 둘 다 받게 뿌리에서 잡는다(이 이벤트는 거품이 없다)
     const root = rootRef.current!
     function lost(event: Event) {
-      if (!(event.target instanceof HTMLCanvasElement)) return
+      // 방의 캔버스만 — 도면 카탈로그 같은 다른 WebGL 캔버스의 손실은 그쪽이 맡는다
+      const own = event.target === canvasRef.current
+      const adopted = !own && event.target === engineRef.current?.canvas
+      if (!own && !adopted) return
       event.preventDefault()
       lostRef.current = true
-      // 다시 꽂은 캔버스를 잃었다 — 그 엔진은 치우고 이 작업실의 캔버스에 새로 짓는다(잃은 캔버스의 복구는 기다리지 않는다)
-      if (event.target !== canvasRef.current) window.setTimeout(restored, 0)
       liveRef.current = false
       setLive(false)
       poem.current?.close()
-      setContextLost(true)
+      if (own) setContextLost(true)
+      else setRebuild((n) => n + 1)
       setMode('html')
       setOpening('off')
       setCovered(false)
@@ -356,9 +360,8 @@ export function Workspace({ children }: { children: React.ReactNode }) {
       entryRef.current = 'revisit'
       returnRef.current = null
     }
-    function restored() {
-      lostRef.current = false
-      setContextLost(false)
+    function restored(event: Event) {
+      if (event.target === canvasRef.current) setContextLost(false)
     }
     root.addEventListener('webglcontextlost', lost, true)
     root.addEventListener('webglcontextrestored', restored, true)
@@ -371,6 +374,8 @@ export function Workspace({ children }: { children: React.ReactNode }) {
   // 엔진 — three.js 는 이 라우트에서만, 첫 페인트 뒤에 싣는다
   useEffect(() => {
     if (contextLost) return
+    // 앞 회차의 정리(멈춰 두지 않고 치움)가 끝났다 — 이제 새로 짓는 엔진은 멀쩡하다
+    lostRef.current = false
     let disposed = false
     let engine: WorkspaceEngine | null = null
     const canvas = canvasRef.current
@@ -571,7 +576,7 @@ export function Workspace({ children }: { children: React.ReactNode }) {
       }
       engineRef.current = null
     }
-  }, [contextLost])
+  }, [contextLost, rebuild])
 
   useFrameBridge({ engineRef, latest, setPages, setCanBack, turnPage })
 

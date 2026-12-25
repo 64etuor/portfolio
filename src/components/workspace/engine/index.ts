@@ -47,6 +47,8 @@ export type HoverTarget = ZoneId | 'window' | 'p1s' | 'poem' | 'mumu' | 'organiz
 /** 방 안에서 따로 펼쳐 보이는 카드 — 전화기 옆 연락 카드 · 꽂이에서 뽑은 명함 */
 export type Popup = 'phone' | 'card'
 
+import { forgetDrawings } from '../textures'
+
 export interface PreviewLabels {
   filmTitle: string
   filmHint: string
@@ -179,6 +181,8 @@ export interface WorkspaceEngine {
    * GPU 를 잃었으면 false(받는 쪽이 치우고 새로 짓는다). 캔버스는 받는 쪽이 먼저 문서에 꽂아 둔다
    */
   attach(cssHost: HTMLElement, opts: WorkspaceOptions): boolean
+  /** 탭에 담아 둔 재질 그림을 버린다(textures.once) — 멈춰 둔 방을 치울 때 */
+  forgetDrawings(): void
   dispose(): void
 }
 
@@ -188,6 +192,9 @@ export type Quad = [number, number][]
 export async function createWorkspace(canvas: HTMLCanvasElement, cssHost: HTMLElement, opts: WorkspaceOptions): Promise<WorkspaceEngine> {
   // preserveDrawingBuffer — 김 · 홀로그램만 움직일 땐 그 둘레만 다시 그린다(나머지 화면은 지난 그림을 그대로 둔다)
   const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true, powerPreference: 'high-performance', preserveDrawingBuffer: true })
+  /** 한 번이라도 GPU 를 잃었다 — 멈춰 둔 사이(캔버스가 문서 밖이라 작업실이 못 듣는다) 잃었다가 되살아났어도 환경 · 타깃 · 그림자는 비어 있다 */
+  let everLost = false
+  canvas.addEventListener('webglcontextlost', () => (everLost = true))
   let software = false
   {
     // 소프트웨어 렌더러면 GPU 프로세스의 한 CPU 가 WebGL 과 화면 합성을 함께 진다 — 첫 화면이 쉼 없이 움직이면(매 프레임 합성) 데우기가 몇 배로 늘어진다
@@ -810,12 +817,38 @@ export async function createWorkspace(canvas: HTMLCanvasElement, cssHost: HTMLEl
       input.setHoverHit(null)
       room.card.set(false)
       canvas.style.pointerEvents = ''
+      room.holo.rest()
       if (room.turntable.on && !bgm.playing) bgm.drop()
       bgm.setLevel('zone', 1)
       canvas.remove()
+      // 떠난 작업실의 HTML 층 · 상태 손잡이를 놓는다(다시 붙일 때 새것으로 채운다) — 그 사이 늦게 오는 알림은 아무 데도 가지 않는다
+      Object.assign(opts, {
+        tag: null,
+        notes: null,
+        contact: null,
+        namecard: null,
+        marks: null,
+        onHover: undefined,
+        onSelect: undefined,
+        onDayNight: undefined,
+        onShelf: undefined,
+        onPoem: undefined,
+        onCatalog: undefined,
+        onMusic: undefined,
+        onFlag: undefined,
+        onPhone: undefined,
+        onCard: undefined,
+        onPopupAway: undefined,
+        onDeck: undefined,
+        onZone: undefined,
+        onFull: undefined,
+        onStage: undefined,
+        onSoftware: undefined,
+      } satisfies Partial<WorkspaceOptions>)
     },
+    forgetDrawings,
     attach(host, next) {
-      if (disposed || renderer.getContext().isContextLost()) return false
+      if (disposed || everLost || renderer.getContext().isContextLost()) return false
       // 같은 opts 객체를 고쳐 쓴다 — 조각들이 쥔 opts 가 새 콜백 · 층을 보게
       Object.assign(opts, next)
       ctx.cssHost = host
@@ -839,6 +872,15 @@ export async function createWorkspace(canvas: HTMLCanvasElement, cssHost: HTMLEl
         room.holo.setLocale(locale)
         shots.setLocale(locale, true)
       }
+      // 떠난 사이 다른 화면으로 옮겼으면(밀도가 다른 모니터) 그 밀도로 — 버퍼를 새로 잡는 건 바뀔 때만
+      const ratio = Math.min(window.devicePixelRatio || 1, narrowDevice ? 1.75 : 2)
+      if (renderer.getPixelRatio() !== ratio) renderer.setPixelRatio(ratio)
+      // 음악은 창 하나에 하나(bgm.ts) — 떠난 사이 페이지에서 끄거나 켰을 수 있다. 판 · 바늘과 이름표를 지금 소리에 맞춘다
+      if (room.turntable.on !== bgm.playing) {
+        room.turntable.snap(bgm.playing)
+        ctx.shadowsDirty = true
+      }
+      opts.onMusic?.(bgm.playing)
       ambientHeld = false
       // 판은 둘러보기 자리에서처럼 보이게 두고 시작한다 — 물건 앞에서 물러나는 길이면 cam.start 가 다시 숨겼다가 띄운다
       deck.setShown(true, true)

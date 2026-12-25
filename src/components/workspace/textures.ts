@@ -25,10 +25,20 @@ const drawn = new Map<string, unknown>()
  */
 export function once<A extends (string | number | undefined)[], R>(name: string, draw: (...a: A) => R) {
   return (...a: A): R => {
+    // 메모리가 작다고 알리는 기기는 담아 두지 않는다(엔진도 멈춰 두지 않는다 — parked.canPark)
+    if (lowMemory()) return draw(...a)
     const key = name + ':' + a.join(',')
     if (!drawn.has(key)) drawn.set(key, draw(...a))
     return drawn.get(key) as R
   }
+}
+const lowMemory = () => {
+  const mem = (navigator as Navigator & { deviceMemory?: number }).deviceMemory
+  return mem !== undefined && mem < 4
+}
+/** 담아 둔 그림을 버린다 — 멈춰 둔 방을 치울 때(자기 WebGL 을 쓰는 페이지 · 오래 떠남) 메모리를 함께 놓는다 */
+export function forgetDrawings() {
+  drawn.clear()
 }
 
 // ── 재질 ─────────────────────────────────────────────────────

@@ -165,11 +165,14 @@ export function createShots(ctx: Ctx, frames: Frames) {
     },
     /** instant — 앞 사진을 흐려 없애지 않고 바로 바꾼다(멈춰 둔 사이 바뀐 낮 · 밤 · 언어로 다시 붙을 때) */
     setTheme(theme: ThemeId, instant = false) {
+      // 같은 값이면 그대로 — 다시 붙인 뒤 받는 쪽이 같은 값으로 부를 때 바로 바꾼 사진을 흐림으로 되돌리지 않게
+      if (theme === shotTheme) return
       shotTheme = theme
       shotFade = instant ? 0 : DAYNIGHT_S
       syncShots()
     },
     setLocale(next: FlagId, instant = false) {
+      if (next === shotLocale) return
       shotLocale = next
       shotFade = instant ? 0 : LOCALE_FADE_S
       syncShots()

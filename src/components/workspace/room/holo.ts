@@ -852,5 +852,10 @@ export function buildHolo(kit: Kit, at: { x: number; z: number }) {
     bigMat.uniforms.uCover.value = 1 - 0.35 * e
   }
 
-  return { group, pickables: [base], step, setItems, setLocale, setNight }
+  /** 작업실을 떠나 멈춰 둔다 — 재생 중인 장면 화면(iframe)을 내린다(다시 붙이며 층을 옮겨 꽂을 때 저절로 다시 불러오지 않게) */
+  function rest() {
+    if (liveFor != null || liveFrame.getAttribute('src')) stopLive()
+  }
+
+  return { group, pickables: [base], step, setItems, setLocale, setNight, rest }
 }

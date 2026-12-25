@@ -288,9 +288,12 @@ export function createCamera(ctx: Ctx, frames: Frames, hasDrag: () => boolean) {
   /** `powerOn` = 화면을 바로 켠다(움직임 줄이기면 물러나는 비행이 없다). `ready` = 방이 보이기 시작한다(다 섰다 · 받는 쪽의 안전 시한) —
    *  첫 비행 · 돌아온 길의 비행은 그 뒤에. 따로 시한을 두지 않는다(보이지 않는 캔버스에서 먼저 날아가 버리지 않게) */
   function start(powerOn: () => void, ready: Promise<unknown>) {
-    // 멈춰 둔 엔진을 다시 붙일 때 — 떠나던 비행 · 붙잡던 자세는 버린다
+    // 멈춰 둔 엔진을 다시 붙일 때 — 떠나던 비행 · 붙잡던 자세 · 첫 방문 클로즈업의 확대 · 흐림은 버린다(첫 화면 길이면 아래에서 다시 건다)
     fly = null
     hold = null
+    zoom = 1
+    setZoom(1)
+    dof.radius = 0
     const end = overviewPose()
     // 움직임 줄이기 · 다시 들어옴(intro none, 돌아온 물건 없음) — 방 전체 자리에 바로 선다
     if (opts.reducedMotion || (!opts.start && opts.intro === 'none')) {

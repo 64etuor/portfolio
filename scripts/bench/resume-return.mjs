@@ -102,6 +102,7 @@ try {
     worst: +Math.max(0, ...after.map(([, d]) => d)).toFixed(1),
     fadeOver34: fade.filter(([, d]) => d > 34).length,
     fadeWorst: +Math.max(0, ...fade.map(([, d]) => d)).toFixed(1),
+    adopted: r.ev.some(([, n]) => n === 'desk:adopted'),
     ...gpuStat,
   }
   if (detail === '1') {

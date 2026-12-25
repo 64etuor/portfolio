@@ -38,6 +38,8 @@ export function dropParked() {
   window.clearTimeout(timer)
   parked = null
   engine.dispose()
+  // 담아 둔 재질 그림도 놓는다 — 다음에 새로 지을 땐 다시 그린다
+  engine.forgetDrawings()
 }
 
 /** 경로가 바뀌었다 — 자기 WebGL 을 쓰는 페이지면 멈춰 둔 방을 치운다 */

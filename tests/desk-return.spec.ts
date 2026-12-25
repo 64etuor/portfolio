@@ -59,3 +59,29 @@ test('자기 WebGL 을 쓰는 장면으로 가면 멈춰 둔 방을 치우고, �
   expect(s.adopted).toBe(0)
   expect(s.shown).toBe(1)
 })
+
+test('다시 붙인 방의 GPU 를 잃으면 그 방을 치우고 이 작업실의 캔버스에 새로 짓는다', async ({ page }) => {
+  test.setTimeout(90000)
+  await page.addInitScript(() => {
+    sessionStorage.setItem('pf-welcomed', '1')
+    localStorage.setItem('pf-locale', 'ko')
+  })
+  await page.goto('/')
+  await expect(page.locator('main[data-zone]')).toHaveAttribute('data-ready', '1', { timeout: 60000 })
+  await page.evaluate(() => (window as unknown as { next: { router: { push: (p: string) => void } } }).next.router.push('/resume'))
+  await page.waitForURL('**/resume')
+  await page.getByRole('button', { name: '작업실 — 돌아가기' }).click()
+  await page.waitForURL((u) => u.pathname === '/')
+  await expect(page.locator('main[data-zone]')).toHaveAttribute('data-ready', '1', { timeout: 20000 })
+  expect((await page.evaluate(state)).adopted).toBe(1)
+  await expect(page.locator('main[data-zone] canvas')).toHaveCount(2)
+
+  // 보이는(다시 꽂은) 캔버스의 GPU 를 잃게 한다
+  await page.evaluate(() => {
+    const c = [...document.querySelectorAll<HTMLCanvasElement>('main[data-zone] canvas')].find((x) => getComputedStyle(x).display !== 'none')!
+    ;(c.getContext('webgl2') ?? c.getContext('webgl'))?.getExtension('WEBGL_lose_context')?.loseContext()
+  })
+  await expect(page.locator('main[data-zone] canvas')).toHaveCount(1, { timeout: 20000 })
+  await expect(page.locator('main[data-zone]')).toHaveAttribute('data-ready', '1', { timeout: 60000 })
+  expect((await page.evaluate(state)).shown).toBe(1)
+})

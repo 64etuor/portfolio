@@ -4,7 +4,7 @@
 
 ## 하네스 — `scripts/bench/`
 
-모두 Playwright(레포의 `@playwright/test`)로 Chromium 을 띄운다. 주소는 인자 또는 `BENCH_URL`(기본 `http://localhost:3491`). 측정 스크립트(`home-boot` · `frame-pacing` · `route-metrics` · `frames` · `s8-profile`)는 stdout 마지막 줄에 JSON 한 줄을 내서 `ab.mjs` 로 감쌀 수 있다. `s8-analyze` 는 텍스트, `stills` 는 조합마다 JSON 한 줄을 내므로 감싸지 않는다. 각 파일 머리에 사용법이 있다.
+모두 Playwright(레포의 `@playwright/test`)로 Chromium 을 띄운다. 주소는 인자 또는 `BENCH_URL`(기본 `http://localhost:3491`). 측정 스크립트(`home-boot` · `frame-pacing` · `route-metrics` · `resume-return` · `frames` · `s8-profile`)는 stdout 마지막 줄에 JSON 한 줄을 내서 `ab.mjs` 로 감쌀 수 있다. `s8-analyze` 는 텍스트, `stills` 는 조합마다 JSON 한 줄을 내므로 감싸지 않는다. 각 파일 머리에 사용법이 있다.
 
 | 스크립트 | 무엇을 | GPU |
 |---|---|---|
@@ -12,7 +12,8 @@
 | `home-boot.mjs` | 홈 data-ready · 카메라가 멎은 때(settled) · `desk:full` | 실제 GPU |
 | `frame-pacing.mjs` | 홈 rAF 간격 — 34 ms 넘는 프레임 수 · 최악 | 실제 GPU |
 | `route-metrics.mjs` | home / film / scenes — long task · 느린 프레임 · WebGL 컨텍스트 · 힙 · 장면 전환 첫 draw | 실제 GPU |
-| `frames.mjs` | CDP screencast 로 매 프레임 JPEG(전환 중간 프레임 확인) | 실제 GPU |
+| `frames.mjs` | CDP screencast 로 매 프레임 JPEG(전환 중간 프레임 확인) — `back` 모드는 위 막대 「작업실」로 돌아오는 길(`BACK_PATH` · `BACK_SCROLL`) | 실제 GPU |
+| `resume-return.mjs` | 이력서 → 「작업실」 — 누른 뒤 걷히기 시작 · 다 걷힘 · long task · 걷히는 동안의 rAF, `gpu=1` 이면 GPU 합성(`FinishPaintRenderPass`) 최악 · 34 ms 초과 | 실제 GPU |
 | `frames-analyze.mjs` | frames 결과의 빈 프레임 · 튐 · 접촉 인화지 | — |
 | `s8-profile.mjs` | 저사양 최악 경로 부팅: 링크 · 프로그램 · long task · CPU 프로파일 | SwiftShader |
 | `s8-analyze.mjs` | s8-profile 의 CPU 핫스팟 · 자원 타임라인 | — |
@@ -47,6 +48,7 @@ node scripts/bench/ab.mjs --base http://localhost:3491 --head http://localhost:3
 그 밖에:
 - **requestVideoFrameCallback 간격은 메인 스레드를 따라간다.** 메인 스레드가 막히면 같이 벌어지므로 합성기 멈춤 지표가 아니다. `presentedFrames` 총수로 본다.
 - **rAF 간격(frame-pacing · route-metrics)은 메인 스레드 지표다.** CSS · 영상 끊김은 `frames.mjs` 로 본다.
+- **GPU 프로세스의 합성 멈춤은 rAF 에 안 잡힌다.** 큰 층에 `backdrop-filter` 가 있으면, 그 층을 움직일 때마다 GPU 가 다시 흐리느라 `FinishPaintRenderPass` 가 수백 ms 멎는다. 그동안 메인 스레드는 멀쩡하다. 트레이스(`viz` · `gpu` 범주)나 `resume-return.mjs ... gpu=1` 로 본다([기록](../experiments/2026-12-25-return-ride-coffee-mirror.md)).
 - **e2e 는 이미 뜬 서버를 가리킨다.** 기본 `playwright.config.ts` 는 `:3000` 에 `next dev` 를 새로 띄운다 — 같은 워크트리에 dev 서버가 돌고 있으면 둘이 `.next` 를 같이 써서 깨진다. `PW_BASE_URL=http://localhost:3000 npm run test:e2e` 처럼 이미 뜬 서버를 준다(그러면 서버를 띄우지 않는다). 시각 스냅숏 테스트(`visual.spec.ts`)는 헤드리스 빈 프레임이라 지웠다([기록](../experiments/2026-06-24-headless-visual-snapshots.md)).
 - **시계 칸은 늘 다르다.** 스틸 비교는 `diff.mjs` 의 영역 상자로 시계 밖이 같은지 본다.
 - **CPU 감속은 메인 스레드만 늦춘다.** GPU 프로세스 · 합성기는 그대로다.

@@ -42,6 +42,8 @@ export function buildProps(kit: Kit) {
     mat.map = map
     mat.color.set(0xffffff)
   })
+  const wall = coffeeWall(coffee.material as THREE.MeshStandardMaterial)
+  coffee.userData.envUndo = wall.uEnvUndo
   coffee.rotation.x = -Math.PI / 2
   coffee.position.y = COFFEE_LEVEL.full
   mug.add(coffee)
@@ -88,5 +90,123 @@ export function buildProps(kit: Kit) {
   // 커피 수면 · 머그 입구(세계 좌표) — 첫 화면(커피가 차오르는 클로즈업)이 같은 머그를 찍고, 그 자리에서 카메라가 물러난다
   mug.updateMatrixWorld(true)
   const rim = mug.localToWorld(new THREE.Vector3(0, 9, 0))
+  // 안쪽 벽 — 입구 안쪽 반지름(mugPts 의 3.6, 8.94)과 그 높이를 세계 좌표로
+  const axis = mug.localToWorld(new THREE.Vector3(0, 0, 0))
+  wall.set(axis.x, axis.z, 3.6, mug.localToWorld(new THREE.Vector3(0, 8.94, 0)).y)
   return { steam, coffee, mug, rim }
 }
+
+/** 커피는 안쪽 벽 · 방 빛을 거의 다 흡수하는 짙은 거울이다 — 몸의 색(맵)은 거의 검고, 액체로 보이게 하는 것은 수면이 비추는 잔 안쪽 벽이다.
+ *  보는 방향을 수면에서 되비춘 줄이 안쪽 벽(원기둥)에 닿으면 그 벽의 밝기를 프레넬만큼 더한다 — 먼 쪽 가장자리에 흰 벽이 비치고,
+ *  비친 입구 테두리가 또렷한 호로 지나며, 그 너머(입구 밖으로 빠져나가는 줄)는 방 환경 반사(lighting.ts COFFEE_ENV)가 맡는다.
+ *  벽의 밝기는 장면의 빛(반구광 · 주변광 · 방 환경)을 그 벽의 법선으로 받아 셈한다 — 낮 · 밤 · 날씨를 따로 맞추지 않아도 따라간다.
+ *  물 높이에 가까운 벽일수록 입구가 하늘을 덜 보여 어둡다(가림). 세기는 실제 잔 사진처럼 비친 벽이 또렷하도록 물리값의 2.4배 */
+function coffeeWall(mat: THREE.MeshStandardMaterial) {
+  const uMug = { value: new THREE.Vector4(0, 0, 3.6, 0) }
+  /** 방 환경 반사를 줄여 둔 몫을 벽 밝기에선 되돌린다(lighting.ts 가 COFFEE_ENV 로 맞춘다) */
+  const uEnvUndo = { value: 1 }
+  mat.customProgramCacheKey = () => 'coffee-wall'
+  mat.onBeforeCompile = (sh) => {
+    sh.uniforms.uMug = uMug
+    sh.uniforms.uEnvUndo = uEnvUndo
+    sh.vertexShader = sh.vertexShader
+      .replace('#include <common>', '#include <common>\nvarying vec3 vCoffeeW;')
+      .replace('#include <worldpos_vertex>', '#include <worldpos_vertex>\nvCoffeeW = (modelMatrix * vec4(transformed, 1.0)).xyz;')
+    sh.fragmentShader = sh.fragmentShader
+      .replace('#include <common>', '#include <common>\nvarying vec3 vCoffeeW;\nuniform vec4 uMug;\nuniform float uEnvUndo;')
+      .replace('void main() {', `${COFFEE_WALL_GLSL}\nvoid main() {`)
+      .replace(
+        '#include <opaque_fragment>',
+        `{
+          vec3 I = normalize(vCoffeeW - cameraPosition);
+          vec3 R = reflect(I, vec3(0.0, 1.0, 0.0));
+          vec2 o = vCoffeeW.xz - uMug.xy;
+          float a = dot(R.xz, R.xz);
+          if (a > 1e-6 && R.y > 0.0) {
+            float t = coffeeExit(o, R.xz);
+            vec3 hit = vCoffeeW + t * R;
+            float h = clamp((hit.y - vCoffeeW.y) / max(0.01, uMug.w - vCoffeeW.y), 0.0, 1.0);
+            // 입구 테두리는 둥글다 — 비친 호의 끝을 아주 조금 부드럽게
+            float onWall = 1.0 - smoothstep(uMug.w - 0.08, uMug.w + 0.03, hit.y);
+            vec3 irr = coffeeWallIrradiance(hit);
+            vec3 wallL = irr * RECIPROCAL_PI * vec3(0.88, 0.84, 0.77) * mix(0.32, 1.0, smoothstep(0.0, 1.0, h));
+            float cosT = clamp(dot(-I, vec3(0.0, 1.0, 0.0)), 0.0, 1.0);
+            float F = 0.02 + 0.98 * pow(1.0 - cosT, 5.0);
+            // 입구 위 둥근 테 — 벽 바로 위로 빠져나가는 얇은 띠는 빛을 받는 테 윗면이 비친다(비친 입구의 밝은 금)
+            float lip = smoothstep(uMug.w - 0.02, uMug.w + 0.03, hit.y) * (1.0 - smoothstep(uMug.w + 0.05, uMug.w + 0.16, hit.y));
+            vec3 lipL = irr * RECIPROCAL_PI * vec3(0.88, 0.84, 0.77) * 1.15;
+            vec3 sky = vec3(0.0);
+            #if defined(USE_ENVMAP) && defined(ENVMAP_TYPE_CUBE_UV)
+              // 입구 밖으로 빠져나가는 줄 — 방(천장 · 창 · 램프)이 비친다. 벽에 막히는 줄에는 방이 비치지 않는다
+              sky = getIBLRadiance(normalize(vViewPosition), normalize((viewMatrix * vec4(0.0, 1.0, 0.0, 0.0)).xyz), 0.04) * uEnvUndo;
+            #endif
+            outgoingLight += (wallL * onWall + lipL * lip + sky * (1.0 - onWall) * (1.0 - lip)) * F * 2.4;
+          }
+        }
+        #include <opaque_fragment>`,
+      )
+  }
+  return {
+    set(x: number, z: number, r: number, rimY: number) {
+      uMug.value.set(x, z, r, rimY)
+    },
+    uEnvUndo,
+  }
+}
+
+/** 커피 수면 셰이더의 도우미 — 잔 안쪽 벽(세로 원기둥: uMug = 축 x · z, 반지름, 입구 높이)에 닿는 빛 */
+const COFFEE_WALL_GLSL = /* glsl */ `
+// 원기둥 안의 점(축에서 o)에서 d 쪽으로 — 벽에 닿기까지의 거리(xz 기준 매개변수)
+float coffeeExit(vec2 o, vec2 d) {
+  float a = max(1e-6, dot(d, d));
+  float b = dot(o, d);
+  return (-b + sqrt(max(0.0, b * b - a * (dot(o, o) - uMug.z * uMug.z)))) / a;
+}
+// 벽의 점에서 빛 쪽(세계 방향 L)으로 — 맞은편 벽을 넘어 입구 위로 빠져나가면 빛을 받는다(잔이 제 그림자를 진다)
+float coffeeLit(vec3 p, vec3 L) {
+  if (L.y <= 0.0) return 0.0;
+  vec2 o = (p.xz - uMug.xy) * 0.999;
+  float y = p.y + coffeeExit(o, L.xz) * L.y;
+  return smoothstep(uMug.w - 0.25, uMug.w + 0.25, y);
+}
+// 벽의 점 p(세계)가 받는 빛 — 반구광 · 주변광 · 방 환경 · 해 · 화면 빛 · 램프. 법선은 축을 향한 안쪽
+vec3 coffeeWallIrradiance(vec3 p) {
+  vec3 nW = vec3(-normalize(p.xz - uMug.xy), 0.0).xzy;
+  vec3 nV = normalize((viewMatrix * vec4(nW, 0.0)).xyz);
+  vec3 pV = (viewMatrix * vec4(p, 1.0)).xyz;
+  vec3 irr = getAmbientLightIrradiance(ambientLightColor);
+  #if NUM_HEMI_LIGHTS > 0
+    for (int i = 0; i < NUM_HEMI_LIGHTS; i++) irr += getHemisphereLightIrradiance(hemisphereLights[i], nV);
+  #endif
+  #if defined(USE_ENVMAP) && defined(ENVMAP_TYPE_CUBE_UV)
+    irr += getIBLIrradiance(nV) * uEnvUndo;
+  #endif
+  #if NUM_DIR_LIGHTS > 0
+    for (int i = 0; i < NUM_DIR_LIGHTS; i++) {
+      vec3 Lv = directionalLights[i].direction;
+      vec3 Lw = normalize((vec4(Lv, 0.0) * viewMatrix).xyz);
+      irr += directionalLights[i].color * max(dot(nV, Lv), 0.0) * coffeeLit(p, Lw);
+    }
+  #endif
+  #if NUM_POINT_LIGHTS > 0
+    for (int i = 0; i < NUM_POINT_LIGHTS; i++) {
+      vec3 lv = pointLights[i].position - pV;
+      float d = length(lv);
+      vec3 Lv = lv / d;
+      vec3 Lw = normalize((vec4(Lv, 0.0) * viewMatrix).xyz);
+      irr += pointLights[i].color * getDistanceAttenuation(d, pointLights[i].distance, pointLights[i].decay) * max(dot(nV, Lv), 0.0) * coffeeLit(p, Lw);
+    }
+  #endif
+  #if NUM_SPOT_LIGHTS > 0
+    for (int i = 0; i < NUM_SPOT_LIGHTS; i++) {
+      vec3 lv = spotLights[i].position - pV;
+      float d = length(lv);
+      vec3 Lv = lv / d;
+      vec3 Lw = normalize((vec4(Lv, 0.0) * viewMatrix).xyz);
+      float cone = getSpotAttenuation(spotLights[i].coneCos, spotLights[i].penumbraCos, dot(Lv, spotLights[i].direction));
+      irr += spotLights[i].color * cone * getDistanceAttenuation(d, spotLights[i].distance, spotLights[i].decay) * max(dot(nV, Lv), 0.0) * coffeeLit(p, Lw);
+    }
+  #endif
+  return irr;
+}
+`

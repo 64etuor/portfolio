@@ -282,40 +282,6 @@
   animation: openPour var(--pour) both;
   will-change: transform;
 }
-/* 탄색 수면 가장자리와 기포는 3D 재질에 굽고 얇은 반사 물결만 합성한다. */
-@media (prefers-reduced-motion: no-preference) {
-  .opening:not([data-lean]) .openLiquid::before,
-  .opening:not([data-lean]) .openLiquid::after {
-    content: '';
-    position: absolute;
-    inset: 8% 12% 13% 7%;
-    border-radius: 50%;
-    background:
-      radial-gradient(ellipse closest-side, transparent 86%, #2b130c29 90%, #ffe7b844 93%, transparent 95%),
-      radial-gradient(ellipse closest-side, transparent 58%, #ffdeaa24 61%, transparent 63%);
-    animation: coffeeRings 2.8s cubic-bezier(0.18, 0.46, 0.45, 0.92) infinite;
-  }
-  .opening:not([data-lean]) .openLiquid::after {
-    animation-delay: -1.47s;
-    inset: 14% 8% 8% 13%;
-  }
-  @keyframes coffeeRings {
-    0% {
-      transform: scale(0.11, 0.09) translate(-14%, 8%);
-      opacity: 0;
-    }
-    18% {
-      opacity: 0.82;
-    }
-    65% {
-      opacity: 0.42;
-    }
-    100% {
-      transform: scale(1, 1.02);
-      opacity: 0;
-    }
-  }
-}
 @keyframes openPour {
   from {
     transform: var(--p0);

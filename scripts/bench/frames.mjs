@@ -2,6 +2,8 @@
 //   node scripts/bench/frames.mjs <url> <outDir> [w=1440 h=900 dpr=1 theme=light durMs=8000 mode=home cpuRate=1]
 //   mode: home   — url 을 열고 바로 찍는다(/film 도 이 모드로 — 준비 신호에 [data-film-slot-file] 포함)
 //         resume — 홈 → /resume 로 간 뒤, 돌아오는 소프트 이동을 찍는다(url 은 기준 주소)
+//         back   — resume 와 같되 위 막대의 「작업실」 단추를 눌러 돌아온다(떠 둔 페이지 화면 → 3D). BACK_PATH=/skills 등으로 다른 물건에서,
+//                  BACK_SCROLL=600 이면 그만큼 내려 둔 채로
 // 출력: <outDir>/NNNN.jpg + meta.json { frames:[ms...], readyAt, info, msgs }. 분석은 frames-analyze.mjs.
 import fs from 'node:fs'
 import { launch, pinTheme } from './lib.mjs'
@@ -43,16 +45,22 @@ cdp.on('Page.screencastFrame', (f) => {
 })
 const cast = { format: 'jpeg', quality: 70, maxWidth: mobile ? 360 : 720, everyNthFrame: 1 }
 const base = url.replace(/\/$/, '')
-if (mode === 'resume') {
+if (mode === 'resume' || mode === 'back') {
   await p.goto(base + '/?weather=clear', { waitUntil: 'domcontentloaded' })
   await p.waitForSelector('main[data-ready="1"]', { timeout: 60000, state: 'attached' })
   await p.waitForTimeout(7000)
-  await p.evaluate(() => window.next.router.push('/resume'))
-  await p.waitForURL('**/resume')
+  const page = mode === 'back' ? process.env.BACK_PATH || '/resume' : '/resume'
+  await p.evaluate((to) => window.next.router.push(to), page)
+  await p.waitForURL('**' + page)
   await p.waitForTimeout(2500)
+  if (mode === 'back' && process.env.BACK_SCROLL) {
+    await p.evaluate((y) => window.scrollTo(0, y), +process.env.BACK_SCROLL)
+    await p.waitForTimeout(400)
+  }
   msgs.push('--- return ---')
   await cdp.send('Page.startScreencast', cast)
-  await p.evaluate(() => window.next.router.push('/?weather=clear'))
+  if (mode === 'back') await p.getByRole('button', { name: '작업실 — 돌아가기' }).click()
+  else await p.evaluate(() => window.next.router.push('/?weather=clear'))
 } else {
   await cdp.send('Page.startScreencast', cast)
   await p.goto(url, { waitUntil: 'commit' })

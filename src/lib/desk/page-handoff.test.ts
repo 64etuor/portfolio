@@ -280,6 +280,165 @@ describe('freezePage', () => {
   })
 })
 
+describe('homography', () => {
+  const homographyOf = (a: [number, number][], b: [number, number][]) => m.homography(a, b)
+  type Q = [number, number][]
+  /** matrix3d(열 우선) 를 점에 건다 — CSS 와 같은 셈(w 로 나눔) */
+  const apply = (m: string, [x, y]: [number, number]) => {
+    const v = m.slice(9, -1).split(',').map(Number)
+    const w = v[3] * x + v[7] * y + v[15]
+    return [(v[0] * x + v[4] * y + v[12]) / w, (v[1] * x + v[5] * y + v[13]) / w]
+  }
+  it('maps each corner of a to the matching corner of b, including perspective', () => {
+    const a: Q = [
+      [220, 90],
+      [1220, 90],
+      [1220, 1504],
+      [220, 1504],
+    ]
+    const b: Q = [
+      [520, 300],
+      [905, 310],
+      [960, 820],
+      [470, 800],
+    ]
+    const m = homographyOf(a, b)!
+    for (let i = 0; i < 4; i++) {
+      const [x, y] = apply(m, a[i])
+      expect(x).toBeCloseTo(b[i][0], 3)
+      expect(y).toBeCloseTo(b[i][1], 3)
+    }
+  })
+  it('is the identity when nothing moved, and null for a degenerate quad', () => {
+    const a: Q = [
+      [0, 0],
+      [100, 0],
+      [100, 50],
+      [0, 50],
+    ]
+    expect(apply(homographyOf(a, a)!, [37, 21])).toEqual([37, 21].map((n) => expect.closeTo(n, 6)))
+    expect(homographyOf(a, [a[0], a[0], a[0], a[0]])).toBeNull()
+  })
+})
+
+describe('rideHandoff', () => {
+  type Q = [number, number][]
+  const rect = (x: number, y: number, w: number, h: number): Q => [
+    [x, y],
+    [x + w, y],
+    [x + w, y + h],
+    [x, y + h],
+  ]
+  /** 엔진 watchZone 흉내 — 지금 한 번 알리고, 그 뒤엔 테스트가 프레임을 민다 */
+  const fakeWatch = () => {
+    let cb: ((q: Q) => void) | null = null
+    let stopped = false
+    return {
+      watch: (f: (q: Q) => void) => {
+        cb = f
+        f(rect(100, 80, 800, 1100))
+        return () => {
+          stopped = true
+          cb = null
+        }
+      },
+      frame: (q: Q) => cb?.(q),
+      get stopped() {
+        return stopped
+      },
+    }
+  }
+
+  it('stays put while the camera holds, then rides the object: transform each frame, clip to the object, fade, remove', async () => {
+    document.body.innerHTML = '<header class="desk-bar"><button class="desk-pill">x</button></header><main>page</main>'
+    m.freezePage()
+    const h = holder()!
+    const w = fakeWatch()
+    m.rideHandoff(w.watch)
+    expect(root().dataset.deskHandoff).toBeUndefined()
+    // 서 있는 프레임 — 아무것도 바꾸지 않는다
+    w.frame(rect(100, 80, 800, 1100))
+    expect(anims).toHaveLength(0)
+    expect(h.style.transform).toContain('matrix3d(1,0,0,0,0,1,0,0')
+    // 물러나기 시작 — 같은 프레임에 원근 변환 · 오므리기 · 스미기
+    w.frame(rect(150, 120, 700, 960))
+    expect(h.style.transform).toMatch(/^matrix3d\(/)
+    expect(h.querySelector('style')?.textContent).toContain('backdrop-filter: none')
+    const clip = anims.find((a) => a.keyframes.some((k) => 'clipPath' in k))!
+    expect(clip.keyframes[1].clipPath).toBe('polygon(100.0px 80.0px, 900.0px 80.0px, 900.0px 1180.0px, 100.0px 1180.0px)')
+    const fade = anims.find((a) => a.keyframes.some((k) => 'opacity' in k))!
+    expect(fade.keyframes.at(-1)!.opacity).toBe(0)
+    const before = h.style.transform
+    w.frame(rect(200, 160, 600, 820))
+    expect(h.style.transform).not.toBe(before)
+    fade.finish()
+    await flush()
+    expect(holder()).toBeNull()
+    expect(w.stopped).toBe(true)
+  })
+
+  it('moves the page object onto the 3D object: no jump on the first moving frame, aligned once settled', async () => {
+    document.body.innerHTML = '<main class="desk-object">page</main>'
+    vi.spyOn(HTMLElement.prototype, 'getBoundingClientRect').mockReturnValue({ left: 40, top: -300, width: 1000 } as DOMRect)
+    m.freezePage()
+    const h = holder()!
+    const w = fakeWatch() // 방의 면: 800 × 1100 (세로/가로 1.375)
+    m.rideHandoff(w.watch)
+    const at = ([x, y]: [number, number]) => {
+      const v = h.style.transform.slice(9, -1).split(',').map(Number)
+      const q = v[3] * x + v[7] * y + v[15]
+      return [(v[0] * x + v[4] * y + v[12]) / q, (v[1] * x + v[5] * y + v[13]) / q]
+    }
+    w.frame(rect(150, 120, 700, 960))
+    // 첫 움직임 — 아직 제자리(반 px 안), 오므리는 자리는 페이지의 물건(면과 같은 비율의 윗부분)
+    expect(at([1040, 1075]).map((n, i) => Math.abs(n - [1040, 1075][i]) < 0.5)).toEqual([true, true])
+    const clip = anims.find((a) => a.keyframes.some((k) => 'clipPath' in k))!
+    expect(clip.keyframes[1].clipPath).toBe('polygon(40.0px -300.0px, 1040.0px -300.0px, 1040.0px 1075.0px, 40.0px 1075.0px)')
+    // 다 옮겨 붙은 뒤 — 페이지의 물건 네 귀가 방의 물건 네 귀에 놓인다
+    vi.spyOn(performance, 'now').mockReturnValue(performance.now() + 10_000)
+    w.frame(rect(200, 160, 600, 820))
+    expect(at([40, -300])[0]).toBeCloseTo(200, 2)
+    expect(at([1040, 1075])[1]).toBeCloseTo(980, 2)
+  })
+
+  it('cancel (receiver gone mid-ride) stops listening and fades the cover out quickly', async () => {
+    document.body.innerHTML = '<main>page</main>'
+    m.freezePage()
+    const w = fakeWatch()
+    const cancel = m.rideHandoff(w.watch)
+    cancel()
+    expect(w.stopped).toBe(true)
+    const fade = anims.find((a) => a.el === holder() && a.keyframes.some((k) => 'opacity' in k))!
+    expect(fade.opts.duration).toBe(DUR.fast)
+    fade.finish()
+    await flush()
+    expect(holder()).toBeNull()
+  })
+
+  it('fades in place if the camera never moves', async () => {
+    document.body.innerHTML = '<main>page</main>'
+    m.freezePage()
+    m.rideHandoff(fakeWatch().watch)
+    await vi.advanceTimersByTimeAsync(1499)
+    expect(anims.find((a) => a.keyframes.some((k) => 'opacity' in k))).toBeUndefined()
+    await vi.advanceTimersByTimeAsync(1)
+    expect(anims.find((a) => a.keyframes.some((k) => 'opacity' in k))).toBeDefined()
+  })
+
+  it('falls back to the plain release when nothing is held or motion is reduced', async () => {
+    const w = fakeWatch()
+    m.rideHandoff(w.watch)
+    expect(w.stopped).toBe(false)
+    document.body.innerHTML = '<main>page</main>'
+    m.freezePage()
+    reduced = true
+    m.rideHandoff(w.watch)
+    expect(root().dataset.deskHandoff).toBeUndefined()
+    await flush(600)
+    expect(anims.some((a) => a.el === holder())).toBe(true)
+  })
+})
+
 describe('backdrop', () => {
   const hold = (path = '/projects') => {
     const node = document.createElement('div')

@@ -164,8 +164,14 @@ export interface WorkspaceEngine {
   /** 지금 화면을 그대로 떠 둔 2D 캔버스 — 페이지로 넘어가는 동안 위에 얹어 두고 페이지가 그 밑에서 떠오르면 걷는다.
    *  withoutPaper: 책상 위 종이를 숨기고 찍는다(그 페이지의 바탕으로 깔아 배경이 바뀌지 않게) */
   snapshot(opts?: { withoutPaper?: boolean }): HTMLCanvasElement
+  /** 그 물건 면의 화면 네 귀(뷰포트 px, 왼위 · 오른위 · 오른아래 · 왼아래)를 지금 한 번, 그 뒤엔 방을 다시 그릴 때마다 알린다 —
+   *  돌아오며 얹어 둔 페이지 화면을 물러나는 물건에 태워 같은 프레임에 함께 움직인다. 돌려준 함수로 그만 듣는다 */
+  watchZone(zone: ZoneId, cb: (quad: Quad) => void): () => void
   dispose(): void
 }
+
+/** 화면 네 귀(px) — 왼위 · 오른위 · 오른아래 · 왼아래 */
+export type Quad = [number, number][]
 
 export async function createWorkspace(canvas: HTMLCanvasElement, cssHost: HTMLElement, opts: WorkspaceOptions): Promise<WorkspaceEngine> {
   // preserveDrawingBuffer — 김 · 홀로그램만 움직일 땐 그 둘레만 다시 그린다(나머지 화면은 지난 그림을 그대로 둔다)
@@ -494,6 +500,8 @@ export async function createWorkspace(canvas: HTMLCanvasElement, cssHost: HTMLEl
   let fallAcc = 0
   /** 찍는 스크립트가 프레임을 멈췄다(?opening-capture) */
   let frozen = false
+  /** watchZone — 방 전체를 다시 그린 뒤에 부른다 */
+  let watcher: (() => void) | null = null
   function frame(now: number) {
     raf = requestAnimationFrame(frame)
     if (!live || frozen) return
@@ -585,6 +593,7 @@ export async function createWorkspace(canvas: HTMLCanvasElement, cssHost: HTMLEl
       frames.render(cam.flying)
       ctx.dirty = false
       drewFirst()
+      watcher?.()
       if (holoBox.isEmpty()) holoBox.setFromObject(room.holo.group)
     } else if (parts.length) {
       // 방은 그대로 — 김 · 홀로그램 둘레만. 홀로그램의 재생 화면(CSS3D 층)이 켜지고 꺼지는 것도 따라 그린다
@@ -738,8 +747,35 @@ export async function createWorkspace(canvas: HTMLCanvasElement, cssHost: HTMLEl
       out.getContext('2d')?.drawImage(canvas, 0, 0)
       return out
     },
+    watchZone(z, cb) {
+      const s = room.surfaces[z]
+      const corners = [
+        [-1, 1],
+        [1, 1],
+        [1, -1],
+        [-1, -1],
+      ].map(([x, y]) => new THREE.Vector3((x * s.w) / 2, (y * s.h) / 2, 0))
+      const p = new THREE.Vector3()
+      const run = () => {
+        // 캔버스가 화면의 어디에 있든(지금은 늘 뷰포트 전체) 뷰포트 px 로 — 그릴 때마다 한 번이라 자리를 다시 잰다
+        const r = canvas.getBoundingClientRect()
+        s.anchor.updateWorldMatrix(true, false)
+        cb(
+          corners.map((c) => {
+            p.copy(c).applyMatrix4(s.anchor.matrixWorld).project(camera)
+            return [r.left + ((p.x + 1) / 2) * r.width, r.top + ((1 - p.y) / 2) * r.height] as [number, number]
+          }),
+        )
+      }
+      watcher = run
+      run()
+      return () => {
+        if (watcher === run) watcher = null
+      }
+    },
     dispose() {
       disposed = true
+      watcher = null
       cancelAnimationFrame(raf)
       ro.disconnect()
       // 음악은 남긴다 — 켜 놓고 바늘이 앉기 전에 떠나면 바로 틀고, 컴퓨터 앞에서 내렸던 소리는 되돌린다

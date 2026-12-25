@@ -17,7 +17,7 @@ import type { LocalizedString } from '@/i18n/content'
 import { setTheme, useDeskTheme } from '@/lib/desk/theme'
 import { takeReturn, type Return } from '@/lib/desk/handoff'
 import { deskEntry, markWelcomed, type DeskEntry } from '@/lib/desk/entry'
-import { holdBackdrop, holdHandoff, keepHandoff, releaseHandoff } from '@/lib/desk/page-handoff'
+import { holdBackdrop, holdHandoff, keepHandoff, releaseHandoff, rideHandoff } from '@/lib/desk/page-handoff'
 import { useFrameBox, useFrameBridge } from './hooks'
 import { usePresence, useSwap } from '@/lib/motion'
 import { attachOpeningSteam, isOpeningCapture, openingBase, openingBucket, openingFile } from '@/lib/desk/opening'
@@ -373,6 +373,8 @@ export function Workspace({ children }: { children: React.ReactNode }) {
     // 얹은 쪽의 안전 시한이 먼저 와 아직 비어 있는 캔버스가 드러나지 않게
     const keeping = document.documentElement.dataset.deskHandoff === 'shot'
     if (keeping) keepHandoff()
+    /** 얹은 화면을 물건에 태우는 중이면 그만두는 손잡이(떠날 때 그 화면을 남기지 않게) */
+    let unride = () => {}
     ;(async () => {
       try {
         const { createWorkspace } = await import('./engine')
@@ -461,7 +463,10 @@ export function Workspace({ children }: { children: React.ReactNode }) {
           })
           void settled.then(() => {
             if (disposed) return
-            releaseHandoff()
+            // 얹어 둔 페이지 화면을 물러나는 그 물건에 태워 걷는다 — 돌아온 기록이 없으면 그 자리에서 스민다
+            const z = returnRef.current?.zone
+            if (z) unride = rideHandoff((cb) => eng.watchZone(z, cb))
+            else releaseHandoff()
             goLive(eng)
           })
         } else if (!pourRef.current)
@@ -514,6 +519,7 @@ export function Workspace({ children }: { children: React.ReactNode }) {
       disposed = true
       window.clearTimeout(capTimer)
       if (keeping) releaseHandoff()
+      unride()
       engine?.dispose()
       engineRef.current = null
     }

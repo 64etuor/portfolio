@@ -12,7 +12,6 @@ import { DESK_COPY } from '@/lib/desk/copy'
 import { isInTv, TV_BACK, TV_CMD, TV_FRAME_NAME, type TvBack, type TvCommand } from '@/lib/tv-embed'
 import { EASE, reducedMotion } from '@/lib/motion'
 import '@fontsource/noto-serif-kr/600.css'
-import '@fontsource/reenie-beanie/latin-400.css'
 import styles from './skills.module.css'
 
 const pad = (n: number) => String(n).padStart(2, '0')

@@ -115,7 +115,8 @@ export function buildNote(kit: Kit) {
   pending.push(
     Promise.race([fontLoad, new Promise((r) => window.setTimeout(r, PHOTO_TIMEOUT_MS))]).then(() => {
       settled = true
-      draw(true)
+      // 시한이 먼저 오면 그림만 — 대체 글꼴로 쓴 글씨를 보이지 않는다(글꼴이 오면 아래에서 다시 그린다)
+      draw(document.fonts?.check(`400 32px ${HAND}`, 'Realish') ?? true)
     }),
   )
   void fontLoad.then(() => {

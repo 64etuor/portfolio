@@ -42,3 +42,4 @@ import './shell-fonts.css'
 // (전역 토큰 --font-serif/--font-display 의 스택에는 그대로 남아 있어, 미로드 라우트에선 Pretendard 로 폴백.)
 
 // Playfair Display is registered in shell-fonts.css (500/600/700 + 500/600 italic).
+// Reenie Beanie(손글씨) is registered in shell-fonts.css too — canvas 가 document.fonts.load 로 기다리려면 규칙이 먼저 있어야 한다.

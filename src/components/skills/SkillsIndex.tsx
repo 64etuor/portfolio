@@ -11,7 +11,6 @@ import { isInTv, TV_BACK, type TvBack } from '@/lib/tv-embed'
 // 제목용 한글 세리프 — /projects 제목과 같은 서체. unicode-range 서브셋이라 쓰인 글자 조각만 받는다.
 import '@fontsource/noto-serif-kr/600.css'
 // 펜 글씨(양식 칸에 써 넣은 값) — 씬 보드 손글씨와 같은 서체
-import '@fontsource/reenie-beanie/latin-400.css'
 import styles from './skills.module.css'
 
 const pad = (n: number) => String(n).padStart(2, '0')

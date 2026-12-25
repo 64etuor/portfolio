@@ -17,10 +17,24 @@ export function tex(c: HTMLCanvasElement, srgb = true, repeat?: [number, number]
   return t
 }
 
+const drawn = new Map<string, unknown>()
+
+/**
+ * 같은 인자 → 같은 그림인 그리기를 탭에 한 번만 — 작업실을 떠났다 돌아오면 엔진은 새로 서지만 그림은 다시 그리지 않는다.
+ * 돌려준 캔버스 · 바이트는 여럿이 함께 쓰므로 받은 쪽은 고치지 않는다(텍스처로 감싸 읽기만).
+ */
+export function once<A extends (string | number | undefined)[], R>(name: string, draw: (...a: A) => R) {
+  return (...a: A): R => {
+    const key = name + ':' + a.join(',')
+    if (!drawn.has(key)) drawn.set(key, draw(...a))
+    return drawn.get(key) as R
+  }
+}
+
 // ── 재질 ─────────────────────────────────────────────────────
 
 /** 나무결 — 세로로 긴 판재(결은 가로). base · 결 색. */
-export function drawWood(w: number, h: number, base: string, grain: string, seed = 7) {
+function woodGrain(w: number, h: number, base: string, grain: string, seed = 7) {
   const c = canvas(w, h)
   const ctx = c.getContext('2d')!
   const r = rng(seed)
@@ -70,9 +84,10 @@ export function drawWood(w: number, h: number, base: string, grain: string, seed
   ctx.globalAlpha = 1
   return c
 }
+export const drawWood = once('wood', woodGrain)
 
 /** 마루 — 긴 판재를 엇갈려 깐다. */
-export function drawPlanks(w: number, h: number) {
+export const drawPlanks = once('planks', (w: number, h: number) => {
   const c = canvas(w, h)
   const ctx = c.getContext('2d')!
   const r = rng(31)
@@ -83,7 +98,8 @@ export function drawPlanks(w: number, h: number) {
     let x = -r() * w * 0.5
     while (x < w) {
       const len = w * (0.35 + r() * 0.4)
-      const wood = drawWood(256, 64, tones[Math.floor(r() * tones.length)], '#3b2617', Math.floor(r() * 1000) + 1)
+      // 마루 판 하나하나는 그 자리에서만 쓴다 — 담아 두지 않는다
+      const wood = woodGrain(256, 64, tones[Math.floor(r() * tones.length)], '#3b2617', Math.floor(r() * 1000) + 1)
       ctx.drawImage(wood, x, j * ph, len, ph)
       ctx.fillStyle = 'rgba(20,12,6,0.55)'
       ctx.fillRect(x, j * ph, 1.5, ph)
@@ -93,10 +109,10 @@ export function drawPlanks(w: number, h: number) {
     ctx.fillRect(0, j * ph, w, 1.5)
   }
   return c
-}
+})
 
 /** 회벽 — 아주 고운 얼룩과 모래알. 거칠기 · 범프 겸용(회색조). */
-export function drawPlaster(size: number) {
+export const drawPlaster = once('plaster', (size: number) => {
   const c = canvas(size, size)
   const ctx = c.getContext('2d')!
   const img = ctx.createImageData(size, size)
@@ -123,10 +139,10 @@ export function drawPlaster(size: number) {
     }
   ctx.putImageData(img, 0, 0)
   return c
-}
+})
 
 /** 코르크 — 갈색 알갱이. */
-export function drawCork(w: number, h: number) {
+export const drawCork = once('cork', (w: number, h: number) => {
   const c = canvas(w, h)
   const ctx = c.getContext('2d')!
   const r = rng(11)
@@ -141,10 +157,10 @@ export function drawCork(w: number, h: number) {
     ctx.fillRect(x, y, s, s * (0.6 + r()))
   }
   return c
-}
+})
 
 /** 물건 밑의 접지 그늘 — 가운데 짙고 둘레로 사라지는 둥근 얼룩(알파). */
-export function drawBlob(size = 128) {
+export const drawBlob = once('blob', (size: number = 128) => {
   const c = canvas(size, size)
   const ctx = c.getContext('2d')!
   const g = ctx.createRadialGradient(size / 2, size / 2, 0, size / 2, size / 2, size / 2)
@@ -154,7 +170,7 @@ export function drawBlob(size = 128) {
   ctx.fillStyle = g
   ctx.fillRect(0, 0, size, size)
   return c
-}
+})
 
 // ── 미리보기 인쇄물 ─────────────────────────────────────────
 
@@ -449,7 +465,7 @@ export function drawChecklist(c: HTMLCanvasElement, heading: string) {
  *
  * 실내에서 창 밖은 초점이 맞지 않는다 — 층마다 다르게 흐려서(먼 것 · 앞 나무는 많이) 깊이가 생긴다.
  */
-export function drawCityView(seed = 5) {
+export const drawCityView = once('city', (seed: number = 5) => {
   const W = 1280
   const H = 880
   const S = W / 320 // 평면 1cm → 픽셀
@@ -592,7 +608,7 @@ export function drawCityView(seed = 5) {
     return out
   }
   return { width: W, height: H, layers: pack(farA, midA, shadeA, glassA), near: pack(treeA, dotsA, leafA, null) }
-}
+})
 
 /** 한 장 이력서(프린터가 뽑는 종이) — 왼쪽 선 두른 칸(사진 · 줄), 오른쪽 이름 · 경력 줄 · 성과 막대. 실제 미리보기가 오기 전의 자리. */
 export function drawOnePager(c: HTMLCanvasElement, name: string, heading: string) {

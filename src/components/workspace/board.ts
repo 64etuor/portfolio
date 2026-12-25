@@ -6,7 +6,7 @@
 // 그래서 내용 평면(anchor)은 핀 머리보다 앞, 틀 앞면과 같은 높이에 둔다 — 사진 · 구멍 · iframe 이 모든 물건을 덮는다.
 import * as THREE from 'three'
 import '@fontsource/reenie-beanie/latin-400.css'
-import { drawCork, drawWood, tex } from './textures'
+import { drawCork, drawWood, once, tex } from './textures'
 import { canvas, HAND, rng } from '@/lib/desk/canvas'
 import { BOARD_ITEMS, BOARD_STRING, drawItem, onItem, pinOf, PX, tacksOf } from '@/lib/desk/boardArt'
 import { PHOTO_TIMEOUT_MS, type Kit } from './room/kit'
@@ -37,7 +37,7 @@ function canvasTex(c: HTMLCanvasElement, keep: Kit['keep']) {
 }
 
 /** 흐린 둥근 사각형 그늘(검정 + 알파) — 안쪽 사각형 크기 · 흐림 반경(px) */
-function softRect(w: number, h: number, pad: number, blur: number, alpha = 1) {
+const softRect = once('soft-rect', (w: number, h: number, pad: number, blur: number, alpha: number = 1) => {
   const c = canvas(w, h)
   const ctx = c.getContext('2d')!
   // 그림자만 남기려고 사각형은 캔버스 밖에 그리고 그림자를 안으로 민다(ctx.filter 없이도 어디서나 흐림)
@@ -49,7 +49,7 @@ function softRect(w: number, h: number, pad: number, blur: number, alpha = 1) {
   ctx.roundRect(pad - w * 2, pad, w - pad * 2, h - pad * 2, blur * 0.3)
   ctx.fill()
   return c
-}
+})
 
 /** 종이 한 장의 판 — 귀퉁이(또는 아래 변)가 들리고 전체가 아주 살짝 물결친다 */
 function sheet(w: number, h: number, curl: { x: number; y: number; lift: number; edge?: boolean }, seed: number) {
@@ -73,7 +73,7 @@ function sheet(w: number, h: number, curl: { x: number; y: number; lift: number;
 }
 
 /** 코르크 위 덧칠 — 틀이 드리운 안쪽 그늘 · 고르지 않은 색 · 예전 핀 자국 · 해에 바랜 종이 자국 */
-function drawCorkWear(w: number, h: number) {
+const drawCorkWear = once('cork-wear', (w: number, h: number) => {
   const s = 16
   const c = canvas(Math.round(w * s), Math.round(h * s))
   const W = c.width
@@ -129,7 +129,7 @@ function drawCorkWear(w: number, h: number) {
   edge(0, 0, 2 * s, 0, 2 * s, 0.5)
   edge(W, 0, W - 1.6 * s, 0, 1.6 * s, 0.45)
   return c
-}
+})
 
 // ── 핀 ───────────────────────────────────────────────────────
 interface PinKit {

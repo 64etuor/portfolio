@@ -8,6 +8,7 @@
 import * as THREE from 'three'
 import { canvas } from '@/lib/desk/canvas'
 import { dampK } from './anim'
+import { once } from './textures'
 import { createCloth, FLY, H_STEP, POLE_BASE, POLE_DIR, POLE_L, POLE_R, RATIO, SEG_X, SEG_Y, SETTLE, type FlagId } from './flagCloth'
 import { bakedDrape } from './flagDrape'
 
@@ -176,7 +177,7 @@ function clothify(c: HTMLCanvasElement) {
 }
 
 /** 평직(씨실 · 날실이 한 올씩 엇갈림)의 높이 → 노멀 지도 · 거칠기 지도 */
-function drawWeave(n = 64, threads = 8) {
+const drawWeave = once('weave', (n: number = 64, threads: number = 8) => {
   const h = new Float32Array(n * n)
   const p = n / threads
   for (let y = 0; y < n; y++)
@@ -216,7 +217,10 @@ function drawWeave(n = 64, threads = 8) {
   ng.putImageData(ni, 0, 0)
   rg.putImageData(ri, 0, 0)
   return { normal, rough }
-}
+})
+
+/** 기 그림 + 천의 결 — 탭에 한 번(clothify 가 그림 위에 덧그리므로 둘을 함께 묶는다) */
+const flagCloth = once('flag', (id: FlagId) => clothify(id === 'en' ? drawUS(1024) : drawKR(1024)))
 
 const easeInOut = (t: number) => (t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2)
 
@@ -302,8 +306,8 @@ export function buildFlagpole(initial: FlagId, anisotropy: number): Flagpole {
 
   // 천 — 그림 · 결
   const tex: Record<FlagId, THREE.CanvasTexture> = {
-    en: new THREE.CanvasTexture(clothify(drawUS(1024))),
-    ko: new THREE.CanvasTexture(clothify(drawKR(1024))),
+    en: new THREE.CanvasTexture(flagCloth('en')),
+    ko: new THREE.CanvasTexture(flagCloth('ko')),
   }
   for (const t of Object.values(tex)) {
     t.colorSpace = THREE.SRGBColorSpace

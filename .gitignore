@@ -53,3 +53,4 @@ content/projects/*.draft.ts
 
 # Bench harness output (scripts/bench)
 /bench-out/
+.env*

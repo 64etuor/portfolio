@@ -1,0 +1,40 @@
+docs/experiments/README.md
+  s_b43bd3606d3d03::t_a5b1a134d88317 83
+scripts/coffee-surface.mjs
+  s_b43bd3606d3d03::t_a7ccb9d71b2af2 36-44
+  s_b43bd3606d3d03::t_ca8f2b8a1a99dd 2-7,14-15,17,21-22,33-35,45-57,59-60,62-67,69-81,84-86,90-91
+  s_b43bd3606d3d03::t_cc6768553c4a9b 24-31
+src/components/workspace/room/props.ts
+  s_b43bd3606d3d03::t_e18390b841fb66 135,137-143
+  s_b43bd3606d3d03::t_cc6768553c4a9b 103
+  s_b43bd3606d3d03::t_e0e304e360e38e 45,93-95,98-102,104-116,118-125,129,132-134,144-154
+  s_b43bd3606d3d03::t_f52d802efe4569 46
+  s_b43bd3606d3d03::t_bf41229d79de8b 117,126-128,130-131,136,155-212
+src/components/workspace/engine/lighting.ts
+  s_b43bd3606d3d03::t_f52d802efe4569 27-28
+  s_b43bd3606d3d03::t_595eb1beecb64c 18-20
+docs/perf/README.md
+  s_b43bd3606d3d03::t_a0bbfe1f15fae0 51
+  s_b43bd3606d3d03::t_a5b1a134d88317 7,15-16
+src/lib/desk/assets.json
+  s_b43bd3606d3d03::t_cf270c782d2ea3 296,300,302-303,305,307-308,310,312-313,315,317-318,320,322-323,325,327-328
+docs/experiments/2026-12-25-return-ride-coffee-mirror.md
+  s_b43bd3606d3d03::t_9bfbe987d0eb68 1-89,101-114
+  s_b43bd3606d3d03::t_4b6f676ab8e262 90-100
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.6.19",
+  "base_commit_sha": "da4ceea66ade25b78dd9326a3eb1c46a906a7002",
+  "prompts": {},
+  "sessions": {
+    "s_b43bd3606d3d03": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "25307c16-9df6-45f8-93b9-6d0e9afc2171",
+        "model": "claude-opus-5-5"
+      },
+      "human_author": "64etuor <64etuor@gmail.com>"
+    }
+  }
+}

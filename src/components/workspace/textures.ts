@@ -495,50 +495,88 @@ export function drawChecklist(c: HTMLCanvasElement, heading: string) {
 // ── 창 밖 ────────────────────────────────────────────────────
 
 /**
- * 창 밖 풍경의 층 — 색이 아니라 「모양」만 굽는다(색은 하늘 셰이더가 시간대에 맞춰 입힌다).
- * 평면 좌표(-160..160 × -110..110, 창 뒤 90cm)를 그대로 픽셀로 옮긴 1280 × 880.
+ * 창 밖 평면(창 뒤 90 cm, -160..160 × -110..110)에서 실제로 보이는 칸만 굽는다.
+ * 화면 비율 넷(wide · hd · tall · 폰) × 첫 비행 · 시차 네 모서리 · 끌어 돌리기 끝 · 모든 영역 · 크게 보기 · 시 · 프린터를 돌며
+ * 창 구멍(54 × 82, 벽 두께 16)으로 보인 범위가 x −50‥94 · y −92‥49 — 사방 14 cm(돌리기 여유 · 가장 큰 흐림 3σ ≈ 9 cm 의 번짐)를 더했다.
+ * 창 · 벽 두께 · 평면 거리 · 카메라 자리가 바뀌면 다시 잰다(docs/experiments/2026-12-25-city-view-crop.md).
+ */
+export const CITY_RECT = { x0: -64, x1: 108, y0: -106, y1: 62 }
+/** 평면 1 cm → 픽셀. 둘러보기에선 화면이 ~3.6 px/cm, 창 가까운 영역(보드 · 장면)에선 ~14 px/cm 로 본다 */
+const CITY_S = 6
+
+/**
+ * 창 밖 풍경의 층 — 색이 아니라 「모양」만 굽는다(색은 하늘 셰이더가 시간대에 맞춰 입힌다). 행은 위에서 아래로(셰이더가 뒤집어 읽는다).
  *
- * layers  R 먼 스카이라인(흐린 실루엣) · G 가까운 건물 · B 가까운 건물 면 음영 · A 창(0 없음 · .5 꺼진 유리 · 1 켜진 방)
- * near    R 바로 앞 나무 수관(초점 밖이라 흐림) · G 먼 건물의 켜진 창 점 · B 잎 덩어리 음영
+ * layers  R 먼 스카이라인(흐린 실루엣) · G 가까운 건물 · B 가까운 건물 면 음영(층 띠 · 난간 포함)
+ *         A 창(0 없음 · .5 꺼진 유리 · .85 커튼 · 블라인드로 가린 불빛 · 1 켜진 방) — 꺼진 유리 자리의 B 는 그 창의 비침 세기
+ * near    R 바로 앞 나무 수관(초점 밖이라 흐림) · G 먼 건물의 켜진 창 점 · B 잎 덩어리 음영 · A 항공 장애등(붉은 점과 번짐)
  *
  * 실내에서 창 밖은 초점이 맞지 않는다 — 층마다 다르게 흐려서(먼 것 · 앞 나무는 많이) 깊이가 생긴다.
+ * 흐림은 층마다 따로 읽지 않고 채널 색으로 그려 검은 판 위에 더한다(lighter) — 읽어 오기는 판 셋뿐.
  */
-export const drawCityView = once('city', (seed: number = 5) => {
-  const W = 1280
-  const H = 880
-  const S = W / 320 // 평면 1cm → 픽셀
-  const X = (x: number) => (x + 160) * S
-  const Y = (y: number) => (110 - y) * S
+function cityView(seed: number) {
+  const { x0: RX0, x1: RX1, y0: RY0, y1: RY1 } = CITY_RECT
+  const S = CITY_S
+  const W = (RX1 - RX0) * S
+  const H = (RY1 - RY0) * S
+  const X = (x: number) => (x - RX0) * S
+  const Y = (y: number) => (RY1 - y) * S
   const r = rng(seed)
   const between = (a: number, b: number) => a + (b - a) * r()
+  const gray = (v: number, ch: 'r' | 'g' | 'b') => {
+    const n = Math.round(Math.max(0, Math.min(1, v)) * 255)
+    return ch === 'r' ? `rgb(${n},0,0)` : ch === 'g' ? `rgb(0,${n},0)` : `rgb(0,0,${n})`
+  }
+  // 칸 밖으로 넘친 건물도 가장자리 흐림이 이어지게 조금 더 넓게 세운다
+  const XA = RX0 - 24
+  const XB = RX1 + 24
 
   // ── 먼 스카이라인: 좁고 높낮이가 다양한 탑 · 안테나, 흐리게 ──
   const far = canvas(W, H)
   const F = far.getContext('2d')!
   const farDots = canvas(W, H)
   const FD = farDots.getContext('2d')!
-  F.fillStyle = '#fff'
-  FD.fillStyle = '#fff'
-  for (let x = -170; x < 170;) {
+  const beacon = canvas(W, H)
+  const BC = beacon.getContext('2d')!
+  FD.fillStyle = '#0f0'
+  BC.fillStyle = '#00f'
+  const light = (x: number, y: number, rad: number) => {
+    BC.beginPath()
+    BC.arc(X(x), Y(y), rad * S, 0, Math.PI * 2)
+    BC.fill()
+  }
+  for (let x = XA; x < XB;) {
     const w = between(4, 14)
-    const tall = r() < 0.12
+    const tall = r() < 0.14
     const top = tall ? between(-8, 14) : between(-34, -14)
+    // 탑마다 덮는 정도가 다르다 — 덜 덮인 탑은 공기에 더 묻혀(뒤에 선 것처럼) 스카이라인이 겹겹이 읽힌다
+    F.fillStyle = gray(between(0.72, 1), 'r')
     F.fillRect(X(x), Y(top), w * S + 1, H)
-    if (r() < 0.35) F.fillRect(X(x + w * between(0.2, 0.6)), Y(top + between(2, 7)), Math.max(1, S * 0.35), between(2, 7) * S)
-    // 먼 창 불빛 — 점
-    for (let yy = top - 2; yy > -60; yy -= 1.6) for (let xx = x + 0.8; xx < x + w - 0.6; xx += 1.3) if (r() < 0.22) FD.fillRect(X(xx), Y(yy), S * 0.45, S * 0.55)
+    // 계단식 머리 · 안테나
+    if (tall && r() < 0.6) F.fillRect(X(x + w * 0.2), Y(top + between(2, 4)), w * 0.6 * S, between(2, 4) * S + 1)
+    if (r() < 0.35 || tall) {
+      const ax = x + w * between(0.2, 0.6)
+      const ah = between(3, tall ? 10 : 6)
+      F.fillRect(X(ax), Y(top + ah), Math.max(1, S * 0.3), ah * S + 1)
+      if (tall) light(ax + 0.15, top + ah, 0.35)
+    }
+    // 먼 창 불빛 — 점(층마다 켜진 정도가 다르다)
+    for (let yy = top - 2; yy > -64; yy -= 1.6) {
+      const busy = r() < 0.3 ? 0.45 : 0.12
+      for (let xx = x + 0.8; xx < x + w - 0.6; xx += 1.3) if (r() < busy) FD.fillRect(X(xx), Y(yy), S * 0.45, S * 0.55)
+    }
     x += w + (r() < 0.25 ? between(1, 4) : 0)
   }
 
-  // ── 가까운 건물: 넓은 몸체 · 계단식 옥상 · 물탱크 · 실외기 · 창 격자 ──
+  // ── 가까운 건물: 넓은 몸체 · 계단식 옥상 · 난간 · 물탱크 · 실외기 · 층 띠 · 창 격자 ──
   const mid = canvas(W, H)
   const M = mid.getContext('2d')!
   const shade = canvas(W, H)
   const SH = shade.getContext('2d')!
   const glass = canvas(W, H)
   const G = glass.getContext('2d')!
-  M.fillStyle = '#fff'
-  for (let x = -175; x < 175;) {
+  M.fillStyle = '#0f0'
+  for (let x = XA - 10; x < XB;) {
     const w = between(18, 42)
     const top = between(-52, -26)
     const x0 = X(x)
@@ -546,107 +584,162 @@ export const drawCityView = once('city', (seed: number = 5) => {
     // 몸체와 계단식 상부
     M.fillRect(x0, Y(top), x1 - x0, H)
     let roof = top
+    let inset = 0
     if (r() < 0.55) {
-      const inset = w * between(0.15, 0.3)
+      inset = w * between(0.15, 0.3)
       roof = top + between(4, 9)
       M.fillRect(X(x + inset), Y(roof), (w - inset * 2) * S, (roof - top) * S + 1)
     }
-    // 옥상 물건
+    // 옥상 난간(가는 턱) — 위 몸체 둘레
+    M.fillRect(X(x + inset - 0.3), Y(roof + 0.8), (w - inset * 2 + 0.6) * S, 0.8 * S + 1)
+    // 물탱크(다리 위 통) · 실외기 · 안테나
     if (r() < 0.6) {
-      const tx = x + between(0.15, 0.7) * w
+      const tx = x + inset + between(0.1, 0.6) * (w - inset * 2)
       const tw = between(2.5, 4.5)
-      M.fillRect(X(tx), Y(roof + 3.2), tw * S, 3.2 * S + 1)
-      M.fillRect(X(tx + 0.3), Y(roof + 4.4), (tw - 0.6) * S, 1.2 * S)
+      const legs = between(1.2, 2.2)
+      M.fillRect(X(tx), Y(roof + legs + 3.2), tw * S, 3.2 * S + 1)
+      M.fillRect(X(tx + 0.3), Y(roof + legs + 4.2), (tw - 0.6) * S, 1 * S)
+      for (const lx of [tx + 0.3, tx + tw - 0.6]) M.fillRect(X(lx), Y(roof + legs), 0.3 * S, legs * S + 1)
     }
-    if (r() < 0.5) M.fillRect(X(x + between(0.1, 0.8) * w), Y(roof + 1.6), between(1.5, 3) * S, 1.6 * S + 1)
-    // 면 음영: 해 쪽(왼쪽) 면은 밝고, 모서리를 지나면 어둡다 · 층마다 가는 띠
+    if (r() < 0.5) M.fillRect(X(x + inset + between(0.1, 0.8) * (w - inset * 2)), Y(roof + 1.6), between(1.5, 3) * S, 1.6 * S + 1)
+    if (r() < 0.3) {
+      const ax = x + inset + between(0.2, 0.8) * (w - inset * 2)
+      const ah = between(5, 9)
+      M.fillRect(X(ax), Y(roof + ah), 0.3 * S, ah * S + 1)
+      light(ax + 0.15, roof + ah, 0.3)
+    }
+    // 면 음영: 해 쪽(왼쪽) 면은 밝고, 모서리를 지나면 어둡다
     const corner = x + w * between(0.62, 0.82)
     const base = between(0.42, 0.7)
-    SH.fillStyle = `rgb(${Math.round(base * 255)},${Math.round(base * 255)},${Math.round(base * 255)})`
-    SH.fillRect(x0, Y(roof + 9), X(corner) - x0, H)
-    SH.fillStyle = `rgb(${Math.round(base * 120)},${Math.round(base * 120)},${Math.round(base * 120)})`
-    SH.fillRect(X(corner), Y(roof + 9), x1 - X(corner), H)
-    // 창 격자 — 건물마다 다른 리듬, 층 단위로 켜진다
+    SH.fillStyle = gray(base, 'b')
+    SH.fillRect(x0, Y(roof + 12), X(corner) - x0, H)
+    SH.fillStyle = gray(base * 0.47, 'b')
+    SH.fillRect(X(corner), Y(roof + 12), x1 - X(corner), H)
+    // 난간 윗면은 하늘을 받아 조금 밝다
+    SH.fillStyle = gray(Math.min(1, base * 1.3), 'b')
+    SH.fillRect(X(x + inset - 0.3), Y(roof + 0.8), (w - inset * 2 + 0.6) * S, 0.35 * S)
+    // 창 격자 — 건물마다 다른 리듬(띠창 · 낱창), 층 단위로 켜진다
     const fh = between(2.6, 3.4)
-    const ww = between(1.1, 2.2)
-    const gap = between(0.7, 1.6)
+    const band = r() < 0.3 // 띠창: 가로로 긴 유리, 가는 창살
+    const ww = band ? between(3.5, 6) : between(1.1, 2.2)
+    const gap = band ? between(0.25, 0.4) : between(0.7, 1.6)
     const busy = between(0.18, 0.5)
-    for (let fy = top - 2; fy > -110; fy -= fh) {
+    const slab = r() < 0.6 // 층 띠(슬래브) — 그늘진 가는 줄
+    for (let fy = top - 2; fy > RY0 - 4; fy -= fh) {
+      if (slab) {
+        for (const [a, b, k] of [
+          [x0, X(corner), base],
+          [X(corner), x1, base * 0.47],
+        ] as const) {
+          SH.fillStyle = gray(k * 0.72, 'b')
+          SH.fillRect(a, Y(fy + fh * 0.22), b - a, Math.max(1, 0.3 * S))
+        }
+      }
       const floorLit = r() < busy
       for (let wx = x + 1.2; wx < x + w - ww - 0.8; wx += ww + gap) {
         const lit = floorLit ? r() < 0.75 : r() < 0.08
-        G.fillStyle = lit ? '#fff' : '#808080'
-        G.fillRect(X(wx), Y(fy), ww * S, fh * 0.55 * S)
+        const gx = X(wx)
+        const gy = Y(fy)
+        const gw = ww * S
+        const gh = fh * 0.55 * S
+        if (!lit) {
+          // 꺼진 유리 — 창마다 하늘을 조금 다르게 비춘다(비침의 세기는 음영 채널에: 창 값에 넣으면 흐린 가장자리가 테두리로 남는다)
+          G.fillStyle = gray(0.5, 'r')
+          G.fillRect(gx, gy, gw, gh)
+          SH.fillStyle = gray(between(0.1, 0.95), 'b')
+          SH.fillRect(gx, gy, gw, gh)
+        } else {
+          G.fillStyle = '#f00'
+          G.fillRect(gx, gy, gw, gh)
+          const kind = r()
+          if (kind < 0.18) {
+            // 블라인드 — 가는 가로 줄로 불빛이 새어 나온다
+            G.fillStyle = gray(0.85, 'r')
+            for (let sy = 0; sy < gh; sy += S * 0.22) G.fillRect(gx, gy + sy, gw, S * 0.12)
+          } else if (kind < 0.34) {
+            // 반쯤 친 커튼
+            G.fillStyle = gray(0.85, 'r')
+            const left = r() < 0.5
+            const cw = gw * between(0.3, 0.55)
+            G.fillRect(left ? gx : gx + gw - cw, gy, cw, gh)
+          }
+        }
+        // 창살 — 낱창은 가운데 한 줄(넓을 때), 띠창은 몇 칸마다
+        G.save()
+        G.globalCompositeOperation = 'destination-out'
+        G.fillStyle = '#000'
+        const bar = Math.max(1, 0.14 * S)
+        if (band) for (let mx = wx + 1.2; mx < wx + ww - 0.4; mx += 1.2) G.fillRect(X(mx), gy, bar, gh)
+        else if (ww > 1.6) G.fillRect(gx + gw / 2 - bar / 2, gy, bar, gh)
+        G.restore()
       }
     }
     x += w + between(-6, 1)
   }
-
-  // 흐림(초점 밖) — 한 채널(밝기)만 뽑는다. ctx.filter 를 지원하지 않는 브라우저는 또렷한 채로 둔다.
-  const blurred = (src: HTMLCanvasElement, px: number) => {
-    const tmp = canvas(W, H)
-    const T = tmp.getContext('2d', { willReadFrequently: true })!
-    // 검은 바탕 위에 — 투명 위에서 흐리면 가장자리 밝기가 미리곱셈을 풀면서 255 로 남는다
-    T.fillStyle = '#000'
-    T.fillRect(0, 0, W, H)
-    T.filter = `blur(${px}px)`
-    T.drawImage(src, 0, 0)
-    const d = T.getImageData(0, 0, W, H).data
-    const out = new Uint8Array(W * H)
-    for (let i = 0, j = 0; j < out.length; i += 4, j++) out[j] = d[i]
-    return out
-  }
   // 가까운 건물의 창은 건물 실루엣 안에서만
   G.globalCompositeOperation = 'destination-in'
   G.drawImage(mid, 0, 0)
-  const farA = blurred(far, 3.2)
-  const midA = blurred(mid, 1.1)
-  const shadeA = blurred(shade, 1.4)
-  const glassA = blurred(glass, 0.8)
+  G.globalCompositeOperation = 'source-over'
 
   // ── 바로 앞 나무: 아래쪽 수관, 크게 흐림 ──
   const tree = canvas(W, H)
   const TR = tree.getContext('2d')!
   const leaf = canvas(W, H)
   const LF = leaf.getContext('2d')!
-  TR.fillStyle = '#fff'
-  for (let i = 0; i < 70; i++) {
-    const cx = between(-175, 175)
+  TR.fillStyle = '#f00'
+  for (let i = 0; i < 46; i++) {
+    const cx = between(XA, XB)
     const edge = -78 + Math.sin(cx * 0.045 + 1.3) * 10 + Math.sin(cx * 0.13) * 4
-    const cy = between(-112, edge)
+    const cy = between(RY0 - 6, edge)
     const rr = between(6, 16)
     TR.beginPath()
     TR.arc(X(cx), Y(cy), rr * S, 0, Math.PI * 2)
     TR.fill()
-    const lv = Math.round(between(0.35, 1) * 255)
-    LF.fillStyle = `rgb(${lv},${lv},${lv})`
+    LF.fillStyle = gray(between(0.35, 1), 'b')
     LF.beginPath()
     LF.arc(X(cx - rr * 0.25), Y(cy + rr * 0.2), rr * 0.7 * S, 0, Math.PI * 2)
     LF.fill()
   }
-  const treeA = blurred(tree, 9)
-  const dotsA = blurred(farDots, 1.6)
-  const leafA = blurred(leaf, 12)
 
-  // 채널 묶기 — 캔버스 알파는 미리곱셈으로 색을 잃으니 바이트 배열로 넘긴다(DataTexture, 아래 행이 먼저)
-  const pack = (a: Uint8Array, b: Uint8Array, c: Uint8Array, d: Uint8Array | null) => {
-    const out = new Uint8Array(W * H * 4)
-    for (let y = 0; y < H; y++) {
-      const src = (H - 1 - y) * W
-      const dst = y * W * 4
-      for (let x = 0; x < W; x++) {
-        const i = src + x
-        const o = dst + x * 4
-        out[o] = a[i]
-        out[o + 1] = b[i]
-        out[o + 2] = c[i]
-        out[o + 3] = d ? d[i] : 255
-      }
+  // 흐림(초점 밖) — 검은 판 위에 채널 색으로 더한다. 투명 위에서 흐리면 가장자리가 미리곱셈을 풀며 255 로 남는다.
+  // ctx.filter 를 지원하지 않는 브라우저는 또렷한 채로 둔다. 흐림 폭은 cm 로 적는다(밀도가 바뀌어도 같은 초점).
+  const stack = (layers: [HTMLCanvasElement, number][]) => {
+    const out = canvas(W, H)
+    const T = out.getContext('2d', { willReadFrequently: true })!
+    T.fillStyle = '#000'
+    T.fillRect(0, 0, W, H)
+    T.globalCompositeOperation = 'lighter'
+    for (const [src, cm] of layers) {
+      T.filter = `blur(${cm * S}px)`
+      T.drawImage(src, 0, 0)
     }
-    return out
+    return T.getImageData(0, 0, W, H).data
   }
-  return { width: W, height: H, layers: pack(farA, midA, shadeA, glassA), near: pack(treeA, dotsA, leafA, null) }
-})
+  const L = stack([
+    [far, 0.8],
+    [mid, 0.22],
+    [shade, 0.28],
+  ])
+  const N = stack([
+    [tree, 2.25],
+    [leaf, 3],
+  ])
+  // 창(R) · 먼 점(G) · 장애등(B)은 한 판에 — 아래에서 각자의 자리로 옮긴다
+  const A = stack([
+    [glass, 0.14],
+    [farDots, 0.4],
+    [beacon, 0.35],
+  ])
+  const layers = new Uint8Array(L.buffer, L.byteOffset, L.length)
+  const near = new Uint8Array(N.buffer, N.byteOffset, N.length)
+  for (let i = 0; i < layers.length; i += 4) {
+    layers[i + 3] = A[i]
+    near[i + 1] = A[i + 1]
+    near[i + 3] = A[i + 2]
+  }
+  return { width: W, height: H, layers, near }
+}
+export const drawCityView = once('city', (seed: number = 5) => cityView(seed))
 
 /** 한 장 이력서(프린터가 뽑는 종이) — 왼쪽 선 두른 칸(사진 · 줄), 오른쪽 이름 · 경력 줄 · 성과 막대. 실제 미리보기가 오기 전의 자리. */
 export function drawOnePager(c: HTMLCanvasElement, name: string, heading: string) {

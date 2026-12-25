@@ -1,7 +1,7 @@
 // 창 쪽 — 벽걸이 국기 꽂이(언어), 뒷벽의 진짜 창(낮 · 밤 스위치), 화면 밖 왼쪽 창의 그림자 가림막.
 import * as THREE from 'three'
 import { RoundedBoxGeometry } from 'three/examples/jsm/geometries/RoundedBoxGeometry.js'
-import { drawCityView } from '../textures'
+import { CITY_RECT, drawCityView } from '../textures'
 import { buildFlagpole } from '../flag'
 import { WIN } from './constants'
 import { mesh, std, type Kit } from './kit'
@@ -176,16 +176,25 @@ export function buildWindow(kit: Kit, wallMap: THREE.Texture) {
         vec2 sunP = vec2(-34.0, mix(70.0, -12.0, smoothstep(0.0, 0.6, t)));
         float sd = length(vP - sunP);
         c += vec3(1.0, 0.86, 0.62) * (smoothstep(6.5, 5.0, sd) * 0.9 + exp(-sd / 26.0) * 0.4) * (1.0 - smoothstep(0.45, 0.7, t)) * (1.0 - smoothstep(0.35, 0.85, uCloud));
-        float md = length(vP - vec2(18.0, 58.0));
-        float moon = smoothstep(4.6, 4.0, md) * (1.0 - 0.5 * smoothstep(3.6, 1.0, length(vP - vec2(19.6, 59.4))));
+        float md = length(vP - vec2(20.0, -3.0));
+        float moon = smoothstep(4.6, 4.0, md) * (1.0 - 0.5 * smoothstep(3.6, 1.0, length(vP - vec2(21.6, -1.6))));
         c += vec3(0.92, 0.94, 1.0) * (moon * 0.9 + exp(-md / 14.0) * 0.12) * night * (1.0 - smoothstep(0.4, 0.9, uCloud));
+        // 별 — 드문드문, 밝기가 제각각, 칸 안 자리도 흩는다(sin 해시는 이웃 칸끼리 닮아 무리 지어 보인다). 도시 불빛에 지평선 쪽은 묻힌다
         vec2 sg = floor(vP * 0.7);
-        c += vec3(step(0.986, h2(sg)) * smoothstep(0.35, 0.0, length(fract(vP * 0.7) - 0.5)) * smoothstep(0.7, 1.0, t) * smoothstep(0.15, 0.5, y) * (1.0 - smoothstep(0.2, 0.6, uCloud)));
+        vec3 sh = fract(vec3(sg.xyx) * vec3(0.1031, 0.1030, 0.0973));
+        sh += dot(sh, sh.yxz + 33.33);
+        sh = fract((sh.xxy + sh.yxx) * sh.zyx);
+        float star = step(0.992, sh.x) * smoothstep(0.22, 0.0, length(fract(vP * 0.7) - 0.25 - sh.yz * 0.5)) * mix(0.35, 1.0, sh.z);
+        c += vec3(0.9, 0.93, 1.0) * star * smoothstep(0.7, 1.0, t) * smoothstep(0.3, 0.62, y) * (1.0 - smoothstep(0.2, 0.6, uCloud));
 
-        vec4 L = texture2D(uView, vUv);
-        vec4 N = texture2D(uNear, vUv);
+        // 굽은 층은 창으로 보이는 칸만(CITY_RECT), 행이 위에서 아래로
+        vec2 cuv = vec2(vUv.x, 1.0 - vUv.y);
+        vec4 L = texture2D(uView, cuv);
+        vec4 N = texture2D(uNear, cuv);
         // 먼 스카이라인 — 공기에 묻혀 하늘색에 가깝다, 밤엔 점 같은 불빛
         vec3 farC = mix(hor, tri(vec3(0.58, 0.64, 0.72), vec3(0.42, 0.33, 0.42), vec3(0.03, 0.04, 0.075), t), 0.55);
+        // 밤엔 하늘보다 한 톤 어두운 실루엣 — 먼 불빛이 하늘에 떠 보이지 않게
+        farC = mix(farC, vec3(0.03, 0.038, 0.072), night * 0.65);
         farC += vec3(1.0, 0.8, 0.5) * N.g * night * 0.55;
         c = mix(c, farC, L.r);
         // 가까운 건물 — 면 음영(해 쪽이 밝다) · 꺼진 유리는 하늘을 비추고 · 밤엔 켜진 방
@@ -193,15 +202,22 @@ export function buildWindow(kit: Kit, wallMap: THREE.Texture) {
         vec3 wallC = tri(wallDay, vec3(0.42, 0.32, 0.34), vec3(0.03, 0.035, 0.05), t) * mix(0.55, 1.12, L.b);
         wallC = mix(wallC, hor, 0.18 * (1.0 - night)); // 공기 원근
         float glass = smoothstep(0.25, 0.45, L.a);
+        // 커튼 · 블라인드로 가린 불빛(.85)은 반쯤, 켜진 방(1)은 다
         float lit = smoothstep(0.75, 0.95, L.a);
-        vec3 glassC = mix(top * 0.85, hor, 0.3) * mix(0.75, 0.35, t) + vec3(0.02);
-        vec3 roomC = mix(vec3(1.0, 0.74, 0.42), vec3(0.95, 0.9, 0.82), h2(floor(vUv * vec2(240.0, 300.0)))) * 1.25;
+        // 꺼진 유리는 창마다 하늘을 조금 다르게 비춘다(유리 자리의 음영 채널)
+        vec3 glassC = (mix(top * 0.85, hor, 0.3) * mix(0.75, 0.35, t) + vec3(0.02)) * mix(0.8, 1.16, L.b);
+        // 켜진 방의 색 — 창 칸마다 전구색 · 형광 흰빛 · 가끔 푸른 화면 빛
+        float hw = h2(floor(vP * vec2(0.62, 0.34)) + 3.7);
+        vec3 roomC = hw < 0.14 ? vec3(0.72, 0.84, 1.0) : mix(vec3(1.0, 0.72, 0.4), vec3(0.97, 0.92, 0.84), h2(floor(vP * vec2(0.62, 0.34)))) ;
+        roomC *= 1.25;
         vec3 midC = mix(wallC, glassC, glass * 0.85);
         midC = mix(midC, roomC, lit * night);
         c = mix(c, midC, L.g);
         // 바로 앞 나무 — 초점 밖, 역광이라 어둡다
         vec3 leafC = tri(vec3(0.22, 0.32, 0.18), vec3(0.14, 0.11, 0.10), vec3(0.008, 0.012, 0.016), t) * mix(0.6, 1.35, N.b);
         c = mix(c, leafC, N.r * 0.96);
+        // 항공 장애등 — 탑 · 안테나 끝의 붉은 불(밤에 또렷, 낮엔 희미하게)
+        c += vec3(1.0, 0.14, 0.08) * N.a * mix(0.35, 1.6, night) * (1.0 - N.r);
         // 안개 · 빗기 — 멀수록 하늘빛에 묻힌다(먼 스카이라인은 거의 지워지고, 가까운 건물은 반쯤, 나무는 조금)
         float haze = max(uFog, max(uRain, uSnow) * 0.45);
         vec3 hazeC = mix(hor, vec3(lum(hor)), 0.6) * mix(0.97, 0.85, night);
@@ -225,7 +241,9 @@ export function buildWindow(kit: Kit, wallMap: THREE.Texture) {
       }`,
   })
   sky.toneMapped = false
-  const skyMesh = new THREE.Mesh(new THREE.PlaneGeometry(320, 220), sky)
+  // 창으로 보이는 칸만 — vP(평면 좌표)는 그대로 두고 판을 그 칸으로 옮긴다
+  const { x0, x1, y0, y1 } = CITY_RECT
+  const skyMesh = new THREE.Mesh(new THREE.PlaneGeometry(x1 - x0, y1 - y0).translate((x0 + x1) / 2, (y0 + y1) / 2, 0), sky)
   skyMesh.position.set(0, 20, -90)
   win.add(skyMesh)
   // 롤 블라인드 — 위에 말린 통과, 밤이면 조금 내려오는 천

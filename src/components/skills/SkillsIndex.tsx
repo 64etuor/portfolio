@@ -56,14 +56,14 @@ export function SkillsIndex() {
 
         <ol className={styles.list}>
           {SKILL_AREAS.map((area, i) => (
-            <li key={area.key}>
+            <li key={area.key} className={i === 0 ? styles.pointed : undefined}>
+              {i === 0 && <Pointer />}
               <Link href={`/skills/${area.key}`} className={`${styles.row} ${styles.areaGrid}`} onClick={dustTo(i)}>
                 <span className={styles.no}>{pad(i + 1)}</span>
                 <span className={styles.areaMain}>
                   <h2 className={styles.areaName}>
                     <span className={styles.mark}>{t(area.label)}</span>
                     <Nudge i={i} />
-                    {i === 0 && <Pointer />}
                   </h2>
                   <span className={styles.areaBlurb}>{t(area.summary)}</span>
                 </span>
@@ -99,14 +99,12 @@ function Nudge({ i }: { i: number }) {
   )
 }
 
-/** 첫 줄의 「›」를 가리키는 손그림 화살표 — 둥둥 떠서 그쪽으로 다가갔다 물러난다. 줄에 손이 가면 스러진다 */
+/** 첫 줄을 왼쪽 여백에서 가리키는 손그림 화살표 — 둥둥 떠서 줄 쪽으로 다가갔다 물러난다. 줄에 손이 가면 스러진다 */
 function Pointer() {
   return (
-    <span className={styles.pointerAt} aria-hidden>
-      <svg className={styles.pointer} viewBox="0 0 44 24" width="44" height="24">
-        <path d="M41 15.5c-9.5 2.2-20.6 1.3-31.6-3.6" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" />
-        <path d="M15.8 6.2 8.6 11.6l7.9 4.1" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" />
-      </svg>
-    </span>
+    <svg className={styles.pointer} viewBox="0 0 44 24" width="44" height="24" aria-hidden>
+      <path d="M3 8.5c9.5-2.2 20.6-1.3 31.6 3.6" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" />
+      <path d="M28.2 17.8l7.2-5.4-7.9-4.1" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" />
+    </svg>
   )
 }

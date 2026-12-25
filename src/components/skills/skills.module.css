@@ -253,24 +253,19 @@ a.row:hover .nudge,
   opacity: 1;
   translate: 4px 0;
 }
-/* 첫 줄 「›」를 가리키는 화살표 — 「›」 바로 오른쪽에 떠서, 그쪽으로 다가갔다 물러나며 위아래로도 살짝 뜬다.
+/* 첫 줄을 왼쪽 여백에서 가리키는 화살표 — 번호 앞 여백에 떠서, 줄 쪽으로 다가갔다 물러나며 위아래로도 살짝 뜬다.
    어느 줄에든 손이 가면(이미 알았다) 스러진다 */
-.pointerAt {
+.pointed {
   position: relative;
-  display: inline-block;
-  width: 0;
-  height: 1em;
-  vertical-align: middle;
 }
 .pointer {
   position: absolute;
-  top: 50%;
-  left: 0.45em;
-  width: 1.8em;
+  top: 34px;
+  right: calc(100% - 2px);
+  width: 34px;
   height: auto;
   color: var(--accent);
   pointer-events: none;
-  translate: 0 -50%;
   animation:
     sk-point 1.6s var(--ease-standard) 1.4s infinite,
     sk-float 3.2s ease-in-out 1.4s infinite,
@@ -280,7 +275,7 @@ a.row:hover .nudge,
 @keyframes sk-point {
   0%,
   100% {
-    transform: translateX(10px);
+    transform: translateX(-9px);
   }
   50% {
     transform: translateX(0);
@@ -538,6 +533,10 @@ a.row:hover .nudge,
   .areaGrid.row {
     padding-block: 16px;
   }
+  /* 줄 위아래 여백이 줄면 화살표도 제목 줄에 맞춰 올린다 */
+  .pointer {
+    top: 22px;
+  }
   .workGrid {
     grid-template-columns: minmax(0, 1fr) var(--sk-check-col);
   }
@@ -557,6 +556,9 @@ a.row:hover .nudge,
   .areaGrid > span:first-child,
   .tally {
     display: none;
+  }
+  .pointer {
+    width: 26px;
   }
   .workGrid {
     gap: 4px 14px;

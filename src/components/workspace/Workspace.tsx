@@ -29,6 +29,7 @@ import { BUCKETS, bootMarkPending, createPour, leanOpeningDom, pctRect, prepourV
 import { clipBackLayout, deckRects, insets, pageRect } from './layout'
 import { Eq, MARK_IDS, MarkIcon, NOTE_KINDS, Note } from './icons'
 import { BusinessCard } from './contact'
+import { PhoneMessage } from './PhoneMessage'
 import { SitesPanel } from './SitesPanel'
 import { DESK_SITES } from '@/lib/desk/sites'
 import { loadKoMono, printText } from './print-fonts'
@@ -37,7 +38,6 @@ import styles from './Workspace.module.css'
 
 const DIVE_MS = 600
 const BLOG = PROFILE.contact.blog
-const EMAIL = PROFILE.contact.email
 
 /**
  * Home — 작업실. 책상 위 컴퓨터 · 이력서, 벽의 간트 차트 · 코르크 보드, 벽에 기댄 클립보드.
@@ -149,7 +149,6 @@ export function Workspace({ children }: { children: React.ReactNode }) {
   const [popup, setPopup] = useState<Popup | null>(null)
   const contactOn = popup === 'phone'
   const cardOn = popup === 'card'
-  const [copied, setCopied] = useState(false)
   /** 엔진 콜백이 부를 최신 손잡이 — 전화기 누르기 · 지금 포인터 아래 */
   const phoneCb = useRef<{ toggle: (p: Popup) => void; hover: HoverTarget | null }>({ toggle: () => {}, hover: null })
   const [lit, setLit] = useState<ZoneId | null>(null)
@@ -717,10 +716,9 @@ export function Workspace({ children }: { children: React.ReactNode }) {
   const contactCard = useRef<HTMLDivElement>(null)
   const namecard = usePresence(cardOn ? 'on' : null, 260)
   const namecardCard = useRef<HTMLDivElement>(null)
-  // 전화기 · 명함 꽂이를 누르면 — 닫혀 있으면 연다(전화기는 벨이 울리고 복사 표시는 새로), 열려 있으면 닫는다. 다른 카드는 접힌다
+  // 전화기 · 명함 꽂이를 누르면 — 닫혀 있으면 연다(전화기는 벨이 울린다), 열려 있으면 닫는다. 다른 카드는 접힌다
   const togglePopup = (p: Popup) => {
     if (popup === p) return setPopup(null)
-    setCopied(false)
     setPopup(p)
     if (p === 'phone') engineRef.current?.ringPhone()
   }
@@ -749,22 +747,6 @@ export function Workspace({ children }: { children: React.ReactNode }) {
       document.removeEventListener('pointerdown', onDown, true)
     }
   }, [popup])
-  useEffect(() => {
-    if (!copied) return
-    const id = window.setTimeout(() => setCopied(false), 1800)
-    return () => window.clearTimeout(id)
-  }, [copied])
-  const copyEmail = async () => {
-    try {
-      await navigator.clipboard.writeText(EMAIL)
-      setCopied(true)
-    } catch {
-      // 클립보드를 쓸 수 없으면(권한 · 오래된 브라우저) 주소 글자를 골라 둔다 — 바로 복사할 수 있게
-      const el = contactCard.current?.querySelector('[data-addr]')
-      if (el) window.getSelection()?.selectAllChildren(el)
-    }
-  }
-
   return (
     <main
       ref={rootRef}
@@ -953,22 +935,12 @@ export function Workspace({ children }: { children: React.ReactNode }) {
         </span>
       </div>
 
-      {/* 수납장 위 전화기 옆 — 연락 카드(엔진이 자리를 옮긴다). 주소 · 메일 쓰기(mailto) · 주소 복사 */}
+      {/* 수납장 위 전화기 옆 — 메시지 남기기(엔진이 자리를 옮긴다). 메일 주소는 명함이 맡는다 */}
       <div ref={contactRef} className={styles.contact}>
         {contact.shown && (
           <div ref={contactCard} className={styles.contactCard} data-state={contact.state} role="dialog" aria-label={t(DESK_COPY.contactTitle)} tabIndex={-1}>
             <p className={styles.contactTitle}>{t(DESK_COPY.contactTitle)}</p>
-            <p className={styles.contactAddr} data-addr>
-              {EMAIL}
-            </p>
-            <div className={styles.contactActions}>
-              <a className={styles.contactBtn} data-primary href={`mailto:${EMAIL}?subject=${encodeURIComponent(t(DESK_COPY.contactSubject))}`} onClick={() => setPopup(null)}>
-                {t(DESK_COPY.contactWrite)}
-              </a>
-              <button type="button" className={styles.contactBtn} onClick={copyEmail} aria-live="polite">
-                {copied ? t(DESK_COPY.contactCopied) : t(DESK_COPY.contactCopy)}
-              </button>
-            </div>
+            <PhoneMessage t={t} />
             <button type="button" className={styles.contactClose} data-tip="left" onClick={() => setPopup(null)} aria-label={t(DESK_COPY.contactClose)}>
               <svg viewBox="0 0 16 16" aria-hidden>
                 <path d="M4 4l8 8M12 4l-8 8" />

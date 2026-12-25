@@ -235,7 +235,7 @@ a.row:hover .mark,
   background-size: 100% 0.42em;
 }
 
-/* 누르면 넘어간다는 「›」 — 제목 끝에 붙어 떠 있다가, 줄마다 조금씩 늦게 오른쪽으로 밀었다 돌아온다. 손이 가면 잉크가 진해지며 더 나간다 */
+/* 누르면 넘어간다는 「›」 — 제목 끝에 붙어 있고, 손이 가면 잉크가 진해지며 조금 나간다 */
 .nudge {
   display: inline-block;
   width: 0.62em;
@@ -244,31 +244,64 @@ a.row:hover .mark,
   vertical-align: 0.02em;
   color: var(--accent);
   opacity: 0.75;
-  animation: sk-nudge 2.6s var(--ease-standard) calc(1.2s + var(--i, 0) * 0.14s) infinite;
   transition:
     opacity var(--dur-fast) var(--ease-standard),
     translate var(--dur-fast) var(--ease-standard);
-}
-@keyframes sk-nudge {
-  0%,
-  46%,
-  100% {
-    transform: translateX(0);
-  }
-  18% {
-    transform: translateX(5px);
-  }
-  30% {
-    transform: translateX(1px);
-  }
-  38% {
-    transform: translateX(3px);
-  }
 }
 a.row:hover .nudge,
 .row:focus-visible .nudge {
   opacity: 1;
   translate: 4px 0;
+}
+/* 첫 줄 「›」를 가리키는 화살표 — 「›」 바로 오른쪽에 떠서, 그쪽으로 다가갔다 물러나며 위아래로도 살짝 뜬다.
+   어느 줄에든 손이 가면(이미 알았다) 스러진다 */
+.pointerAt {
+  position: relative;
+  display: inline-block;
+  width: 0;
+  height: 1em;
+  vertical-align: middle;
+}
+.pointer {
+  position: absolute;
+  top: 50%;
+  left: 0.45em;
+  width: 1.8em;
+  height: auto;
+  color: var(--accent);
+  pointer-events: none;
+  translate: 0 -50%;
+  animation:
+    sk-point 1.6s var(--ease-standard) 1.4s infinite,
+    sk-float 3.2s ease-in-out 1.4s infinite,
+    sk-point-in 0.5s var(--ease-out) 1.2s both;
+  transition: opacity var(--dur-fast) var(--ease-standard);
+}
+@keyframes sk-point {
+  0%,
+  100% {
+    transform: translateX(10px);
+  }
+  50% {
+    transform: translateX(0);
+  }
+}
+@keyframes sk-float {
+  0%,
+  100% {
+    margin-top: 0;
+  }
+  50% {
+    margin-top: -3px;
+  }
+}
+@keyframes sk-point-in {
+  from {
+    opacity: 0;
+  }
+}
+.list:has(.row:hover, .row:focus-visible) .pointer {
+  opacity: 0;
 }
 
 /* 허브 — 영역 하나가 한 줄 */
@@ -537,7 +570,7 @@ a.row:hover .nudge,
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .nudge {
+  .pointer {
     animation: none;
   }
   .check path {

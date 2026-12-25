@@ -63,6 +63,7 @@ export function SkillsIndex() {
                   <h2 className={styles.areaName}>
                     <span className={styles.mark}>{t(area.label)}</span>
                     <Nudge i={i} />
+                    {i === 0 && <Pointer />}
                   </h2>
                   <span className={styles.areaBlurb}>{t(area.summary)}</span>
                 </span>
@@ -89,11 +90,23 @@ export function SkillsIndex() {
   )
 }
 
-/** 줄을 누르면 그 장으로 간다는 표시 — 펜으로 그은 「›」가 줄마다 조금씩 늦게 오른쪽으로 꾹 밀었다 돌아온다(물결) */
+/** 줄을 누르면 그 장으로 간다는 표시 — 제목 끝의 펜으로 그은 「›」 */
 function Nudge({ i }: { i: number }) {
   return (
-    <svg className={styles.nudge} style={{ '--i': i } as React.CSSProperties} viewBox="0 0 16 16" width="16" height="16" aria-hidden>
+    <svg className={styles.nudge} data-i={i} viewBox="0 0 16 16" width="16" height="16" aria-hidden>
       <path d="M5.2 2.6c2.4 1.7 4.3 3.4 6 5.3-1.8 1.9-3.6 3.6-5.9 5.5" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
     </svg>
+  )
+}
+
+/** 첫 줄의 「›」를 가리키는 손그림 화살표 — 둥둥 떠서 그쪽으로 다가갔다 물러난다. 줄에 손이 가면 스러진다 */
+function Pointer() {
+  return (
+    <span className={styles.pointerAt} aria-hidden>
+      <svg className={styles.pointer} viewBox="0 0 44 24" width="44" height="24">
+        <path d="M41 15.5c-9.5 2.2-20.6 1.3-31.6-3.6" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" />
+        <path d="M15.8 6.2 8.6 11.6l7.9 4.1" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" />
+      </svg>
+    </span>
   )
 }

@@ -1,0 +1,25 @@
+src/components/skills/skills.module.css
+  s_b43bd3606d3d03::t_71a645d193181c 238,251-257,259,264-267,270-280,283-285,288-292,294-295,297-300,303-304,573
+  s_b43bd3606d3d03::t_aa6c477b8988bf 258,260-263,268-269
+src/components/skills/SkillsIndex.tsx
+  s_b43bd3606d3d03::t_ae8376ab670148 107-109
+  s_b43bd3606d3d03::t_71a645d193181c 66,93,96,101-104
+  s_b43bd3606d3d03::t_d2ff070366dee1 106
+  s_b43bd3606d3d03::t_c49660d0cda539 105,110-112
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.6.19",
+  "base_commit_sha": "4f5532c97db10f265d5234a7d566a8bafc425339",
+  "prompts": {},
+  "sessions": {
+    "s_b43bd3606d3d03": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "25307c16-9df6-45f8-93b9-6d0e9afc2171",
+        "model": "claude-opus-5-5"
+      },
+      "human_author": "64etuor <64etuor@gmail.com>"
+    }
+  }
+}

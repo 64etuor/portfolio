@@ -1,0 +1,30 @@
+src/components/workspace/room/window.ts
+  s_b43bd3606d3d03::t_89896aedf8eee4 179-180,190-193,196-197,205,209-212,219-220,244-246
+  s_b43bd3606d3d03::t_991ef8c1be8ea8 4
+  s_b43bd3606d3d03::t_580a8bc96d983f 182,184-188
+  s_b43bd3606d3d03::t_4b058616950c6c 207-208
+src/components/workspace/textures.ts
+  s_b43bd3606d3d03::t_4b058616950c6c 511,646-647,649-650
+  s_b43bd3606d3d03::t_d342959031a519 498-508,510,512,515,517-523,526-532,539-541,543-548,550,555-567,571,578-579,587,589,593-595,597,599-609,611,614-621,623-625,627-629,634-637,641-645,648,651-674,682,689-691,693,698,704-714,716,718-726,728-730,732-737,739-742
+  s_b43bd3606d3d03::t_41fcbecc9679e0 630-633
+  s_b43bd3606d3d03::t_bca25a7dbf4734 542,727,731,738
+  s_b43bd3606d3d03::t_493f9e50ec684a 552-553
+src/lib/desk/assets.json
+  s_b43bd3606d3d03::t_41fcbecc9679e0 296,302-303,307-308,312-313,317-318,322-323,327-328
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.6.19",
+  "base_commit_sha": "a319982534444007ed172724359ce37e075b3006",
+  "prompts": {},
+  "sessions": {
+    "s_b43bd3606d3d03": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "25307c16-9df6-45f8-93b9-6d0e9afc2171",
+        "model": "claude-opus-5-5"
+      },
+      "human_author": "64etuor <64etuor@gmail.com>"
+    }
+  }
+}

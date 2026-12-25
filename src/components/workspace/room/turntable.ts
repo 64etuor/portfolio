@@ -130,20 +130,23 @@ function vinylMaps(keep: Kit['keep']) {
   const ripple = new Float32Array(M)
   let s = 11
   for (let i = 0; i < M; i++) ripple[i] = (s = (s * 16807) % 2147483647) / 2147483647
+  const label = R_LABEL / R_VINYL
   for (let y = 0; y < M; y++) {
     for (let x = 0; x < M; x++) {
       const dx = (x + 0.5 - m) / m
       const dy = (y + 0.5 - m) / m
-      const r = Math.hypot(dx, dy)
+      const r = Math.sqrt(dx * dx + dy * dy)
       const o = (y * M + x) * 4
       let rv: number
       let strength: number
-      if (r < R_LABEL / R_VINYL) {
+      if (r < label) {
         rv = 0.72
         strength = 0
       } else {
         const fine = ripple[Math.min(M - 1, Math.floor(r * M * 0.9))]
-        const inGap = gaps.some((k) => Math.abs(r - k) < 0.006)
+        // 화소마다 도는 곳이라 닫힘(some) 없이 센다
+        let inGap = false
+        for (let i = 0; i < gaps.length && !inGap; i++) inGap = Math.abs(r - gaps[i]) < 0.006
         const mirror = r > lead || r < runout
         rv = inGap || mirror ? 0.16 : 0.3 + fine * 0.08
         strength = inGap || mirror ? 0.35 : 0.92

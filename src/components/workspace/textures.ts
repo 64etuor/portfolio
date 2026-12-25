@@ -141,21 +141,39 @@ export const drawPlaster = once('plaster', (size: number) => {
   return c
 })
 
-/** 코르크 — 갈색 알갱이. */
+/** 코르크 알갱이의 세 가지 색(짙은 갈색 · 밝은 황갈 · 아주 짙은 갈색)과 가장 옅은 진하기 — 진하기는 여기서 +0.4 까지 */
+const CORK_GRAIN = [
+  ['92,58,28', 0.25],
+  ['214,168,118', 0.2],
+  ['60,36,16', 0.3],
+] as const
+/** 진하기를 몇 단으로 나눠 묶어 칠하나 */
+const CORK_LEVELS = 8
+
+/** 코르크 — 갈색 알갱이(넓이 9px² 마다 하나). 알갱이 하나씩 칠하면 수만 번 색을 바꿔 칠해 느리다 —
+ *  색 · 진하기(8단)가 같은 알갱이를 한 길로 모아 24번에 칠한다(같은 씨앗 · 같은 자리, 겹친 같은 묶음끼리만 덧칠되지 않는다) */
 export const drawCork = once('cork', (w: number, h: number) => {
   const c = canvas(w, h)
   const ctx = c.getContext('2d')!
   const r = rng(11)
   ctx.fillStyle = '#b48558'
   ctx.fillRect(0, 0, w, h)
+  const paths = Array.from({ length: CORK_GRAIN.length * CORK_LEVELS }, () => new Path2D())
   for (let i = 0; i < (w * h) / 9; i++) {
     const x = r() * w
     const y = r() * h
     const s = 0.6 + r() * 2.4
     const v = r()
-    ctx.fillStyle = v < 0.45 ? `rgba(92,58,28,${0.25 + r() * 0.4})` : v < 0.8 ? `rgba(214,168,118,${0.2 + r() * 0.4})` : `rgba(60,36,16,${0.3 + r() * 0.4})`
-    ctx.fillRect(x, y, s, s * (0.6 + r()))
+    const kind = v < 0.45 ? 0 : v < 0.8 ? 1 : 2
+    const level = Math.min(CORK_LEVELS - 1, Math.floor(r() * CORK_LEVELS))
+    paths[kind * CORK_LEVELS + level].rect(x, y, s, s * (0.6 + r()))
   }
+  CORK_GRAIN.forEach(([rgb, alpha], kind) => {
+    for (let level = 0; level < CORK_LEVELS; level++) {
+      ctx.fillStyle = `rgba(${rgb},${alpha + ((level + 0.5) / CORK_LEVELS) * 0.4})`
+      ctx.fill(paths[kind * CORK_LEVELS + level])
+    }
+  })
   return c
 })
 
@@ -183,11 +201,21 @@ export function drawScreen(c: HTMLCanvasElement, label: string, hint: string) {
   c.width = w
   c.height = h
   const ctx = c.getContext('2d')!
-  // 점 무늬 바탕(50% 회색 디더)
+  // 점 무늬 바탕(50% 회색 디더) — 4px 칸에 2px 점, 줄마다 엇갈린다. 8px 무늬 한 장을 깔아 한 번에 칠한다(점마다 칠하면 수만 번)
   ctx.fillStyle = '#c9cbc4'
   ctx.fillRect(0, 0, w, h)
-  ctx.fillStyle = '#8f928a'
-  for (let y = 0; y < h; y += 4) for (let x = (y / 4) % 2 ? 2 : 0; x < w; x += 4) ctx.fillRect(x, y, 2, 2)
+  const tile = canvas(8, 8)
+  const tg = tile.getContext('2d')!
+  tg.fillStyle = '#8f928a'
+  for (const [x, y] of [
+    [0, 0],
+    [4, 0],
+    [2, 4],
+    [6, 4],
+  ])
+    tg.fillRect(x, y, 2, 2)
+  ctx.fillStyle = ctx.createPattern(tile, 'repeat') ?? '#acaea7'
+  ctx.fillRect(0, 0, w, h)
   // 메뉴 막대
   ctx.fillStyle = '#f4f4ef'
   ctx.fillRect(0, 0, w, 40)

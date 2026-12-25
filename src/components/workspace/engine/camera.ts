@@ -113,7 +113,8 @@ export function createCamera(ctx: Ctx, frames: Frames, hasDrag: () => boolean) {
     const below = s.frameBelow ?? 0
     center.addScaledVector(up, -below / 2)
     // 옆에 함께 담을 물건(이력서 옆 전체 이력서 더미) — 담는 폭을 늘리고 가운데를 그만큼 그쪽으로(− = 왼쪽)
-    const side = s.frameRight ?? 0
+    // 세로 화면에선 옆 물건까지 담으면 면이 손톱만 해진다(클립보드 옆 홀로그램) — 면만 담는다
+    const side = vw < vh ? 0 : (s.frameRight ?? 0)
     center.addScaledVector(new THREE.Vector3(1, 0, 0).applyQuaternion(q), side / 2)
     const dH = (s.h + below) / 2 / t / (availH / vh)
     const dW = (s.w + Math.abs(side)) / 2 / (t * (vw / vh)) / (availW / vw)

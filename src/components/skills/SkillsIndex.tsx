@@ -102,9 +102,9 @@ function Nudge({ i }: { i: number }) {
 /** 첫 줄을 왼쪽 여백에서 가리키는 손그림 화살표 — 둥둥 떠서 줄 쪽으로 다가갔다 물러난다. 줄에 손이 가면 스러진다 */
 function Pointer() {
   return (
-    <svg className={styles.pointer} viewBox="0 0 44 24" width="44" height="24" aria-hidden>
-      <path d="M3 8.5c9.5-2.2 20.6-1.3 31.6 3.6" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" />
-      <path d="M28.2 17.8l7.2-5.4-7.9-4.1" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" />
+    <svg className={styles.pointer} viewBox="0 0 40 24" width="40" height="24" aria-hidden>
+      <path d="M3 12.6c10.6-.9 20.4-.9 31.2-.4" fill="none" stroke="currentColor" strokeWidth="2.6" strokeLinecap="round" />
+      <path d="M26.4 4.6 35.2 12.2l-8.6 7.4" fill="none" stroke="currentColor" strokeWidth="2.6" strokeLinecap="round" strokeLinejoin="round" />
     </svg>
   )
 }

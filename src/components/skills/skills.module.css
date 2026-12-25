@@ -267,7 +267,7 @@ a.row:hover .nudge,
   color: var(--accent);
   pointer-events: none;
   animation:
-    sk-point 1.6s var(--ease-standard) 1.4s infinite,
+    sk-point 1.4s ease-in-out 1.4s infinite,
     sk-float 3.2s ease-in-out 1.4s infinite,
     sk-point-in 0.5s var(--ease-out) 1.2s both;
   transition: opacity var(--dur-fast) var(--ease-standard);
@@ -275,7 +275,7 @@ a.row:hover .nudge,
 @keyframes sk-point {
   0%,
   100% {
-    transform: translateX(-9px);
+    transform: translateX(-7px);
   }
   50% {
     transform: translateX(0);

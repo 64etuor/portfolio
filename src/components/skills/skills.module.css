@@ -265,9 +265,11 @@ a.row:hover .nudge,
   width: 34px;
   height: auto;
   margin-top: -4px;
-  color: var(--accent);
+  /* 반투명한 회색 — 종이 위에 떠 있는 유리 화살표처럼, 글보다 나서지 않게 */
+  color: #a3a6ad;
+  opacity: 0.62;
   pointer-events: none;
-  filter: drop-shadow(0 5px 4px rgb(0 0 0 / 0.28));
+  filter: drop-shadow(0 5px 4px rgb(0 0 0 / 0.16));
   animation:
     sk-point 1.4s ease-in-out 1.4s infinite,
     sk-float 3.2s ease-in-out 1.4s infinite,

@@ -1,0 +1,25 @@
+src/components/workspace/room/turntable.ts
+  s_b43bd3606d3d03::t_46d117e707897d 133,138,142,147-149
+src/lib/desk/assets.json
+  s_b43bd3606d3d03::t_f3c8dd070d8cb1 296,302-303,307-308,312-313,317-318,322-323,327-328
+src/components/workspace/textures.ts
+  s_b43bd3606d3d03::t_c7c346767a096a 144-154,161,167-169,171-176
+  s_b43bd3606d3d03::t_46d117e707897d 204,207-217
+  s_b43bd3606d3d03::t_f558f00749f0cf 218
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.6.19",
+  "base_commit_sha": "c4e451759bc13429d671e4cf8777e0ab2719b08a",
+  "prompts": {},
+  "sessions": {
+    "s_b43bd3606d3d03": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "25307c16-9df6-45f8-93b9-6d0e9afc2171",
+        "model": "claude-opus-5-5"
+      },
+      "human_author": "64etuor <64etuor@gmail.com>"
+    }
+  }
+}

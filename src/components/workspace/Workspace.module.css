@@ -570,6 +570,50 @@
   pointer-events: auto !important;
   transition-delay: 0.25s;
 }
+/* 스크래치 노트 보기 — 막대가 생각 풍선 모달 안에 있다(SitesPanel bar). 노트에 닿기 전부터 다른 물건처럼 내려온다 */
+.barIcon {
+  width: 38px;
+  justify-content: center;
+  padding: 0;
+}
+/* 해 · 달 — 페이지 막대(desk.css .desk-sunmoon)와 같은 넘어가기. 그 CSS 는 페이지에만 실리니 여기 다시 둔다 */
+.barIcon :global(.desk-sunmoon__sun),
+.barIcon :global(.desk-sunmoon__moon) {
+  transform-box: fill-box;
+  transform-origin: center;
+  transition:
+    transform 0.7s var(--ease-out),
+    opacity 0.45s ease;
+}
+:global(html[data-theme='light']) .barIcon :global(.desk-sunmoon__moon),
+:global(html[data-theme='dark']) .barIcon :global(.desk-sunmoon__sun) {
+  opacity: 0;
+  transform: rotate(-90deg) scale(0.4);
+}
+/* 언어 — 페이지 막대(desk.css .desk-bar__locale)와 같은 알약. 단추 히트 영역(46×42)은 그대로 */
+.barLocale::before {
+  inset: 2px 0;
+  border-color: var(--ws-line);
+  border-radius: 999px;
+  background: color-mix(in oklab, var(--ws-paper) 78%, transparent);
+}
+.barLocale :global(.locale-sw__opt) {
+  color: color-mix(in oklab, var(--ws-ink) 55%, transparent);
+}
+.barLocale :global(.locale-sw__opt[aria-pressed='true']) {
+  color: var(--ws-ink);
+}
+.barLocale :global(.locale-sw__opt)::before {
+  --sw-inset: 4px;
+  inset: 7px 4px;
+  border-radius: 999px;
+}
+.root[data-viewing] .noteBar {
+  opacity: 1;
+  transform: none;
+  pointer-events: auto !important;
+  transition-delay: 0.25s;
+}
 .barTitle {
   display: flex;
   align-items: baseline;
@@ -1070,6 +1114,15 @@
   }
   .barRight {
     gap: 6px;
+  }
+  /* 좁은 폭 — 「크게 열기」는 화살표만(이름은 aria-label). 낮 · 밤 · 언어까지 한 줄에 들게 */
+  .barLabel {
+    display: none;
+  }
+  .barBtn:has(.barLabel) {
+    width: 38px;
+    padding: 0;
+    justify-content: center;
   }
 }
 
@@ -1794,11 +1847,12 @@
   color: #fffaf0;
   overflow: auto;
   overscroll-behavior: contain;
-  --print: min(94vw, calc((100dvh - 108px) * 0.75));
+  /* 위로 작업실 막대(76px)를 비운다 */
+  --print: min(94vw, calc((100dvh - 184px) * 0.75));
 }
 .poemFrame {
   width: calc(var(--print) * var(--magnify));
-  margin: max(12px, calc((100dvh - var(--print) * 51 / 39 - 70px) / 2)) auto 95px;
+  margin: max(76px, calc((100dvh - var(--print) * 51 / 39 - 70px) / 2)) auto 95px;
   padding: calc(var(--print) / 26);
   background: #62452e;
   box-shadow:
@@ -1819,7 +1873,7 @@
   align-items: center;
   padding: 3px;
 }
-.poemReader button {
+.poemReader form button {
   position: relative;
   border: 0;
   font: 22px/1 system-ui;
@@ -1830,16 +1884,27 @@
   color: inherit;
   border-radius: 24px;
 }
-.poemReader button:nth-child(2) {
+.poemReader form button:nth-child(2) {
   font-size: 13px;
 }
-.poemReader button:disabled {
+.poemReader form button:disabled {
   opacity: 0.38;
 }
-.poemReader button:hover {
+.poemReader form button:hover {
   background: #fff2;
 }
 
+/* 확대해 굴려도 막대는 제자리에 */
+.poemBar {
+  position: fixed;
+  z-index: 1;
+}
+.poemReader[data-arrived] .poemBar {
+  opacity: 1;
+  transform: none;
+  pointer-events: auto !important;
+  transition-delay: 0.1s;
+}
 .root:has(.poemReader[open]) :is(.brand, .menu, .util, .marks, .poemShortcut, .tag) {
   opacity: 0;
   pointer-events: none;

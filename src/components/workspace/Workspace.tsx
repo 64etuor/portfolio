@@ -10,6 +10,8 @@ import { TV_CMD, type TvCommand } from '@/lib/tv-embed'
 import type { HoverTarget, Popup, WorkspaceEngine, WorkspaceOptions, ZoneId } from './engine'
 import { canPark, heavyRoute, park, takeParked } from './parked'
 import { BgmMute } from '../desk/BgmMute'
+import { ThemeToggle } from '../desk/ThemeToggle'
+import { LocaleSwitcher } from '../LocaleSwitcher'
 import { deskContent, FRAME_PATHS, syncPrint, type DeskContent } from './desk-content'
 import { fetchWeather, weatherOverride } from './weather'
 import { DESK_ZONES, isZoneId } from '@/lib/desk/zones'
@@ -802,7 +804,27 @@ export function Workspace({ children }: { children: React.ReactNode }) {
           {tagExtra.note}
         </button>
       )}
-      <SitesPanel site={DESK_SITES[0]} ko={ko} open={sitesOpen} arrived={noteArrived} onClose={closeSites} />
+      <SitesPanel
+        site={DESK_SITES[0]}
+        ko={ko}
+        open={sitesOpen}
+        arrived={noteArrived}
+        onClose={closeSites}
+        bar={
+          <div className={`${styles.bar} ${styles.noteBar}`}>
+            <button type="button" className={styles.barBtn} onClick={closeSites}>
+              <svg viewBox="0 0 16 16" width="14" height="14" aria-hidden>
+                <path d="M9 3.5 4.5 8 9 12.5M5 8h8" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" />
+              </svg>
+              {ko ? '작업실' : 'Desk'}
+            </button>
+            <div className={styles.barRight}>
+              <BgmMute className={styles.barBtn} />
+              <BarPrefs />
+            </div>
+          </div>
+        }
+      />
       <dialog
         className={styles.poemReader}
         ref={poem}
@@ -820,6 +842,18 @@ export function Workspace({ children }: { children: React.ReactNode }) {
           if (e.key === '-') magnify(-0.5)
         }}
       >
+        <div className={`${styles.bar} ${styles.poemBar}`}>
+          <button type="button" className={styles.barBtn} onClick={() => poem.current?.close()}>
+            <svg viewBox="0 0 16 16" width="14" height="14" aria-hidden>
+              <path d="M9 3.5 4.5 8 9 12.5M5 8h8" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" />
+            </svg>
+            {ko ? '작업실' : 'Desk'}
+          </button>
+          <div className={styles.barRight}>
+            <BgmMute className={styles.barBtn} />
+            <BarPrefs />
+          </div>
+        </div>
         <div className={styles.poemFrame} style={{ '--magnify': zoom } as React.CSSProperties} onDoubleClick={() => setZoom(zoom === 1 ? 2 : 1)}>
           {children}
         </div>
@@ -1056,15 +1090,16 @@ export function Workspace({ children }: { children: React.ReactNode }) {
           </button>
           {barTitle && zone !== 'clipboard' && <p className={styles.barTitle}>{barTitle}</p>}
           <div className={styles.barRight}>
-            {zone && zone !== 'computer' && <BgmMute className={styles.barBtn} />}
             {zone !== 'clipboard' && (
-              <button type="button" className={styles.barBtn} onClick={() => openFull()} tabIndex={zone ? 0 : -1}>
-                {ko ? '크게 열기' : 'Open'}
+              <button type="button" className={styles.barBtn} onClick={() => openFull()} tabIndex={zone ? 0 : -1} aria-label={ko ? '크게 열기' : 'Open'}>
+                <span className={styles.barLabel}>{ko ? '크게 열기' : 'Open'}</span>
                 <svg viewBox="0 0 16 16" width="13" height="13" aria-hidden>
                   <path d="M6.5 3.5h6v6M12.5 3.5 4 12" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" />
                 </svg>
               </button>
             )}
+            {zone && zone !== 'computer' && <BgmMute className={styles.barBtn} />}
+            {zone && <BarPrefs />}
           </div>
         </div>
 
@@ -1110,5 +1145,15 @@ export function Workspace({ children }: { children: React.ReactNode }) {
 
       <div className={styles.veil} data-state={veil} aria-hidden />
     </main>
+  )
+}
+
+/** 물건 앞 막대의 낮 · 밤과 언어 — 페이지 위 막대(DeskBar)와 같은 단추. 방 밖 페이지에서와 같은 자리에 같은 손잡이 */
+function BarPrefs() {
+  return (
+    <>
+      <ThemeToggle className={`${styles.barBtn} ${styles.barIcon}`} />
+      <LocaleSwitcher className={styles.barLocale} />
+    </>
   )
 }

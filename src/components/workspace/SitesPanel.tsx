@@ -3,7 +3,7 @@
 // 그 안의 브라우저 창에 사이트가 실제로 뜬다(넓은 화면은 오른쪽, 좁은 화면은 아래).
 // 사이트는 FHD 에 맞춰 만든 것이라 iframe 은 늘 1920×1080 으로 그리고 16:9 칸에 맞게 줄이기만 한다 — 크게 보기로 창이 넓어지는 동안에도
 // 배율만 바뀌어 사이트가 다시 배치되지 않는다. 크게 보기에선 구름이 스러지고, 돌아와 판이 다 준 뒤에 새 크기로 다시 그려 피어난다.
-import { useEffect, useLayoutEffect, useRef, useState } from 'react'
+import { useEffect, useLayoutEffect, useRef, useState, type ReactNode } from 'react'
 import { siteHost, SITE_FRAME, type DeskSite } from '@/lib/desk/sites'
 import styles from './SitesPanel.module.css'
 
@@ -59,7 +59,22 @@ function cloudPath(w: number, h: number) {
   return path + 'Z'
 }
 
-export function SitesPanel({ site, ko, open, arrived, onClose }: { site: DeskSite; ko: boolean; open: boolean; arrived: boolean; onClose: () => void }) {
+/** bar = 다른 물건 앞에 섰을 때와 같은 막대(「작업실」 단추 · 소리) — 모달은 맨 위 층이라 작업실의 막대가 덮이니 이 안에 그린다 */
+export function SitesPanel({
+  site,
+  ko,
+  open,
+  arrived,
+  onClose,
+  bar,
+}: {
+  site: DeskSite
+  ko: boolean
+  open: boolean
+  arrived: boolean
+  onClose: () => void
+  bar?: ReactNode
+}) {
   const dialog = useRef<HTMLDialogElement>(null)
   const panel = useRef<HTMLDivElement>(null)
   const screen = useRef<HTMLDivElement>(null)
@@ -198,6 +213,7 @@ export function SitesPanel({ site, ko, open, arrived, onClose }: { site: DeskSit
           </div>
         </div>
       </div>
+      {bar}
     </dialog>
   )
 }

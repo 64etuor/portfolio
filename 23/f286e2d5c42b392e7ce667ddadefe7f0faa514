@@ -1,0 +1,32 @@
+src/components/workspace/Workspace.tsx
+  s_b43bd3606d3d03::t_3560161ae5e7de 1094-1095,1101-1102
+  s_b43bd3606d3d03::t_0907c401a32b65 13-14,823,845-856,1150-1157
+  s_b43bd3606d3d03::t_cc3b938aaa3bf2 807-822,824-827
+  s_b43bd3606d3d03::t_2dc5d1676518c5 1158-1159
+src/components/workspace/SitesPanel.module.css
+  s_b43bd3606d3d03::t_b3e29badb01f63 4,17-18,31,137
+  s_b43bd3606d3d03::t_25d09f85ebc19e 21-22,24-30,45-47,63-65,67-68
+src/components/workspace/SitesPanel.tsx
+  s_b43bd3606d3d03::t_25d09f85ebc19e 6,76
+  s_b43bd3606d3d03::t_cc3b938aaa3bf2 62-75,77,216
+src/components/workspace/Workspace.module.css
+  s_b43bd3606d3d03::t_cc3b938aaa3bf2 573,611-616
+  s_b43bd3606d3d03::t_0907c401a32b65 574-610,1850-1851,1855,1876,1887,1890,1893,1897-1907
+  s_b43bd3606d3d03::t_3560161ae5e7de 1118-1126
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.6.19",
+  "base_commit_sha": "23f286e2d5c42b392e7ce667ddadefe7f0faa514",
+  "prompts": {},
+  "sessions": {
+    "s_b43bd3606d3d03": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "25307c16-9df6-45f8-93b9-6d0e9afc2171",
+        "model": "claude-opus-5-5"
+      },
+      "human_author": "64etuor <64etuor@gmail.com>"
+    }
+  }
+}

@@ -1,0 +1,21 @@
+src/components/workspace/SitesPanel.module.css
+  s_8f30192b678b74::t_4677a3a00999b7 22,92,97,99,102-120,128,131-134,138,143,148-191,220,224-227,230,233,236,239-263,438-442,451-453,455
+src/components/workspace/SitesPanel.tsx
+  s_8f30192b678b74::t_063e28866cb528 11
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.6.19",
+  "base_commit_sha": "e62283ef2ffde54dec98ca01156a39a28e8a3b0b",
+  "prompts": {},
+  "sessions": {
+    "s_8f30192b678b74": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "4a18daae-a2de-44f4-a696-b0de5d8eaa45",
+        "model": "claude-opus-5-5"
+      },
+      "human_author": "64etuor <64etuor@gmail.com>"
+    }
+  }
+}

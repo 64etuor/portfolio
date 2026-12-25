@@ -1,0 +1,48 @@
+src/components/workspace/room/index.ts
+  s_b43bd3606d3d03::t_22f6a434da62c9 103,238
+src/components/workspace/room/clock.ts
+  s_b43bd3606d3d03::t_660acd0c7f19a8 13,262-267
+  s_b43bd3606d3d03::t_4ebc44927ab0c0 196-198,201,204-216
+  s_b43bd3606d3d03::t_22f6a434da62c9 41,162,203,281
+  s_b43bd3606d3d03::t_65387a544bf849 291-293
+  s_b43bd3606d3d03::t_6612be9c25c4d5 26-27,126,130,199-200
+src/components/workspace/weather.ts
+  s_b43bd3606d3d03::t_22f6a434da62c9 13
+src/components/workspace/Workspace.tsx
+  s_b43bd3606d3d03::t_55847b8d1f0fbc 92-111,115-131,138-140
+  s_b43bd3606d3d03::t_76acd2b8add8f6 878
+src/components/workspace/engine/index.ts
+  s_b43bd3606d3d03::t_22f6a434da62c9 142
+  s_b43bd3606d3d03::t_65387a544bf849 160-161,716-717
+  s_b43bd3606d3d03::t_705d02fc3ff736 718
+src/components/workspace/engine/camera.ts
+  s_b43bd3606d3d03::t_9683baa63d943c 427-430,435-436
+  s_b43bd3606d3d03::t_65387a544bf849 425-426,431-434,437-444
+  s_b43bd3606d3d03::t_190b3c1746bbec 244-247,254-255,445
+src/components/workspace/Workspace.module.css
+  s_8f30192b678b74::t_e2797a9ac9ec38 1914
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.6.19",
+  "base_commit_sha": "dec83c33ab6f99387e196f6ca1c8d3a404a0b0b6",
+  "prompts": {},
+  "sessions": {
+    "s_8f30192b678b74": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "4a18daae-a2de-44f4-a696-b0de5d8eaa45",
+        "model": "claude-opus-5-5"
+      },
+      "human_author": "64etuor <64etuor@gmail.com>"
+    },
+    "s_b43bd3606d3d03": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "25307c16-9df6-45f8-93b9-6d0e9afc2171",
+        "model": "claude-opus-5-5"
+      },
+      "human_author": "64etuor <64etuor@gmail.com>"
+    }
+  }
+}

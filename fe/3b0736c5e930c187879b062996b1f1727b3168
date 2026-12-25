@@ -1,0 +1,23 @@
+src/app/fonts.ts
+  s_8f30192b678b74::t_6c2a568de884f1 45
+src/app/shell-fonts.css
+  s_8f30192b678b74::t_6df0d1716c368c 106-115
+src/components/workspace/room/note.ts
+  s_8f30192b678b74::t_e6627315421056 118-119
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.6.19",
+  "base_commit_sha": "fe3b0736c5e930c187879b062996b1f1727b3168",
+  "prompts": {},
+  "sessions": {
+    "s_8f30192b678b74": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "4a18daae-a2de-44f4-a696-b0de5d8eaa45",
+        "model": "claude-opus-5-5"
+      },
+      "human_author": "64etuor <64etuor@gmail.com>"
+    }
+  }
+}

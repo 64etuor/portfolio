@@ -1,0 +1,23 @@
+docs/experiments/2026-12-25-desk-return-park.md
+  s_b43bd3606d3d03::t_78d98562b8552f 1-132
+docs/experiments/README.md
+  s_b43bd3606d3d03::t_716f8b007d82b9 83
+docs/perf/README.md
+  s_b43bd3606d3d03::t_02b4f13919b964 52-53
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.6.19",
+  "base_commit_sha": "bc9bf30f4ea8b3f4609f65dbf68e39ca92e28a80",
+  "prompts": {},
+  "sessions": {
+    "s_b43bd3606d3d03": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "25307c16-9df6-45f8-93b9-6d0e9afc2171",
+        "model": "claude-opus-5-5"
+      },
+      "human_author": "64etuor <64etuor@gmail.com>"
+    }
+  }
+}

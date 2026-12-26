@@ -2,6 +2,7 @@
 
 import { useEffect, useLayoutEffect, useRef, useState } from 'react'
 import dynamic from 'next/dynamic'
+import { createPortal } from 'react-dom'
 import { useRouter } from 'next/navigation'
 import { SITE } from '@content/site'
 import { PROFILE } from '@content/index'
@@ -770,8 +771,17 @@ export function Workspace({ children }: { children: React.ReactNode }) {
   const namecard = usePresence(cardOn ? 'on' : null, 260)
   const namecardCard = useRef<HTMLDivElement>(null)
   // 전화기 · 명함 꽂이를 누르면 — 닫혀 있으면 연다(전화기는 벨이 울린다), 열려 있으면 닫는다. 다른 카드는 접힌다
+  // 메시지를 보낸 뒤 — 받았다는 말은 화면 가운데 토스트로, 메모장은 장이 뜯겨 나간 뒤 스르르 사라진다
+  const [memoSent, setMemoSent] = useState(false)
+  const [sentToast, setSentToast] = useState(0)
+  useEffect(() => {
+    if (!sentToast) return
+    const id = window.setTimeout(() => setSentToast(0), 2900)
+    return () => window.clearTimeout(id)
+  }, [sentToast])
   const togglePopup = (p: Popup) => {
     if (popup === p) return setPopup(null)
+    setMemoSent(false)
     setPopup(p)
     if (p === 'phone') engineRef.current?.ringPhone()
   }
@@ -1005,11 +1015,39 @@ export function Workspace({ children }: { children: React.ReactNode }) {
         </span>
       </div>
 
+      {/* 문서 맨 위에 띄운다 — 작업실 안의 어떤 겹침 · 변형에도 가려지지 않게 */}
+      {sentToast > 0 &&
+        createPortal(
+          <div key={sentToast} className={styles.sentToast} role="status">
+            <svg viewBox="0 0 20 20" aria-hidden>
+              <path pathLength={1} d="M4.5 10.6 8.2 14l7.4-8.2" />
+            </svg>
+            {t(DESK_COPY.msgSent)}
+          </div>,
+          document.body,
+        )}
+
       {/* 수납장 위 전화기 옆 — 메시지 남기기(엔진이 자리를 옮긴다). 메일 주소는 명함이 맡는다 */}
       <div ref={contactRef} className={styles.contact}>
         {contact.shown && (
-          <div ref={contactCard} className={styles.contactCard} data-memo data-state={contact.state} role="dialog" aria-label={t(DESK_COPY.contactTitle)} tabIndex={-1}>
-            <PhoneMessage t={t} />
+          <div
+            ref={contactCard}
+            className={styles.contactCard}
+            data-memo
+            data-sent={memoSent || undefined}
+            data-state={contact.state}
+            role="dialog"
+            aria-label={t(DESK_COPY.contactTitle)}
+            tabIndex={-1}
+          >
+            <PhoneMessage
+              t={t}
+              onSent={() => {
+                setMemoSent(true)
+                setSentToast((n) => n + 1)
+              }}
+              onDone={() => setPopup(null)}
+            />
             <button type="button" className={styles.contactClose} data-tip="left" onClick={() => setPopup(null)} aria-label={t(DESK_COPY.contactClose)}>
               <svg viewBox="0 0 16 16" aria-hidden>
                 <path d="M4 4l8 8M12 4l-8 8" />

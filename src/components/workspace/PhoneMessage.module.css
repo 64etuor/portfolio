@@ -1,15 +1,16 @@
 /* 전화기 옆 전화 메모장 — 위는 풀 먹인 제본 띠, 그 아래 절취선. 종이는 결이 있는 미색, 인쇄는 붉은 잉크(머리 · 칸 이름 · 여백선),
-   쓰는 글은 모두 파란 펜 손글씨(나눔손글씨 펜 · 라틴은 Reenie Beanie). 틀린 것은 빨간 펜, 보내기는 고무 도장.
-   보내면 맨 위 장이 절취선에서 오른쪽부터 뜯겨 나가고 띠에는 찢긴 자국이 남는다. 밤에도 종이는 종이색(조금 어둡게) */
+   쓰는 글은 모두 검은 펜 손글씨(Poor Story — 한글 · 라틴 모두). 틀린 것은 빨간 펜. 보내기는 단추가 아니라 넘겨 뜯기 —
+   오른쪽 아래 귀를 잡아 끌면 종이가 접혀 오르고(.flap, 모양은 usePeel 이 그린다) 윗변 너머로 넘어가 들려 나간다.
+   띠 아래엔 앞서 뜯긴 자국이 남아 있다. 밤에도 종이는 종이색(조금 어둡게) */
 .pad {
   --memo-paper: #fbf5df;
   --memo-edge: #e9dfc0;
   --memo-rule: rgba(72, 112, 178, 0.26);
-  --memo-ink: #1f3480;
+  --memo-ink: #222125;
   --memo-print: #b0443a;
   --memo-red: #c9302a;
   --memo-band: #7e2b23;
-  --memo-hand: 'Nanum Pen Script', 'Reenie Beanie', cursive;
+  --memo-hand: 'Poor Story', cursive;
   --memo-line: 30px;
   --memo-band-h: 18px;
   /* 종이 결 — 고운 섬유 알갱이와 넓게 번진 얼룩 두 겹 */
@@ -25,6 +26,17 @@
   --memo-paper: #e8e0c4;
   --memo-edge: #cfc4a2;
   --memo-rule: rgba(64, 98, 160, 0.3);
+}
+
+/* 다 보내고 나면 메모장째 스르르 — 조금 가라앉으며 */
+.pad[data-gone] {
+  animation: memoFade 0.48s cubic-bezier(0.4, 0, 0.2, 1) both;
+}
+@keyframes memoFade {
+  to {
+    opacity: 0;
+    transform: rotate(-1.2deg) translateY(10px) scale(0.98);
+  }
 }
 
 /* 풀 먹인 제본 띠 — 윗면은 빛을 받고, 아래 끝엔 뜯기고 남은 종이 자투리 */
@@ -93,29 +105,6 @@
   z-index: 0;
 }
 
-/* 찢겨 나간다 — 오른쪽 위 모서리부터 들려 왼쪽으로 뜯기고(축은 왼쪽 위), 다 뜯기면 손에 들려 위로 빠진다 */
-.sheet[data-tear] {
-  pointer-events: none;
-  animation: memoTear 0.64s both;
-}
-@keyframes memoTear {
-  0% {
-    transform: none;
-    filter: drop-shadow(0 0 0 rgba(30, 18, 8, 0));
-    animation-timing-function: cubic-bezier(0.3, 0, 0.6, 1);
-  }
-  38% {
-    transform: translate(1px, -3px) rotate(-3.5deg) skewX(-2deg);
-    filter: drop-shadow(0 6px 6px rgba(30, 18, 8, 0.25));
-    animation-timing-function: cubic-bezier(0.45, 0, 0.8, 0.35);
-  }
-  100% {
-    opacity: 0;
-    transform: translate(46px, -120px) rotate(-16deg);
-    filter: drop-shadow(0 18px 14px rgba(30, 18, 8, 0.2));
-  }
-}
-
 /* 인쇄된 머리 — 붉은 잉크의 제목과 날짜 · 시각 칸 */
 .head {
   display: flex;
@@ -172,7 +161,7 @@
   padding-left: 2px;
   border-bottom: 1px solid color-mix(in oklab, var(--memo-print) 45%, transparent);
   color: var(--memo-ink);
-  font: 400 21px/20px var(--memo-hand);
+  font: 400 18px/20px var(--memo-hand);
   white-space: nowrap;
   overflow: hidden;
   transform: rotate(-0.6deg);
@@ -205,12 +194,12 @@
   border-radius: 0;
   background: transparent;
   color: var(--memo-ink);
-  font: 400 25px / var(--memo-line) var(--memo-hand);
+  font: 400 21px / var(--memo-line) var(--memo-hand);
   caret-color: var(--memo-ink);
   outline: none;
 }
 .text,
-.thanks {
+.blank {
   display: block;
   height: calc(var(--memo-line) * 4 + 2px);
   margin: 0;
@@ -236,7 +225,7 @@
   flex: 1;
   min-width: 0;
   height: 28px;
-  font-size: 21px;
+  font-size: 18px;
   line-height: 28px;
 }
 .text::placeholder,
@@ -261,11 +250,45 @@
   margin-top: 12px;
   min-height: 40px;
 }
+/* 귀를 가리키는 손글씨 — 쓸 말이 생기면 진해지고, 뜯는 동안엔 비킨다 */
+.tearHint {
+  flex: none;
+  display: inline-flex;
+  align-items: flex-start;
+  gap: 2px;
+  margin: 10px 30px -4px auto;
+  color: color-mix(in oklab, var(--memo-ink) 30%, transparent);
+  font: 400 18px/1 var(--memo-hand);
+  white-space: nowrap;
+  transform: rotate(-3deg);
+  user-select: none;
+  transition:
+    color 0.3s ease,
+    opacity 0.2s ease;
+}
+.tearHint svg {
+  width: 26px;
+  height: 19px;
+  margin-top: 7px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.4;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.tearHint[data-ready] {
+  color: color-mix(in oklab, var(--memo-ink) 78%, transparent);
+  cursor: pointer;
+}
+form.sheet[data-pulling] .tearHint {
+  opacity: 0;
+}
+
 /* 틀린 까닭 — 빨간 펜으로 휘갈긴 한 줄 */
 .error {
   margin: 0;
   color: var(--memo-red);
-  font: 400 21px/1.05 var(--memo-hand);
+  font: 400 18px/1.1 var(--memo-hand);
   transform: rotate(-2deg);
   transform-origin: 0 50%;
 }
@@ -281,76 +304,122 @@
   }
 }
 
-/* 보내기 — 두 겹 테두리의 고무 도장. 잉크는 고르지 않게 묻고, 누르면 꾹 찍힌다 */
-.stamp {
-  flex: none;
-  position: relative;
-  padding: 3px;
-  border: 2px solid currentColor;
-  border-radius: 5px;
-  background: transparent;
-  color: var(--memo-red);
-  cursor: pointer;
-  transform: rotate(-4deg);
-  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='60'%3E%3Cfilter id='s'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.55' numOctaves='2' seed='4'/%3E%3CfeColorMatrix values='0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 3 0 0 0 -.6'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23s)'/%3E%3C/svg%3E")
-    0 0 / 120px 60px;
-  transition:
-    transform 0.16s cubic-bezier(0.3, 0.7, 0.4, 1),
-    opacity 0.2s ease;
-}
-.stamp > span {
-  display: block;
-  padding: 5px 13px 4px;
-  border: 1px solid currentColor;
-  border-radius: 2px;
-  font: 800 12px/1.2 var(--font-mono);
-  letter-spacing: 0.16em;
-  text-transform: uppercase;
-  transition: background-color 0.2s ease;
-}
-.stamp:hover:not(:disabled) > span {
-  background: color-mix(in oklab, var(--memo-red) 9%, transparent);
-}
-.stamp:active:not(:disabled) {
-  transform: rotate(-4deg) scale(0.93);
-}
-.stamp:disabled {
-  opacity: 0.32;
+/* 잡는 자리 — 오른쪽 아래 귀. 모양은 .flap 이 그리고 이건 손이 닿는 칸 */
+.peel {
+  position: absolute;
+  z-index: 6;
+  right: -6px;
+  bottom: -6px;
+  width: 64px;
+  height: 64px;
+  padding: 0;
+  border: 0;
+  border-radius: 0 0 6px 0;
+  background: none;
   cursor: default;
+  touch-action: none;
+  -webkit-tap-highlight-color: transparent;
 }
-.stamp:focus-visible {
-  outline: 2px solid var(--memo-ink);
-  outline-offset: 3px;
+.peel[data-ready] {
+  cursor: grab;
+}
+.peel[data-ready]:active {
+  cursor: grabbing;
+}
+.peel:focus-visible {
+  outline: 1.5px dashed var(--memo-ink);
+  outline-offset: -10px;
 }
 
-/* 아래 장의 고맙다는 말 — 위 장과 같은 줄 칸에, 다 찢긴 뒤 펜으로 써 내려간다 */
-.thanks {
-  box-sizing: border-box;
-  color: var(--memo-ink);
-  font: 400 28px / var(--memo-line) var(--memo-hand);
-  overflow: hidden;
+/* 넘어가는 귀 — 종이 뒷면(앞면보다 조금 누렇고 결은 같다). 접힌 줄 쪽 빛은 그릴 때 정한다.
+   들린 만큼(--lift) 그림자가 멀어지며 번진다. 다 넘어간 장은 손에 들려 위로 빠진다 */
+.flap {
+  --lift: 0;
+  position: relative;
+  z-index: 5;
+  grid-area: 1 / 1;
+  pointer-events: none;
+  filter: drop-shadow(calc(var(--lift) * -6px - 1px) calc(var(--lift) * 14px + 1px) calc(var(--lift) * 16px + 2px) rgba(40, 24, 8, calc(0.2 + var(--lift) * 0.14)));
 }
-.thanks > span {
-  display: inline-block;
-  transform: rotate(-1.5deg);
-  transform-origin: 0 50%;
-  animation: memoScribble 0.7s cubic-bezier(0.4, 0, 0.3, 1) both;
+.flapPaper {
+  position: absolute;
+  inset: -130% -100% -30% -100%;
+  background-color: color-mix(in oklab, var(--memo-paper) 90%, #9b8558);
+  clip-path: polygon(0 0, 0 0, 0 0);
 }
-.sheet[data-next] .stamp {
-  animation: memoStamp 0.32s 0.55s cubic-bezier(0.2, 0.9, 0.3, 1.2) both;
+.flap[data-away] {
+  animation: memoLift 0.44s cubic-bezier(0.4, 0, 0.6, 1) both;
 }
-@keyframes memoStamp {
+@keyframes memoLift {
+  to {
+    opacity: 0;
+    transform: translate(18px, -46px) rotate(-3deg);
+  }
+}
+
+/* 회신 칸의 메일 주소 고르기 — @ 를 적으면 칸 위에 슬쩍 뜨는 작은 쪽지(장 아래 끝은 귀가 잘라 낸다) */
+.replyWrap {
+  position: relative;
+}
+.domains {
+  position: absolute;
+  z-index: 5;
+  bottom: calc(100% + 9px);
+  left: 34px;
+  display: grid;
+  grid-template-columns: repeat(2, auto);
+  gap: 2px;
+  margin: 0;
+  padding: 4px;
+  list-style: none;
+  border-radius: 10px;
+  background: #fffdf6;
+  box-shadow:
+    0 0 0 1px rgba(40, 28, 12, 0.1),
+    0 8px 20px -6px rgba(40, 28, 12, 0.35);
+  transform-origin: 20px 100%;
+  animation: memoHint 0.2s cubic-bezier(0.2, 0.8, 0.3, 1) both;
+}
+/* 위를 가리키는 꼬리 */
+.domains::before {
+  content: '';
+  position: absolute;
+  bottom: -5px;
+  left: 18px;
+  width: 9px;
+  height: 9px;
+  background: inherit;
+  box-shadow: 1px 1px 0 rgba(40, 28, 12, 0.1);
+  transform: rotate(45deg);
+}
+.domains li {
+  position: relative;
+  padding: 6px 9px;
+  border-radius: 7px;
+  color: #3d3a36;
+  font: 500 12.5px/1 var(--font-sans);
+  cursor: pointer;
+  white-space: nowrap;
+  transition: background-color 0.12s ease;
+}
+.domains li span {
+  opacity: 0.45;
+}
+.domains li[aria-selected='true'] {
+  background: #222125;
+  color: #fbf5df;
+}
+@keyframes memoHint {
   from {
     opacity: 0;
-    transform: rotate(-4deg) scale(1.35);
+    transform: translateY(4px) scale(0.97);
   }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .sheet[data-tear],
   .error:not(:empty),
-  .thanks > span,
-  .sheet[data-next] .stamp {
+  .domains,
+  .flap[data-away] {
     animation: none;
   }
 }

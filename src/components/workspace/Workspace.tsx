@@ -29,7 +29,6 @@ import { BUCKETS, bootMarkPending, createPour, leanOpeningDom, pctRect, prepourV
 import { clipBackLayout, deckRects, insets, pageRect } from './layout'
 import { Eq, MARK_IDS, MarkIcon, NOTE_KINDS, Note } from './icons'
 import { BusinessCard } from './contact'
-import { PhoneMessage } from './PhoneMessage'
 import { SitesPanel } from './SitesPanel'
 import { DESK_SITES } from '@/lib/desk/sites'
 import { loadKoMono, printText } from './print-fonts'
@@ -65,6 +64,8 @@ const OUT_DONE_MS = 650
 const FADE_MAX_MS = 1500
 
 const DrawingCatalog = dynamic(() => import('./catalog/DrawingCatalog'), { ssr: false })
+// 전화기 메모지 — 한글 손글씨 글꼴과 함께, 전화기를 들 때 싣는다
+const PhoneMessage = dynamic(() => import('./PhoneMessage'), { ssr: false })
 
 /** 필름 끝에서 넘어오는 중인가(html[data-from-film] — takeReturn 이 읽고 지운다) */
 const fromFilmNow = () => typeof document !== 'undefined' && document.documentElement.dataset.fromFilm === '1'
@@ -977,8 +978,7 @@ export function Workspace({ children }: { children: React.ReactNode }) {
       {/* 수납장 위 전화기 옆 — 메시지 남기기(엔진이 자리를 옮긴다). 메일 주소는 명함이 맡는다 */}
       <div ref={contactRef} className={styles.contact}>
         {contact.shown && (
-          <div ref={contactCard} className={styles.contactCard} data-state={contact.state} role="dialog" aria-label={t(DESK_COPY.contactTitle)} tabIndex={-1}>
-            <p className={styles.contactTitle}>{t(DESK_COPY.contactTitle)}</p>
+          <div ref={contactCard} className={styles.contactCard} data-memo data-state={contact.state} role="dialog" aria-label={t(DESK_COPY.contactTitle)} tabIndex={-1}>
             <PhoneMessage t={t} />
             <button type="button" className={styles.contactClose} data-tip="left" onClick={() => setPopup(null)} aria-label={t(DESK_COPY.contactClose)}>
               <svg viewBox="0 0 16 16" aria-hidden>

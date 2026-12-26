@@ -36,6 +36,7 @@
     "check:budget": "tsx scripts/check-budget.ts"
   },
   "dependencies": {
+    "@fontsource/nanum-pen-script": "^6.0.0",
     "@fontsource/noto-serif-kr": "^5.2.9",
     "@vercel/analytics": "^2.0.1",
     "@vercel/speed-insights": "^2.0.0",

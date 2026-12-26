@@ -1322,84 +1322,22 @@
     transform: translateY(4px) scale(0.985);
   }
 }
-.contactTitle {
-  margin: 0 28px 6px 0;
-  font: 500 12px/1.4 var(--font-mono);
-  letter-spacing: 0.04em;
-  opacity: 0.7;
+/* 전화기 — 카드 대신 메모지(PhoneMessage)가 선다. 닫기 단추는 종이 위 펜 색 */
+.contactCard[data-memo] {
+  padding: 0;
+  min-width: 0;
+  border: 0;
+  border-radius: 0;
+  background: none;
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+  box-shadow: none;
 }
-.contactCard:has(.msgForm, .msgDone) {
-  width: min(320px, calc(100vw - 32px));
-}
-.msgForm {
-  display: flex;
-  flex-direction: column;
-  gap: 8px;
-}
-.msgText,
-.msgReply {
-  box-sizing: border-box;
-  width: 100%;
-  padding: 10px 12px;
-  border: 1px solid color-mix(in oklab, var(--ws-ink) 16%, transparent);
-  border-radius: 10px;
-  background: color-mix(in oklab, var(--ws-paper) 70%, transparent);
-  color: var(--ws-ink);
-  font: 400 14px/1.5 var(--font-sans, system-ui);
-  transition: border-color 0.2s ease;
-}
-.msgText {
-  min-height: 92px;
-  resize: vertical;
-}
-.msgText::placeholder,
-.msgReply::placeholder {
-  color: color-mix(in oklab, var(--ws-ink) 45%, transparent);
-}
-.msgText:focus-visible,
-.msgReply:focus-visible {
-  outline: none;
-  border-color: var(--ws-accent);
-}
-.msgText[aria-invalid] {
-  border-color: var(--ws-accent);
-}
-/* 봇 거르기 칸 — 자리도 차지하지 않는다 */
-.msgTrap {
-  position: absolute;
-  left: -9999px;
-  width: 1px;
-  height: 1px;
-  opacity: 0;
-}
-.msgRow {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 10px;
-  margin-top: 2px;
-}
-.msgError {
-  margin: 0;
-  min-height: 1em;
-  color: var(--ws-accent);
-  font: 500 12.5px/1.4 var(--font-sans, system-ui);
-}
-.msgRow .contactBtn:disabled {
-  opacity: 0.45;
-  cursor: default;
-}
-.msgDone {
-  display: flex;
-  flex-direction: column;
-  align-items: flex-start;
-  gap: 12px;
-  padding-top: 4px;
-}
-.msgSent {
-  margin: 0;
-  font: 600 16px/1.4 var(--font-sans, system-ui);
-  animation: contactIn 0.32s var(--ease-out) both;
+.contactCard[data-memo] .contactClose {
+  z-index: 2;
+  top: 8px;
+  right: 8px;
+  color: #23357f;
 }
 .contactBtn {
   display: inline-flex;

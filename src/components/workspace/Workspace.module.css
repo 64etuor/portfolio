@@ -912,18 +912,21 @@
   }
 }
 .root[data-zone]:not([data-zone='']) .brand,
-.root[data-viewing] .brand {
+.root[data-viewing] .brand,
+.root[data-returning] .brand {
   opacity: 0;
   transform: translateX(-16px);
 }
 .root[data-zone]:not([data-zone='']) .menu,
-.root[data-viewing] .menu {
+.root[data-viewing] .menu,
+.root[data-returning] .menu {
   opacity: 0;
   transform: translateX(-16px);
   pointer-events: none !important;
 }
 .root[data-zone]:not([data-zone='']) .util,
-.root[data-viewing] .util {
+.root[data-viewing] .util,
+.root[data-returning] .util {
   opacity: 0;
   pointer-events: none !important;
 }
@@ -1109,8 +1112,9 @@
     height: 60px;
     gap: 10px;
   }
+  /* 좁은 폭엔 이름이 「Pro」 · 「Sce」 로 잘린다 — 막대엔 단추만 둔다(물건은 화면에 보인다) */
   .barTitle {
-    font-size: 16px;
+    display: none;
   }
   .barRight {
     gap: 6px;
@@ -1827,6 +1831,19 @@
   border-radius: 20px;
   font-size: 12px;
   cursor: pointer;
+  /* 물건에서 물러날 때마다 새로 선다 — 카메라가 반쯤 물러난 뒤에 스민다(이름 · 메뉴와 같은 때, DECK_BACK_MS) */
+  animation: poemShortcutIn 0.35s ease 0.52s both;
+}
+@keyframes poemShortcutIn {
+  from {
+    opacity: 0;
+    transform: translateY(4px);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .poemShortcut {
+    animation: none;
+  }
 }
 @media (min-width: 801px) and (orientation: landscape) {
   .poemShortcut:not(:focus-visible) {

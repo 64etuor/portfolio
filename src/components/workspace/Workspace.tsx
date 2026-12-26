@@ -30,6 +30,7 @@ import { clipBackLayout, deckRects, insets, pageRect } from './layout'
 import { Eq, MARK_IDS, MarkIcon, NOTE_KINDS, Note } from './icons'
 import { BusinessCard } from './contact'
 import { SitesPanel } from './SitesPanel'
+import { DECK_BACK_MS } from './engine/timing'
 import { DESK_SITES } from '@/lib/desk/sites'
 import { loadKoMono, printText } from './print-fonts'
 import { installBootDebug } from './bootDebug'
@@ -150,6 +151,7 @@ export function Workspace({ children }: { children: React.ReactNode }) {
     engineRef.current?.viewNote(() => setNoteArrived(true))
   }
   function closeSites() {
+    markReturning()
     setSitesOpen(false)
     setNoteArrived(false)
     engineRef.current?.viewNote()
@@ -179,6 +181,16 @@ export function Workspace({ children }: { children: React.ReactNode }) {
   // 아래가 한 프레임 번쩍인다(하드 로드는 서버와 같게 두고, 그 사이는 부트 스크립트 표시가 CSS 로 덮는다)
   const [veil, setVeil] = useState<'off' | 'in' | 'film' | 'dark' | 'boot'>(() => (fromFilmNow() ? 'film' : entry0 === 'revisit' ? 'boot' : 'off'))
   const [zone, setZone] = useState<ZoneId | null>(null)
+  // 물건 · 노트 · 시화에서 막 물러나는 중 — 이름 · 메뉴는 카메라가 반쯤 물러난 뒤에 돌아온다(엔진 판의 DECK_BACK_MS 와 같은 때).
+  // 클로즈업 위로 글이 먼저 떠 겹쳐 보이지 않게
+  const [returning, setReturning] = useState(false)
+  const returnTimer = useRef(0)
+  const markReturning = () => {
+    window.clearTimeout(returnTimer.current)
+    setReturning(true)
+    returnTimer.current = window.setTimeout(() => setReturning(false), DECK_BACK_MS)
+  }
+  useEffect(() => () => window.clearTimeout(returnTimer.current), [])
   const [arrived, setArrived] = useState(false)
   const [hover, setHover] = useState<HoverTarget | null>(null)
   const [catalog, setCatalog] = useState<'mumu' | 'organizer' | null>()
@@ -500,6 +512,7 @@ export function Workspace({ children }: { children: React.ReactNode }) {
           leanOpeningDom(openingRef.current)
         },
         onZone: (z, done) => {
+          if (!z) markReturning()
           setZone(z)
           setArrived(done)
         },
@@ -798,6 +811,7 @@ export function Workspace({ children }: { children: React.ReactNode }) {
       data-ready={mode === '3d' ? '1' : mode === 'load' ? 'load' : '0'}
       data-zone={zone ?? ''}
       data-viewing={sitesOpen ? 'note' : undefined}
+      data-returning={returning ? '' : undefined}
       data-return={covered ? '1' : undefined}
       data-opening={opening === 'off' ? undefined : opening}
       data-arrived={arrived ? '1' : '0'}
@@ -852,6 +866,7 @@ export function Workspace({ children }: { children: React.ReactNode }) {
         ref={poem}
         aria-label={tagExtra.poem}
         onClose={() => {
+          markReturning()
           delete poem.current!.dataset.arrived
           setZoom(1)
           engineRef.current?.viewPoem()

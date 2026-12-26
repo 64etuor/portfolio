@@ -19,6 +19,7 @@ import type { Lighting, ThemeId } from '../theme'
 import type { Weather } from '../weather'
 import { getBgm } from '../bgm'
 import { FLY_S, FOV, MAX_DT, STEAM_DT } from './constants'
+import { DECK_BACK_MS } from './timing'
 import type { Ctx } from './ctx'
 import { createLighting } from './lighting'
 import { createFrames } from './frames'
@@ -237,6 +238,14 @@ export async function createWorkspace(canvas: HTMLCanvasElement, cssHost: HTMLEl
   const deck = createDeck(renderer, camera, opts.reducedMotion, pmrem, opts.reducedMotion || opts.intro === 'none')
   pmrem.dispose()
   deck.setContent(opts.deck.nav, opts.deck.util, opts.deck.copy)
+  /** 판을 세우고 걷는다 — 물러날 때는 카메라가 반쯤 물러난 뒤에 솟는다(물건 클로즈업 위로 판이 먼저 솟으면 겹쳐 보인다).
+   *  걷을 때 · 다시 다가갈 때는 바로 — 기다리던 세움은 지운다 */
+  let deckTimer = 0
+  const showDeck = (on: boolean) => {
+    window.clearTimeout(deckTimer)
+    if (!on || opts.reducedMotion) return deck.setShown(on)
+    deckTimer = window.setTimeout(() => deck.setShown(true), DECK_BACK_MS)
+  }
 
   const room = buildRoom()
   // 이력서는 처음엔 프린터 속 — 크게 보기에서 이력서로 돌아온 길이면 이미 뽑혀 책상에 있다
@@ -702,7 +711,7 @@ export async function createWorkspace(canvas: HTMLCanvasElement, cssHost: HTMLEl
     },
     viewPoem(arrived) {
       input.setHoverHit(null)
-      deck.setShown(!arrived)
+      showDeck(!arrived)
       ctx.held = !!arrived
       ctx.focusing = arrived ? 'poem' : null
       cam.viewPoem(
@@ -718,7 +727,7 @@ export async function createWorkspace(canvas: HTMLCanvasElement, cssHost: HTMLEl
     },
     viewNote(arrived) {
       input.setHoverHit(null)
-      deck.setShown(!arrived)
+      showDeck(!arrived)
       ctx.held = !!arrived
       ctx.focusing = arrived ? 'note' : null
       cam.viewNote(
@@ -738,7 +747,7 @@ export async function createWorkspace(canvas: HTMLCanvasElement, cssHost: HTMLEl
       ctx.zone = z
       ctx.arrived = false
       input.setHoverHit(null)
-      deck.setShown(false)
+      showDeck(false)
       input.syncLit()
       frames.load(z)
       opts.onZone?.(z, false)
@@ -770,7 +779,7 @@ export async function createWorkspace(canvas: HTMLCanvasElement, cssHost: HTMLEl
       ctx.zone = null
       ctx.arrived = false
       canvas.style.pointerEvents = ''
-      deck.setShown(true)
+      showDeck(true)
       input.syncLit()
       opts.onZone?.(null, false)
       cam.flyTo(cam.overviewPose, FLY_S.overview)
@@ -942,6 +951,7 @@ export async function createWorkspace(canvas: HTMLCanvasElement, cssHost: HTMLEl
       bgm.setLevel('zone', 1)
       input.dispose()
       frames.dispose()
+      window.clearTimeout(deckTimer)
       deck.dispose()
       room.dispose()
       envTex.dispose()

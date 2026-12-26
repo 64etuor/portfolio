@@ -1338,10 +1338,11 @@
   box-shadow: none;
 }
 .contactCard[data-memo] .contactClose {
-  z-index: 2;
-  top: 8px;
-  right: 8px;
-  color: #23357f;
+  /* 제본 띠 아래, 인쇄된 제목 줄 오른쪽 */
+  z-index: 4;
+  top: 24px;
+  right: 10px;
+  color: #b0443a;
 }
 .contactBtn {
   display: inline-flex;

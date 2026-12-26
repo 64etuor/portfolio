@@ -1,89 +1,198 @@
-/* 전화기 옆 메모지 — 노란 줄 메모장의 맨 위 장. 쓰는 글은 모두 손글씨(나눔손글씨 펜 · 라틴은 Reenie Beanie 도 같은 결),
-   틀린 것은 빨간 펜, 보내기는 도장. 밤에도 종이는 종이색(조금 어둡게) — 펜 글씨가 늘 읽힌다 */
+/* 전화기 옆 전화 메모장 — 위는 풀 먹인 제본 띠, 그 아래 절취선. 종이는 결이 있는 미색, 인쇄는 붉은 잉크(머리 · 칸 이름 · 여백선),
+   쓰는 글은 모두 파란 펜 손글씨(나눔손글씨 펜 · 라틴은 Reenie Beanie). 틀린 것은 빨간 펜, 보내기는 고무 도장.
+   보내면 맨 위 장이 절취선에서 오른쪽부터 뜯겨 나가고 띠에는 찢긴 자국이 남는다. 밤에도 종이는 종이색(조금 어둡게) */
 .pad {
-  --memo-paper: #fff8dc;
-  --memo-rule: rgba(84, 120, 186, 0.3);
-  --memo-ink: #23357f;
-  --memo-print: #8a7a5a;
-  --memo-red: #c8372d;
+  --memo-paper: #fbf5df;
+  --memo-edge: #e9dfc0;
+  --memo-rule: rgba(72, 112, 178, 0.26);
+  --memo-ink: #1f3480;
+  --memo-print: #b0443a;
+  --memo-red: #c9302a;
+  --memo-band: #7e2b23;
   --memo-hand: 'Nanum Pen Script', 'Reenie Beanie', cursive;
   --memo-line: 30px;
+  --memo-band-h: 18px;
+  /* 종이 결 — 고운 섬유 알갱이와 넓게 번진 얼룩 두 겹 */
+  --memo-grain:
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='g'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .32 0 0 0 0 .25 0 0 0 0 .14 0 0 0 .16 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23g)'/%3E%3C/svg%3E"),
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='420' height='420'%3E%3Cfilter id='b'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.012' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .55 0 0 0 0 .45 0 0 0 0 .25 0 0 0 .12 -.02'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23b)'/%3E%3C/svg%3E");
   position: relative;
-  width: min(300px, calc(100vw - 40px));
-  /* 아래 깔린 장들 — 메모장 두께 */
-  filter: drop-shadow(0 16px 22px rgba(40, 25, 10, 0.32));
+  width: min(316px, calc(100vw - 40px));
+  /* 책상 위에 비스듬히 놓인 한 권 */
+  transform: rotate(-1.2deg);
 }
 :global(html[data-theme='dark']) .pad {
-  --memo-paper: #ece4c6;
-  --memo-rule: rgba(70, 100, 160, 0.32);
+  --memo-paper: #e8e0c4;
+  --memo-edge: #cfc4a2;
+  --memo-rule: rgba(64, 98, 160, 0.3);
 }
-.pad::before,
-.pad::after {
+
+/* 풀 먹인 제본 띠 — 윗면은 빛을 받고, 아래 끝엔 뜯기고 남은 종이 자투리 */
+.binding {
+  position: relative;
+  z-index: 3;
+  height: var(--memo-band-h);
+  border-radius: 3px 3px 1px 1px;
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.22), rgba(255, 255, 255, 0.04) 45%, rgba(0, 0, 0, 0.18)), var(--memo-grain), var(--memo-band);
+  box-shadow:
+    0 1px 0 rgba(0, 0, 0, 0.25),
+    0 2px 4px rgba(40, 10, 5, 0.25);
+}
+.binding::after {
+  content: '';
+  position: absolute;
+  inset: 100% 0 auto;
+  height: 4px;
+  background: var(--memo-grain), var(--memo-paper);
+  /* 들쭉날쭉한 찢긴 끝 */
+  mask: conic-gradient(from -45deg at bottom, #0000, #000 1deg 89deg, #0000 90deg) 50% / 7px 100%;
+  filter: brightness(0.97);
+}
+
+/* 장 쌓기 — 위 장과 아래 장이 같은 칸에 겹친다. 아래 깔린 장들의 두께는 아래 끝 테두리 줄로 */
+.stack {
+  position: relative;
+  display: grid;
+}
+.stack::before {
   content: '';
   position: absolute;
   inset: 0;
-  border-radius: 3px 3px 6px 6px;
+  border-radius: 0 0 4px 4px;
   background: var(--memo-paper);
-}
-.pad::before {
-  transform: translate(3px, 5px) rotate(0.8deg);
-  filter: brightness(0.9);
-}
-.pad::after {
-  transform: translate(1px, 2.5px) rotate(0.3deg);
-  filter: brightness(0.95);
+  box-shadow:
+    0 1px 0 var(--memo-edge),
+    0 2px 0 var(--memo-paper),
+    0 3px 0 var(--memo-edge),
+    0 4px 0 var(--memo-paper),
+    0 5px 0 var(--memo-edge),
+    0 6px 0 color-mix(in oklab, var(--memo-edge) 80%, #000),
+    /* 바닥에 닿은 그림자 · 멀리 번진 그림자 */ 0 8px 3px -1px rgba(30, 18, 8, 0.3),
+    0 22px 34px -6px rgba(30, 18, 8, 0.38);
 }
 
 .sheet {
   position: relative;
   z-index: 1;
+  grid-area: 1 / 1;
   box-sizing: border-box;
   display: flex;
   flex-direction: column;
-  padding: 14px 18px 14px;
-  border-radius: 3px 3px 6px 6px;
+  padding: 14px 18px 14px 18px;
+  border-radius: 0 0 4px 4px;
   background:
-    /* 위 끝 — 떼어 내는 자리의 구멍 줄 */
-    radial-gradient(circle at 6px 4px, rgba(60, 40, 20, 0.22) 1.4px, transparent 1.8px) 0 0 / 12px 8px repeat-x,
+    /* 절취선 — 띠 바로 아래 바늘구멍 줄 */
+    radial-gradient(circle at 3px 7px, rgba(70, 48, 24, 0.32) 0.9px, transparent 1.4px) 0 0 / 6px 10px repeat-x,
+    /* 위쪽에 띠가 드리운 얕은 그늘 */ linear-gradient(rgba(60, 30, 10, 0.1), transparent 10px),
+    var(--memo-grain),
     var(--memo-paper);
   color: var(--memo-ink);
-  transform-origin: 20% 0%;
+  transform-origin: 0 0;
 }
-.sheet[data-fresh] {
-  animation: memoFresh 0.4s ease both;
+.sheet[data-next] {
+  z-index: 0;
 }
-/* 찢겨 나간다 — 위 왼쪽을 축으로 살짝 들리며 돌아 위로 빠진다 */
+
+/* 찢겨 나간다 — 오른쪽 위 모서리부터 들려 왼쪽으로 뜯기고(축은 왼쪽 위), 다 뜯기면 손에 들려 위로 빠진다 */
 .sheet[data-tear] {
   pointer-events: none;
-  animation: memoTear 0.56s cubic-bezier(0.5, 0, 0.75, 0.4) both;
+  animation: memoTear 0.64s both;
 }
 @keyframes memoTear {
   0% {
     transform: none;
+    filter: drop-shadow(0 0 0 rgba(30, 18, 8, 0));
+    animation-timing-function: cubic-bezier(0.3, 0, 0.6, 1);
   }
-  25% {
-    transform: translateY(-2px) rotate(-2deg);
+  38% {
+    transform: translate(1px, -3px) rotate(-3.5deg) skewX(-2deg);
+    filter: drop-shadow(0 6px 6px rgba(30, 18, 8, 0.25));
+    animation-timing-function: cubic-bezier(0.45, 0, 0.8, 0.35);
   }
   100% {
     opacity: 0;
-    transform: translate(26px, -70px) rotate(-14deg);
-  }
-}
-@keyframes memoFresh {
-  from {
-    opacity: 0;
+    transform: translate(46px, -120px) rotate(-16deg);
+    filter: drop-shadow(0 18px 14px rgba(30, 18, 8, 0.2));
   }
 }
 
-/* 메모장에 인쇄된 머리 — 손글씨가 아니라 인쇄 글자 */
+/* 인쇄된 머리 — 붉은 잉크의 제목과 날짜 · 시각 칸 */
 .head {
-  margin: 4px 30px 6px 0;
-  padding-bottom: 6px;
-  border-bottom: 1.5px solid color-mix(in oklab, var(--memo-red) 55%, transparent);
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin: 2px 0 2px;
+  padding-bottom: 7px;
+  border-bottom: 1.5px solid color-mix(in oklab, var(--memo-print) 70%, transparent);
+  box-shadow: 0 2.5px 0 -1px color-mix(in oklab, var(--memo-print) 40%, transparent);
   color: var(--memo-print);
-  font: 600 11px/1.3 var(--font-mono);
-  letter-spacing: 0.12em;
+}
+.title {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin: 0 32px 0 0;
+  font: 700 12px/1.2 var(--font-mono);
+  letter-spacing: 0.18em;
   text-transform: uppercase;
+}
+.title svg {
+  width: 13px;
+  height: 13px;
+  fill: currentColor;
+}
+.fields {
+  display: flex;
+  gap: 14px;
+  margin: 0;
+}
+.fields > div {
+  display: flex;
+  flex: 1;
+  align-items: baseline;
+  gap: 6px;
+  min-width: 0;
+}
+.fields > div:last-child {
+  flex: 0.8;
+}
+.fields dt,
+.label {
+  flex: none;
+  font: 600 9.5px/1 var(--font-mono);
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--memo-print);
+}
+.fields dd {
+  flex: 1;
+  min-width: 0;
+  height: 20px;
+  margin: 0;
+  padding-left: 2px;
+  border-bottom: 1px solid color-mix(in oklab, var(--memo-print) 45%, transparent);
+  color: var(--memo-ink);
+  font: 400 21px/20px var(--memo-hand);
+  white-space: nowrap;
+  overflow: hidden;
+  transform: rotate(-0.6deg);
+}
+
+/* 줄 칸 — 왼쪽에 붉은 여백선, 글 줄과 같은 간격의 파란 줄 */
+.lines {
+  position: relative;
+  margin: 2px -18px 0;
+}
+.lines::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  bottom: -2px;
+  z-index: 1;
+  left: 30px;
+  width: 1px;
+  background: color-mix(in oklab, var(--memo-print) 55%, transparent);
+  box-shadow: 2px 0 0 color-mix(in oklab, var(--memo-print) 22%, transparent);
 }
 
 .text,
@@ -100,26 +209,39 @@
   caret-color: var(--memo-ink);
   outline: none;
 }
-/* 줄 — 글 줄과 같은 간격, 글이 길어 굴려도 줄이 따라간다 */
-.text {
+.text,
+.thanks {
+  display: block;
   height: calc(var(--memo-line) * 4 + 2px);
+  margin: 0;
+  padding: 2px 18px 0 40px;
   resize: none;
+  /* 종이 끝에서 끝까지 — 글씨 밑동이 줄에 닿게 줄을 조금 올린다 */
   background-image: linear-gradient(transparent calc(var(--memo-line) - 1px), var(--memo-rule) calc(var(--memo-line) - 1px));
   background-size: 100% var(--memo-line);
+  background-position: 0 -4px;
   background-attachment: local;
 }
+.text[aria-invalid] {
+  background-image: linear-gradient(transparent calc(var(--memo-line) - 1px), color-mix(in oklab, var(--memo-red) 40%, transparent) calc(var(--memo-line) - 1px));
+}
+.replyRow {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  margin-top: 8px;
+  border-bottom: 1px solid color-mix(in oklab, var(--memo-print) 45%, transparent);
+}
 .reply {
-  height: var(--memo-line);
-  margin-top: 4px;
-  font-size: 22px;
-  border-bottom: 1px dashed var(--memo-rule);
+  flex: 1;
+  min-width: 0;
+  height: 28px;
+  font-size: 21px;
+  line-height: 28px;
 }
 .text::placeholder,
 .reply::placeholder {
-  color: color-mix(in oklab, var(--memo-ink) 38%, transparent);
-}
-.text[aria-invalid] {
-  background-image: linear-gradient(transparent calc(var(--memo-line) - 1px), color-mix(in oklab, var(--memo-red) 45%, transparent) calc(var(--memo-line) - 1px));
+  color: color-mix(in oklab, var(--memo-ink) 34%, transparent);
 }
 
 /* 봇 거르기 칸 — 자리도 차지하지 않는다 */
@@ -136,53 +258,64 @@
   align-items: center;
   justify-content: space-between;
   gap: 10px;
-  margin-top: 10px;
-  min-height: 36px;
+  margin-top: 12px;
+  min-height: 40px;
 }
 /* 틀린 까닭 — 빨간 펜으로 휘갈긴 한 줄 */
 .error {
   margin: 0;
   color: var(--memo-red);
-  font: 400 20px/1.1 var(--memo-hand);
-  transform: rotate(-1.5deg);
+  font: 400 21px/1.05 var(--memo-hand);
+  transform: rotate(-2deg);
   transform-origin: 0 50%;
 }
 .error:not(:empty) {
-  animation: memoScribble 0.28s ease-out both;
+  animation: memoScribble 0.32s ease-out both;
 }
 @keyframes memoScribble {
   from {
-    opacity: 0;
-    clip-path: inset(0 100% 0 0);
+    clip-path: inset(-4px 100% -4px 0);
+  }
+  to {
+    clip-path: inset(-4px 0 -4px 0);
   }
 }
 
-/* 보내기 — 고무 도장처럼 테두리 두른 글자, 누르면 꾹 눌린다 */
+/* 보내기 — 두 겹 테두리의 고무 도장. 잉크는 고르지 않게 묻고, 누르면 꾹 찍힌다 */
 .stamp {
   flex: none;
-  padding: 5px 14px 4px;
+  position: relative;
+  padding: 3px;
   border: 2px solid currentColor;
-  border-radius: 6px;
+  border-radius: 5px;
   background: transparent;
   color: var(--memo-red);
-  font: 700 12px/1.2 var(--font-mono);
-  letter-spacing: 0.14em;
-  text-transform: uppercase;
   cursor: pointer;
-  transform: rotate(-3deg);
+  transform: rotate(-4deg);
+  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='60'%3E%3Cfilter id='s'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.55' numOctaves='2' seed='4'/%3E%3CfeColorMatrix values='0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 3 0 0 0 -.6'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23s)'/%3E%3C/svg%3E")
+    0 0 / 120px 60px;
   transition:
-    transform 0.15s ease,
-    background-color 0.2s ease,
+    transform 0.16s cubic-bezier(0.3, 0.7, 0.4, 1),
     opacity 0.2s ease;
 }
-.stamp:hover:not(:disabled) {
-  background: color-mix(in oklab, var(--memo-red) 10%, transparent);
+.stamp > span {
+  display: block;
+  padding: 5px 13px 4px;
+  border: 1px solid currentColor;
+  border-radius: 2px;
+  font: 800 12px/1.2 var(--font-mono);
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  transition: background-color 0.2s ease;
+}
+.stamp:hover:not(:disabled) > span {
+  background: color-mix(in oklab, var(--memo-red) 9%, transparent);
 }
 .stamp:active:not(:disabled) {
-  transform: rotate(-3deg) scale(0.94);
+  transform: rotate(-4deg) scale(0.93);
 }
 .stamp:disabled {
-  opacity: 0.35;
+  opacity: 0.32;
   cursor: default;
 }
 .stamp:focus-visible {
@@ -190,19 +323,34 @@
   outline-offset: 3px;
 }
 
+/* 아래 장의 고맙다는 말 — 위 장과 같은 줄 칸에, 다 찢긴 뒤 펜으로 써 내려간다 */
 .thanks {
-  /* 쓰던 장과 같은 높이 — 찢고 나서 메모장이 들썩이지 않게(글 네 줄 + 답장 줄) */
-  margin: 0;
-  min-height: calc(var(--memo-line) * 5 + 6px);
+  box-sizing: border-box;
+  color: var(--memo-ink);
   font: 400 28px / var(--memo-line) var(--memo-hand);
-  background-image: linear-gradient(transparent calc(var(--memo-line) - 1px), var(--memo-rule) calc(var(--memo-line) - 1px));
-  background-size: 100% var(--memo-line);
+  overflow: hidden;
+}
+.thanks > span {
+  display: inline-block;
+  transform: rotate(-1.5deg);
+  transform-origin: 0 50%;
+  animation: memoScribble 0.7s cubic-bezier(0.4, 0, 0.3, 1) both;
+}
+.sheet[data-next] .stamp {
+  animation: memoStamp 0.32s 0.55s cubic-bezier(0.2, 0.9, 0.3, 1.2) both;
+}
+@keyframes memoStamp {
+  from {
+    opacity: 0;
+    transform: rotate(-4deg) scale(1.35);
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .sheet[data-fresh],
   .sheet[data-tear],
-  .error:not(:empty) {
+  .error:not(:empty),
+  .thanks > span,
+  .sheet[data-next] .stamp {
     animation: none;
   }
 }

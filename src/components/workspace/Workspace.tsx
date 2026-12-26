@@ -782,6 +782,21 @@ export function Workspace({ children }: { children: React.ReactNode }) {
     engineRef.current?.setPopup(popup)
   }, [popup])
   // 열리면 카드에 초점, Esc · 카드 밖을 누르면 닫힌다(물건이 화면 밖으로 나가거나 다른 물건 앞으로 다가가면 엔진이 닫는다)
+  // 전화기 위로 서는 메모장은 키가 크다 — 낮은 화면에선 위 끝이 잘리지 않게 그만큼 내려 세운다.
+  // 받침점은 엔진이 매 프레임 옮기므로(시차) 열려 있는 동안만 프레임마다 다시 잰다
+  useLayoutEffect(() => {
+    const memo = contact.shown ? contactCard.current : null
+    if (!memo) return
+    let dy = 0
+    let id = 0
+    const fit = () => {
+      const next = Math.max(0, Math.ceil(12 - (memo.getBoundingClientRect().top - dy)))
+      if (next !== dy) memo.style.translate = (dy = next) ? `0 ${dy}px` : ''
+      id = requestAnimationFrame(fit)
+    }
+    fit()
+    return () => cancelAnimationFrame(id)
+  }, [contact.shown])
   useEffect(() => {
     if (!popup) return
     const card = popup === 'phone' ? contactCard : namecardCard

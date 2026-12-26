@@ -161,7 +161,7 @@
   padding-left: 2px;
   border-bottom: 1px solid color-mix(in oklab, var(--memo-print) 45%, transparent);
   color: var(--memo-ink);
-  font: 400 18px/20px var(--memo-hand);
+  font: 400 16px/20px var(--memo-hand);
   white-space: nowrap;
   overflow: hidden;
   transform: rotate(-0.6deg);
@@ -194,7 +194,7 @@
   border-radius: 0;
   background: transparent;
   color: var(--memo-ink);
-  font: 400 21px / var(--memo-line) var(--memo-hand);
+  font: 400 18px / var(--memo-line) var(--memo-hand);
   caret-color: var(--memo-ink);
   outline: none;
 }
@@ -208,7 +208,7 @@
   /* 종이 끝에서 끝까지 — 글씨 밑동이 줄에 닿게 줄을 조금 올린다 */
   background-image: linear-gradient(transparent calc(var(--memo-line) - 1px), var(--memo-rule) calc(var(--memo-line) - 1px));
   background-size: 100% var(--memo-line);
-  background-position: 0 -4px;
+  background-position: 0 -2px;
   background-attachment: local;
 }
 .text[aria-invalid] {
@@ -225,7 +225,7 @@
   flex: 1;
   min-width: 0;
   height: 28px;
-  font-size: 18px;
+  font-size: 16px;
   line-height: 28px;
 }
 .text::placeholder,
@@ -258,7 +258,7 @@
   gap: 2px;
   margin: 10px 30px -4px auto;
   color: color-mix(in oklab, var(--memo-ink) 30%, transparent);
-  font: 400 18px/1 var(--memo-hand);
+  font: 400 16px/1 var(--memo-hand);
   white-space: nowrap;
   transform: rotate(-3deg);
   user-select: none;
@@ -288,7 +288,7 @@ form.sheet[data-pulling] .tearHint {
 .error {
   margin: 0;
   color: var(--memo-red);
-  font: 400 18px/1.1 var(--memo-hand);
+  font: 400 16px/1.15 var(--memo-hand);
   transform: rotate(-2deg);
   transform-origin: 0 50%;
 }

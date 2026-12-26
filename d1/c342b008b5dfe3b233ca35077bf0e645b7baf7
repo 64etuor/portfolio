@@ -1,0 +1,19 @@
+src/components/workspace/PhoneMessage.module.css
+  s_b43bd3606d3d03::t_8919365f3ffa9a 164,197,211,228,261,291
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.6.19",
+  "base_commit_sha": "d1c342b008b5dfe3b233ca35077bf0e645b7baf7",
+  "prompts": {},
+  "sessions": {
+    "s_b43bd3606d3d03": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "25307c16-9df6-45f8-93b9-6d0e9afc2171",
+        "model": "claude-opus-5-5"
+      },
+      "human_author": "64etuor <64etuor@gmail.com>"
+    }
+  }
+}
